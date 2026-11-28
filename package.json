@@ -61,7 +61,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.166.0"
   },
   "overrides": {
     "@types/react": "19.3.0",
