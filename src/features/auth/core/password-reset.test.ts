@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db";
-import { createTestDatabase, type TestDatabase } from "@/lib/db/test-database";
+import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import * as schema from "@/lib/db/schema";
 import { verifyPasswordHash } from "./password";
 import { claimPasswordReset, issuePasswordReset, resetCodeBucket } from "./password-reset";

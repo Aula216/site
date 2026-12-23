@@ -1,4 +1,10 @@
 import { z } from "zod";
+import { optionalText } from "@/lib/optional-fields";
+
+export const BorrowRequestSchema = z.object({
+  bookId: z.uuid(),
+  note: optionalText(500),
+});
 
 export const ApproveRequestSchema = z.object({ requestId: z.uuid(), copyId: z.uuid() });
 

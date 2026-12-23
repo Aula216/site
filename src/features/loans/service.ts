@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { getBookById } from "@/features/books/repository/titles";
 import { UserError } from "@/lib/action";
 import {
   approvePendingRequest,
@@ -10,7 +11,8 @@ import {
   rejectPendingRequest,
   reopenReturnedLoan,
   returnApprovedLoan,
-} from "./repository";
+} from "./repository/desk";
+import { createBorrowRequestRecord } from "./repository/reader";
 import { DESK_PAGE_SIZE, type DeskView } from "./schemas";
 import type { Desk } from "./types";
 
@@ -63,6 +65,22 @@ export async function getDeskService(
         view,
         items: await listActiveLoans(window, normalizedQuery),
       } satisfies Desk);
+}
+
+export async function createBorrowRequestService(
+  bookId: string,
+  userId: string,
+  note: string | null,
+) {
+  if (!(await createBorrowRequestRecord(bookId, userId, note))) {
+    // The insert refused; the book is read only to say why.
+    const book = await getBookById(bookId);
+    if (!book) throw new UserError("Libro no encontrado.");
+    if (book.lendableCount === 0) throw new UserError("El libro no está disponible.");
+    throw new UserError("Ya tienes una solicitud pendiente para este libro.");
+  }
+
+  revalidatePath("/");
 }
 
 /** The librarian picks the copy. A copy that left the shelf or went to another reader is refused. */

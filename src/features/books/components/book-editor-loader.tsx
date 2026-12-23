@@ -6,7 +6,7 @@ import { PageHead } from "@/components/layout/page-head";
 import { Band } from "@/components/ui/band";
 import { Page, PageTitle } from "@/components/ui/page";
 import { isErr } from "@/lib/result";
-import { getBookByIdService, getFacetsService } from "../service";
+import { getBookByIdService, getFacetsService } from "../service/titles";
 import { BookEditor } from "./book-editor";
 import { BookIntakeForm } from "./book-intake-form";
 

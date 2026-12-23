@@ -8,8 +8,8 @@ import { PageHead } from "@/components/layout/page-head";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { BookRow } from "@/features/books/components/book-row";
-import { getFavoriteBooksService } from "@/features/books/service";
-import { listUserActivity } from "@/features/users/repository";
+import { listFavoriteBooks } from "@/features/books/repository/titles";
+import { listUserActivity } from "@/features/loans/repository/reader";
 import { AccountForm } from "./account-form";
 import { splitRequests } from "./current-requests";
 import { LoanRow } from "./loan-rows";
@@ -20,7 +20,7 @@ export default async function ProfilePage() {
   const { user } = await requireVerifiedPage();
   const [activity, saved] = await Promise.all([
     listUserActivity(user.id),
-    getFavoriteBooksService(user.id),
+    listFavoriteBooks(user.id),
   ]);
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
   const now = new Date();

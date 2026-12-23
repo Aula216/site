@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { createDonor } from "@/features/donors/actions";
 import type * as Actions from "../actions";
 import type { BookDetailed, CatalogueFacets, CopyView } from "../types";
 import { BookEditor } from "./book-editor";
@@ -9,7 +10,7 @@ import { BookEditor } from "./book-editor";
 const mocks = vi.hoisted(() => ({
   updateBook: vi.fn<typeof Actions.updateBook>(),
   deleteBook: vi.fn<typeof Actions.deleteBook>(),
-  createDonor: vi.fn<typeof Actions.createDonor>(),
+  createDonor: vi.fn<typeof createDonor>(),
   addCopy: vi.fn<typeof Actions.addCopy>(),
   updateCopy: vi.fn<typeof Actions.updateCopy>(),
   deleteCopy: vi.fn<typeof Actions.deleteCopy>(),
@@ -21,7 +22,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../actions", () => ({
   updateBook: mocks.updateBook,
   deleteBook: mocks.deleteBook,
-  createDonor: mocks.createDonor,
   addCopy: mocks.addCopy,
   updateCopy: mocks.updateCopy,
   deleteCopy: mocks.deleteCopy,
@@ -33,6 +33,7 @@ vi.mock("../actions", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: mocks.refresh, push: mocks.push }),
 }));
+vi.mock("@/features/donors/actions", () => ({ createDonor: mocks.createDonor }));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
 
@@ -100,7 +101,6 @@ const book: BookDetailed = {
   copies: [copy],
   lendableCount: 1,
   isHearted: false,
-  request: null,
 };
 
 const refusal = (message: string) => ({

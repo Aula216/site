@@ -41,28 +41,27 @@ from the seed below; production gets them as
 
 ## Seeds
 
-[`seed.ts`](../src/lib/db/seed.ts) is the entry point of `bun run db:seed`. It
-runs three seeds and only ever writes to the local database. Every insert does
+[`run.ts`](../src/seed/run.ts) is the entry point of `bun run db:seed`. It runs
+three seeds and only ever writes to the local database. Every insert does
 nothing when the row exists, so the seed is safe to repeat and never overwrites
 an edit.
 
-- [`seeds/demo.ts`](../src/lib/db/seeds/demo.ts) inserts three accounts.
-  Changing `SEED_PASSWORD` does not change the password of an account that
-  already exists.
-- [`seeds/catalogue.ts`](../src/lib/db/seeds/catalogue.ts) inserts the
-  librarians' register: 36 categories, 28 locations, 40 donors, 524 titles and
-  579 copies. Ids are version 5 UUIDs derived from codes and names
-  ([`seeds/ids.ts`](../src/lib/db/seeds/ids.ts)), so every host gets the same
-  rows. D1 allows 100 bound parameters per statement, so the inserts are chunked
-  to stay under it.
-- [`seeds/covers.ts`](../src/lib/db/seeds/covers.ts) gives each file in
-  `public/covers/` to the title with that code. A title that has a cover keeps
-  it. See [design](design.md#committed-covers).
+- [`demo.ts`](../src/seed/demo.ts) inserts three accounts. Changing
+  `SEED_PASSWORD` does not change the password of an account that already
+  exists.
+- [`catalogue.ts`](../src/seed/catalogue.ts) inserts the librarians' register:
+  36 categories, 28 locations, 40 donors, 524 titles and 579 copies. Ids are
+  version 5 UUIDs derived from codes and names ([`ids.ts`](../src/seed/ids.ts)),
+  so every host gets the same rows. D1 allows 100 bound parameters per
+  statement, so the inserts are chunked to stay under it.
+- [`covers.ts`](../src/seed/covers.ts) gives each file in `public/covers/` to
+  the title with that code. A title that has a cover keeps it. See
+  [design](design.md#committed-covers).
 
-The catalogue seed reads
-[`seeds/catalogue.json`](../src/lib/db/seeds/catalogue.json), a normalised copy
-of the register, so no host needs the workbook or Python. Regenerate it, and
-read the review file, when the librarians change the register:
+The catalogue seed reads [`catalogue.json`](../src/seed/catalogue.json), a
+normalised copy of the register, so no host needs the workbook or Python.
+Regenerate it, and read the review file, when the librarians change the
+register:
 
 ```bash
 python3 -I scripts/convert-register.py "<path to the register>.xlsx"
@@ -70,8 +69,7 @@ python3 -I scripts/convert-register.py "<path to the register>.xlsx"
 
 [`convert-register.py`](../scripts/convert-register.py) uses the Python standard
 library and writes `catalogue.json` and
-[`catalogue.review.csv`](../src/lib/db/seeds/catalogue.review.csv). The
-converter:
+[`catalogue.review.csv`](../src/seed/catalogue.review.csv). The converter:
 
 - reads each sheet's header row, so column order does not matter, and each block
   (`COPIAS`, `PERDIDOS`, `metadata`) separately;
@@ -91,11 +89,11 @@ the guesses and the subcategory names.
 ### Seeding production
 
 `bun run db:seed:sql` writes the catalogue and cover seeds, and no accounts, to
-the git-ignored `catalogue.sql` ([`seed-sql.ts`](../src/lib/db/seed-sql.ts)). It
-builds the statements with the same code as `db:seed` and writes their values
-into the SQL, because `wrangler d1 execute --file` takes no bound parameters. A
-test applies the file to an empty database with Wrangler and checks that it
-holds the same rows as `db:seed`. The commands to apply it are in
+the git-ignored `catalogue.sql` ([`sql.ts`](../src/seed/sql.ts)). It builds the
+statements with the same code as `db:seed` and writes their values into the SQL,
+because `wrangler d1 execute --file` takes no bound parameters. A test applies
+the file to an empty database with Wrangler and checks that it holds the same
+rows as `db:seed`. The commands to apply it are in
 [deployment](deployment.md#load-the-catalogue).
 
 ### Demo data
@@ -175,9 +173,9 @@ The rule for `rejection_reason` is in [catalogue](catalogue.md#loans).
 
 ## Reader collection counts
 
-The home page and the about page read title, copy and currently available counts
-from `getLibraryCounts` in
-[`src/features/readers/repository.ts`](../src/features/readers/repository.ts).
+The about page and the donors page read title, copy and currently available
+counts from `getLibraryCounts` in
+[`src/features/books/repository/counts.ts`](../src/features/books/repository/counts.ts).
 The query uses three scalar subqueries in one statement. Available copies are
 defined in [Architecture](architecture.md#shared-state). The status index
 narrows the copy read, and `borrow_requests_active_copy_idx` checks each
@@ -205,7 +203,7 @@ the reason. The other lists the favorites with their availability.
 
 The [loan desk](borrowing.md#loan-desk) runs two statements per page, whatever
 the page size, in
-[`features/loans/repository.ts`](../src/features/loans/repository.ts):
+[`features/loans/repository/desk.ts`](../src/features/loans/repository/desk.ts):
 
 - `getLoanCounts` returns the size of every view as three scalar subqueries:
   pending requests, approved loans and overdue loans.

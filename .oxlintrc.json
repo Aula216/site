@@ -65,14 +65,43 @@
     },
     {
       // Tests, seeds and scripts run their steps in order on purpose: each one reads what the last wrote.
-      "files": [
-        "**/*.test.{ts,tsx}",
-        "src/lib/db/seeds/**",
-        "src/lib/db/test-database.ts",
-        "scripts/**"
-      ],
+      "files": ["**/*.test.{ts,tsx}", "src/seed/**", "src/testing/**", "scripts/**"],
       "rules": {
         "no-await-in-loop": "off"
+      }
+    },
+    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `books`, `loans`, then `app`. Tests may cross.
+    {
+      "files": [
+        "src/lib/**",
+        "src/components/ui/**",
+        "src/components/catalogue/**",
+        "src/hooks/**"
+      ],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "@/features/**"] }]
+      }
+    },
+    {
+      "files": ["src/features/{auth,donors,users}/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{books,loans}/**"] }]
+      }
+    },
+    {
+      "files": ["src/features/books/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/loans/**"] }]
+      }
+    },
+    {
+      "files": ["src/features/loans/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**"] }]
       }
     },
     {

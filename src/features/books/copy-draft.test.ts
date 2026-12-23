@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CopyFieldsSchema } from "./schemas";
-import { draftFromCopy, draftToInput, emptyDraft, findDonor } from "./copy-draft";
+import { draftFromCopy, draftToInput, emptyDraft } from "./copy-draft";
 import type { CopyView } from "./types";
 
 const LOCATION = "5a1d3a52-0a63-4b0e-9f43-1d5d7a3b0c11";
@@ -61,21 +61,5 @@ describe("copy drafts", () => {
   it("starts unlabelled, because the librarian has not written the code on the spine yet", () => {
     expect(emptyDraft().labelled).toBe(false);
     expect(emptyDraft({ origin: "copy" }).origin).toBe("copy");
-  });
-});
-
-describe("findDonor", () => {
-  const donors = [
-    { id: "d1", name: "Ana Morante" },
-    { id: "d2", name: "Robert Guzman" },
-  ];
-
-  it("matches a name ignoring case and stray spacing", () => {
-    expect(findDonor("  ana MORANTE ", donors)?.id).toBe("d1");
-  });
-
-  it("finds nothing for an unknown or empty name", () => {
-    expect(findDonor("Ana", donors)).toBeUndefined();
-    expect(findDonor("  ", donors)).toBeUndefined();
   });
 });

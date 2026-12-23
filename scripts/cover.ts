@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { siteConfig } from "../src/config/site";
-import register from "../src/lib/db/seeds/catalogue.json";
-import { coverFile } from "../src/lib/db/seeds/covers";
+import register from "../src/seed/catalogue.json";
+import { coverFile } from "../src/seed/covers";
 
 const USAGE = `Usage: bun run cover <code> <file or URL>
        bun run cover --pull

@@ -10,7 +10,7 @@
   "bracketSameLine": false,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "ignorePatterns": ["worker-configuration.d.ts", "src/lib/db/seeds/catalogue.json"],
+  "ignorePatterns": ["worker-configuration.d.ts", "src/seed/catalogue.json"],
   "overrides": [
     {
       "files": ["**/*.md"],

@@ -1,4 +1,4 @@
-import type { BorrowRequest } from "@/features/users/types";
+import type { BorrowRequest } from "@/features/loans/types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

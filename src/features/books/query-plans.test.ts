@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db";
-import { runSeed } from "@/lib/db/seed";
-import { createTestDatabase, type TestDatabase } from "@/lib/db/test-database";
-import { bookCountQuery, bookListQuery, bookWhere } from "./repository";
+import { runSeed } from "@/seed/run";
+import { createTestDatabase, type TestDatabase } from "@/testing/database";
+import { bookCountQuery, bookListQuery, bookWhere } from "./repository/titles";
 import type { BookFilters } from "./schemas";
 
 let testDb: TestDatabase;

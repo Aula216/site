@@ -10,7 +10,7 @@ in [catalogue](catalogue.md).
 1. A signed-in reader with a verified email opens a title that is available (at
    least one copy is lendable) and presses **Solicitar préstamo**, optionally
    with a note. This calls `createBorrowRequest` in
-   [`features/books/actions.ts`](../src/features/books/actions.ts) and inserts a
+   [`features/loans/actions.ts`](../src/features/loans/actions.ts) and inserts a
    `pending` request with no copy. Staff see **Editar libro** on the title
    instead of the request button.
 2. A librarian or admin opens the [loan desk](#loan-desk) and approves the

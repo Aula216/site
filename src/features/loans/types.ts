@@ -1,3 +1,21 @@
+import type { BookSummary, Copy } from "@/features/books/types";
+import type { borrowRequests } from "@/lib/db/schema";
+
+type BorrowRequestRow = typeof borrowRequests.$inferSelect;
+
+/** A request in the reader's own history. */
+export interface BorrowRequest extends BorrowRequestRow {
+  book: BookSummary | null;
+  /** The copy a librarian assigned; null while the request is pending or rejected. */
+  copy: Pick<Copy, "id" | "code" | "volume"> | null;
+}
+
+/** The reader's own open request for a title: waiting for a librarian, or on loan. */
+export interface ReaderRequest {
+  status: "pending" | "approved";
+  dueDate: Date | null;
+}
+
 export interface LendableCopy {
   id: string;
   number: number;

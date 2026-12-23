@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BorrowRequest } from "@/features/users/types";
+import type { BorrowRequest } from "@/features/loans/types";
 import { splitRequests } from "./current-requests";
 
 const now = new Date("2026-12-22T12:00:00Z");

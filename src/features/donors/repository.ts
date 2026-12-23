@@ -1,6 +1,43 @@
 import { getDb } from "@/lib/db";
 import { books, borrowRequests, copies, donors } from "@/lib/db/schema";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import type { DonorOption } from "./types";
+
+export async function listDonorOptions(): Promise<DonorOption[]> {
+  const db = await getDb();
+  return db
+    .select({
+      id: donors.id,
+      name: donors.name,
+      motivation: donors.motivation,
+      copyCount: sql<number>`count(${copies.id})`.mapWith(Number),
+    })
+    .from(donors)
+    .leftJoin(copies, eq(copies.donorId, donors.id))
+    .groupBy(donors.id)
+    .orderBy(donors.name);
+}
+
+/** Inserts the donor unless the name exists, and returns the row either way. */
+export async function ensureDonor(name: string, motivation: string | null = null) {
+  const db = await getDb();
+  await db.insert(donors).values({ name, motivation }).onConflictDoNothing();
+  const [donor] = await db.select().from(donors).where(eq(donors.name, name)).limit(1);
+  return donor;
+}
+
+export async function updateDonorRecord(
+  id: string,
+  data: { name: string; motivation: string | null },
+) {
+  const db = await getDb();
+  const [donor] = await db
+    .update(donors)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(donors.id, id))
+    .returning({ id: donors.id, name: donors.name, motivation: donors.motivation });
+  return donor;
+}
 
 export async function listDonorGifts() {
   const db = await getDb();

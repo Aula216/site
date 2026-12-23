@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { getSession, getVerifiedUserId, isVerifiedStaff } from "@/features/auth/protected-action";
 import { SearchSchema, type BookFilters } from "@/features/books/schemas";
-import { getCopyReview, listCategoryTree } from "@/features/books/repository";
-import { getBooksService } from "@/features/books/service";
+import { listCategoryTree } from "@/features/books/repository/categories";
+import { getCopyReview } from "@/features/books/repository/copies";
+import { getBooksService } from "@/features/books/service/titles";
 import { BookList, BookListSkeleton } from "@/features/books/components/book-list";
 import { CatalogueSearch } from "@/features/books/components/catalogue-search";
 import type { BookPage } from "@/features/books/types";

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { CopyFieldsSchema } from "./schemas";
-import type { CopyCondition, CopyOrigin, CopyStatus, CopyView, Donor } from "./types";
+import type { CopyCondition, CopyOrigin, CopyStatus, CopyView } from "./types";
 
 /** A copy as the intake form holds it: every field is text until it is saved. */
 export interface CopyDraft {
@@ -57,12 +57,6 @@ export function draftFromCopy(copy: CopyView): CopyDraft {
     labelled: copy.labelled,
     notes: copy.notes ?? "",
   };
-}
-
-/** The donor already on file whose name matches, ignoring case and stray spacing. */
-export function findDonor(name: string, donors: Pick<Donor, "id" | "name">[]) {
-  const wanted = name.trim().toLowerCase();
-  return wanted === "" ? undefined : donors.find((d) => d.name.trim().toLowerCase() === wanted);
 }
 
 export function draftToInput(draft: CopyDraft, donorId: string | null): CopyInput {
