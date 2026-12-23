@@ -107,10 +107,10 @@ export function RequestActions({
           />
         </Field>
         <div className="flex gap-2">
-          <Button type="submit" variant="danger" disabled={busy}>
+          <Button type="submit" variant="danger" disabled={busy} className="max-sm:flex-1">
             Rechazar
           </Button>
-          <Button type="button" variant="quiet" onClick={closeReject}>
+          <Button type="button" variant="quiet" onClick={closeReject} className="max-sm:flex-1">
             Cancelar
           </Button>
         </div>
@@ -153,6 +153,7 @@ export function RequestActions({
             disabled={busy}
             aria-label={`Aprobar ${title} para ${reader}`}
             onClick={approve}
+            className="max-sm:flex-1"
           >
             Aprobar
           </Button>
@@ -164,6 +165,7 @@ export function RequestActions({
           disabled={busy}
           aria-label={`Rechazar ${title} de ${reader}`}
           onClick={() => setRejecting(true)}
+          className="max-sm:flex-1"
         >
           Rechazar
         </Button>

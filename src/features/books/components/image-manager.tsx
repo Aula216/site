@@ -9,6 +9,7 @@ import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { SectionTitle } from "@/components/ui/page";
 import { toast } from "@/hooks/use-toast";
 import { isErr } from "@/lib/result";
+import { shrinkImage } from "@/lib/shrink-image";
 import { addBookImage, deleteBookImage, setCoverImage, uploadBookImage } from "../actions";
 import type { BookImage } from "../types";
 
@@ -29,8 +30,13 @@ export function ImageManager({ bookId, images }: ImageManagerProps) {
     try {
       /* oxlint-disable no-await-in-loop -- Photos upload one at a time, and the first failure stops the rest. */
       for (const [index, file] of files.entries()) {
+        const photo = await shrinkImage(file).catch(() => null);
+        if (!photo) {
+          setError("No se pudo leer la foto. Prueba con otra.");
+          return;
+        }
         const form = new FormData();
-        form.append("file", file);
+        form.append("file", photo);
         const uploaded = await uploadBookImage(form);
         if (isErr(uploaded)) {
           setError(uploaded.error.message);
@@ -48,7 +54,9 @@ export function ImageManager({ bookId, images }: ImageManagerProps) {
         }
       }
       /* oxlint-enable no-await-in-loop */
-      toast({ title: "Fotos agregadas" });
+      toast({ title: files.length === 1 ? "Foto agregada" : "Fotos agregadas" });
+    } catch {
+      setError("No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setUploading(false);
       router.refresh();
@@ -87,7 +95,7 @@ export function ImageManager({ bookId, images }: ImageManagerProps) {
               <div className="relative aspect-3/4 overflow-hidden rounded-sm border bg-sunken">
                 <Image src={image.imageUrl} alt="" fill sizes="160px" className="object-cover" />
               </div>
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 <Button
                   variant="secondary"
                   className="flex-1 px-2"
@@ -108,7 +116,9 @@ export function ImageManager({ bookId, images }: ImageManagerProps) {
       <div className="relative">
         <ImageDropzone
           onDrop={upload}
-          onRejection={() => setError("Archivo rechazado. Sube solo imágenes JPEG, PNG o WebP.")}
+          onRejection={() =>
+            setError("Archivo rechazado. Sube fotos JPG, PNG o WebP de hasta 25 MB.")
+          }
           label={uploading ? "Subiendo…" : "Añadir fotos"}
         />
       </div>

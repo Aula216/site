@@ -179,7 +179,7 @@ export function LocationSettings({
           Aún no hay ubicaciones. Agrega la primera para que los ejemplares nuevos tengan lugar.
         </p>
       ) : (
-        <Disclosure title="Ubicaciones" detail={locations.length}>
+        <Disclosure title="Ver todas">
           <ul className="divide-y border-y">
             {locations.map((location) => (
               <li key={location.id} className="flex items-center justify-between gap-3 py-2">

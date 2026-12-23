@@ -89,7 +89,7 @@ export function DonorSettings({ donors }: { donors: Donor[] }) {
       {donors.length === 0 ? (
         <p className="text-muted-foreground">Aún no hay donantes registrados.</p>
       ) : (
-        <Disclosure title="Donantes" detail={donors.length}>
+        <Disclosure title="Ver todos">
           <ul className="divide-y border-y">
             {donors.map((donor) => (
               <li key={donor.id} className="flex items-center justify-between gap-3 py-2">

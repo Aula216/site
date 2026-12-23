@@ -7,7 +7,7 @@ import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
 import { PageTitle } from "@/components/ui/page";
 import { SegmentedNav } from "@/components/ui/segmented";
-import { daysOverdue, formatDay, overdueCountLabel, overdueLabel } from "../format";
+import { daysOverdue, formatDay, overdueCountLabel, overdueLabel, requestedLabel } from "../format";
 import type { DeskView } from "../schemas";
 import type { ActiveLoanRow, Desk, PendingRequestRow } from "../types";
 import { DeskList } from "./desk-list";
@@ -64,7 +64,7 @@ function Title({ book }: { book: { id: string; title: string } }) {
     <p className="text-pretty">
       <Link
         href={`/books/${book.id}`}
-        className="inline-flex items-center rounded-sm text-base font-semibold underline-offset-4 hover:underline pointer-coarse:min-h-control"
+        className="relative rounded-sm text-base font-semibold underline-offset-4 hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:inset-x-0"
       >
         {book.title}
       </Link>
@@ -74,13 +74,13 @@ function Title({ book }: { book: { id: string; title: string } }) {
 
 const rowLayout = "grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6";
 
-function RequestRow({ request }: { request: PendingRequestRow }) {
+function RequestRow({ request, now }: { request: PendingRequestRow; now: Date }) {
   return (
     <CardRow className={rowLayout}>
       <div className="min-w-0">
         <Title book={request.book} />
         <p className="text-muted-foreground">
-          {request.reader.name} · pidió el {formatDay(request.requestDate)}
+          {request.reader.name} · {requestedLabel(request.requestDate, now)}
         </p>
         {request.note && <p className="mt-1.5 text-muted-foreground">“{request.note}”</p>}
       </div>
@@ -212,7 +212,9 @@ export function LoanDesk({ desk }: { desk: Desk }) {
           <>
             <DeskList label={label}>
               {desk.view === "requests"
-                ? desk.items.map((request) => <RequestRow key={request.id} request={request} />)
+                ? desk.items.map((request) => (
+                    <RequestRow key={request.id} request={request} now={desk.now} />
+                  ))
                 : desk.items.map((loan) => <LoanRow key={loan.id} loan={loan} now={desk.now} />)}
             </DeskList>
             {desk.query && desk.items.length === 1 && (

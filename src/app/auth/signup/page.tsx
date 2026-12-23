@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Field, Input } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
+import { LandingInput } from "@/components/ui/landing-input";
 import { signUpAction } from "@/features/auth/actions/signup";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
 
@@ -21,11 +22,9 @@ export default function SignUpPage() {
       <form action={formAction} className="grid gap-4">
         <FormError message={state?.error} />
         <Field label="Nombre">
-          <Input
+          <LandingInput
             name="name"
             required
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its first field starts it.
-            autoFocus
             autoComplete="name"
             value={name}
             onChange={(event) => setName(event.target.value)}

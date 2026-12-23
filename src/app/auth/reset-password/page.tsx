@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { Field, Input } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
+import { LandingInput } from "@/components/ui/landing-input";
 import { resetPasswordAction } from "@/features/auth/actions/reset-password";
 import { requestPasswordResetAction } from "@/features/auth/actions/reset-password-request";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
@@ -19,13 +20,11 @@ function NewPasswordForm() {
       <form action={formAction} className="grid gap-4">
         <FormError message={state?.error} />
         <Field label="Código">
-          <Input
+          <LandingInput
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
             required
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its first field starts it.
-            autoFocus
             pattern="\d{6}"
             maxLength={6}
             className="font-mono tracking-widest"
@@ -65,14 +64,7 @@ export default function ResetPasswordPage() {
       <form action={formAction} className="grid gap-4">
         <FormError message={state?.error} />
         <Field label="Correo">
-          <Input
-            name="email"
-            type="email"
-            required
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its first field starts it.
-            autoFocus
-            autoComplete="email"
-          />
+          <LandingInput name="email" type="email" required autoComplete="email" />
         </Field>
         <SubmitButton idle="Enviar código" busy="Enviando…" />
       </form>

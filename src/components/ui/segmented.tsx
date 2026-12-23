@@ -6,8 +6,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const track = "inline-flex h-control items-stretch rounded-md bg-sunken p-1";
+// The pseudo-element extends the target over the padding of the track.
 const segment =
-  "inline-flex items-center gap-2 rounded-sm px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] hover:text-foreground";
+  "relative inline-flex items-center gap-2 rounded-sm px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] after:absolute after:-inset-y-1 after:inset-x-0 hover:text-foreground active:text-foreground";
 
 interface SegmentedNavProps {
   label: string;

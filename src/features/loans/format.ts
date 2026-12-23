@@ -9,6 +9,16 @@ const day = new Intl.DateTimeFormat("es-PE", {
 
 export const formatDay = (date: Date) => day.format(date);
 
+/** Days since 1970 on the calendar of Lima, which has no daylight saving and is five hours behind. */
+const limaDay = (date: Date) => Math.floor((date.getTime() - 5 * 60 * 60 * 1000) / DAY_MS);
+
+/** When a reader asked, counted in calendar days, since the queue is worked by age. */
+export function requestedLabel(date: Date, now: Date) {
+  const days = limaDay(now) - limaDay(date);
+  if (days <= 0) return "pidió hoy";
+  return days === 1 ? "pidió ayer" : `pidió hace ${days} días`;
+}
+
 /** Whole days past the due date, or null while the loan is not overdue. */
 export function daysOverdue(dueDate: Date | null, now: Date) {
   if (dueDate === null || dueDate.getTime() >= now.getTime()) return null;

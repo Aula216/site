@@ -1,11 +1,18 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { Suspense, useActionState, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Field, Input } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
+import { LandingInput } from "@/components/ui/landing-input";
 import { signInAction } from "@/features/auth/actions/signin";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
+
+/** Reads the URL behind its own Suspense boundary, so the rest of the page stays static. */
+function NextField() {
+  return <input type="hidden" name="next" value={useSearchParams().get("next") ?? ""} />;
+}
 
 export default function SignInPage() {
   const [state, formAction] = useActionState(signInAction, null);
@@ -15,14 +22,15 @@ export default function SignInPage() {
   return (
     <AuthShell title="Iniciar sesión">
       <form action={formAction} className="grid gap-4">
+        <Suspense>
+          <NextField />
+        </Suspense>
         <FormError message={state?.error} />
         <Field label="Correo">
-          <Input
+          <LandingInput
             name="email"
             type="email"
             required
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its first field starts it.
-            autoFocus
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}

@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import type React from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
@@ -48,6 +48,19 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
 };
+
+// The browser paints its bar before it reads the stylesheet, so it cannot use `--background`.
+/* oxlint-disable design-tokens/no-raw-values -- These are the two values of `--background`. */
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0f12" },
+  ],
+  // The page shrinks above the keyboard, so a toast is never under it.
+  interactiveWidget: "resizes-content",
+};
+/* oxlint-enable design-tokens/no-raw-values */
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

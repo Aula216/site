@@ -10,6 +10,7 @@ import {
 import { verifyPasswordHash } from "@/features/auth/core/password";
 import { Throttler, RefillingTokenBucket } from "@/features/auth/core/rate-limit";
 import { getClientIp } from "@/features/auth/core/client-ip";
+import { returnPath } from "@/features/auth/return-path";
 import { isErr } from "@/lib/result";
 
 const loginThrottler = new Throttler("login-user", [1, 2, 4, 8, 16, 30, 60, 180, 300]);
@@ -51,5 +52,5 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const session = await createSession(token, user.id);
   await setSessionTokenCookie(token, session.expiresAt);
 
-  redirect("/");
+  redirect(returnPath(formData.get("next")));
 }

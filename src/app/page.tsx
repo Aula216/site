@@ -41,7 +41,7 @@ export default async function CataloguePage({
 
   return (
     <Page>
-      <PageTitle className="mb-6">Catálogo</PageTitle>
+      <PageTitle className="mb-4 sm:mb-6">Catálogo</PageTitle>
       <CatalogueSearch filters={filters} categories={categories} review={review}>
         {/* CatalogueSearch navigates in a useTransition, which keeps the previous results mounted while the new ones load. */}
         <Suspense fallback={<BookListSkeleton />}>

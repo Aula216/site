@@ -136,7 +136,7 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
             <button
               type="button"
               aria-label="Borrar la búsqueda"
-              className="absolute right-1 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
+              className="absolute right-0 top-0 inline-flex size-field items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
               onClick={() => {
                 clearTimeout(timer.current);
                 setSearch("");
@@ -151,7 +151,7 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
           <Select
             aria-label="Categoría"
             value={category}
@@ -161,7 +161,7 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
               go({ search, category: event.target.value, available, review: reviewing });
             }}
           >
-            <option value="">Todas las categorías</option>
+            <option value="">Categorías</option>
             {categories.map((root) => (
               <optgroup key={root.id} label={root.name}>
                 <option value={root.code}>Todo en {root.name}</option>
@@ -178,7 +178,6 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
             label="Disponibilidad"
             value={available ? "available" : "all"}
             options={AVAILABILITY}
-            className="max-sm:w-full max-sm:[&>label]:flex-1 max-sm:[&>label]:justify-center"
             onChange={(value) => {
               setAvailable(value === "available");
               go({ search, category, available: value === "available", review: reviewing });
@@ -190,6 +189,7 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
               aria-label="Revisión de ejemplares"
               value={reviewing}
               className="w-full sm:w-auto"
+              wrapperClassName="max-sm:col-span-2"
               onChange={(event) => {
                 const value = event.target.value as Review;
                 setReviewing(value);

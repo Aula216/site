@@ -20,7 +20,7 @@ export function ImageDropzone({
   className,
   label = "Añadir fotos",
   accept = IMAGE_TYPES,
-  maxSize = 5 * 1024 * 1024,
+  maxSize = 25 * 1024 * 1024,
   multiple = true,
   ...props
 }: ImageDropzoneProps) {
@@ -53,7 +53,7 @@ export function ImageDropzone({
     >
       <input {...getInputProps()} />
       <ImagePlus aria-hidden className="size-4" />
-      {isDragActive ? "Suelta aquí" : `${label} (JPG, PNG o WebP, hasta 5 MB)`}
+      {isDragActive ? "Suelta aquí" : label}
     </div>
   );
 }

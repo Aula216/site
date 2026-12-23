@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   addBookImage: vi.fn<typeof Actions.addBookImage>(),
   setCoverImage: vi.fn<typeof Actions.setCoverImage>(),
   deleteBookImage: vi.fn<typeof Actions.deleteBookImage>(),
+  shrinkImage: vi.fn<(file: File) => Promise<File>>(),
   refresh: vi.fn(),
   toast: vi.fn(),
 }));
@@ -21,6 +22,8 @@ vi.mock("../actions", () => ({
   setCoverImage: mocks.setCoverImage,
   deleteBookImage: mocks.deleteBookImage,
 }));
+// happy-dom has no canvas.
+vi.mock("@/lib/shrink-image", () => ({ shrinkImage: mocks.shrinkImage }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
@@ -47,6 +50,7 @@ function fileInput(container: HTMLElement) {
 
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
+  mocks.shrinkImage.mockImplementation(async (file) => file);
 });
 afterEach(cleanup);
 
@@ -61,6 +65,38 @@ describe("ImageManager", () => {
 
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain("No se pudo guardar la imagen."),
+    );
+    expect(mocks.toast).not.toHaveBeenCalled();
+  });
+
+  it("uploads the smaller photo, not the one from the camera", async () => {
+    const small = new File(["s"], "foto.jpg", { type: "image/jpeg" });
+    mocks.shrinkImage.mockResolvedValue(small);
+    mocks.uploadBookImage.mockResolvedValue(refusal("x"));
+    const { container } = render(<ImageManager bookId={bookId} images={[]} />);
+
+    fireEvent.change(fileInput(container), {
+      target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] },
+    });
+
+    await waitFor(() => expect(mocks.uploadBookImage).toHaveBeenCalled());
+    const form = mocks.uploadBookImage.mock.calls[0][0] as FormData;
+    expect((form.get("file") as File).name).toBe("foto.jpg");
+  });
+
+  it.each([
+    ["the photo cannot be read", () => mocks.shrinkImage.mockRejectedValue(new Error()), "leer"],
+    ["the request fails", () => mocks.uploadBookImage.mockRejectedValue(new Error()), "subir"],
+  ])("says so when %s", async (_case, fail, word) => {
+    fail();
+    const { container } = render(<ImageManager bookId={bookId} images={[]} />);
+
+    fireEvent.change(fileInput(container), {
+      target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain(`No se pudo ${word} la foto`),
     );
     expect(mocks.toast).not.toHaveBeenCalled();
   });
