@@ -65,7 +65,7 @@ export function HeaderClient({ user, staff, reports, waiting, overdue }: HeaderC
             // Staff have up to eight destinations, which need the width of a laptop to fit beside the logo.
             className={cn(
               "flex min-w-0 items-center",
-              staff && "max-lg:order-last max-lg:-mx-2 max-lg:basis-full max-lg:overflow-x-auto",
+              staff && "max-lg:order-last max-lg:-mx-2 max-lg:basis-full max-lg:flex-wrap",
             )}
           >
             {items.map(({ href, label, count }) => (
