@@ -1,8 +1,7 @@
-import { houseCloth } from "@/components/catalogue/cloth";
-import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/layout/page-head";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
-import { Page, PageTitle, SectionTitle } from "@/components/ui/page";
+import { Page, SectionTitle } from "@/components/ui/page";
 import { DonorList } from "@/features/donors/components/donor-list";
 import { listDonorGifts } from "@/features/donors/repository";
 import { getLibraryCounts } from "@/features/readers/repository";
@@ -45,18 +44,15 @@ export default async function DonorsPage() {
 
   return (
     <>
-      <Band cloth={houseCloth} className="grid gap-4 py-8 sm:py-12">
-        <PageTitle>Gracias por cada libro que llegó al 216</PageTitle>
-        <p className="max-w-measure text-lg text-pretty">
-          {lead({
-            donorCount: donors.length,
-            copyCount: totalCopies,
-            titleCount,
-            loanCount,
-            share,
-          })}
-        </p>
-      </Band>
+      <PageHead title="Gracias por cada libro que llegó al 216">
+        {lead({
+          donorCount: donors.length,
+          copyCount: totalCopies,
+          titleCount,
+          loanCount,
+          share,
+        })}
+      </PageHead>
 
       <Page className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="grid gap-4 p-6 lg:order-last">

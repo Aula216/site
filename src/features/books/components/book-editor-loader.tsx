@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { NotFoundState } from "@/app/books/[id]/components/not-found-state";
+import { clothFor } from "@/components/catalogue/cloth";
+import { PageHead } from "@/components/layout/page-head";
+import { Band } from "@/components/ui/band";
 import { Page, PageTitle } from "@/components/ui/page";
 import { isErr } from "@/lib/result";
 import { getBookByIdService, getFacetsService } from "../service";
@@ -16,30 +19,33 @@ export async function BookEditorLoader({ bookId }: { bookId?: string }) {
 
   if (!book) {
     return (
-      <Page width="prose">
-        <PageTitle className="mb-6">Registrar libro</PageTitle>
-        <BookIntakeForm facets={facets} />
-      </Page>
+      <>
+        <PageHead title="Registrar libro" />
+        <Page width="prose">
+          <BookIntakeForm facets={facets} />
+        </Page>
+      </>
     );
   }
   if (isErr(book)) return <NotFoundState />;
 
   return (
-    <Page width="prose">
-      <Link
-        href={`/books/${book.value.id}`}
-        className="-ml-2 inline-flex min-h-control items-center gap-2 rounded-md px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        {book.value.title}
-      </Link>
-      <PageTitle className="mt-2 mb-6">
-        Editar libro{" "}
-        <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
-          {book.value.code}
-        </span>
-      </PageTitle>
-      <BookEditor key={book.value.id} facets={facets} book={book.value} />
-    </Page>
+    <>
+      <Band cloth={clothFor(book.value.category.code)} className="pt-2 pb-8 sm:pb-10">
+        <Link
+          href={`/books/${book.value.id}`}
+          className="-ml-2 inline-flex min-h-control items-center gap-2 rounded-md px-2 text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          <ArrowLeft aria-hidden className="size-4 shrink-0" />
+          {book.value.title}
+        </Link>
+        <PageTitle className="mt-2">
+          Editar libro <span className="ml-2 font-mono text-sm font-normal">{book.value.code}</span>
+        </PageTitle>
+      </Band>
+      <Page width="prose">
+        <BookEditor key={book.value.id} facets={facets} book={book.value} />
+      </Page>
+    </>
   );
 }

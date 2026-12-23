@@ -1,14 +1,18 @@
 import { siteConfig } from "@/config/site";
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toaster";
-import { ViewTransition } from "react";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: "600",
+  variable: "--font-newsreader",
+});
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
@@ -49,14 +53,11 @@ export const metadata: Metadata = {
   },
 };
 
-// The browser paints its bar before it reads the stylesheet, so it cannot use `--background`.
-/* oxlint-disable design-tokens/no-raw-values -- These are the two values of `--background`. */
+// The browser paints its bar before it reads the stylesheet, so it cannot use `--color-cloth-navy`.
+/* oxlint-disable design-tokens/no-raw-values -- This is the value of `--color-cloth-navy`. */
 export const viewport: Viewport = {
   colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f5f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#151617" },
-  ],
+  themeColor: "#1d3c79",
   // The page shrinks above the keyboard, so a toast is never under it.
   interactiveWidget: "resizes-content",
 };
@@ -64,7 +65,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${archivo.variable} ${geistMono.variable}`}>
+    <html lang="es" className={`${figtree.variable} ${newsreader.variable} ${geistMono.variable}`}>
       <body>
         <a
           href="#contenido"
@@ -75,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="flex min-h-dvh flex-col">
           <Header />
           <main id="contenido" className="flex-1">
-            <ViewTransition name="page">{children}</ViewTransition>
+            {children}
           </main>
           <Footer />
         </div>

@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { Page, PageTitle } from "@/components/ui/page";
+import { PageHead } from "@/components/layout/page-head";
+import { Page } from "@/components/ui/page";
 import { getLibraryCounts } from "@/features/readers/repository";
 
 export default async function AboutPage() {
   const { titleCount, copyCount, availableNow } = await getLibraryCounts();
 
   return (
-    <Page width="prose">
-      <PageTitle>Biblioteca de Física</PageTitle>
-      <div className="mt-4 grid gap-4 text-pretty">
+    <>
+      <PageHead title="Biblioteca de Física" />
+      <Page width="prose" className="grid gap-4 text-pretty">
         <p>
           La biblioteca del ambiente 216 presta libros de física a estudiantes y docentes de la
           Facultad de Ciencias Físicas. Tiene {titleCount} títulos en {copyCount} ejemplares, y{" "}
@@ -29,7 +30,7 @@ export default async function AboutPage() {
           </Link>
           .
         </p>
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 }

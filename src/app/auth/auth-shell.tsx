@@ -2,7 +2,8 @@
 
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { Page, PageTitle } from "@/components/ui/page";
+import { PageHead } from "@/components/layout/page-head";
+import { Page } from "@/components/ui/page";
 
 export function AuthShell({
   title,
@@ -14,11 +15,12 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <Page width="prose" className="max-w-sm sm:pt-16">
-      <PageTitle>{title}</PageTitle>
-      {intro && <p className="mt-2 text-muted-foreground">{intro}</p>}
-      <div className="mt-6 grid gap-5">{children}</div>
-    </Page>
+    <>
+      <PageHead title={title}>{intro}</PageHead>
+      <Page width="form" className="grid gap-5">
+        {children}
+      </Page>
+    </>
   );
 }
 
