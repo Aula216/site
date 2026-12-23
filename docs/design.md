@@ -350,11 +350,11 @@ so an empty day is one short line.
 The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). A destructive badge counts the overdue
 loans. Keyboard hints appear only where a keyboard exists. Below the `lg`
-breakpoint the seven staff destinations sit on a second row under the logo,
-because they do not fit beside it. The logo row scrolls away and the
-destinations stay. Intake remembers the librarian's last category in the
-browser. After a book is saved, a card shows the spine code and puts focus on
-_Registrar otro_.
+breakpoint the staff destinations sit under the logo, because they do not fit
+beside it. On a phone they wrap onto a second line, so none is hidden behind a
+sideways scroll. Intake remembers the librarian's last category in the browser.
+After a book is saved, a card shows the spine code and puts focus on _Registrar
+otro_.
 
 ## Emails
 
