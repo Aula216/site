@@ -37,9 +37,8 @@ built Worker locally, with local D1 and R2.
 3. Run `bun run deploy`. Migrations create the tables, but no categories or
    books: staff cannot register a title until the categories exist.
 4. [Load the catalogue](#load-the-catalogue).
-5. Set the Resend API key: `bunx wrangler secret put RESEND_API_KEY`. See
-   [Email](#email).
-6. [Create the first admin](#first-admin).
+5. Set up the sender. See [Email](#email).
+6. [Create the first admin](#accounts-from-the-terminal).
 
 The images need no public bucket URL, because the Worker serves them.
 
@@ -87,34 +86,34 @@ return the database to an earlier minute:
 
 ## Email
 
-Verification and password reset emails go through the
-[Resend](https://resend.com) HTTP API. The Worker needs the `RESEND_API_KEY`
-secret. Without it, sign-up and password reset fail in production with a clear
-error, and the sign-up leaves no account behind.
+Verification and reset codes leave through the `EMAIL` binding, which uses
+[Cloudflare Email Service](https://developers.cloudflare.com/email-service/).
+There is no API key. The sender is `biblioteca216@rising.sh`: `rising.sh` is a
+sending domain of the production Cloudflare account, and the binding refuses
+every other sender.
 
-`MAIL_FROM` in `wrangler.jsonc` is `onboarding@resend.dev`, Resend's test
-sender. It needs no domain, but it delivers only to the email address of the
-Resend account owner. Anyone else who signs up or asks for a reset gets an
-error, because Resend answers 403.
+To send from another domain, add it to Email Service in the Cloudflare account
+of the Worker. Then change the address in `wrangler.jsonc` and in
+[`mailer.ts`](../src/features/auth/core/mailer.ts).
 
-To send to other users:
+## Accounts from the terminal
 
-1. Verify a domain in the Resend dashboard.
-2. Set `MAIL_FROM` in `wrangler.jsonc` to an address on it, such as
-   `216 <no-reply@mail.example.com>`, and deploy again.
-
-## First admin
+The first admin, and any account that cannot sign up by itself, is made with:
 
 ```bash
-bun run admin:create --email you@example.com --name "Your Name" --remote
+bun run account --email you@example.com --name "Your Name" --role admin --remote
 ```
 
 It writes through Wrangler, so it uses the `bunx wrangler login` from
 [Deploy](#deploy). It asks for the password twice, or reads it from stdin when
-piped. The account is verified and has the admin role, so it signs in at
-`/auth/signin` without email. If the email already belongs to an account, that
-account is promoted and keeps its name; give a password to change it too. Leave
-out `--remote` to do the same in the local database.
+piped. The account is verified, so it signs in at `/auth/signin` without email.
+If the email already belongs to an account, that account gets the role and keeps
+its name; give a password to change it too. Leave out `--remote` to do the same
+in the local database.
+
+A program that has to use the site, such as a coding agent, gets its own account
+this way, named as what it is and with the lowest role that does the job. It
+signs in at the same form as everyone. Suspend the account to cut its access.
 
 ## Production database
 

@@ -33,13 +33,7 @@
       "migrations_dir": "migrations",
     },
   ],
-  "vars": {
-    // Resend's test sender delivers only to the Resend account owner.
-    "MAIL_FROM": "onboarding@resend.dev",
-  },
-  "secrets": {
-    "required": ["RESEND_API_KEY"],
-  },
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["biblioteca216@rising.sh"] }],
   "r2_buckets": [
     {
       "bucket_name": "216-storage",

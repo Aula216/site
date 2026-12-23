@@ -15,7 +15,7 @@ schema is defined in `src/lib/db/schema/`. The SQL that creates it is in
 | `bun run db:reset`              | Delete the local data, then migrate and seed.                      |
 | `bun run db:seed:sql`           | Write the catalogue and covers as `catalogue.sql`.                 |
 | `bun run db:seed:production`    | Write `catalogue.sql` and apply it to production.                  |
-| `bun run admin:create`          | Create or promote an admin. `--remote` targets production.         |
+| `bun run account`               | Create an account or set its role. `--remote` targets production.  |
 
 `bun run dev` runs `db:migrate` first. The local database lives in
 `.wrangler/state`. `bun run deploy` runs `db:migrate:production` before it

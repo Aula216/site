@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { verifyPasswordHash } from "./password";
-import { createAdmin } from "./admin";
+import { saveAccount } from "./account";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
@@ -22,15 +22,20 @@ async function findUser(email: string) {
   return row;
 }
 
-describe("createAdmin", () => {
-  it("creates a verified admin whose password signs in", async () => {
+describe("saveAccount", () => {
+  it("creates a verified account with the role, whose password signs in", async () => {
     const db = await getDb();
-    expect(await createAdmin(db, { email: "a@x.test", name: "A", password: "s3cret pass" })).toBe(
-      "created",
-    );
+    expect(
+      await saveAccount(db, {
+        email: "a@x.test",
+        role: "librarian",
+        name: "A",
+        password: "s3cret pass",
+      }),
+    ).toBe("created");
 
     const row = await findUser("a@x.test");
-    expect(row).toMatchObject({ name: "A", role: "admin", emailVerified: true });
+    expect(row).toMatchObject({ name: "A", role: "librarian", emailVerified: true });
     expect(await verifyPasswordHash(row.passwordHash, "s3cret pass")).toBe(true);
   });
 
@@ -44,7 +49,7 @@ describe("createAdmin", () => {
       createdAt: new Date(),
     });
 
-    expect(await createAdmin(db, { email: "b@x.test" })).toBe("promoted");
+    expect(await saveAccount(db, { email: "b@x.test", role: "admin" })).toBe("updated");
 
     expect(await findUser("b@x.test")).toMatchObject({
       name: "B",
@@ -54,9 +59,9 @@ describe("createAdmin", () => {
     });
   });
 
-  it("changes the password of a promoted account only when one is given", async () => {
+  it("changes the password of an existing account only when one is given", async () => {
     const db = await getDb();
-    await createAdmin(db, { email: "b@x.test", password: "new password" });
+    await saveAccount(db, { email: "b@x.test", role: "admin", password: "new password" });
 
     const row = await findUser("b@x.test");
     expect(await verifyPasswordHash(row.passwordHash, "new password")).toBe(true);
@@ -64,9 +69,9 @@ describe("createAdmin", () => {
 
   it("refuses to create an account without a name and a password", async () => {
     const db = await getDb();
-    await expect(createAdmin(db, { email: "c@x.test", password: "pw" })).rejects.toThrow(
-      "No account has the email c@x.test",
-    );
+    await expect(
+      saveAccount(db, { email: "c@x.test", role: "admin", password: "pw" }),
+    ).rejects.toThrow("No account has the email c@x.test");
     expect(await findUser("c@x.test")).toBeUndefined();
   });
 });

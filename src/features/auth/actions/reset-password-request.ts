@@ -11,7 +11,6 @@ import {
   issuePasswordReset,
   setPasswordResetCookie,
 } from "@/features/auth/core/password-reset";
-import { mailUnavailableReason } from "@/features/auth/core/mailer";
 
 const resetRequestIpBucket = new RefillingTokenBucket("reset-request-ip", 3, 30);
 
@@ -29,12 +28,6 @@ export async function requestPasswordResetAction(
 
   if (!(await resetRequestIpBucket.consume(await getClientIp()))) {
     return { error: "Demasiados intentos. Intente más tarde." };
-  }
-
-  const unavailable = await mailUnavailableReason();
-  if (unavailable) {
-    console.error("Password reset refused:", unavailable);
-    return { error: "No podemos enviar correos por ahora. Inténtalo de nuevo más tarde." };
   }
 
   const rows = await db
