@@ -6,7 +6,7 @@ import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { locationLabel } from "@/features/books/labels";
 import { approveRequest, rejectRequest } from "../actions";

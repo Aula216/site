@@ -17,7 +17,7 @@ vi.mock("../actions", () => ({
   updateLocation: mocks.updateLocation,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
-vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 const refusal = (message: string) => ({
   ok: false as const,

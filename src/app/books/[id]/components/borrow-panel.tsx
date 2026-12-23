@@ -7,7 +7,7 @@ import { Check, Clock } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { createBorrowRequest } from "@/features/loans/actions";
-import { toastActionError } from "@/hooks/use-toast";
+import { toastActionError } from "@/components/ui/toast";
 import { dueSuffix } from "@/features/loans/format";
 import { isErr } from "@/lib/result";
 import type { ReaderRequest } from "@/features/loans/types";

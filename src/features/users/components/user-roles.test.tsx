@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../actions", () => ({ updateUserRole: mocks.updateUserRole }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
-vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 const person = (id: string, name: string): User => ({
   id,

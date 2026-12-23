@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
 import { clothFor, houseCloth } from "@/components/catalogue/cloth";
 import { Band } from "@/components/ui/band";
-import { Input, Select } from "@/components/ui/field";
-import { Kbd } from "@/components/ui/kbd";
+import { Select } from "@/components/ui/field";
 import { Page, PageTitle } from "@/components/ui/page";
+import { SearchBox } from "@/components/ui/search-box";
 import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { rememberCatalogue } from "../catalogue-memory";
@@ -48,7 +47,6 @@ const AVAILABILITY = [
 export function CatalogueSearch({ filters, categories, review, children }: CatalogueSearchProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const input = useRef<HTMLInputElement>(null);
 
   const urlReview: Review = filters.unlabelled ? "unlabelled" : filters.unplaced ? "unplaced" : "";
   const urlQuery = toQuery(
@@ -87,18 +85,6 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  useEffect(() => {
-    function focusOnSlash(event: KeyboardEvent) {
-      const target = event.target as HTMLElement;
-      if (event.key !== "/" || event.metaKey || event.ctrlKey) return;
-      if (target.closest("input, textarea, select, [contenteditable]")) return;
-      event.preventDefault();
-      input.current?.focus();
-    }
-    document.addEventListener("keydown", focusOnSlash);
-    return () => document.removeEventListener("keydown", focusOnSlash);
-  }, []);
-
   function choose(code: string) {
     clearTimeout(timer.current);
     setCategory(code);
@@ -128,49 +114,26 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
             go({ search, category, available, review: reviewing });
           }}
         >
-          <div className="relative">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              ref={input}
-              type="search"
-              name="search"
-              aria-label="Buscar por título, autor o código"
-              placeholder="Título, autor o código"
-              autoComplete="off"
-              enterKeyHint="search"
-              value={search}
-              className="h-11 rounded-md pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
-              onChange={(event) => {
-                setSearch(event.target.value);
-                clearTimeout(timer.current);
-                const value = event.target.value;
-                timer.current = setTimeout(
-                  () => go({ search: value, category, available, review: reviewing }),
-                  SEARCH_DELAY_MS,
-                );
-              }}
-            />
-            {search ? (
-              <button
-                type="button"
-                aria-label="Borrar la búsqueda"
-                className="absolute right-0 top-0 inline-flex size-field items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
-                onClick={() => {
-                  clearTimeout(timer.current);
-                  setSearch("");
-                  go({ search: "", category, available, review: reviewing });
-                  input.current?.focus();
-                }}
-              >
-                <X aria-hidden className="size-4" />
-              </button>
-            ) : (
-              <Kbd className="absolute right-3.5 top-1/2 -translate-y-1/2">/</Kbd>
-            )}
-          </div>
+          <SearchBox
+            name="search"
+            label="Buscar por título, autor o código"
+            placeholder="Título, autor o código"
+            enterKeyHint="search"
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              clearTimeout(timer.current);
+              timer.current = setTimeout(
+                () => go({ search: value, category, available, review: reviewing }),
+                SEARCH_DELAY_MS,
+              );
+            }}
+            onClear={() => {
+              clearTimeout(timer.current);
+              setSearch("");
+              go({ search: "", category, available, review: reviewing });
+            }}
+          />
 
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
             <Select

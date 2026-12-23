@@ -187,6 +187,7 @@ The lettering, `cloth-ink`, reaches 5.85:1 on ochre, the lightest cloth, and
 | Dialog and toast appear      | 180ms    | Same, from 4px lower and `scale(.97)`  |
 | Overlay fade                 | 180ms    | Same                                   |
 | Band changes cloth           | 200ms    | Same                                   |
+| Toast disappears             | 120ms    | Same                                   |
 | Skeleton pulse               | 2s loop  | `ease-in-out`, opacity 0.7 to 0.4      |
 
 Motion confirms a response and never decorates, so nothing moves on its own
@@ -240,10 +241,16 @@ Results dim 150ms after a search starts, so a fast answer never flickers.
 - `PageHead`, the band of a page about no subject: its title and at most two
   sentences, on the cloth of the house.
 - `Page`, the width container, with `PageTitle` and `SectionTitle` for the
-  headings in it.
+  headings in it. `Column` is the centred column under it; the header, the band
+  and the footer use it too, so every edge lines up.
+- `BackLink`, the arrow link above a title that leads one level up.
 - `Kbd`, a keycap for a shortcut hint. It is hidden on touch screens.
-- `AlertDialog`, `Toast` and `Toaster`, over Radix.
+- `AlertDialog`, over Radix.
+- `toast`, a function that confirms what happened, with at most one action such
+  as an undo. One toast shows at a time and a newer one replaces it.
 - `LandingInput`, an `Input` for the first field of a page with one task.
+- `SearchBox`, the search field of the catalogue and of the desk: `/` puts the
+  cursor in it and a button clears it.
 - `ImageDropzone`, the file chooser of the cover manager. It takes files of up
   to 25 MB, since a photo is made smaller before it is sent.
 

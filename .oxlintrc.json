@@ -72,12 +72,7 @@
     },
     // Imports run one way: `lib`, `ui`, `auth`, `donors`, `books`, `loans`, then `app`. Tests may cross.
     {
-      "files": [
-        "src/lib/**",
-        "src/components/ui/**",
-        "src/components/catalogue/**",
-        "src/hooks/**"
-      ],
+      "files": ["src/lib/**", "src/components/ui/**", "src/components/catalogue/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": ["error", { "patterns": ["@/app/**", "@/features/**"] }]

@@ -19,7 +19,7 @@ import { daysOverdue, formatDay } from "@/features/loans/format";
 import { getReaderRequest } from "@/features/loans/repository/reader";
 import { isErr } from "@/lib/result";
 import { cn } from "@/lib/utils";
-import { BackLink } from "./components/back-link";
+import { CatalogueLink } from "./components/catalogue-link";
 import { BookGallery } from "./components/book-gallery";
 import { BorrowPanel } from "./components/borrow-panel";
 import { CopyList } from "./components/copy-list";
@@ -99,7 +99,7 @@ export default async function BookPage({ params }: BookPageProps) {
   return (
     <article>
       <Band deep cloth={clothFor(detail.category.code)} className="pt-2 pb-8 sm:pb-10">
-        <BackLink />
+        <CatalogueLink />
         <div className={cn(bookColumns, "mt-2")}>
           {/* The cover stands on the band and hangs over the page below it. */}
           <div className="relative z-10 sm:-mb-40">

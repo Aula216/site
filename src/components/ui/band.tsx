@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Column } from "./column";
 
 interface BandProps {
   /** A class from `clothFor`. */
@@ -24,7 +25,7 @@ export function Band({ cloth, deep = false, className, children }: BandProps) {
       )}
     >
       <div className={cn(deep && [behindHeader, "bg-cloth-shade"])}>
-        <div className={cn("mx-auto w-full max-w-page px-4 sm:px-6", className)}>{children}</div>
+        <Column className={className}>{children}</Column>
       </div>
     </div>
   );

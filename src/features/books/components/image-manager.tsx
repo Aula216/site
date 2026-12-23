@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { SectionTitle } from "@/components/ui/page";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { shrinkImage } from "@/lib/shrink-image";
 import { addBookImage, deleteBookImage, setCoverImage, uploadBookImage } from "../actions";

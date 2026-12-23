@@ -35,7 +35,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/features/donors/actions", () => ({ createDonor: mocks.createDonor }));
 vi.mock("next/image", () => ({ default: () => null }));
-vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 const categoryId = "00000000-0000-4000-8000-000000000001";
 const facets = {

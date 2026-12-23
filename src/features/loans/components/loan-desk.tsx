@@ -2,7 +2,6 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { CardRow } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
 import { SegmentedNav } from "@/components/ui/segmented";
@@ -10,6 +9,7 @@ import { daysOverdue, formatDay, overdueCountLabel, overdueLabel, requestedLabel
 import type { DeskView } from "../schemas";
 import type { ActiveLoanRow, Desk, PendingRequestRow } from "../types";
 import { DeskList } from "./desk-list";
+import { DeskRow } from "./desk-row";
 import { DeskSearch } from "./desk-search";
 import { RequestActions } from "./request-actions";
 import { ReturnButton } from "./return-button";
@@ -71,11 +71,9 @@ function Title({ book }: { book: { id: string; title: string } }) {
   );
 }
 
-const rowLayout = "grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6";
-
 function RequestRow({ request, now }: { request: PendingRequestRow; now: Date }) {
   return (
-    <CardRow className={rowLayout}>
+    <DeskRow>
       <div className="min-w-0">
         <Title book={request.book} />
         <p className="text-muted-foreground">
@@ -89,14 +87,14 @@ function RequestRow({ request, now }: { request: PendingRequestRow; now: Date })
         reader={request.reader.name}
         copies={request.lendableCopies}
       />
-    </CardRow>
+    </DeskRow>
   );
 }
 
 function LoanRow({ loan, now }: { loan: ActiveLoanRow; now: Date }) {
   const late = daysOverdue(loan.dueDate, now);
   return (
-    <CardRow className={`${rowLayout} sm:items-center`}>
+    <DeskRow className="sm:items-center">
       <div className="min-w-0">
         <Title book={loan.book} />
         <p className="text-muted-foreground">
@@ -123,7 +121,7 @@ function LoanRow({ loan, now }: { loan: ActiveLoanRow; now: Date }) {
         )}
       </div>
       <ReturnButton requestId={loan.id} title={loan.book.title} reader={loan.reader.name} />
-    </CardRow>
+    </DeskRow>
   );
 }
 

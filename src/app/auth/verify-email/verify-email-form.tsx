@@ -9,7 +9,7 @@ import {
   resendVerificationEmailAction,
   verifyEmailAction,
 } from "@/features/auth/actions/verify-email";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { AuthShell, SubmitButton } from "../auth-shell";
 

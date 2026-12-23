@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
+export interface IssuedBook {
+  id: string;
+  code: string;
+  copyCode: string;
+  copies: number;
+}
+
+interface RegisteredBookProps {
+  title: string;
+  issued: IssuedBook;
+  onNext: () => void;
+}
+
+/** The code to write on the spine, while the book is still in hand. */
+export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
+  return (
+    <Card role="status" aria-labelledby="registrado" className="grid gap-5 p-4 sm:p-6">
+      <div className="grid justify-items-start gap-2">
+        <Badge tone="success">
+          <Check aria-hidden />
+          Libro registrado
+        </Badge>
+        <p id="registrado" className="text-lg font-semibold text-pretty">
+          {title}
+          {issued.copies > 1 && ` · ${issued.copies} ejemplares`}
+        </p>
+      </div>
+      <div className="grid gap-1 rounded-sm bg-sunken px-4 py-3">
+        <p className="text-sm text-muted-foreground">Escribe en el lomo</p>
+        <p className="font-mono text-2xl font-semibold">{issued.copyCode}</p>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- Submitting the form replaced it, so focus returns to the next step. */}
+        <Button variant="primary" autoFocus onClick={onNext}>
+          Registrar otro
+        </Button>
+        <Link href={`/admin/books/${issued.id}`} className={buttonVariants()}>
+          Ubicación y fotos
+        </Link>
+      </div>
+    </Card>
+  );
+}

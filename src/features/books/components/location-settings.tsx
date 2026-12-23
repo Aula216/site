@@ -7,7 +7,7 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { SectionTitle } from "@/components/ui/page";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { createLocation, updateLocation } from "../actions";
 import { locationLabel } from "../labels";

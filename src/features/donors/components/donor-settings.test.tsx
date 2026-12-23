@@ -17,7 +17,7 @@ vi.mock("../actions", () => ({
   updateDonor: mocks.updateDonor,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
-vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();

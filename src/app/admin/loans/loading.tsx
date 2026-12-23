@@ -1,7 +1,8 @@
-import { CardList, CardRow } from "@/components/ui/card";
+import { CardList } from "@/components/ui/card";
 import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DeskRow } from "@/features/loans/components/desk-row";
 
 export default function Loading() {
   return (
@@ -14,13 +15,13 @@ export default function Loading() {
           <Skeleton className="h-11 w-full rounded-md" />
           <CardList className="mt-2">
             {[0, 1, 2].map((row) => (
-              <CardRow key={row} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
+              <DeskRow key={row}>
                 <div className="grid gap-2">
                   <Skeleton className="h-5 w-3/5" />
                   <Skeleton className="h-4 w-2/5" />
                 </div>
                 <Skeleton className="h-control w-full rounded-sm sm:w-72" />
-              </CardRow>
+              </DeskRow>
             ))}
           </CardList>
         </div>

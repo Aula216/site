@@ -1,13 +1,14 @@
 import { Availability } from "@/components/catalogue/availability";
 import { BookCover } from "@/components/catalogue/book-cover";
-import { CardRow, rowLink } from "@/components/ui/card";
+import { CoverRow } from "@/components/catalogue/cover-row";
+import { rowLink } from "@/components/ui/card";
 import { IntentLink } from "@/components/ui/intent-link";
 import type { BookListItem } from "../types";
 
 /** A saved title in "Mis libros", where its state is what the reader came for. */
 export function BookRow({ book }: { book: BookListItem }) {
   return (
-    <CardRow className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:gap-x-5">
+    <CoverRow className="sm:grid-cols-[4rem_minmax(0,1fr)_auto]">
       <BookCover
         title={book.title}
         author={book.author}
@@ -31,6 +32,6 @@ export function BookRow({ book }: { book: BookListItem }) {
         total={book.copyCount}
         className="col-start-2 mt-2 justify-self-start sm:col-start-3 sm:row-start-1 sm:mt-0 sm:self-center"
       />
-    </CardRow>
+    </CoverRow>
   );
 }
