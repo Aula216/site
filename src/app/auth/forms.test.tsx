@@ -4,8 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SignIn from "@/features/auth/actions/signin";
 import type * as SignUp from "@/features/auth/actions/signup";
-import SignInPage from "./signin/page";
-import SignUpPage from "./signup/page";
+import { SignInForm } from "./signin/sign-in-form";
+import { SignUpForm } from "./signup/sign-up-form";
 
 const actions = vi.hoisted(() => ({
   signInAction: vi.fn<typeof SignIn.signInAction>(),
@@ -30,7 +30,7 @@ const field = (label: string) => screen.getByLabelText(new RegExp(`^${label}`)) 
 describe("sign in", () => {
   it("shows the refusal and keeps the email so a typo is one edit away", async () => {
     actions.signInAction.mockResolvedValue({ error: "Credenciales inválidas." });
-    render(<SignInPage />);
+    render(<SignInForm />);
 
     fireEvent.change(field("Correo"), { target: { value: "ana@unmsm.edu.pe" } });
     fireEvent.change(field("Contraseña"), { target: { value: "incorrecta" } });
@@ -45,7 +45,7 @@ describe("sign in", () => {
 
   it("sends what was typed to the action", async () => {
     actions.signInAction.mockResolvedValue(null);
-    render(<SignInPage />);
+    render(<SignInForm />);
 
     fireEvent.change(field("Correo"), { target: { value: "ana@unmsm.edu.pe" } });
     fireEvent.change(field("Contraseña"), { target: { value: "secreta123" } });
@@ -63,7 +63,7 @@ describe("sign in", () => {
 describe("sign up", () => {
   it("keeps the name and email when the account is refused", async () => {
     actions.signUpAction.mockResolvedValue({ error: "Ese correo ya tiene una cuenta." });
-    render(<SignUpPage />);
+    render(<SignUpForm />);
 
     fireEvent.change(field("Nombre"), { target: { value: "Ana Gutiérrez" } });
     fireEvent.change(field("Correo"), { target: { value: "ana@unmsm.edu.pe" } });

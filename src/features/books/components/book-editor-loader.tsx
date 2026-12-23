@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { NotFoundState } from "@/app/books/[id]/components/not-found-state";
 import { clothFor } from "@/components/catalogue/cloth";
 import { PageHead } from "@/components/layout/page-head";
 import { Band } from "@/components/ui/band";
@@ -27,7 +27,7 @@ export async function BookEditorLoader({ bookId }: { bookId?: string }) {
       </>
     );
   }
-  if (isErr(book)) return <NotFoundState />;
+  if (isErr(book)) notFound();
 
   return (
     <>

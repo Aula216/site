@@ -46,4 +46,14 @@ describe("which answers the cache keeps", () => {
   ])("does not keep %s", async (_name, response) => {
     expect((await cacheablePage(response)).headers.has(CDN)).toBe(false);
   });
+
+  it("answers 404 for a book that does not exist, though the render started with 200", async () => {
+    const body = `<template data-dgst="NEXT_HTTP_ERROR_FALLBACK;404"></template>`;
+    const document = await cacheablePage(page(body));
+    expect(document.status).toBe(404);
+    expect(document.headers.has(CDN)).toBe(false);
+
+    const payload = page(body, { headers: { "Content-Type": "text/x-component" } });
+    expect((await cacheablePage(payload)).status).toBe(200);
+  });
 });

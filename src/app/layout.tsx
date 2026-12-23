@@ -1,4 +1,4 @@
-import { siteConfig } from "@/config/site";
+import { siteConfig, siteOpenGraph } from "@/config/site";
 import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { Figtree, Geist_Mono, Newsreader } from "next/font/google";
@@ -16,36 +16,12 @@ const newsreader = Newsreader({
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: {
-    default: `Biblioteca 216 — ${siteConfig.name}`,
-    template: `%s - ${siteConfig.name}`,
-  },
-  metadataBase: new URL(siteConfig.url),
+  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
-  keywords: ["biblioteca", "fisica", "216", "caefisica"],
-  authors: [
-    {
-      name: "@caefisica",
-      url: "https://caefisica.com",
-    },
-  ],
+  metadataBase: new URL(siteConfig.url),
+  authors: [{ name: "@caefisica", url: "https://caefisica.com" }],
   creator: "David Duran",
-  openGraph: {
-    type: "website",
-    locale: "es_ES",
-    url: siteConfig.url,
-    title: siteConfig.name,
-    description: siteConfig.description,
-    siteName: siteConfig.name,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: siteConfig.name,
-      },
-    ],
-  },
+  openGraph: siteOpenGraph,
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon-16x16.png",
