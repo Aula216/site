@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
 import { getLibraryCounts } from "@/features/books/repository/counts";
+import { LoanLength } from "@/features/loans/components/loan-length";
 
 export const metadata: Metadata = { title: "Acerca de" };
 
@@ -24,7 +25,7 @@ export default async function AboutPage() {
             catálogo
           </Link>
           . Si hay un ejemplar disponible, solicítalo con tu cuenta. Cuando el equipo lo aprueba, lo
-          ves en Mis libros y lo recoges en el ambiente. Cada préstamo dura 14 días.
+          ves en Mis libros y lo recoges en el ambiente. <LoanLength />
         </p>
         <p>
           La colección crece con libros donados. Los nombres de quienes los dieron están en la{" "}

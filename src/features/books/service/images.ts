@@ -21,11 +21,11 @@ export async function uploadBookImageService(file: File) {
   return { url: getFileUrl(fileName) };
 }
 
-export async function deleteBookImageService(imageId: string, bookId: string) {
+export async function deleteBookImageService(imageId: string, bookId: string, actorId: string) {
   const img = await getBookImageById(imageId, bookId);
   if (!img) throw new UserError("Imagen no encontrada.");
 
-  await deleteBookImageRecord(imageId, bookId);
+  await deleteBookImageRecord(imageId, bookId, actorId);
 
   const key = getFileKey(img.imageUrl);
   if (key) {
@@ -39,23 +39,23 @@ export async function deleteBookImageService(imageId: string, bookId: string) {
   revalidatePath(`/books/${bookId}`);
 }
 
-export async function setCoverImageService(imageId: string, bookId: string) {
+export async function setCoverImageService(imageId: string, bookId: string, actorId: string) {
   if (!(await getBookImageById(imageId, bookId))) throw new UserError("Imagen no encontrada.");
 
-  await setCoverImageRecord(imageId, bookId);
+  await setCoverImageRecord(imageId, bookId, actorId);
   revalidatePath(`/books/${bookId}`);
 }
 
-export async function addBookImageService(input: {
-  bookId: string;
-  imageUrl: string;
-  isCover: boolean;
-  displayOrder: number;
-}) {
+export async function addBookImageService(
+  input: { bookId: string; imageUrl: string; isCover: boolean; displayOrder: number },
+  actorId: string,
+) {
   const key = getFileKey(input.imageUrl);
   if (!key || !(await fileExists(key))) throw new UserError("La imagen no se ha subido.");
   if (!(await getBookById(input.bookId))) throw new UserError("Libro no encontrado.");
 
-  if (!(await addBookImageRecord(input))) throw new UserError("Esa imagen ya está en uso.");
+  if (!(await addBookImageRecord(input, actorId))) {
+    throw new UserError("Esa imagen ya está en uso.");
+  }
   revalidatePath(`/books/${input.bookId}`);
 }

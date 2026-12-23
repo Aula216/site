@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { recordEdit, recordEvent } from "@/lib/db/events";
 import { books, copies, donors, loans } from "@/lib/db/schema";
 import { desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { DonorOption } from "./types";
@@ -19,9 +20,13 @@ export async function listDonorOptions(): Promise<DonorOption[]> {
 }
 
 /** Inserts the donor unless the name exists, and returns the row either way. */
-export async function ensureDonor(name: string, motivation: string | null = null) {
+export async function ensureDonor(name: string, motivation: string | null, actorId: string) {
   const db = await getDb();
-  await db.insert(donors).values({ name, motivation }).onConflictDoNothing();
+  const id = crypto.randomUUID();
+  await db.batch([
+    db.insert(donors).values({ id, name, motivation }).onConflictDoNothing(),
+    recordEvent(db, { actorId, kind: "donor.added", subjectId: id }),
+  ]);
   const [donor] = await db.select().from(donors).where(eq(donors.name, name)).limit(1);
   return donor;
 }
@@ -29,13 +34,22 @@ export async function ensureDonor(name: string, motivation: string | null = null
 export async function updateDonorRecord(
   id: string,
   data: { name: string; motivation: string | null },
+  actorId: string,
 ) {
   const db = await getDb();
-  const [donor] = await db
-    .update(donors)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(donors.id, id))
-    .returning({ id: donors.id, name: donors.name, motivation: donors.motivation });
+  const where = eq(donors.id, id);
+  const [, [donor]] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "donor.edited", subjectId: id },
+      { table: donors, where, set: data },
+    ),
+    db
+      .update(donors)
+      .set({ ...data, updatedAt: new Date() })
+      .where(where)
+      .returning({ id: donors.id, name: donors.name, motivation: donors.motivation }),
+  ]);
   return donor;
 }
 

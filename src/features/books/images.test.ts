@@ -40,7 +40,7 @@ async function newBook() {
 async function addImage(bookId: string, isCover: boolean, displayOrder: number) {
   const file = new File(["x"], "cover.png", { type: "image/png" });
   const { url } = await uploadBookImageService(file);
-  await addBookImageService({ bookId, imageUrl: url, isCover, displayOrder });
+  await addBookImageService({ bookId, imageUrl: url, isCover, displayOrder }, "admin");
   return url;
 }
 
@@ -84,7 +84,7 @@ describe("attaching an image", () => {
     const url = await addImage(theirs, true, 0);
 
     await expect(
-      addBookImageService({ bookId: mine, imageUrl: url, isCover: true, displayOrder: 0 }),
+      addBookImageService({ bookId: mine, imageUrl: url, isCover: true, displayOrder: 0 }, "admin"),
     ).rejects.toThrow("Esa imagen ya está en uso.");
 
     expect(await images(mine)).toEqual([]);
@@ -97,7 +97,7 @@ describe("attaching an image", () => {
     const imageUrl = `/media/book-images/${crypto.randomUUID()}.png`;
 
     await expect(
-      addBookImageService({ bookId, imageUrl, isCover: false, displayOrder: 0 }),
+      addBookImageService({ bookId, imageUrl, isCover: false, displayOrder: 0 }, "admin"),
     ).rejects.toThrow("La imagen no se ha subido.");
   });
 
@@ -105,12 +105,10 @@ describe("attaching an image", () => {
     const { url } = await uploadBookImageService(new File(["x"], "a.png", { type: "image/png" }));
 
     await expect(
-      addBookImageService({
-        bookId: crypto.randomUUID(),
-        imageUrl: url,
-        isCover: true,
-        displayOrder: 0,
-      }),
+      addBookImageService(
+        { bookId: crypto.randomUUID(), imageUrl: url, isCover: true, displayOrder: 0 },
+        "admin",
+      ),
     ).rejects.toThrow("Libro no encontrado.");
   });
 
@@ -131,7 +129,7 @@ describe("cover images", () => {
     await addImage(bookId, false, 1);
     const [, second] = await images(bookId);
 
-    await setCoverImageService(second.id, bookId);
+    await setCoverImageService(second.id, bookId, "admin");
 
     expect((await images(bookId)).map((i) => i.is_cover)).toEqual([0, 1]);
     expect(await coverUrl(bookId)).toBe(second.image_url);
@@ -144,7 +142,7 @@ describe("cover images", () => {
     await addImage(theirs, true, 0);
     const [theirImage] = await images(theirs);
 
-    await expect(setCoverImageService(theirImage.id, mine)).rejects.toThrow(
+    await expect(setCoverImageService(theirImage.id, mine, "admin")).rejects.toThrow(
       "Imagen no encontrada.",
     );
 
@@ -158,7 +156,14 @@ describe("cover images", () => {
     await addImage(bookId, false, 1);
     const [cover, next] = await images(bookId);
 
-    await deleteBookImageService(cover.id, bookId);
+    await deleteBookImageService(cover.id, bookId, "admin");
+    const kinds = await testDb.query(
+      "SELECT kind FROM events WHERE subject_id = ? ORDER BY id",
+      bookId,
+    );
+    expect(kinds).toEqual(
+      ["photo.added", "photo.added", "photo.removed"].map((kind) => ({ kind })),
+    );
 
     expect(await stored(coverObject)).toBe(false);
     expect((await images(bookId)).map((i) => [i.id, i.is_cover])).toEqual([[next.id, 1]]);
@@ -170,7 +175,7 @@ describe("cover images", () => {
     await addImage(bookId, true, 0);
     const [only] = await images(bookId);
 
-    await deleteBookImageService(only.id, bookId);
+    await deleteBookImageService(only.id, bookId, "admin");
 
     expect(await images(bookId)).toEqual([]);
     expect(await coverUrl(bookId)).toBeNull();
@@ -182,7 +187,7 @@ describe("cover images", () => {
     const object = await addImage(theirs, true, 0);
     const [theirImage] = await images(theirs);
 
-    await expect(deleteBookImageService(theirImage.id, mine)).rejects.toThrow(
+    await expect(deleteBookImageService(theirImage.id, mine, "admin")).rejects.toThrow(
       "Imagen no encontrada.",
     );
 
@@ -208,7 +213,7 @@ describe("cover images", () => {
       .values({ bookId, imageUrl: "/media/book-images/%E0%A4%A.png", isCover: true });
     const [image] = await images(bookId);
 
-    await deleteBookImageService(image.id, bookId);
+    await deleteBookImageService(image.id, bookId, "admin");
 
     expect(await images(bookId)).toEqual([]);
   });

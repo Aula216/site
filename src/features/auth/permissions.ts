@@ -11,12 +11,14 @@ const GRANTS = {
   "loan.handle": ["librarian", "admin"],
   "loan.extend": ["admin"],
   "loan.write_off": ["admin"],
+  "loan.rules": ["admin"],
   "recovery.contact": ["librarian", "admin"],
   "shift.take": ["librarian", "admin"],
   "shift.plan": ["admin"],
   "catalogue.edit": ["librarian", "admin"],
   "catalogue.delete": ["admin"],
   "report.read": ["admin"],
+  "log.read": ["admin"],
   "people.manage": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 

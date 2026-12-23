@@ -244,6 +244,7 @@ Results dim 150ms after a search starts, so a fast answer never flickers.
   headings in it. `Column` is the centred column under it; the header, the band
   and the footer use it too, so every edge lines up.
 - `BackLink`, the arrow link above a title that leads one level up.
+- `Pager`, the previous and next links under a list of pages.
 - `Kbd`, a keycap for a shortcut hint. It is hidden on touch screens.
 - `AlertDialog`, over Radix.
 - `toast`, a function that confirms what happened, with at most one action such
@@ -354,6 +355,27 @@ because they do not fit beside it. The logo row scrolls away and the
 destinations stay. Intake remembers the librarian's last category in the
 browser. After a book is saved, a card shows the spine code and puts focus on
 _Registrar otro_.
+
+## Emails
+
+An email looks like the site in the light theme: the navy band with the label
+_216_, a white card, one title and at most one button. Every email also carries
+the same words as plain text.
+
+There are two templates in [`src/lib/emails/`](../src/lib/emails), written in
+[MJML](https://documentation.mjml.io): `code.mjml` for a code and `notice.mjml`
+for a message with a button. They share `head.mjml`, `header.mjml` and
+`footer.mjml`. A `{{name}}` in them is filled by `renderEmail`, which escapes
+the value.
+
+`bun run emails` compiles them to `templates.ts`, so MJML is not part of the
+Worker. Run it after editing a `.mjml` file and commit both; a test fails when
+they differ.
+
+`head.mjml` repeats the colours of `globals.css` as hex, because mail clients
+read neither variables nor OKLCH. The emails name the fonts of the site and load
+none, so most readers see Georgia and Helvetica or Arial in their place, and
+opening an email makes no request to anyone.
 
 ## Committed covers
 

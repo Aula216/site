@@ -38,6 +38,17 @@ export const ReceiveCopySchema = z.object({ code: CopyCodeSchema });
 
 export const LoanIdSchema = z.object({ loanId: z.uuid() });
 
+/** The checks of the `loan_rules` table hold the same limits. */
+export const MAX_LOAN_DAYS = 60;
+export const MAX_HOLD_DAYS = 14;
+
+export const LoanRulesSchema = z.object({
+  loanDays: z.number().int().min(0).max(MAX_LOAN_DAYS),
+  holdDays: z.number().int().min(1).max(MAX_HOLD_DAYS),
+  renewable: z.boolean(),
+});
+export type LoanRules = z.output<typeof LoanRulesSchema>;
+
 export const LOANS_PAGE_SIZE = 25;
 
 /** The URL search parameters of the loan list. A malformed value falls back to its default. */

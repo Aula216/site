@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb } from "@/lib/db";
-import { recordEvent } from "@/lib/db/events";
+import { recordEdit, recordEvent } from "@/lib/db/events";
 import {
   books,
   copies,
@@ -143,6 +143,11 @@ export async function addContactRecord(contact: NewContact) {
           FROM "loans" WHERE "loans"."id" = ${contact.loanId} AND "loans"."outcome" IS NULL`,
       )
       .returning({ id: followUps.id }),
+    recordEvent(db, {
+      actorId: contact.authorId,
+      kind: "loan.contacted",
+      subjectId: contact.loanId,
+    }),
     db
       .update(loans)
       .set({ followedBy: contact.authorId })
@@ -153,18 +158,14 @@ export async function addContactRecord(contact: NewContact) {
 
 export async function extendLoanRecord(loanId: string, dueAt: Date, actorId: string) {
   const db = await getDb();
-  const [rows] = await db.batch([
-    db
-      .update(loans)
-      .set({ dueAt })
-      .where(and(eq(loans.id, loanId), isOpen, lt(loans.dueAt, dueAt)))
-      .returning({ id: loans.id }),
-    recordEvent(db, {
-      actorId,
-      kind: "loan.extended",
-      subjectId: loanId,
-      detail: dueAt.toISOString(),
-    }),
+  const where = and(eq(loans.id, loanId), isOpen, lt(loans.dueAt, dueAt));
+  const [, rows] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "loan.extended", subjectId: loanId },
+      { table: loans, where, set: { dueAt: dueAt.getTime() } },
+    ),
+    db.update(loans).set({ dueAt }).where(where).returning({ id: loans.id }),
   ]);
   return rows.length > 0;
 }

@@ -7,11 +7,11 @@ import { createDonorService, updateDonorService } from "./service";
 export const createDonor = publishingAction(
   "catalogue.edit",
   CreateDonorSchema,
-  async ({ name, motivation }) => createDonorService(name, motivation),
+  async ({ name, motivation }, session) => createDonorService(name, motivation, session.user.id),
 );
 
 export const updateDonor = publishingAction(
   "catalogue.edit",
   UpdateDonorSchema,
-  async ({ id, ...data }) => updateDonorService(id, data),
+  async ({ id, ...data }, session) => updateDonorService(id, data, session.user.id),
 );

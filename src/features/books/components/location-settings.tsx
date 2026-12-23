@@ -10,7 +10,7 @@ import { SectionTitle } from "@/components/ui/page";
 import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { createLocation, updateLocation } from "../actions";
-import { locationLabel } from "../labels";
+import { HOLDS_LABELS, locationLabel } from "../labels";
 import type { CatalogueFacets, LocationOption } from "../types";
 
 interface LocationForm {
@@ -127,8 +127,11 @@ export function LocationSettings({
               value={form.holds}
               onChange={(event) => patch({ holds: event.target.value as LocationForm["holds"] })}
             >
-              <option value="primary">Principal</option>
-              <option value="extra">Copias</option>
+              {Object.entries(HOLDS_LABELS).map(([holds, label]) => (
+                <option key={holds} value={holds}>
+                  {label}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label="Estante">
@@ -186,7 +189,7 @@ export function LocationSettings({
                 <div className="min-w-0">
                   <p>{locationLabel(location)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {location.holds === "extra" ? "Copias" : "Principal"}
+                    {HOLDS_LABELS[location.holds]}
                     {location.categoryCode ? ` · ${location.categoryCode}` : ""}
                   </p>
                 </div>

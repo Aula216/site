@@ -12,6 +12,27 @@ import { user } from "./auth";
 import { inList, timestampNow, uuidPrimaryKey } from "./columns";
 import { books, copies } from "./library";
 
+/**
+ * How long a book is lent and held, as the admins set it. The table has one row, which its migration
+ * writes. A date is set when a book is lent or set aside, so a new rule moves no earlier date.
+ */
+export const loanRules = sqliteTable(
+  "loan_rules",
+  {
+    id: integer("id").primaryKey(),
+    /** 0 means the book goes back the same day. */
+    loanDays: integer("loan_days").notNull(),
+    /** The open days a copy waits for its reader. */
+    holdDays: integer("hold_days").notNull(),
+    renewable: integer("renewable", { mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    check("loan_rules_one_row_check", sql`${table.id} = 1`),
+    check("loan_rules_loan_days_check", sql`${table.loanDays} BETWEEN 0 AND 60`),
+    check("loan_rules_hold_days_check", sql`${table.holdDays} BETWEEN 1 AND 14`),
+  ],
+);
+
 /** Keep each list in step with the check constraint of the same column below. */
 export const RequestStatus = ["waiting", "set_aside", "collected", "refused", "expired"] as const;
 export type RequestStatus = (typeof RequestStatus)[number];

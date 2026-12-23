@@ -5,6 +5,7 @@ import {
   BorrowRequestSchema,
   LendCopySchema,
   LoanIdSchema,
+  LoanRulesSchema,
   ReceiveCopySchema,
   RefuseRequestSchema,
   SetAsideSchema,
@@ -18,7 +19,14 @@ import {
   reopenLoanService,
   returnLoanService,
   setAsideService,
+  updateLoanRulesService,
 } from "./service";
+
+export const updateLoanRules = publishingAction(
+  "loan.rules",
+  LoanRulesSchema,
+  async (rules, session) => updateLoanRulesService(rules, session.user.id),
+);
 
 export const createBorrowRequest = protectedAction(
   "loan.request",

@@ -22,9 +22,10 @@ again. A failed resend leaves the previous code valid.
 ## Email
 
 [`mailer.ts`](../src/features/auth/core/mailer.ts) sends the verification and
-password reset codes through the `EMAIL` binding of the Worker. The sender and
-the domain are described in [deployment](deployment.md#email). When Cloudflare
-refuses a message, the send fails and the error is logged without the code.
+password reset codes through the `EMAIL` binding of the Worker. Their look is in
+[design](design.md#emails). The sender and the domain are described in
+[deployment](deployment.md#email). When Cloudflare refuses a message, the send
+fails and the error is logged without the code.
 
 In development nothing is sent. Read the code in the `bun run dev` terminal:
 
@@ -100,11 +101,11 @@ it ends, the next request starts a new window of 3 codes.
 
 `user.role` is one of three values. Sign-up creates `user`.
 
-| Role        | Can do                                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `user`      | Browse, favorite, request and renew loans, edit own name.                                                                 |
-| `librarian` | Everything a user can, plus manage books, lend, receive, take shifts and recover late books.                              |
-| `admin`     | Everything a librarian can, plus delete books, plan shifts, extend or close late loans, read reports, set roles, suspend. |
+| Role        | Can do                                                                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user`      | Browse, favorite, request and renew loans, edit own name.                                                                                                            |
+| `librarian` | Everything a user can, plus manage books, lend, receive, take shifts and recover late books.                                                                         |
+| `admin`     | Everything a librarian can, plus delete books, plan shifts, set the loan rules, extend or close late loans, read reports and the log of changes, set roles, suspend. |
 
 Code asks for a permission and never for a role.
 [`permissions.ts`](../src/features/auth/permissions.ts) is the only file that
@@ -142,8 +143,7 @@ is logged and shown as a generic message.
 Nobody changes their own role or suspends themselves, and the last active admin
 cannot be demoted or suspended. A suspension is the date in `user.suspended_at`.
 The person keeps their role, can still sign in and browse, and gets the role
-back when the suspension is lifted. Every change of role or suspension writes a
-row in `events` with who did it.
+back when the suspension is lifted.
 
 Emails are stored trimmed and in lower case, so `Ana@` and `ana@` are one
 account.
@@ -163,3 +163,16 @@ Staff use the same home page as readers. Their header adds
 **Ajustes** (`/admin/settings`), and for an admin [**Reportes**](reports.md).
 Every signed-in user, staff included, has **Mis libros** (`/profile`), where the
 account name is changed.
+
+## Log of changes
+
+Every change that staff make writes a row in `events`: who, when, what, and the
+values before and after. That covers books, copies, photos, places, donors,
+loans, shifts, attendance, the loan rules, roles and suspensions, on the site or
+through the [bot](bot.md).
+
+`/admin/changes`, **Registro de cambios**, shows the log to admins, the newest
+first, 50 rows to a page. It can be narrowed to one area or one person, and the
+filter is in the URL. It is linked from **Ajustes**. Nobody can edit or delete a
+row from the site. A new kind of event needs its sentence in
+[`kinds.ts`](../src/features/changes/kinds.ts).

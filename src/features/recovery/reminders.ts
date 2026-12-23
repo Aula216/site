@@ -2,6 +2,7 @@ import { and, eq, isNull, lt, lte, sql } from "drizzle-orm";
 import { siteConfig } from "@/config/site";
 import type { Database } from "@/lib/db";
 import { books, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
+import { renderEmail } from "@/lib/emails/render";
 import { endOfDay, limaDay } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
 import { formatWeekday } from "@/features/calendar/format";
@@ -13,6 +14,7 @@ const WEEK = 7;
 const PER_RUN = 50;
 /** An address that refuses this many times is wrong, and a librarian writes instead. */
 const MAX_ATTEMPTS = 5;
+const OPENING_HOURS = { action: "Ver el horario de la sala", path: "/horario" };
 
 interface Reminder {
   kind: ReminderKind;
@@ -26,40 +28,38 @@ interface Reminder {
 export function reminderMessage(reminder: Reminder): Message {
   const { title, dueAt } = reminder;
   const due = formatWeekday(limaDay(dueAt)).replace(",", "");
-  const { subject, lines } = {
+  const { subject, message, hint, action, path } = {
     due_soon: {
       subject: `Tu préstamo vence el ${due}`,
-      lines: [
-        `«${title}» vence el ${due}. Puedes devolverlo hasta ese día en el ambiente 216.`,
-        ...(reminder.renewable
-          ? [`Si lo necesitas más tiempo, renuévalo una vez en ${siteConfig.url}/profile`]
-          : []),
-      ],
+      message: `«${title}» vence el ${due}. Puedes devolverlo hasta ese día en el ambiente 216.`,
+      ...(reminder.renewable
+        ? {
+            hint: "Si lo necesitas más tiempo, renuévalo una vez desde Mis libros.",
+            action: "Ir a Mis libros",
+            path: "/profile",
+          }
+        : { hint: "Este préstamo no se puede renovar.", ...OPENING_HOURS }),
     },
     overdue: {
       subject: "Tu préstamo está vencido",
-      lines: [
-        `«${title}» venció el ${due}. Devuélvelo en el ambiente 216. Mientras lo tengas no podrás pedir otro libro.`,
-        "Si tienes algún problema para devolverlo, cuéntaselo a quien esté en la sala.",
-      ],
+      message: `«${title}» venció el ${due}. Devuélvelo en el ambiente 216. Mientras lo tengas no podrás pedir otro libro.`,
+      hint: "Si tienes algún problema para devolverlo, cuéntaselo a quien esté en la sala.",
+      ...OPENING_HOURS,
     },
     overdue_week: {
       subject: "Todavía tienes un libro de la biblioteca",
-      lines: [
-        `«${title}» venció el ${due} y aún no ha vuelto. Alguien del equipo se comunicará contigo.`,
-        "Si lo perdiste, avísanos en el ambiente 216 para cerrar el préstamo.",
-      ],
+      message: `«${title}» venció el ${due} y aún no ha vuelto. Alguien del equipo se comunicará contigo.`,
+      hint: "Si lo perdiste, avísanos en el ambiente 216 para cerrar el préstamo.",
+      ...OPENING_HOURS,
     },
   }[reminder.kind];
+  const greeting = `Hola, ${reminder.reader}:`;
+  const url = `${siteConfig.url}${path}`;
   return {
     to: reminder.email,
     subject,
-    text: [
-      `Hola, ${reminder.reader}:`,
-      ...lines,
-      `Horario de la sala: ${siteConfig.url}/horario`,
-      "Biblioteca 216",
-    ].join("\n\n"),
+    text: [greeting, message, hint, `${action}: ${url}`, siteConfig.name].join("\n\n"),
+    html: renderEmail("notice", { title: subject, greeting, message, hint, action, url }),
   };
 }
 

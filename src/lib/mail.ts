@@ -2,6 +2,8 @@ export interface Message {
   to: string;
   subject: string;
   text: string;
+  /** The same words with the look of the library, from `renderEmail`. */
+  html: string;
 }
 
 export type Sender = Pick<SendEmail, "send">;

@@ -11,13 +11,8 @@ import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
 import type { Role } from "@/lib/db/schema";
 import { setUserSuspended, updateUserRole } from "../actions";
+import { ROLE_LABELS } from "../labels";
 import type { User } from "../types";
-
-const ROLE_LABELS: Record<Role, string> = {
-  user: "Lector",
-  librarian: "Bibliotecario",
-  admin: "Administrador",
-};
 
 const SEARCH_FROM = 8;
 

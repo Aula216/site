@@ -4,7 +4,8 @@ import { timestampNow } from "./columns";
 
 /**
  * Who changed what, and when. Rows are only added, in the batch of the change they describe.
- * `actorId` is null when the site itself made the change.
+ * `actorId` is null when the site itself made the change. `detail` is a JSON object: a value the row
+ * had, or `[before, after]` for a field that was edited.
  */
 export const events = sqliteTable(
   "events",
