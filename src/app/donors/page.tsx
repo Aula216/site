@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
@@ -34,6 +35,8 @@ function lead({ donorCount, copyCount, titleCount, loanCount, share }: Gifts) {
       : "";
   return `${who} ${what} a la biblioteca${ofAll}.${lent}`;
 }
+
+export const metadata: Metadata = { title: "Donantes" };
 
 export default async function DonorsPage() {
   const [{ donors, totalCopies, titleCount, loanCount }, { copyCount }] = await Promise.all([

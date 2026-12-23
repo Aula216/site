@@ -1,5 +1,7 @@
-import { ViewTransition } from "react";
+import { cache, ViewTransition } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Availability } from "@/components/catalogue/availability";
 import { clothFor } from "@/components/catalogue/cloth";
@@ -7,6 +9,7 @@ import { Band } from "@/components/ui/band";
 import { buttonVariants } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Page, PageTitle } from "@/components/ui/page";
+import { siteOpenGraph } from "@/config/site";
 import { getSession, isVerifiedStaff } from "@/features/auth/protected-action";
 import { getBookById } from "@/features/books/actions";
 import { coverTransition } from "@/features/books/cover-transition";
@@ -21,7 +24,6 @@ import { BorrowPanel } from "./components/borrow-panel";
 import { CopyList } from "./components/copy-list";
 import { FavoriteButton } from "./components/favorite-button";
 import { bookColumns } from "./components/columns";
-import { NotFoundState } from "./components/not-found-state";
 import { RelatedBooks } from "./components/related-books";
 import type { BookDetailed } from "@/features/books/types";
 
@@ -46,12 +48,34 @@ function whereOrWhen(book: BookDetailed, now: Date) {
 const crumb =
   "inline-flex items-center rounded-sm underline-offset-4 hover:underline pointer-coarse:min-h-control";
 
-export default async function BookPage({ params }: { params: Promise<{ id: string }> }) {
+interface BookPageProps {
+  params: Promise<{ id: string }>;
+}
+
+/** The page and its metadata read the same book once. */
+const loadBook = cache(getBookById);
+
+export async function generateMetadata({ params }: BookPageProps): Promise<Metadata> {
+  const book = await loadBook((await params).id);
+  if (isErr(book)) return { title: "Libro no encontrado" };
+
+  const { title, author, category, imageUrl } = book.value;
+  const description = `${author ? `${title}, de ${author}` : title}. ${category.name}, en la Biblioteca 216.`;
+  if (!imageUrl) return { title, description };
+  return {
+    title,
+    description,
+    openGraph: { ...siteOpenGraph, images: [{ url: imageUrl, alt: `Portada de ${title}` }] },
+    twitter: { card: "summary" },
+  };
+}
+
+export default async function BookPage({ params }: BookPageProps) {
   const { id } = await params;
   const { user } = await getSession();
-  const book = await getBookById(id);
+  const book = await loadBook(id);
 
-  if (isErr(book)) return <NotFoundState />;
+  if (isErr(book)) notFound();
   const detail = book.value;
 
   const related = await listRelatedBooks(detail, SHELF);

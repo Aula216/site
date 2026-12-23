@@ -170,7 +170,9 @@ Four rules keep the cache correct:
 - `staffAction` purges the cache after each success. A change that skips it,
   such as a script that writes to D1, can stay hidden from the first visitor
   after five minutes, who gets the old page while the new one renders.
-- A page that failed while rendering is not kept.
+- A page that failed while rendering is not kept. Neither is a book that does
+  not exist, which gets status 404 here: its render has already started
+  with 200.
 - A page rendered by another version than the one that asked for it is not kept.
   While a deploy spreads, new code can reach old code, and the stylesheet that
   page names is gone soon after.

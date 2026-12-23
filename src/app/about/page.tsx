@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
 import { getLibraryCounts } from "@/features/readers/repository";
+
+export const metadata: Metadata = { title: "Acerca de" };
 
 export default async function AboutPage() {
   const { titleCount, copyCount, availableNow } = await getLibraryCounts();

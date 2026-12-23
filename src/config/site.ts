@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
+
 export const siteConfig = {
-  name: "@caefisica",
-  url: "https://216.caefisica.com",
-  ogImage: "https://fvtgziymuvywlhytbzon.supabase.co/storage/v1/object/public/216/web.png",
+  name: "Biblioteca 216",
+  url: "https://216.empirical.workers.dev",
   description:
-    "Somos estudiantes de física (UNMSM) y nos hemos propuesto hacer tu viaje por la física más accesible",
-  links: {
-    facebook: "https://www.facebook.com/caefisica",
-    instagram: "https://www.instagram.com/caefisica",
-  },
+    "La biblioteca de física del ambiente 216, en la Facultad de Ciencias Físicas de San Marcos. Busca un libro y pídelo prestado.",
 };
+
+/** A page that sets its own image spreads this first, since Next.js replaces `openGraph` whole. */
+export const siteOpenGraph = {
+  type: "website",
+  locale: "es_PE",
+  siteName: siteConfig.name,
+  images: [{ url: "/share.jpg", width: 1200, height: 630, alt: siteConfig.name }],
+} satisfies Metadata["openGraph"];

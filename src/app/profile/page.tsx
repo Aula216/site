@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
@@ -12,6 +13,8 @@ import { listUserActivity } from "@/features/users/repository";
 import { AccountForm } from "./account-form";
 import { splitRequests } from "./current-requests";
 import { LoanRow } from "./loan-rows";
+
+export const metadata: Metadata = { title: "Mis libros" };
 
 export default async function ProfilePage() {
   const { user } = await requireVerifiedPage();

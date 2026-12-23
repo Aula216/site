@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Page } from "@/components/ui/page";
 
-export function NotFoundState() {
+export default function BookNotFound() {
   return (
     <Page width="prose">
       <Empty

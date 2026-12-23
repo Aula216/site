@@ -12,6 +12,9 @@ const SESSION_COOKIE = /(?:^|;\s*)session=[^;]/;
  */
 const PAGE_CACHE = "public, max-age=300, stale-while-revalidate=86400";
 
+/** The digest Next.js writes for `notFound()`. */
+const NOT_FOUND = "NEXT_HTTP_ERROR_FALLBACK;404";
+
 /** React writes a digest into the page for each part that failed, was not found or redirects. */
 const FAILED_PART = /data-dgst=|\\?"digest\\?":/;
 
@@ -41,15 +44,19 @@ export function withoutCookies(request: Request) {
 /**
  * Next.js marks every rendered page as private. This lets the Worker's cache keep it while the
  * browser still asks each time, since the same URL differs once the visitor signs in. The page is
- * read whole first: a render that failed halfway has already sent status 200.
+ * read whole first: a render that fails or finds nothing halfway has already sent
+ * status 200.
  */
 export async function cacheablePage(response: Response) {
   const type = response.headers.get("Content-Type") ?? "";
-  const isPage = type.startsWith("text/html") || type.startsWith("text/x-component");
+  const isDocument = type.startsWith("text/html");
+  const isPage = isDocument || type.startsWith("text/x-component");
   if (response.status !== 200 || !isPage) return response;
 
   const body = await response.text();
-  const page = new Response(body, response);
+  // A payload keeps 200, since the router reloads the whole page when it gets an error status.
+  const missing = isDocument && body.includes(NOT_FOUND);
+  const page = new Response(body, missing ? { status: 404, headers: response.headers } : response);
   if (FAILED_PART.test(body)) return page;
 
   page.headers.delete("Set-Cookie");

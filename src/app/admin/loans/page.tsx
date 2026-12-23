@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
 import { requireStaffPage } from "@/features/auth/protected-action";
 import { LoanDesk } from "@/features/loans/components/loan-desk";
 import { DeskQuerySchema } from "@/features/loans/schemas";
 import { getDeskService } from "@/features/loans/service";
+
+export const metadata: Metadata = { title: "Préstamos" };
 
 export default async function LoansPage({
   searchParams,

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
+import { siteConfig } from "../src/config/site";
 import register from "../src/lib/db/seeds/catalogue.json";
 import { coverFile } from "../src/lib/db/seeds/covers";
 
@@ -10,8 +11,6 @@ const USAGE = `Usage: bun run cover <code> <file or URL>
 
 Writes a title's cover to public/covers, at the size the site shows. With --pull it copies the
 photos librarians uploaded in production, so a rebuilt database keeps them.`;
-
-const SITE = "https://216.empirical.workers.dev";
 
 /** Twice the widest cover on screen. Images are served as stored, without resizing. */
 const COVER_WIDTH = 400;
@@ -50,7 +49,7 @@ async function pull() {
   const covers = uploadedCovers();
   for (const { code, image_url } of covers) {
     try {
-      await writeCover(code, SITE + image_url);
+      await writeCover(code, siteConfig.url + image_url);
     } catch (error) {
       console.error(`${code}: ${error instanceof Error ? error.message : error}`);
       process.exitCode = 1;

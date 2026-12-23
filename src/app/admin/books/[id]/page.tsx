@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { requireStaffPage } from "@/features/auth/protected-action";
 import { BookEditorLoader } from "@/features/books/components/book-editor-loader";
+
+export const metadata: Metadata = { title: "Editar libro" };
 
 export default async function EditBookPage({ params }: { params: Promise<{ id: string }> }) {
   await requireStaffPage();

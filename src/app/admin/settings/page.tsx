@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { requireStaffPage } from "@/features/auth/protected-action";
@@ -6,6 +7,8 @@ import { LocationSettings } from "@/features/books/components/location-settings"
 import { getFacetsService } from "@/features/books/service";
 import { UserRoles } from "@/features/users/components/user-roles";
 import { listUsers } from "@/features/users/repository";
+
+export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
   const { user } = await requireStaffPage();
