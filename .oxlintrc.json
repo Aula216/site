@@ -70,7 +70,8 @@
         "no-await-in-loop": "off"
       }
     },
-    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `books`, `loans`, then `app`. Tests may cross.
+    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, then `app`.
+    // Tests may cross.
     {
       "files": ["src/lib/**", "src/components/ui/**", "src/components/catalogue/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
@@ -80,6 +81,16 @@
     },
     {
       "files": ["src/features/{auth,donors,users}/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["@/app/**", "**/{books,calendar,loans}/**"] }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/calendar/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{books,loans}/**"] }]

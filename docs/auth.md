@@ -99,11 +99,11 @@ it ends, the next request starts a new window of 3 codes.
 
 `user.role` is one of three values. Sign-up creates `user`.
 
-| Role        | Can do                                                                   |
-| ----------- | ------------------------------------------------------------------------ |
-| `user`      | Browse, favorite, request loans, edit own name.                          |
-| `librarian` | Everything a user can, plus manage books and images, lend and receive.   |
-| `admin`     | Everything a librarian can, plus delete books, change roles and suspend. |
+| Role        | Can do                                                                          |
+| ----------- | ------------------------------------------------------------------------------- |
+| `user`      | Browse, favorite, request loans, edit own name.                                 |
+| `librarian` | Everything a user can, plus manage books, lend, receive and take shifts.        |
+| `admin`     | Everything a librarian can, plus delete books, plan shifts, set roles, suspend. |
 
 Code asks for a permission and never for a role.
 [`permissions.ts`](../src/features/auth/permissions.ts) is the only file that
@@ -114,11 +114,12 @@ Permissions are enforced in server actions by three wrappers in
 [`protected-action.ts`](../src/features/auth/protected-action.ts).
 `protectedAction` takes a permission. `publishingAction` does too, and purges
 the public pages after a success; every change to a book, an image, a location,
-a donor or a loan uses it. `authenticatedAction` asks only for a verified
-account that is not suspended. A wrapper checks the session and the permission
-before it validates the input. `/hoy` and the pages under `/admin` call
-`requirePermissionPage` and send anyone without the permission to the home page.
-The people list on `/admin/settings` is read and rendered only for an admin.
+a donor, a loan or the calendar uses it. `authenticatedAction` asks only for a
+verified account that is not suspended. A wrapper checks the session and the
+permission before it validates the input. `/hoy` and the pages under `/admin`
+call `requirePermissionPage` and send anyone without the permission to the home
+page. The people list on `/admin/settings` is read and rendered only for an
+admin.
 
 No role acts before its email is verified, because anyone can sign up with any
 address. The wrapper refuses an unverified caller with the `unverified` code.
@@ -155,6 +156,7 @@ role to check.
 
 Staff use the same home page as readers. Their header adds
 [**Hoy**](borrowing.md#hoy), **Préstamos** (the
-[loan desk](borrowing.md#loan-desk)), **Registrar** (intake) and **Ajustes**
-(`/admin/settings`). Every signed-in user, staff included, has **Mis libros**
-(`/profile`), where the account name is changed.
+[loan desk](borrowing.md#loan-desk)),
+[**Turnos**](calendar.md#who-changes-what), **Registrar** (intake) and
+**Ajustes** (`/admin/settings`). Every signed-in user, staff included, has **Mis
+libros** (`/profile`), where the account name is changed.

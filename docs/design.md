@@ -340,13 +340,14 @@ stands beside the list. On a phone it comes first.
 ## Admin
 
 Hoy is built for a phone in one hand and a book in the other. The card at the
-top does one of two things, _Prestar_ or _Recibir_, and the lists under it are
-the work of the day. On a desktop the lists stand beside the card. A list with
-nothing in it is left out, so an empty day is one short line.
+top says whether the room is open. The next one does one of two things,
+_Prestar_ or _Recibir_, and the lists under it are the work of the day. On a
+desktop the lists stand beside the card. A list with nothing in it is left out,
+so an empty day is one short line.
 
 The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). A destructive badge counts the overdue
-loans. Keyboard hints appear only where a keyboard exists. On a phone the five
+loans. Keyboard hints appear only where a keyboard exists. On a phone the six
 staff destinations sit on a second row under the logo, because they do not fit
 beside it. The logo row scrolls away and the destinations stay. Intake remembers
 the librarian's last category in the browser. After a book is saved, a card

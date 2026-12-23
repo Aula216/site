@@ -9,6 +9,8 @@ import { Page, SectionTitle } from "@/components/ui/page";
 import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { BookRow } from "@/features/books/components/book-row";
 import { listFavoriteBooks } from "@/features/books/repository/titles";
+import { OpenSign } from "@/features/calendar/components/open-sign";
+import { getRoomSign } from "@/features/calendar/service";
 import { getReaderActivityService } from "@/features/loans/service";
 import { AccountForm } from "./account-form";
 import { ReaderRow } from "./loan-rows";
@@ -19,19 +21,25 @@ export default async function ProfilePage() {
   const { user } = await requireVerifiedPage();
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
   const now = new Date();
-  const [{ current, past }, saved] = await Promise.all([
+  const [{ current, past }, saved, sign] = await Promise.all([
     getReaderActivityService(user.id, now),
     listFavoriteBooks(user.id),
+    getRoomSign(now),
   ]);
+  // Only a book to collect or to give back makes the hours matter.
+  const visiting = current.some(({ status }) => status !== "waiting");
 
   return (
     <>
       <PageHead title="Mis libros" />
       <Page width="prose">
         <section aria-labelledby="ahora">
-          <SectionTitle id="ahora" className="mb-3">
-            Ahora
-          </SectionTitle>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6">
+            <SectionTitle id="ahora">Ahora</SectionTitle>
+            {visiting && (
+              <OpenSign sign={sign} rendered={now.getTime()} className="text-muted-foreground" />
+            )}
+          </div>
           {current.length > 0 ? (
             <CardList>
               {current.map((item) => (

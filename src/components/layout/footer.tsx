@@ -15,6 +15,9 @@ export function Footer() {
           <span className="font-semibold text-foreground max-sm:basis-full max-sm:pt-2">
             Biblioteca 216
           </span>
+          <Link href="/horario" className={link}>
+            Horario
+          </Link>
           <Link href="/about" className={link}>
             Acerca de
           </Link>

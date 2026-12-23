@@ -13,5 +13,6 @@ export {
   bookImages,
 } from "./library";
 export { requests, loans, type RequestStatus, type LoanOutcome } from "./loans";
+export { weeklySlots, shiftChanges, closures, attendance, type AttendanceEnd } from "./calendar";
 export { events } from "./events";
 export { rateLimit } from "./rate-limit";

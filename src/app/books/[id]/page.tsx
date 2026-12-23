@@ -16,6 +16,8 @@ import { coverTransition } from "@/features/books/cover-transition";
 import { locationLabel } from "@/features/books/labels";
 import { listRelatedBooks } from "@/features/books/repository/titles";
 import { getBookByIdService } from "@/features/books/service/titles";
+import { OpenSign } from "@/features/calendar/components/open-sign";
+import { getRoomSign } from "@/features/calendar/service";
 import { daysOverdue, formatDay } from "@/features/loans/format";
 import { getReaderHold } from "@/features/loans/repository/reader";
 import { isErr } from "@/lib/result";
@@ -88,8 +90,9 @@ export default async function BookPage({ params }: BookPageProps) {
 
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
   const now = new Date();
-  const [related, hold] = await Promise.all([
+  const [related, sign, hold] = await Promise.all([
     listRelatedBooks(detail, SHELF),
+    getRoomSign(now),
     userId ? getReaderHold(detail.id, userId, now) : null,
   ]);
 
@@ -151,6 +154,11 @@ export default async function BookPage({ params }: BookPageProps) {
                 <div className="grid min-w-0 justify-items-start gap-2">
                   <Availability lendable={detail.lendableCount} total={detail.copies.length} />
                   {where && <p className="text-lg text-pretty">{where}</p>}
+                  <OpenSign
+                    sign={sign}
+                    rendered={now.getTime()}
+                    className="text-muted-foreground"
+                  />
                 </div>
                 {reader === "verified" && !staff && (
                   <FavoriteButton

@@ -8,6 +8,8 @@ import { getBooksService } from "@/features/books/service/titles";
 import { BookList, BookListSkeleton } from "@/features/books/components/book-list";
 import { CatalogueSearch } from "@/features/books/components/catalogue-search";
 import type { BookPage } from "@/features/books/types";
+import { OpenSign } from "@/features/calendar/components/open-sign";
+import { getRoomSign } from "@/features/calendar/service";
 
 async function Results({
   books,
@@ -35,13 +37,21 @@ export default async function CataloguePage({
   const books = getVerifiedUserId().then((userId) => getBooksService(filters, userId, staff));
   // The catch handles a books failure if the filters reject before Suspense observes it.
   books.catch(() => {});
-  const [categories, review] = await Promise.all([
+  // oxlint-disable-next-line react/purity -- A server component renders once per request.
+  const now = new Date();
+  const [categories, sign, review] = await Promise.all([
     listCategoryTree(),
+    getRoomSign(now),
     staff ? getCopyReview() : undefined,
   ]);
 
   return (
-    <CatalogueSearch filters={filters} categories={categories} review={review}>
+    <CatalogueSearch
+      filters={filters}
+      categories={categories}
+      review={review}
+      sign={<OpenSign sign={sign} rendered={now.getTime()} />}
+    >
       {/* CatalogueSearch navigates in a useTransition, which keeps the previous results mounted while the new ones load. */}
       <Suspense fallback={<BookListSkeleton />}>
         <Results books={books} filters={filters} staff={staff} />

@@ -8,6 +8,8 @@ import type { AuthUser } from "./core/session";
 const GRANTS = {
   "loan.request": ["user", "librarian", "admin"],
   "loan.handle": ["librarian", "admin"],
+  "shift.take": ["librarian", "admin"],
+  "shift.plan": ["admin"],
   "catalogue.edit": ["librarian", "admin"],
   "catalogue.delete": ["admin"],
   "people.manage": ["admin"],
@@ -17,6 +19,9 @@ export type Permission = keyof typeof GRANTS;
 
 export const roleGrants = (role: Role, permission: Permission) =>
   (GRANTS[permission] as readonly Role[]).includes(role);
+
+/** The roles that have a permission, for a query that looks for the people who have it. */
+export const rolesWith = (permission: Permission): readonly Role[] => GRANTS[permission];
 
 /** A suspended person keeps their role and can do nothing with it. */
 export function can(user: AuthUser | null, permission: Permission): user is AuthUser {
