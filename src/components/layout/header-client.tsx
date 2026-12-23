@@ -27,6 +27,7 @@ export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
       ? [
           { href: "/hoy", label: "Hoy", count: waiting },
           { href: "/admin/loans", label: "Préstamos", count: 0 },
+          { href: "/admin/shifts", label: "Turnos", count: 0 },
           { href: "/admin/books/create", label: "Registrar", count: 0 },
           { href: "/admin/settings", label: "Ajustes", count: 0 },
         ]
@@ -55,7 +56,7 @@ export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
         {items.length > 0 && (
           <nav
             aria-label="Principal"
-            // Staff have five destinations, which do not fit beside the logo on a phone.
+            // Staff have six destinations, which do not fit beside the logo on a phone.
             className={cn(
               "flex min-w-0 items-center",
               staff && "max-sm:order-last max-sm:-mx-2 max-sm:basis-full max-sm:overflow-x-auto",

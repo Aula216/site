@@ -20,6 +20,13 @@ vi.mock("@/features/books/service/titles", async (importOriginal) => {
     }),
   };
 });
+vi.mock("@/features/calendar/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/calendar/repository")>()),
+  getCalendarRows: async () => ({ slots: [], changes: [], closures: [] }),
+  listPresent: async () => [],
+  listStaff: async () => [],
+  listStays: async () => [],
+}));
 vi.mock("@/features/loans/service", async () => {
   const actual = await vi.importActual<typeof import("@/features/loans/service")>(
     "@/features/loans/service",
@@ -110,6 +117,16 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/books/actions.ts#updateCopy": "staff",
   "features/books/actions.ts#updateLocation": "staff",
   "features/books/actions.ts#uploadBookImage": "staff",
+  "features/calendar/actions.ts#addClosure": "admin",
+  "features/calendar/actions.ts#addSlot": "admin",
+  "features/calendar/actions.ts#assignShift": "admin",
+  "features/calendar/actions.ts#correctStay": "admin",
+  "features/calendar/actions.ts#endClosure": "admin",
+  "features/calendar/actions.ts#endSlot": "admin",
+  "features/calendar/actions.ts#leaveRoom": "staff",
+  "features/calendar/actions.ts#offerShift": "staff",
+  "features/calendar/actions.ts#openRoom": "staff",
+  "features/calendar/actions.ts#takeShift": "staff",
   "features/donors/actions.ts#createDonor": "staff",
   "features/donors/actions.ts#updateDonor": "staff",
   "features/loans/actions.ts#createBorrowRequest": "authenticated",
@@ -217,12 +234,14 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/books/create": "staff",
   "/admin/loans": "staff",
   "/admin/settings": "staff",
+  "/admin/shifts": "staff",
   "/auth/reset-password": "public",
   "/auth/signin": "public",
   "/auth/signup": "public",
   "/auth/verify-email": "public",
   "/books/[id]": "public",
   "/donors": "public",
+  "/horario": "public",
   "/hoy": "staff",
   "/": "public",
   "/media/[...key]": "public",

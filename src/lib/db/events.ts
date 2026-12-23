@@ -13,7 +13,15 @@ type EventKind =
   | "request.refused"
   | "loan.lent"
   | "loan.returned"
-  | "loan.reopened";
+  | "loan.reopened"
+  | "week.added"
+  | "week.ended"
+  | "shift.changed"
+  | "closure.added"
+  | "closure.removed"
+  | "room.arrived"
+  | "room.left"
+  | "attendance.corrected";
 
 /**
  * Logs the change made by the statement just before it in the same batch. `changes()` counts the rows

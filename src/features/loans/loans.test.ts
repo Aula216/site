@@ -255,7 +255,7 @@ describe("lending at the door", () => {
 
     expect(result).toMatchObject({ title: "Óptica", reader: "Lector ana" });
     expect(await loansOf(copy.id)).toMatchObject([
-      { user_id: "ana", lent_by: "lib2", due_at: loanDueAt(now).getTime(), request_id: null },
+      { user_id: "ana", lent_by: "lib2", due_at: loanDueAt(now, []).getTime(), request_id: null },
     ]);
     const second = await insertBook();
     expect(

@@ -36,8 +36,8 @@ Permission checks happen in actions through `protectedAction`,
 handler runs only after the session, the permission and the Zod parse all pass.
 See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
-Imports run one way: `src/lib`, `auth`, `donors`, `books`, `loans`, then
-`src/app`. `users` uses only `auth` and `src/lib`. A page joins what two
+Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
+then `src/app`. `users` uses only `auth` and `src/lib`. A page joins what two
 features know, as the book page does with a title and the reader's request.
 `.oxlintrc.json` refuses an import that runs the other way. Tests may cross.
 
@@ -55,6 +55,9 @@ features know, as the book page does with a title and the reader's request.
 | `src/features/loans/`               | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
 | `src/app/hoy/`                      | First staff page: lend and receive at the door, and what the day asks for.                                                 |
 | `src/app/admin/loans/`              | Staff page with every copy that is out.                                                                                    |
+| `src/features/calendar/`            | Shifts, closures, attendance and the open sign. See [calendar](calendar.md).                                               |
+| `src/app/admin/shifts/`             | Staff page with the shifts of a week; for an admin, also the usual week, closures and attendance.                          |
+| `src/app/horario/`                  | Public page with the opening hours of the next two weeks.                                                                  |
 | `src/features/auth/`                | Sessions, password hashing, one-time codes, rate limits. See [accounts and roles](auth.md).                                |
 | `src/features/books/`               | Titles, copies, locations, categories, images, search and filters, favorites, collection counts and the staff forms.       |
 | `src/features/books/search.ts`      | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |
@@ -157,6 +160,13 @@ unique index `user_book_hearts_user_book_idx` allows one row per user and book.
 **Book images.** `books.image_url` is the URL of the image with `is_cover`. The
 image writes in `features/books/repository/images.ts` change both in one batch,
 and `book_images_image_url_idx` keeps one image row per stored object.
+
+**Shift** (`shift_changes`). Taking one requires that it is free, and giving it
+up that it is the caller's, both checked in the statement that writes the row.
+
+**Stay** (`attendance`). `attendance_present_idx` allows one open stay per
+person, so pressing twice opens once. The room is open while a stay has no
+`left_at` and its `expected_until` is ahead, so nothing has to run to close it.
 
 **Events** (`events`, written by `recordEvent` in `src/lib/db/events.ts`). An
 append-only log of who changed what. The insert follows the change in the same

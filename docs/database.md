@@ -141,7 +141,8 @@ unset. The accounts are created already email-verified.
 | `user_book_hearts`                                     | Favorites.                                  |
 | `requests`                                             | Who asked for which title, and the answer.  |
 | `loans`                                                | Which copy each person took and brought.    |
-| `borrow_requests`                                      | The old loan table. Nothing reads it.       |
+| `weekly_slots`, `shift_changes`, `closures`            | The [calendar](calendar.md).                |
+| `attendance`                                           | When each librarian was in the room.        |
 | `rate_limit`                                           | Counters behind rate limits.                |
 | `events`                                               | Append-only log of who changed what.        |
 
@@ -151,7 +152,8 @@ The columns and the reasons for the catalogue tables are in
 Unique indexes enforce rules that concurrent requests could otherwise break: one
 open request per user and book (`requests_open_idx`), one set-aside request per
 copy (`requests_held_copy_idx`), one open loan per copy (`loans_open_copy_idx`),
-one loan per request (`loans_request_idx`), one image row per stored object
+one loan per request (`loans_request_idx`), one present stay per librarian
+(`attendance_present_idx`), one image row per stored object
 (`book_images_image_url_idx`) and one favorite per user and book
 (`user_book_hearts_user_book_idx`). Code that writes these tables inserts and
 handles the conflict instead of checking first.

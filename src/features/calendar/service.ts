@@ -1,0 +1,211 @@
+import { revalidatePath } from "next/cache";
+import { UserError } from "@/lib/action";
+import { limaDay, limaMinute, limaMoment, mondayOf } from "@/lib/lima";
+import { nextOpenings, openDays, openHours, PLAN_AHEAD_DAYS, planDays, shiftEnd } from "./plan";
+import {
+  addClosureRecord,
+  addSlotRecord,
+  arriveRecord,
+  correctStayRecord,
+  endClosureRecord,
+  endSlotRecord,
+  getCalendarRows,
+  getStay,
+  leaveRecord,
+  listPresent,
+  listStaff,
+  listStays,
+  setShiftPerson,
+} from "./repository";
+import type { Closure, Hours, RoomDesk, RoomSign } from "./types";
+
+const OPENINGS_SHOWN = 12;
+/** More than the page shows, so a page read from the cache days later is still full. */
+const DAYS_PUBLISHED = 21;
+/** Someone who opens outside a shift is expected to stay this long, until they say otherwise. */
+const VISIT_MINUTES = 120;
+const LAST_MINUTE = 23 * 60 + 59;
+
+function revalidateCalendar() {
+  for (const path of ["/", "/horario", "/hoy", "/profile", "/admin/shifts"]) revalidatePath(path);
+}
+
+async function planAhead(now: Date) {
+  const today = limaDay(now);
+  const until = today + PLAN_AHEAD_DAYS;
+  return planDays(await getCalendarRows(today, until), today, until);
+}
+
+/** The days on which the room should open, today included. Empty while no week is planned. */
+export const getOpenDays = async (now: Date) => openDays(await planAhead(now));
+
+/**
+ * What the door says, and the hours of the days ahead without a name in them. The visitor's clock
+ * decides which part is true when they read it, since the page may come from the cache.
+ */
+export async function getSchedule(now: Date) {
+  const [days, present] = await Promise.all([planAhead(now), listPresent(now)]);
+  const sign: RoomSign = {
+    openUntil: present[0]?.until.getTime() ?? null,
+    openings: nextOpenings(days, now, OPENINGS_SHOWN),
+  };
+  return {
+    sign,
+    days: days.slice(0, DAYS_PUBLISHED).map((planned) => ({
+      day: planned.day,
+      closedFor: planned.closedFor,
+      hours: openHours(planned),
+    })),
+  };
+}
+
+export const getRoomSign = async (now: Date) => (await getSchedule(now)).sign;
+
+/** The seven days from the Monday of the week that has `day`. */
+export async function getWeek(day: number) {
+  const monday = mondayOf(day);
+  const rows = await getCalendarRows(monday, monday + 6);
+  return planDays(rows, monday, monday + 6);
+}
+
+export async function getRoomDesk(userId: string, now = new Date()): Promise<RoomDesk> {
+  const today = limaDay(now);
+  const minute = limaMinute(now);
+  const [rows, present] = await Promise.all([getCalendarRows(today, today), listPresent(now)]);
+  const [planned] = planDays(rows, today, today);
+  return {
+    present,
+    shifts: planned.shifts.filter(({ endsAt }) => endsAt > minute),
+    closedFor: planned.closedFor,
+    suggestedUntil:
+      shiftEnd(planned, userId, minute) ?? Math.min(minute + VISIT_MINUTES, LAST_MINUTE),
+    selfId: userId,
+  };
+}
+
+/** What an admin plans with: the usual week from today on, the closures ahead and the people. */
+export async function getPlanning(monday: number, now = new Date()) {
+  const today = limaDay(now);
+  const [rows, staff, stays] = await Promise.all([
+    getCalendarRows(today, today + 366),
+    listStaff(),
+    listStays(monday, monday + 6, now),
+  ]);
+  return {
+    slots: rows.slots.filter(({ untilDay }) => untilDay === null),
+    closures: rows.closures,
+    staff,
+    stays,
+  };
+}
+
+export async function openRoomService(userId: string, until: number, now = new Date()) {
+  const moment = limaMoment(limaDay(now), until);
+  if (moment <= now) throw new UserError("Esa hora ya pasó.");
+  await arriveRecord(userId, now, moment);
+  revalidateCalendar();
+}
+
+export async function leaveRoomService(userId: string, now = new Date()) {
+  if (!(await leaveRecord(userId, now))) throw new UserError("Tu salida ya estaba marcada.");
+  revalidateCalendar();
+}
+
+function refusePast(day: number, now: Date) {
+  if (day < limaDay(now)) throw new UserError("Ese turno ya pasó.");
+}
+
+export async function takeShiftService(
+  shift: { slotId: string; day: number },
+  userId: string,
+  now = new Date(),
+) {
+  refusePast(shift.day, now);
+  if (!(await setShiftPerson(shift, { from: null, to: userId, by: userId }))) {
+    throw new UserError("Ese turno ya no está libre.");
+  }
+  revalidateCalendar();
+}
+
+export async function offerShiftService(
+  shift: { slotId: string; day: number },
+  userId: string,
+  now = new Date(),
+) {
+  refusePast(shift.day, now);
+  if (!(await setShiftPerson(shift, { from: userId, to: null, by: userId }))) {
+    throw new UserError("Ese turno ya no es tuyo.");
+  }
+  revalidateCalendar();
+}
+
+export async function assignShiftService(
+  { userId, ...shift }: { slotId: string; day: number; userId: string | null },
+  adminId: string,
+  now = new Date(),
+) {
+  refusePast(shift.day, now);
+  if (!(await setShiftPerson(shift, { to: userId, by: adminId }))) {
+    throw new UserError("No se pudo cambiar el turno. Actualiza la página.");
+  }
+  revalidateCalendar();
+}
+
+export async function addSlotService(
+  slot: Hours & { weekday: number; userId: string | null },
+  adminId: string,
+  now = new Date(),
+) {
+  if (slot.startsAt >= slot.endsAt)
+    throw new UserError("El turno debe terminar después de empezar.");
+  if (!(await addSlotRecord({ ...slot, fromDay: limaDay(now) }, adminId))) {
+    throw new UserError("Esa persona ya tiene ese turno, o ya no es bibliotecaria.");
+  }
+  revalidateCalendar();
+}
+
+export async function endSlotService(slotId: string, adminId: string, now = new Date()) {
+  if (!(await endSlotRecord(slotId, limaDay(now), adminId))) {
+    throw new UserError("Ese turno ya no está en la semana.");
+  }
+  revalidateCalendar();
+}
+
+export async function addClosureService(
+  closure: Omit<Closure, "id">,
+  adminId: string,
+  now = new Date(),
+) {
+  if (closure.untilDay < closure.fromDay)
+    throw new UserError("El cierre termina antes de empezar.");
+  if (closure.untilDay < limaDay(now)) throw new UserError("Esas fechas ya pasaron.");
+  if (closure.untilDay - closure.fromDay >= PLAN_AHEAD_DAYS) {
+    throw new UserError("Un cierre no puede pasar de cuatro meses.");
+  }
+  await addClosureRecord(closure, adminId);
+  revalidateCalendar();
+}
+
+export async function endClosureService(closureId: string, adminId: string, now = new Date()) {
+  if (!(await endClosureRecord(closureId, limaDay(now), adminId))) {
+    throw new UserError("Ese cierre ya terminó.");
+  }
+  revalidateCalendar();
+}
+
+/** Corrects the hours of a stay on the day it began. */
+export async function correctStayService(
+  { stayId, arrived, left }: { stayId: string; arrived: number; left: number },
+  adminId: string,
+  now = new Date(),
+) {
+  const stay = await getStay(stayId);
+  if (!stay) throw new UserError("Esa asistencia no existe.");
+  const day = limaDay(stay.arrivedAt);
+  const times = { arrivedAt: limaMoment(day, arrived), leftAt: limaMoment(day, left) };
+  if (times.arrivedAt >= times.leftAt)
+    throw new UserError("La salida debe ser después de la llegada.");
+  if (times.leftAt > now) throw new UserError("Esa hora todavía no llega.");
+  await correctStayRecord(stayId, times, adminId);
+  revalidateCalendar();
+}

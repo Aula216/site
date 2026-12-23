@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { getBookById } from "@/features/books/repository/titles";
+import { getOpenDays } from "@/features/calendar/service";
 import { UserError } from "@/lib/action";
 import { endOfLimaDay } from "@/lib/lima";
 import { holdUntil, loanDueAt } from "./dates";
@@ -121,7 +122,7 @@ export async function setAsideService(
   librarianId: string,
   now = new Date(),
 ) {
-  const heldUntil = holdUntil(now);
+  const heldUntil = holdUntil(now, await getOpenDays(now));
   if (!(await setRequestAside(requestId, copyId, { by: librarianId, at: now, heldUntil }))) {
     throw await closedRequest(requestId, "Ese ejemplar ya no está disponible. Elige otro.");
   }
@@ -156,7 +157,7 @@ export async function lendCopyService(
   librarianId: string,
   now = new Date(),
 ) {
-  const dueAt = loanDueAt(now);
+  const dueAt = loanDueAt(now, await getOpenDays(now));
   const loanId = await lendCopyRecord({
     copyCode: input.code,
     email: input.email,

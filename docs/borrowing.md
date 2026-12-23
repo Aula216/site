@@ -13,15 +13,16 @@ their states are described in [catalogue](catalogue.md).
    `waiting`. Staff see **Editar libro** on the title instead.
 2. A librarian takes the copy off the shelf and presses **Apartar** on
    [Hoy](#hoy). The request becomes `set_aside`: the copy waits for that reader
-   through the next two weekdays and counts as taken for everyone else.
+   through the next two open days and counts as taken for everyone else.
    **Rechazar** needs a reason of 1 to 300 characters, which the reader sees.
 3. The reader comes for the book and the librarian presses **Entregar**, or
    lends the copy by its code. The request becomes `collected` and the loan
    starts. When nobody comes, the request is `expired` and the copy is free
    again. Nothing has to run for that: a copy is held only while its date is
    ahead, and the next request or set-aside marks the late rows.
-4. The loan is due at the end of the 14th day in Lima, so a book brought back on
-   its last day is never late.
+4. The loan is due at the end of the 14th day in Lima, or of the next day the
+   library opens, so a book brought back on its last day is never late. The
+   [calendar](calendar.md#loan-dates) has the exact rules.
 5. The copy comes back and a librarian presses **Recibir**. The loan ends with
    the outcome `returned` and stays as history. **Deshacer** reopens it unless
    the copy has gone to someone else since.
@@ -38,9 +39,12 @@ and the indexes behind them are in [Architecture](architecture.md#shared-state).
 ## Hoy
 
 `/hoy` is the first page of staff, made for a phone at the door. The header
-shows how many requests wait. It has two parts.
+shows how many requests wait. It has three parts.
 
-The card lends and receives with the book in hand:
+The first card [opens and closes the room](calendar.md#attendance) and shows who
+is there and the shifts left today.
+
+The second lends and receives with the book in hand:
 
 - **Prestar** takes the code on the spine and the person, found by name or
   email. **Persona nueva** registers someone with a name and an email. That

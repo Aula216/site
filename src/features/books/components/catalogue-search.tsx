@@ -21,6 +21,8 @@ interface CatalogueSearchProps {
   categories: CategoryNode[];
   /** Present only for staff: the copies that still need a label or a place. */
   review?: CopyReview;
+  /** Beside the title: whether the room is open. */
+  sign?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -44,7 +46,13 @@ const AVAILABILITY = [
  * The URL is the state. Navigation preserves the list for the back button, shared links, and
  * reloads. The server renders the list as `children`.
  */
-export function CatalogueSearch({ filters, categories, review, children }: CatalogueSearchProps) {
+export function CatalogueSearch({
+  filters,
+  categories,
+  review,
+  sign,
+  children,
+}: CatalogueSearchProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -101,9 +109,12 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
         cloth={subject ? clothFor(subject.code) : houseCloth}
         className="pt-4 pb-6 sm:pt-8 sm:pb-10"
       >
-        <PageTitle className="mb-4 hyphens-auto break-words sm:mb-6">
-          {subject?.name ?? "Catálogo"}
-        </PageTitle>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 sm:mb-6">
+          <PageTitle className="min-w-0 hyphens-auto break-words">
+            {subject?.name ?? "Catálogo"}
+          </PageTitle>
+          {sign}
+        </div>
         <form
           role="search"
           aria-label="Catálogo"

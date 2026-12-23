@@ -1,0 +1,74 @@
+# Calendar
+
+The room 216 is open while a librarian is in it. The calendar says when somebody
+should be there, and attendance says who is. The code is in
+`src/features/calendar/`.
+
+## Shifts
+
+The **usual week** (`weekly_slots`) is a list of turns: a weekday, its hours and
+the person who has it, or nobody. A **shift** is a turn on one date. Shifts are
+computed ([`plan.ts`](../src/features/calendar/plan.ts)) and not stored, so no
+job has to create them. Only what differs from the usual week has a row:
+
+- `shift_changes` says who has a turn on one date, or that it is free.
+- `closures` are days without shifts, with the reason that visitors read.
+
+A turn is never edited. Removing one ends it yesterday, and changing one is
+removing it and adding another, so the weeks that passed stay as they were. A
+turn that never applied is deleted.
+
+A shift whose person is suspended, or is no longer staff, is free.
+
+The **opening hours** of a day are the shifts that somebody has, joined where
+they touch. A free shift does not open the room.
+
+## Who changes what
+
+| Who       | Can                                                                      |
+| --------- | ------------------------------------------------------------------------ |
+| Librarian | Open and close the room, take a free shift, give up their own.           |
+| Admin     | Also give a shift to anyone, edit the usual week, add closures, correct. |
+
+`/admin/shifts`, **Turnos** in the header, shows one week, chosen by `?week=`. A
+librarian presses **Tomar** or **No puedo**. When two press **Tomar**, the first
+one has the shift and the other reads that it is taken. An admin chooses the
+person of each shift, and has the attendance of the week, the usual week and the
+closures below it.
+
+## Attendance
+
+On [Hoy](borrowing.md#hoy) a librarian presses **Abrir la sala** and says until
+when they stay. The hour offered is the end of their shift, or two hours later
+when they have none. **Cerrar la sala** ends the stay. Two librarians can be in
+the room at once, and it stays open until the last one leaves.
+
+A stay (`attendance`) that nobody ended stops counting at the hour the person
+gave, so a forgotten button never leaves the sign open. An admin sees that the
+departure was not marked and can correct it. `ending` records which of the three
+happened: `marked`, `unmarked` or `corrected`.
+
+## The sign
+
+The home page, the title page, "Mis libros" and `/horario` say whether the room
+is open:
+
+- _Abierto hasta las 18:00_: somebody is there.
+- _Cerrado. Abre mañana a las 10:00_: nobody is, and this is the next shift.
+- _Aún no abre. Horario de hoy: 10:00 a 12:00_: the shift began and nobody has
+  opened. The page gives the hours and does not promise a time.
+- Nothing, when nobody is there and no shift is ahead.
+
+Public pages come from [a cache](architecture.md#the-public-page-cache), so a
+page carries the next openings and the browser picks the sentence by its own
+clock. Every calendar change purges the cache. `/horario` shows the next two
+weeks, and never a name.
+
+## Loan dates
+
+A loan lasts 14 days. When the calendar has no opening on the last one, it is
+due the next open day. A copy set aside waits through the next two open days.
+The calendar is read 120 days ahead. When it has too few open days, a loan keeps
+its 14 days and a copy waits two weekdays. The dates are set when the book is lent or set
+aside, and a later change of the calendar does not move them
+([`dates.ts`](../src/features/loans/dates.ts)).

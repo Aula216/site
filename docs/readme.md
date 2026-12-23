@@ -12,7 +12,9 @@
    role can do.
 6. [Borrowing](borrowing.md): requests and loans, the "Hoy" page, the loan desk
    and the reader's "Mis libros" page.
-7. [Design](design.md): the interface tokens, primitives, patterns and covers.
+7. [Calendar](calendar.md): shifts, closures, attendance, the open sign and the
+   dates of loans.
+8. [Design](design.md): the interface tokens, primitives, patterns and covers.
 
 The code map is in [architecture](architecture.md). Setup and checks for
 contributors are in [contributing](../.github/contributing.md).
