@@ -46,8 +46,10 @@ export function renderEmail<Name extends keyof Slots>(
     cloth: clothHex[cloth],
   };
   return templates[name]
-    .replace(/\{\{([#^])(\w+)\s*\}\}([\s\S]*?)\{\{\/\2\s*\}\}/g, (_, kind, slot: string, block: string) =>
-      Boolean(all[slot]) === (kind === "#") ? block : "",
+    .replace(
+      /\{\{([#^])(\w+)\s*\}\}([\s\S]*?)\{\{\/\2\s*\}\}/g,
+      (_, kind, slot: string, block: string) =>
+        Boolean(all[slot]) === (kind === "#") ? block : "",
     )
     .replace(/\{\{\s*(\w+)\s*\}\}/g, (_, slot: string) => {
       const value = all[slot];
