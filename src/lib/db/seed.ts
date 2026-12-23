@@ -3,12 +3,14 @@ import { getPlatformProxy } from "wrangler";
 import type { Database } from "./index";
 import * as schema from "./schema";
 import { runCatalogueSeed } from "./seeds/catalogue";
+import { runCoverSeed } from "./seeds/covers";
 import { runDemoSeed } from "./seeds/demo";
 
-/** Everything `bun run db:seed` writes: the demo accounts and the librarians' catalogue. */
+/** Everything `bun run db:seed` writes: the demo accounts, the librarians' catalogue and its covers. */
 export async function runSeed(db: Database, password: string) {
   await runDemoSeed(db, password);
   await runCatalogueSeed(db);
+  await runCoverSeed(db);
 }
 
 async function main() {

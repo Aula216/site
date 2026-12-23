@@ -39,6 +39,10 @@ state in `.wrangler/state`. Email is not simulated: without `RESEND_API_KEY` in
 
 ## Images
 
+The covers in `public/covers/` are static files, served without running the
+Worker. [`public/_headers`](../public/_headers) lets browsers keep them for a
+day, and the hashed scripts and styles for a year.
+
 Uploads go to R2 under `temp/` or `book-images/`. The database stores the path
 `/media/<key>`, and [`src/app/media/`](../src/app/media/%5B...key%5D/route.ts)
 serves it from the bucket with the stored content type, a one-year immutable

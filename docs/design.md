@@ -231,11 +231,10 @@ that words a title's state, as a badge: _Disponible_ or _2 de 3 disponibles_
 dash). The icon and the word carry the state, so colour never carries it alone.
 [`BookCover`](../src/components/catalogue/book-cover.tsx) keeps a fixed 2:3
 ratio (`aspect-cover`) with the 4px radius and `shadow-raised`. A stored image
-uses `/media/` and has a faint line inside its edge (`photo-edge`), so a white
-cover keeps its shape. Without one it draws a cloth binding: a colour picked
-from the category, a darker band at the left edge for the spine, the title, a
-short rule and the author at the foot. In a list row it shows only the title's
-first letter.
+has a faint line inside its edge (`photo-edge`), so a white cover keeps its
+shape. Without one it draws a cloth binding: a colour picked from the category,
+a darker band at the left edge for the spine, the title, a short rule and the
+author at the foot. In a list row it shows only the title's first letter.
 
 ## Patterns
 
@@ -306,31 +305,21 @@ and the destinations stay. Intake remembers the librarian's last category in the
 browser. After a book is saved, a card shows the spine code and puts focus on
 _Registrar otro_.
 
-## Imported covers
+## Committed covers
 
-`scripts/covers.json` maps a title's code to the source of its cover:
+`public/covers/<code>.webp` is the cover of the title with that code. The files
+are in the repository, so the catalogue can be rebuilt without another site. The
+[cover seed](database.md#seeds) links them to their titles.
 
-- `openlibrary:<cover id>`, a cover on Open Library.
-- `archive:<identifier>`, the first page of a scan on archive.org.
+`bun run cover <code> <file or URL>` writes one, as a WebP 400 pixels wide. The
+site serves images as stored, so the stored size is what a reader downloads.
 
-A person looks at every image before its line enters the file. A title match
-alone picks wrong images, and the first page of a scan is often a title page or
-a blank binding. A title with no good image stays out of the file and shows the
-typographic cover.
+Look at every image before you commit it. Use the edition the library owns: a
+title match alone picks wrong images. A clean image of that edition is better
+than a photo with reflections. Straighten and crop a photo to the cover first. A
+title page or a blank binding stays out, and the title shows the typographic
+cover.
 
-`bun run covers:fetch` downloads each image in the file, shrinks it to a WebP
-400 pixels wide, stores it under the `book-images/` R2 prefix and records
-`/media/book-images/...` in `books` and `book_images`. The site serves images as
-stored, so the stored size is what a reader downloads. The key contains the code
-and the source, so the command recognizes a cover it already stored.
-
-The command skips titles that have a cover. `--replace` also replaces covers
-that came from another source and deletes the old image. That includes a cover a
-librarian uploaded, if the title is in the file.
-
-By default the database and bucket are Wrangler's local bindings and the command
-needs no credentials. `--remote` targets production; see
-[deployment](deployment.md#load-the-covers). `--dry-run` downloads the images,
-prints each cover it would store, and writes nothing. After the first remote
-upload the script lists the key it wrote and fails the upload if R2 does not
-show it.
+A photo a librarian uploads in the app goes to R2 and replaces the committed
+cover for that title. `bun run cover --pull` copies those photos into
+`public/covers/`.

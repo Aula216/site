@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 import { catalogueStatements } from "./seeds/catalogue";
+import { coverStatements } from "./seeds/covers";
 
 const CATALOGUE_SQL_PATH = "catalogue.sql";
 
@@ -21,7 +22,7 @@ function literal(value: unknown) {
 export async function renderCatalogueSql(): Promise<string> {
   // Nothing runs against this binding: the database only builds the statements.
   const db = drizzle({} as D1Database, { schema });
-  const statements = await catalogueStatements(db);
+  const statements = [...(await catalogueStatements(db)), ...coverStatements(db)];
   return (
     statements
       .map((statement) => {
