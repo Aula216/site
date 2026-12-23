@@ -3,7 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <Page aria-busy role="status">
+    // At least a screen tall, so the footer starts below the fold and does not jump when the page arrives.
+    <Page aria-busy role="status" className="min-h-dvh">
       <span className="sr-only">Cargando…</span>
       <div className="grid gap-3" aria-hidden>
         <Skeleton className="mb-3 h-9 w-1/2" />

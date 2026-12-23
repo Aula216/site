@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { runSeed } from "@/lib/db/seed";
 import register from "@/lib/db/seeds/catalogue.json";
 import { createTestDatabase, type TestDatabase } from "@/lib/db/test-database";
-import { listFacets, listBooks } from "./repository";
+import { listBooks, listCategoryTree, listDonorOptions } from "./repository";
 import { normalizeSearch, titleKey } from "./search";
 import {
   addCopyService,
@@ -177,8 +177,8 @@ describe("filtering the seeded catalogue", () => {
 });
 
 describe("the facets", () => {
-  it("lists the category tree with the titles under each node", async () => {
-    const { categories, donors } = await listFacets();
+  it("lists the category tree", async () => {
+    const categories = await listCategoryTree();
 
     const physics = categories.find((node) => node.code === "FG")!;
     expect(physics.children.map((child) => child.code)).toEqual([
@@ -189,9 +189,10 @@ describe("the facets", () => {
       "FG.4",
       "FG.5",
     ]);
-    expect(physics.bookCount).toBe(expected((b) => b.category.startsWith("FG")).length);
-    expect(categories.reduce((sum, node) => sum + node.bookCount, 0)).toBe(register.books.length);
-    expect(donors).toHaveLength(register.donors.length);
+  });
+
+  it("lists every donor", async () => {
+    expect(await listDonorOptions()).toHaveLength(register.donors.length);
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "216",
-  "main": ".open-next/worker.js",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
   "minify": true,
@@ -10,6 +10,12 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
+  },
+  // The cache is on for one entrypoint only. With it on for the whole Worker, each static file
+  // request is billed, and those are free otherwise.
+  "exports": {
+    "default": { "type": "worker", "cache": { "enabled": false } },
+    "PublicPages": { "type": "worker", "cache": { "enabled": true } },
   },
   "services": [
     {

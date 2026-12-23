@@ -154,8 +154,30 @@ rows past `expires_at`. Only the limiter that owns a key prefix writes it. See
 `next dev` runs with the Workers bindings simulated locally
 (`initOpenNextCloudflareForDev` in `next.config.ts`).
 `opennextjs-cloudflare build` turns the Next.js output into
-`.open-next/worker.js`, which `wrangler.jsonc` names as the Worker entry. See
+`.open-next/worker.js`. The Worker entry is `src/worker.ts`, which calls it. See
 [deployment](deployment.md).
+
+## The public page cache
+
+`src/worker.ts` splits requests in two. A visitor without a session who opens
+the catalogue, a book, the donors or an information page goes to the
+`PublicPages` entrypoint, and so does every photo under `/media`. Cloudflare
+keeps those answers, so most visits run no render and read no database rows.
+Everything else, including every signed-in reader, goes straight to the app.
+
+Three rules keep the cache correct:
+
+- The entry removes the cookies before it calls `PublicPages`, so a cached page
+  never holds anything about a reader. `src/lib/public-pages.ts` lists the
+  routes. Add a route there only when it looks the same to every visitor.
+- `staffAction` purges the cache after each success. A change that skips
+  `staffAction`, such as a script that writes to D1, shows up within five
+  minutes on pages people open.
+- A page that failed while rendering is not kept.
+
+`exports` in `wrangler.jsonc` turns the cache on for `PublicPages` only. Static
+files stay outside it, where they are free. Each deploy starts with an empty
+cache.
 
 Tooling configuration at the root: `mise.toml` (tool versions), `package.json`
 (the scripts), `.oxfmtrc.json` (formatter, including Markdown), `.oxlintrc.json`

@@ -11,10 +11,10 @@ import { FormError } from "@/components/ui/form-error";
 import { isErr } from "@/lib/result";
 import { addCopy, createIntakeBook, getBooks } from "../actions";
 import { defaultLocation } from "../location";
-import type { BookListItem, CatalogueFacets, LocationOption } from "../types";
+import type { BookListItem, CatalogueFacets } from "../types";
 
 interface BookIntakeFormProps {
-  facets: CatalogueFacets & { locations: LocationOption[] };
+  facets: CatalogueFacets;
 }
 
 interface IntakeFields {

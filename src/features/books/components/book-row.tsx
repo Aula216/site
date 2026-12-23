@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Availability } from "@/components/catalogue/availability";
 import { BookCover } from "@/components/catalogue/book-cover";
 import { CardRow, rowLink } from "@/components/ui/card";
+import { IntentLink } from "@/components/ui/intent-link";
 import type { BookListItem } from "../types";
 
 export function BookRow({
@@ -29,9 +29,9 @@ export function BookRow({
       />
       <div className="min-w-0 self-center">
         <Heading className="text-base font-semibold text-pretty">
-          <Link href={`/books/${book.id}`} {...rowLink}>
+          <IntentLink href={`/books/${book.id}`} {...rowLink}>
             {book.title}
-          </Link>
+          </IntentLink>
         </Heading>
         {book.author && <p className="text-muted-foreground">{book.author}</p>}
         <p className="mt-1 text-sm text-muted-foreground">

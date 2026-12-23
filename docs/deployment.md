@@ -3,7 +3,7 @@
 216 deploys to Cloudflare Workers through
 [OpenNext](https://opennext.js.org/cloudflare). The Worker is `216`, defined in
 [`wrangler.jsonc`](../wrangler.jsonc). Production is
-<https://216.caefisica.workers.dev>.
+<https://216.empirical.workers.dev>.
 
 ## Deploy
 

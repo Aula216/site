@@ -2,6 +2,7 @@ import { getCurrentSession } from "@/features/auth/core/session";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { UNEXPECTED_ERROR, UserError, type ActionResult } from "@/lib/action";
+import { purgePublicPages } from "@/lib/public-pages";
 import { Err, Ok } from "@/lib/result";
 import type { Role } from "@/lib/db/schema";
 import type { Session, AuthUser } from "@/features/auth/core/session";
@@ -83,9 +84,14 @@ export function authenticatedAction<TInput extends z.ZodTypeAny, TOutput>(
   return protectedAction(schema, ["user", "librarian", "admin"], handler);
 }
 
+/** Staff change what every visitor sees, so each success also drops the cached public pages. */
 export function staffAction<TInput extends z.ZodTypeAny, TOutput>(
   schema: TInput,
   handler: Handler<TInput, TOutput>,
 ) {
-  return protectedAction(schema, ["librarian", "admin"], handler);
+  return protectedAction(schema, ["librarian", "admin"], async (input, session) => {
+    const output = await handler(input, session);
+    await purgePublicPages();
+    return output;
+  });
 }

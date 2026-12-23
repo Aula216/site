@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { getSession, getVerifiedUserId, isVerifiedStaff } from "@/features/auth/protected-action";
 import { SearchSchema, type BookFilters } from "@/features/books/schemas";
-import { getBooksService, getFacetsService } from "@/features/books/service";
+import { getCopyReview, listCategoryTree } from "@/features/books/repository";
+import { getBooksService } from "@/features/books/service";
 import { BookList, BookListSkeleton } from "@/features/books/components/book-list";
 import { CatalogueSearch } from "@/features/books/components/catalogue-search";
 import type { BookPage } from "@/features/books/types";
@@ -29,20 +30,19 @@ export default async function CataloguePage({
   const staff = isVerifiedStaff(user);
   const requested = parsed.success ? parsed.data : {};
   const filters = staff ? requested : { ...requested, unlabelled: undefined, unplaced: undefined };
-  // Start the books query before awaiting facets so both queries run concurrently.
+  // Start the books query before awaiting the filters so the queries run concurrently.
   const books = getVerifiedUserId().then((userId) => getBooksService(filters, userId, staff));
-  // The catch handles a books failure if facets reject before Suspense observes it.
+  // The catch handles a books failure if the filters reject before Suspense observes it.
   books.catch(() => {});
-  const facets = await getFacetsService();
+  const [categories, review] = await Promise.all([
+    listCategoryTree(),
+    staff ? getCopyReview() : undefined,
+  ]);
 
   return (
     <Page>
       <PageTitle className="mb-6">Catálogo</PageTitle>
-      <CatalogueSearch
-        filters={filters}
-        categories={facets.categories}
-        review={staff ? facets.copyHealth : undefined}
-      >
+      <CatalogueSearch filters={filters} categories={categories} review={review}>
         {/* CatalogueSearch navigates in a useTransition, which keeps the previous results mounted while the new ones load. */}
         <Suspense fallback={<BookListSkeleton />}>
           <Results books={books} filters={filters} staff={staff} />
