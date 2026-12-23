@@ -66,12 +66,14 @@ It reads the database and bucket named in `wrangler.jsonc` and writes through
 the [`cf`](https://www.npmjs.com/package/cf) CLI, so the machine needs
 `npm install --global cf` and a login with `cf auth login`. It does not use the
 Wrangler login. The login must be allowed to write D1 and R2 in the account that
-owns the Worker.
+owns the Worker. `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the
+environment replace the login.
 
 Add `--dry-run` first to see which covers it would store. A dry run reads the
-production database and writes nothing to it or to the bucket. The command only
-touches titles that have no cover, so running it again stores nothing for titles
-it already covered. How the matching works is in
+production database and writes nothing to it or to the bucket. Running the
+command again stores nothing for titles it already covered. The script does not
+purge the page cache: new covers show after the next deploy, or when the cached
+pages expire. Where the covers come from, and what `--replace` does, is in
 [design](design.md#imported-covers).
 
 ## Email

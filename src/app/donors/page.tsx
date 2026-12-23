@@ -11,23 +11,27 @@ const steps = [
   "Tu nombre entra en esta lista, con una frase tuya si quieres. Si prefieres no aparecer, dilo al entregarlos.",
 ];
 
-function lead(donorCount: number, copyCount: number, share: number) {
+interface Gifts {
+  donorCount: number;
+  copyCount: number;
+  titleCount: number;
+  loanCount: number;
+  share: number;
+}
+
+function lead({ donorCount, copyCount, titleCount, loanCount, share }: Gifts) {
   if (donorCount === 0) {
     return "La colección crece con libros donados. Cuando llegue el primero, su donante aparecerá aquí.";
   }
   const who = donorCount === 1 ? "Una persona ha donado" : `${donorCount} personas han donado`;
-  const what = copyCount === 1 ? "un ejemplar" : `${copyCount} ejemplares`;
-  const ofAll = share > 0 ? `: el ${share} % de la colección` : "";
-  return `${who} ${what} a la biblioteca${ofAll}. Cada uno está en el estante porque alguien decidió compartirlo.`;
-}
-
-function Figure({ value, label }: { value: number; label: string }) {
-  return (
-    <div>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums sm:text-3xl">{value}</dd>
-    </div>
-  );
+  const titles = titleCount === 1 ? "un título" : `${titleCount} títulos`;
+  const what = copyCount === 1 ? "un ejemplar" : `${copyCount} ejemplares de ${titles}`;
+  const ofAll = share > 0 ? `: el ${share}\u00a0% de la colección` : "";
+  const lent =
+    loanCount > 0
+      ? ` Ya se han prestado ${loanCount === 1 ? "una vez" : `${loanCount} veces`}.`
+      : "";
+  return `${who} ${what} a la biblioteca${ofAll}.${lent}`;
 }
 
 export default async function DonorsPage() {
@@ -42,15 +46,14 @@ export default async function DonorsPage() {
       <header className="grid gap-4">
         <PageTitle className="text-balance">Gracias por cada libro que llegó al 216</PageTitle>
         <p className="max-w-measure text-lg text-pretty">
-          {lead(donors.length, totalCopies, share)}
+          {lead({
+            donorCount: donors.length,
+            copyCount: totalCopies,
+            titleCount,
+            loanCount,
+            share,
+          })}
         </p>
-        {donors.length > 0 && (
-          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
-            <Figure value={totalCopies} label="Ejemplares" />
-            <Figure value={titleCount} label="Títulos" />
-            {loanCount > 0 && <Figure value={loanCount} label="Veces prestados" />}
-          </dl>
-        )}
       </header>
 
       <Card className="grid gap-4 p-6">

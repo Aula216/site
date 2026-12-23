@@ -16,6 +16,7 @@ import { BorrowPanel } from "./components/borrow-panel";
 import { CopyList } from "./components/copy-list";
 import { FavoriteButton } from "./components/favorite-button";
 import { NotFoundState } from "./components/not-found-state";
+import { RelatedBooks } from "./components/related-books";
 import type { BookDetailed } from "@/features/books/types";
 
 /** A due date that has passed promises nothing, so only dates still ahead say when it returns. */
@@ -148,6 +149,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           </Disclosure>
         </div>
       </article>
+
+      <RelatedBooks book={detail} />
     </Page>
   );
 }

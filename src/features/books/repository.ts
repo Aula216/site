@@ -19,6 +19,7 @@ import {
   count,
   gte,
   lt,
+  ne,
   getTableColumns,
   type SQL,
   type AnyColumn,
@@ -43,6 +44,7 @@ import type {
   DonorOption,
   LocationOption,
   ReaderRequest,
+  RelatedBook,
 } from "./types";
 
 export const bookSummaryColumns = {
@@ -202,6 +204,25 @@ export async function listFavoriteBooks(userId: string): Promise<BookListItem[]>
     offset: 0,
   });
   return rows.map(toListItem);
+}
+
+/** Other titles of the same category: those with a photo first, then the next ones on the shelf. */
+export async function listRelatedBooks(
+  book: { id: string; code: string; categoryId: string },
+  limit: number,
+): Promise<RelatedBook[]> {
+  const db = await getDb();
+  return db
+    .select({
+      id: books.id,
+      title: books.title,
+      author: books.author,
+      imageUrl: books.imageUrl,
+    })
+    .from(books)
+    .where(and(eq(books.categoryId, book.categoryId), ne(books.id, book.id)))
+    .orderBy(sql`${books.imageUrl} IS NULL`, sql`${books.code} < ${book.code}`, books.code)
+    .limit(limit);
 }
 
 export async function listBookImagesByBookId(bookId: string) {

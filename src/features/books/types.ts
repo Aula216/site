@@ -72,6 +72,14 @@ export interface BookDetailed extends Book {
   request: ReaderRequest | null;
 }
 
+/** What a cover on a shelf of suggestions shows. */
+export interface RelatedBook {
+  id: string;
+  title: string;
+  author: string | null;
+  imageUrl: string | null;
+}
+
 /** A node of the category tree. */
 export interface CategoryNode extends Category {
   children: CategoryNode[];

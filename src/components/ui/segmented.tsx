@@ -65,7 +65,7 @@ export function Segmented<T extends string>({
           key={option.value}
           className={cn(
             segment,
-            "cursor-pointer has-checked:bg-raised has-checked:text-foreground has-checked:shadow-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
+            "cursor-pointer has-checked:bg-raised has-checked:text-foreground has-checked:shadow-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground",
           )}
         >
           <input
