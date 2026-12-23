@@ -15,7 +15,7 @@ export function BackLink() {
   return (
     <Link
       href={href}
-      className="-ml-2 inline-flex min-h-control items-center gap-2 rounded-md px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
+      className="-ml-2 inline-flex min-h-control items-center gap-2 rounded-md px-2 text-sm font-semibold underline-offset-4 hover:underline"
     >
       <ArrowLeft aria-hidden className="size-4" />
       Catálogo

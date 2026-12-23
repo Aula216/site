@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
+import { clothFor, houseCloth } from "@/components/catalogue/cloth";
+import { Band } from "@/components/ui/band";
 import { Input, Select } from "@/components/ui/field";
 import { Kbd } from "@/components/ui/kbd";
+import { Page, PageTitle } from "@/components/ui/page";
 import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { rememberCatalogue } from "../catalogue-memory";
 import type { BookFilters } from "../schemas";
 import type { CategoryNode, CopyReview } from "../types";
+import { SubjectNav } from "./subject-nav";
 
 type Review = "" | "unlabelled" | "unplaced";
 
@@ -95,122 +99,149 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
     return () => document.removeEventListener("keydown", focusOnSlash);
   }, []);
 
+  function choose(code: string) {
+    clearTimeout(timer.current);
+    setCategory(code);
+    go({ search, category: code, available, review: reviewing });
+  }
+
+  const subject = categories
+    .flatMap((root) => [root, ...root.children])
+    .find((node) => node.code === category);
+
   return (
     <>
-      <form
-        role="search"
-        aria-label="Catálogo"
-        className="grid grid-cols-[minmax(0,1fr)] gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          clearTimeout(timer.current);
-          go({ search, category, available, review: reviewing });
-        }}
-      >
-        <div className="relative">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            ref={input}
-            type="search"
-            name="search"
-            aria-label="Buscar por título, autor o código"
-            placeholder="Título, autor o código"
-            autoComplete="off"
-            enterKeyHint="search"
-            value={search}
-            className="h-11 rounded-md pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
-            onChange={(event) => {
-              setSearch(event.target.value);
-              clearTimeout(timer.current);
-              const value = event.target.value;
-              timer.current = setTimeout(
-                () => go({ search: value, category, available, review: reviewing }),
-                SEARCH_DELAY_MS,
-              );
-            }}
-          />
-          {search ? (
-            <button
-              type="button"
-              aria-label="Borrar la búsqueda"
-              className="absolute right-0 top-0 inline-flex size-field items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
-              onClick={() => {
-                clearTimeout(timer.current);
-                setSearch("");
-                go({ search: "", category, available, review: reviewing });
-                input.current?.focus();
-              }}
-            >
-              <X aria-hidden className="size-4" />
-            </button>
-          ) : (
-            <Kbd className="absolute right-3.5 top-1/2 -translate-y-1/2">/</Kbd>
-          )}
-        </div>
-
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
-          <Select
-            aria-label="Categoría"
-            value={category}
-            className="w-full sm:w-auto sm:min-w-56"
-            onChange={(event) => {
-              setCategory(event.target.value);
-              go({ search, category: event.target.value, available, review: reviewing });
-            }}
-          >
-            <option value="">Categorías</option>
-            {categories.map((root) => (
-              <optgroup key={root.id} label={root.name}>
-                <option value={root.code}>Todo en {root.name}</option>
-                {root.children.map((child) => (
-                  <option key={child.id} value={child.code}>
-                    {child.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-
-          <Segmented
-            label="Disponibilidad"
-            value={available ? "available" : "all"}
-            options={AVAILABILITY}
-            onChange={(value) => {
-              setAvailable(value === "available");
-              go({ search, category, available: value === "available", review: reviewing });
-            }}
-          />
-
-          {review && (
-            <Select
-              aria-label="Revisión de ejemplares"
-              value={reviewing}
-              className="w-full sm:w-auto"
-              wrapperClassName="max-sm:col-span-2"
+      <Band cloth={subject ? clothFor(subject.code) : houseCloth} className="py-8 sm:py-12">
+        <PageTitle className="mb-5 hyphens-auto break-words sm:mb-6">
+          {subject?.name ?? "Biblioteca 216"}
+        </PageTitle>
+        <form
+          role="search"
+          aria-label="Catálogo"
+          className="grid grid-cols-[minmax(0,1fr)] gap-3 text-foreground lg:grid-cols-[minmax(0,1fr)_auto]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            clearTimeout(timer.current);
+            go({ search, category, available, review: reviewing });
+          }}
+        >
+          <div className="relative">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              ref={input}
+              type="search"
+              name="search"
+              aria-label="Buscar por título, autor o código"
+              placeholder="Título, autor o código"
+              autoComplete="off"
+              enterKeyHint="search"
+              value={search}
+              className="h-11 rounded-md pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
               onChange={(event) => {
-                const value = event.target.value as Review;
-                setReviewing(value);
-                go({ search, category, available, review: value });
+                setSearch(event.target.value);
+                clearTimeout(timer.current);
+                const value = event.target.value;
+                timer.current = setTimeout(
+                  () => go({ search: value, category, available, review: reviewing }),
+                  SEARCH_DELAY_MS,
+                );
               }}
-            >
-              <option value="">Todos los ejemplares</option>
-              <option value="unlabelled">Sin etiqueta ({review.unlabelled})</option>
-              <option value="unplaced">Sin ubicación ({review.unplaced})</option>
-            </Select>
-          )}
-        </div>
-      </form>
+            />
+            {search ? (
+              <button
+                type="button"
+                aria-label="Borrar la búsqueda"
+                className="absolute right-0 top-0 inline-flex size-field items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
+                onClick={() => {
+                  clearTimeout(timer.current);
+                  setSearch("");
+                  go({ search: "", category, available, review: reviewing });
+                  input.current?.focus();
+                }}
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            ) : (
+              <Kbd className="absolute right-3.5 top-1/2 -translate-y-1/2">/</Kbd>
+            )}
+          </div>
 
-      {/* Delay the fade so fast searches do not flash a loading state. */}
-      <div
-        aria-busy={pending}
-        className={cn("mt-6 transition-opacity", pending && "opacity-55 delay-150")}
-      >
-        {children}
-      </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
+            <Select
+              aria-label="Categoría"
+              value={category}
+              className="w-full sm:w-auto sm:min-w-56"
+              // From `lg` the list of subjects beside the shelf does this.
+              wrapperClassName="lg:hidden"
+              onChange={(event) => choose(event.target.value)}
+            >
+              <option value="">Todas las materias</option>
+              {categories.map((root) => (
+                <optgroup key={root.id} label={root.name}>
+                  <option value={root.code}>Todo en {root.name}</option>
+                  {root.children.map((child) => (
+                    <option key={child.id} value={child.code}>
+                      {child.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </Select>
+
+            <Segmented
+              label="Disponibilidad"
+              value={available ? "available" : "all"}
+              options={AVAILABILITY}
+              onChange={(value) => {
+                setAvailable(value === "available");
+                go({ search, category, available: value === "available", review: reviewing });
+              }}
+            />
+
+            {review && (
+              <Select
+                aria-label="Revisión de ejemplares"
+                value={reviewing}
+                className="w-full sm:w-auto"
+                wrapperClassName="max-sm:col-span-2"
+                onChange={(event) => {
+                  const value = event.target.value as Review;
+                  setReviewing(value);
+                  go({ search, category, available, review: value });
+                }}
+              >
+                <option value="">Todos los ejemplares</option>
+                <option value="unlabelled">Sin etiqueta ({review.unlabelled})</option>
+                <option value="unplaced">Sin ubicación ({review.unplaced})</option>
+              </Select>
+            )}
+          </div>
+        </form>
+      </Band>
+
+      <Page className="grid grid-cols-[minmax(0,1fr)] gap-x-12 pt-4 sm:pt-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+        <div className="max-lg:hidden">
+          <SubjectNav
+            categories={categories}
+            current={category}
+            hrefFor={(code) => {
+              const query = toQuery(search, code, available, reviewing);
+              return query ? `/?${query}` : "/";
+            }}
+            onChoose={choose}
+          />
+        </div>
+        {/* Delay the fade so fast searches do not flash a loading state. */}
+        <div
+          aria-busy={pending}
+          className={cn("transition-opacity", pending && "opacity-55 delay-150")}
+        >
+          {children}
+        </div>
+      </Page>
     </>
   );
 }

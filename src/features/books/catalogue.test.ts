@@ -128,11 +128,11 @@ describe("filtering the seeded catalogue", () => {
 
   it("pages the list in title order and clamps a page past the end", async () => {
     const first = await listBooks({});
-    expect(first).toMatchObject({ total: 524, page: 1, pageSize: 50 });
-    expect(first.items).toHaveLength(50);
+    expect(first).toMatchObject({ total: 524, page: 1, pageSize: 60 });
+    expect(first.items).toHaveLength(60);
 
-    const last = await listBooks({ page: 11 });
-    expect(last.items).toHaveLength(24);
+    const last = await listBooks({ page: 9 });
+    expect(last.items).toHaveLength(44);
     expect(await listBooks({ page: 9999 })).toEqual(last);
 
     const all = await allBooks({});
@@ -189,6 +189,15 @@ describe("the facets", () => {
       "FG.4",
       "FG.5",
     ]);
+  });
+
+  it("counts the titles of a subject with those of its subcategories", async () => {
+    const categories = await listCategoryTree();
+    const { items, total } = await listBooks({ category: "FG" });
+    const physics = categories.find((node) => node.code === "FG")!;
+
+    expect(items.length).toBeGreaterThan(0);
+    expect(physics.bookCount).toBe(total);
   });
 
   it("lists every donor", async () => {

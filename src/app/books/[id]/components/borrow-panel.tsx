@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Clock } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { createBorrowRequest } from "@/features/books/actions";
 import { toastActionError } from "@/hooks/use-toast";
@@ -23,6 +23,11 @@ interface BorrowPanelProps {
 const inlineLink =
   "font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
 
+const firstStep = buttonVariants({
+  variant: "primary",
+  className: "justify-self-start max-sm:w-full",
+});
+
 export function BorrowPanel({ bookId, reader, request, now }: BorrowPanelProps) {
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -31,22 +36,16 @@ export function BorrowPanel({ bookId, reader, request, now }: BorrowPanelProps) 
 
   if (reader === "anonymous") {
     return (
-      <p>
-        <Link href={`/auth/signin?next=/books/${bookId}`} className={inlineLink}>
-          Inicia sesión
-        </Link>{" "}
-        para solicitarlo.
-      </p>
+      <Link href={`/auth/signin?next=/books/${bookId}`} className={firstStep}>
+        Inicia sesión para solicitarlo
+      </Link>
     );
   }
   if (reader === "unverified") {
     return (
-      <p>
-        <Link href="/auth/verify-email" className={inlineLink}>
-          Verifica tu correo
-        </Link>{" "}
-        para solicitarlo.
-      </p>
+      <Link href="/auth/verify-email" className={firstStep}>
+        Verifica tu correo para solicitarlo
+      </Link>
     );
   }
   if (request?.status === "approved") {

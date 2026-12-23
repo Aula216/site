@@ -158,7 +158,7 @@ no borrower. They load as notes, not as loans.
 The list searches by title, author and copy code, and filters by category (a
 top-level category includes its subcategories) and availability. Staff also get
 _Sin etiqueta_ (`labelled = false`) and _Sin ubicación_ (a copy with no
-location). The list is ordered by title and comes in pages of 50 (`page=` in the
+location). The list is ordered by title and comes in pages of 60 (`page=` in the
 URL; a page past the end shows the last one). One query reads the page and a
 second counts the matches; availability, the copy count and the reader's
 favorite mark are computed inside the page query, never per row from the client.
@@ -219,22 +219,23 @@ the file holds no contact data.
 
 ### List
 
-`/` is one search field and the list under it
+`/` is one search field and the shelf under it
 ([`catalogue-search.tsx`](../src/features/books/components/catalogue-search.tsx),
 [`book-list.tsx`](../src/features/books/components/book-list.tsx)). The field is
 the largest control on the page.
 
-- One row per title: cover, title, author, category and availability
-  (_Disponible_, _2 de 3 disponibles_, _No disponible_ or _Sin ejemplares_).
-  Staff also see the code. The whole row links to the title.
-- Typing searches after a short pause. Two controls sit under the field: the
-  category (top-level categories group their subcategories) and _Todos_ or
-  _Disponibles_. Staff get a third, to review copies without a label or a place,
-  with how many there are. On a phone the first two share a row. Everything is
-  in the URL.
+- One cover per title on a shelf, with the title and author under it. Only a
+  title that cannot be borrowed is marked: _No disponible_ or _Sin ejemplares_.
+  Staff also see the code. The cover and its text link to the title.
+- Typing searches after a short pause. Two more controls narrow the shelf: the
+  category and _Todos_ or _Disponibles_. From 1024px the categories are a list
+  beside the shelf, each with its number of titles, and the open one shows its
+  subcategories. On a narrower screen they are a select. Staff get a third, to
+  review copies without a label or a place, with how many there are. On a phone
+  the first two share a row. Everything is in the URL.
 - A count of the matches sits above the list, with _Quitar filtros_ when any
   filter is on. Below it, when there is more than one page, the range
-  (`51–100 de 120`) sits between _Anteriores_ and _Siguientes_.
+  (`61–120 de 180`) sits between _Anteriores_ and _Siguientes_.
 - When nothing matches, the empty state suggests fewer words and offers _Quitar
   filtros_. An empty catalogue says so.
 - The list stays on screen, dimmed, while a new search loads.
@@ -251,14 +252,14 @@ question first: is it available.
   catalogue stores that query in `sessionStorage` as `216:catalogue`. On a phone
   the title sits beside a small cover, so the availability is on the first
   screen, and only the closest category is shown.
-- In a card, the availability, then where to find it (the place of a copy on the
-  shelf) or, when all copies are out, _Vuelve hacia el_ the earliest due date
-  that is still ahead, or _Prestado, sin fecha de vuelta_ when every due date
-  has passed. When every copy is missing or in maintenance it reads _Ningún
-  ejemplar está en circulación_. A copy past its date reads _vencido hace_ the
-  days late, here and in the copies table. Then the one action: _Solicitar
-  préstamo_, with a note behind _Añadir una nota_. A visitor is asked to sign in
-  and [comes back to the book](auth.md), and an unverified account to verify its
+- The availability, then where to find it (the place of a copy on the shelf) or,
+  when all copies are out, _Vuelve hacia el_ the earliest due date that is still
+  ahead, or _Prestado, sin fecha de vuelta_ when every due date has passed. When
+  every copy is missing or in maintenance it reads _Ningún ejemplar está en
+  circulación_. A copy past its date reads _vencido hace_ the days late, here
+  and in the copies table. Then the one action: _Solicitar préstamo_, with a
+  note behind _Añadir una nota_. A visitor is asked to sign in and
+  [comes back to the book](auth.md), and an unverified account to verify its
   email. After a request the action becomes the state of the request. That state
   also shows when no copy is lendable, so a reader who holds the last copy reads
   _Lo tienes prestado hasta_ the due date, or _vencido hace_ the days late.

@@ -47,6 +47,7 @@ const facets = {
       nextNumber: 2,
       createdAt: new Date(),
       updatedAt: new Date(),
+      bookCount: 0,
       children: [],
     },
   ],

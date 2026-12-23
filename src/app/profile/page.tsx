@@ -58,7 +58,7 @@ export default async function ProfilePage() {
         {saved.length > 0 ? (
           <CardList>
             {saved.map((book) => (
-              <BookRow key={book.id} book={book} heading="h3" />
+              <BookRow key={book.id} book={book} />
             ))}
           </CardList>
         ) : (

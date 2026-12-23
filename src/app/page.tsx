@@ -6,7 +6,6 @@ import { getBooksService } from "@/features/books/service";
 import { BookList, BookListSkeleton } from "@/features/books/components/book-list";
 import { CatalogueSearch } from "@/features/books/components/catalogue-search";
 import type { BookPage } from "@/features/books/types";
-import { Page, PageTitle } from "@/components/ui/page";
 
 async function Results({
   books,
@@ -40,14 +39,11 @@ export default async function CataloguePage({
   ]);
 
   return (
-    <Page>
-      <PageTitle className="mb-4 sm:mb-6">Catálogo</PageTitle>
-      <CatalogueSearch filters={filters} categories={categories} review={review}>
-        {/* CatalogueSearch navigates in a useTransition, which keeps the previous results mounted while the new ones load. */}
-        <Suspense fallback={<BookListSkeleton />}>
-          <Results books={books} filters={filters} staff={staff} />
-        </Suspense>
-      </CatalogueSearch>
-    </Page>
+    <CatalogueSearch filters={filters} categories={categories} review={review}>
+      {/* CatalogueSearch navigates in a useTransition, which keeps the previous results mounted while the new ones load. */}
+      <Suspense fallback={<BookListSkeleton />}>
+        <Results books={books} filters={filters} staff={staff} />
+      </Suspense>
+    </CatalogueSearch>
   );
 }

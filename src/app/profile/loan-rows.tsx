@@ -76,9 +76,10 @@ export function LoanRow({ request, now }: { request: BorrowRequest; now: Date })
         <BookCover
           title={book.title}
           author={book.author}
-          category={book.category.name}
+          categoryCode={book.category.code}
           imageUrl={book.imageUrl}
-          compact
+          size="thumb"
+          decorative
           className="self-start"
         />
       )}

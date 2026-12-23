@@ -17,7 +17,8 @@ export const SearchSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).optional(),
 });
 
-export const PAGE_SIZE = 50;
+/** Fills the last row of the shelf at every width: 2, 3, 4 and 5 columns. */
+export const PAGE_SIZE = 60;
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
