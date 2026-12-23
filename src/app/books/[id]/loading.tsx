@@ -26,6 +26,18 @@ export default function Loading() {
             </div>
           </div>
         </div>
+        <div className="mt-12 border-t pt-8 sm:mt-16">
+          <Skeleton className="h-6 w-56" />
+          <div className="mt-4 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index}>
+                <Skeleton className="aspect-cover w-full" />
+                <Skeleton className="mt-3 h-4 w-4/5" />
+                <Skeleton className="mt-2 h-4 w-3/5" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </Page>
   );

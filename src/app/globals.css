@@ -40,6 +40,7 @@
   --color-cover-4: var(--cover-4);
   --color-cover-ink: var(--cover-ink);
   --color-cover-paper: var(--cover-paper);
+  --color-photo-edge: var(--photo-edge);
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -194,6 +195,9 @@
   --cover-4: oklch(0.86 0.045 var(--hue));
   --cover-ink: oklch(0.25 0.05 var(--hue));
   --cover-paper: oklch(0.985 0.01 var(--hue));
+
+  /* Drawn inside a photo. It has no hue, since a tint reads as dirt against the print. */
+  --photo-edge: oklch(0 0 0 / 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -224,6 +228,7 @@
 
     --shadow-color: oklch(0.05 0.02 var(--hue));
     --edge: oklch(0.9 0.02 var(--hue) / 0.12);
+    --photo-edge: oklch(1 0 0 / 0.1);
   }
 }
 
@@ -251,6 +256,7 @@
     line-height: var(--text-base--line-height);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
   }
 
   h1,
@@ -265,12 +271,22 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--foreground);
     outline-offset: 2px;
   }
 
   ::selection {
     background: var(--accent-5);
+  }
+
+  /* A double tap on a control presses it twice and never zooms the page. */
+  a,
+  button,
+  input,
+  select,
+  label,
+  summary {
+    touch-action: manipulation;
   }
 
   button,

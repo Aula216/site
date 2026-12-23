@@ -56,15 +56,15 @@ roles under one body size (a code, a label, the text), and the four large ones
 separate headings from each other. Tracking tightens from `lg` up, because large
 type looks loose at the default.
 
-| Step   | Size | Line height | Tracking | Used for                                         |
-| ------ | ---- | ----------- | -------- | ------------------------------------------------ |
-| `xs`   | 12px | 16px        | 0        | Codes, keycaps, badge text                       |
-| `sm`   | 14px | 20px        | 0        | Metadata, field labels, nav, category lines      |
-| `base` | 16px | 24px        | 0        | Body text, buttons, fields, row titles           |
-| `lg`   | 20px | 24px        | −0.01em  | Section heading, author on the book page, lead   |
-| `xl`   | 24px | 28px        | −0.015em | Headings inside a document                       |
-| `2xl`  | 32px | 40px        | −0.02em  | Page title on phones, a figure on the donor page |
-| `3xl`  | 40px | 48px        | −0.025em | Page title from 640px                            |
+| Step   | Size | Line height | Tracking | Used for                                       |
+| ------ | ---- | ----------- | -------- | ---------------------------------------------- |
+| `xs`   | 12px | 16px        | 0        | Codes, keycaps, badge text                     |
+| `sm`   | 14px | 20px        | 0        | Metadata, field labels, nav, category lines    |
+| `base` | 16px | 24px        | 0        | Body text, buttons, fields, row titles         |
+| `lg`   | 20px | 24px        | −0.01em  | Section heading, author on the book page, lead |
+| `xl`   | 24px | 28px        | −0.015em | Headings inside a document                     |
+| `2xl`  | 32px | 40px        | −0.02em  | Page title on phones                           |
+| `3xl`  | 40px | 48px        | −0.025em | Page title from 640px                          |
 
 Body text is 16px at every width: it is the reading size, and iOS Safari zooms
 into a field whose text is smaller. Headings balance their lines
@@ -84,13 +84,12 @@ fill an element, 6 to 8 are edges, 9 and 10 are solid, 11 and 12 are text) and
 define only the steps a role reads.
 
 There is one accent. It is the fill of the primary button, the colour of links,
-the focus ring, the current item in the header and the number on a step. A
-single colour that can be acted on lets a reader find the next step without
-reading, and a blue is the colour a university reader already reads as a link.
-Status colours (green, amber, red) mark a state and never decorate: badges, the
-copy-state dot, request and loan states, field errors, the danger button and
-error toasts. Each comes with an icon or a word, so colour is never the only
-cue.
+the current item in the header and the number on a step. A single colour that
+can be acted on lets a reader find the next step without reading, and a blue is
+the colour a university reader already reads as a link. Status colours (green,
+amber, red) mark a state and never decorate: badges, the copy-state dot, request
+and loan states, field errors, the danger button and error toasts. Each comes
+with an icon or a word, so colour is never the only cue.
 
 | Role               | Light               | Dark                | Step            |
 | ------------------ | ------------------- | ------------------- | --------------- |
@@ -161,8 +160,9 @@ not change with it. The lettering reaches 5.35:1 on `cover-2`, 6.25:1 on
   inside a row, not as targets. A row's link stretches over the whole row, so
   the row is the target. The `pointer-fine:` variant shows hints that only make
   sense with a keyboard.
-- Focus is a two-pixel `accent` outline two pixels outside every focusable
-  element. A row's link draws it inside the row.
+- Focus is a two-pixel outline in `foreground`, two pixels outside every
+  focusable element. A blue ring would vanish beside the blue button and the
+  blue covers. A row's link draws it inside the row.
 
 ### Motion
 
@@ -223,10 +223,11 @@ that words a title's state, as a badge: _Disponible_ or _2 de 3 disponibles_
 dash). The icon and the word carry the state, so colour never carries it alone.
 [`BookCover`](../src/components/catalogue/book-cover.tsx) keeps a fixed 2:3
 ratio (`aspect-cover`) with the 4px radius and `shadow-raised`. A stored image
-uses `/media/`. Without one it draws a cloth binding: a colour picked from the
-category, a darker band at the left edge for the spine, the title, a short rule
-and the author at the foot. In a list row it shows only the title's first
-letter.
+uses `/media/` and has a faint line inside its edge (`photo-edge`), so a white
+cover keeps its shape. Without one it draws a cloth binding: a colour picked
+from the category, a darker band at the left edge for the spine, the title, a
+short rule and the author at the foot. In a list row it shows only the title's
+first letter.
 
 ## Patterns
 
@@ -255,6 +256,14 @@ letter.
   step under it: _Esperando respuesta_ (warning, clock), _Aprobado_ (success,
   check), _No aprobado_ and a loan's days overdue (destructive, X or alert).
 
+## Book page
+
+Under the book, _Más de_ and the category name show six other titles of the same
+category as covers: those with a photo first, then the ones that follow on the
+shelf. A reader whose title is lent, or is not quite the one they need, moves on
+without going back to the search. They load after the book, so they never delay
+it.
+
 ## Donors page
 
 A reader lands on the donors page from the footer or from the about page, and a
@@ -263,10 +272,9 @@ page therefore does three things in order, and the list of names is the last and
 calmest of them.
 
 1. It thanks. The title is a sentence, and the lead says how many people gave
-   how many copies and what share of the collection that is. Under it, a row of
-   figures shows copies, titles and, once a donated copy has been lent, how many
-   times donated copies were borrowed. Every number is counted from the
-   database.
+   how many copies of how many titles, what share of the collection that is and,
+   once a donated copy has been lent, how many times they were borrowed. Every
+   number is counted from the database and appears once.
 2. It shows how to give: a card with three steps. Donors hold a name and an
    optional line and no contact data, so the steps are to bring the books to the
    ambiente 216, have the team register them, and be added to the list.
@@ -275,10 +283,9 @@ calmest of them.
    they left one, and the titles they gave, each a link to its book page. All
    names are visible, and the list stays short because the titles are folded.
 
-With no donor the lead says that the first one will appear here, the figures are
-not shown, and the list is an `Empty` that explains when names appear. The page
-stays a single prose column, so the long state is the same layout with more
-rows.
+With no donor the lead says that the first one will appear here, and the list is
+an `Empty` that explains when names appear. The page stays a single prose
+column, so the long state is the same layout with more rows.
 
 ## Admin
 
@@ -292,16 +299,29 @@ the spine code and puts focus on _Registrar otro_.
 
 ## Imported covers
 
-`bun run covers:fetch` queries Open Library one work at a time. It normalizes
-the title and first author, requires a close title match, stores the response in
-`.cache/covers/open-library.json`, and records misses in
-`.cache/covers/misses.json`. It downloads accepted images to the existing
-`book-images/` R2 prefix, records `/media/book-images/...` in `books` and
-`book_images`, and never stores an Open Library URL.
+`scripts/covers.json` maps a title's code to the source of its cover:
+
+- `openlibrary:<cover id>`, a cover on Open Library.
+- `archive:<identifier>`, the first page of a scan on archive.org.
+
+A person looks at every image before its line enters the file. A title match
+alone picks wrong images, and the first page of a scan is often a title page or
+a blank binding. A title with no good image stays out of the file and shows the
+typographic cover.
+
+`bun run covers:fetch` downloads each image in the file, shrinks it to a WebP
+400 pixels wide, stores it under the `book-images/` R2 prefix and records
+`/media/book-images/...` in `books` and `book_images`. The site serves images as
+stored, so the stored size is what a reader downloads. The key contains the code
+and the source, so the command recognizes a cover it already stored.
+
+The command skips titles that have a cover. `--replace` also replaces covers
+that came from another source and deletes the old image. That includes a cover a
+librarian uploaded, if the title is in the file.
 
 By default the database and bucket are Wrangler's local bindings and the command
 needs no credentials. `--remote` targets production; see
-[deployment](deployment.md#load-the-covers). `--dry-run` matches, prints each
-cover it would store, and writes nothing: not to R2, the database or the cache
-files. It reads the cache files if they exist. After the first remote upload the
-script lists the key it wrote and fails the upload if R2 does not show it.
+[deployment](deployment.md#load-the-covers). `--dry-run` downloads the images,
+prints each cover it would store, and writes nothing. After the first remote
+upload the script lists the key it wrote and fails the upload if R2 does not
+show it.

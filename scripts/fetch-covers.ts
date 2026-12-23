@@ -1,221 +1,136 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { getPlatformProxy, unstable_readConfig } from "wrangler";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { isNull } from "drizzle-orm";
-import * as schema from "../src/lib/db/schema";
-import type { Database } from "../src/lib/db";
-import { getFileUrl } from "../src/lib/storage";
+import sharp from "sharp";
+import { getPlatformProxy, unstable_readConfig } from "wrangler";
 import { addBookImageRecord } from "../src/features/books/repository";
+import type { Database } from "../src/lib/db";
+import * as schema from "../src/lib/db/schema";
+import { getFileKey, getFileUrl } from "../src/lib/storage";
 import { remoteBucket, remoteDatabase, runCf, type ObjectBucket } from "./cloudflare-remote";
+import covers from "./covers.json";
 
-const USAGE = `Usage: bun run covers:fetch [--remote] [--dry-run]
+const USAGE = `Usage: bun run covers:fetch [--remote] [--replace] [--dry-run]
 
-Matches titles without a cover on Open Library and stores the covers in R2 and the database.
+Downloads the covers listed in scripts/covers.json and stores them in R2 and the database.
 Without --remote it uses the local database and bucket. With --remote it uses production through
-the cf CLI. With --dry-run it matches and prints what it would write, and writes nothing.`;
+the cf CLI. Titles that have a cover are skipped unless --replace is given. With --dry-run it
+downloads and prints what it would write, and writes nothing.`;
 
-const DEFAULT_SEARCH_URL = "https://openlibrary.org/search.json";
-const USER_AGENT = "216-library-covers/1.0 (https://github.com/caefisica/216)";
-const REQUEST_GAP_MS = 250;
-const CACHE_FILE = resolve(".cache/covers/open-library.json");
-const MISS_FILE = resolve(".cache/covers/misses.json");
+const USER_AGENT = "library-cover-fetcher/1.0";
+const DOWNLOAD_TIMEOUT_MS = 40_000;
+const PARALLEL_BOOKS = 4;
 
-export interface CoverSearchResult {
-  cover_i?: number;
-  title?: string;
-  author_name?: string[];
-  isbn?: string[];
+/** Twice the widest cover on screen. Images are served as stored, without resizing. */
+const COVER_WIDTH = 400;
+
+/** `openlibrary:<cover id>` or `archive:<item identifier>`. */
+type CoverSource = string;
+
+function downloadUrl(source: CoverSource) {
+  const separator = source.indexOf(":");
+  const provider = source.slice(0, separator);
+  const id = encodeURIComponent(source.slice(separator + 1));
+  if (provider === "openlibrary")
+    return `https://covers.openlibrary.org/b/id/${id}-L.jpg?default=false`;
+  if (provider === "archive") return `https://archive.org/download/${id}/page/cover_w500.jpg`;
+  throw new Error(`Fuente de portada desconocida: ${source}`);
 }
 
-interface CacheEntry {
-  status: "found" | "miss";
-  result?: CoverSearchResult;
+/** The key names the source, so a second run recognises a cover it already stored. */
+function coverKey(code: string, source: CoverSource) {
+  return `book-images/${code}-${source.replace(/[^\w.-]+/g, "-")}.webp`;
 }
 
-interface OpenLibraryResponse {
-  docs?: CoverSearchResult[];
-}
-
-export function normalizeCoverText(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-export function firstAuthor(author: string | null) {
-  return author?.split(/[,;&]|\band\b/i)[0]?.trim() ?? "";
-}
-
-function titleSimilarity(left: string, right: string) {
-  const a = normalizeCoverText(left);
-  const b = normalizeCoverText(right);
-  if (!a || !b) return 0;
-  if (a === b) return 1;
-  const aWords = new Set(a.split(" "));
-  const bWords = new Set(b.split(" "));
-  const shared = [...aWords].filter((word) => bWords.has(word)).length;
-  return shared / Math.max(aWords.size, bWords.size);
-}
-
-function authorMatches(expected: string, authors: string[] | undefined) {
-  if (!expected) return true;
-  if (!authors?.length) return false;
-  const actual = normalizeCoverText(authors[0]);
-  return normalizeCoverText(expected)
-    .split(" ")
-    .every((word) => actual.includes(word));
-}
-
-export function findCoverMatch(title: string, author: string | null, results: CoverSearchResult[]) {
-  const expectedAuthor = firstAuthor(author);
-  return results.find(
-    (result) =>
-      result.cover_i &&
-      result.title &&
-      titleSimilarity(title, result.title) >= 0.86 &&
-      authorMatches(expectedAuthor, result.author_name),
-  );
-}
-
-async function loadJson<T>(path: string, fallback: T): Promise<T> {
-  try {
-    return JSON.parse(await readFile(path, "utf8")) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-async function saveJson(path: string, value: unknown) {
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
-}
-
-async function searchCover(
-  title: string,
-  author: string | null,
-  fetcher: typeof fetch,
-  searchUrl: string,
-) {
-  const url = new URL(searchUrl);
-  url.searchParams.set("title", title);
-  const first = firstAuthor(author);
-  // Open Library answers an empty author parameter with a 500.
-  if (first) url.searchParams.set("author", first);
-  url.searchParams.set("fields", "cover_i,title,author_name,isbn");
-  url.searchParams.set("limit", "10");
-  const response = await fetcher(url, { headers: { "User-Agent": USER_AGENT } });
-  if (!response.ok) throw new Error(`Open Library respondió ${response.status}.`);
-  const data = (await response.json()) as OpenLibraryResponse;
-  return findCoverMatch(title, author, data.docs ?? []);
+async function downloadCover(source: CoverSource, fetcher: typeof fetch) {
+  const response = await fetcher(downloadUrl(source), {
+    headers: { "User-Agent": USER_AGENT },
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`${source} respondió ${response.status}.`);
+  return sharp(await response.arrayBuffer())
+    .resize({ width: COVER_WIDTH, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
 }
 
 export interface CoverFetchOptions {
-  books: Array<{ id: string; title: string; author: string | null; imageUrl: string | null }>;
+  /** Book code to cover source. */
+  sources: Record<string, CoverSource>;
   bucket: ObjectBucket;
   db: Database;
   fetcher?: typeof fetch;
-  searchUrl?: string;
-  cacheFile?: string;
-  missFile?: string;
+  replace?: boolean;
   dryRun?: boolean;
 }
 
 export async function fetchCovers({
-  books,
+  sources,
   bucket,
   db,
   fetcher = fetch,
-  searchUrl = process.env.OPEN_LIBRARY_SEARCH_URL ?? DEFAULT_SEARCH_URL,
-  cacheFile = CACHE_FILE,
-  missFile = MISS_FILE,
+  replace = false,
   dryRun = false,
 }: CoverFetchOptions) {
-  const cache = await loadJson<Record<string, CacheEntry>>(cacheFile, {});
-  const misses = await loadJson<string[]>(missFile, []);
-  const missSet = new Set(misses);
-  let found = 0;
-  let missed = 0;
-  let errors = 0;
-  let lastRequestAt = 0;
-  const politeFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const wait = REQUEST_GAP_MS - (Date.now() - lastRequestAt);
-    if (wait > 0) await new Promise((done) => setTimeout(done, wait));
-    const response = await fetcher(input, init);
-    lastRequestAt = Date.now();
-    return response;
-  };
+  const books = await db
+    .select({
+      id: schema.books.id,
+      code: schema.books.code,
+      title: schema.books.title,
+      imageUrl: schema.books.imageUrl,
+    })
+    .from(schema.books);
+  const pending = books.filter(({ code, imageUrl }) => {
+    if (!sources[code]) return false;
+    return !imageUrl || (replace && imageUrl !== getFileUrl(coverKey(code, sources[code])));
+  });
+  const result = { stored: 0, failed: 0, total: pending.length };
 
-  for (const book of books.filter((item) => !item.imageUrl)) {
-    const cacheKey = `${normalizeCoverText(book.title)}|${normalizeCoverText(
-      firstAuthor(book.author),
-    )}`;
-    let entry = cache[cacheKey];
-    if (!entry) {
-      try {
-        const result = await searchCover(book.title, book.author, politeFetch, searchUrl);
-        entry = result ? { status: "found", result } : { status: "miss" };
-      } catch (error) {
-        console.error(`No se pudo consultar Open Library para «${book.title}»:`, error);
-        errors++;
-        continue;
-      }
-      cache[cacheKey] = entry;
-      if (!dryRun) await saveJson(cacheFile, cache);
-    }
-    if (entry.status === "miss" || !entry.result?.cover_i) {
-      missed++;
-      missSet.add(`${book.title}${book.author ? ` — ${book.author}` : ""}`);
-      continue;
-    }
-    const source = `https://covers.openlibrary.org/b/id/${entry.result.cover_i}-M.jpg`;
-    let image: Response;
-    try {
-      image = await politeFetch(source, { headers: { "User-Agent": USER_AGENT } });
-      if (!image.ok) throw new Error(`Open Library respondió ${image.status}.`);
-    } catch (error) {
-      console.error(`No se pudo descargar la portada de «${book.title}»:`, error);
-      errors++;
-      continue;
-    }
+  async function store(book: (typeof pending)[number]) {
+    const source = sources[book.code];
+    const key = coverKey(book.code, source);
+    const image = await downloadCover(source, fetcher);
     if (dryRun) {
-      console.log(`Se guardaría la portada de «${book.title}» (${book.id}) desde ${source}.`);
-    } else {
-      const key = `book-images/${crypto.randomUUID()}.jpg`;
-      const storedUrl = getFileUrl(key);
+      console.log(`Se guardaría la portada de «${book.title}» (${book.code}) desde ${source}.`);
+      return;
+    }
+    await bucket.put(key, image, { httpMetadata: { contentType: "image/webp" } });
+    let attached: boolean;
+    try {
+      attached = await addBookImageRecord(
+        { bookId: book.id, imageUrl: getFileUrl(key), isCover: true, displayOrder: 0 },
+        db,
+      );
+    } catch (error) {
+      await bucket.delete(key);
+      throw error;
+    }
+    if (!attached) throw new Error("El título ya tiene esta imagen y usa otra como portada.");
+    if (book.imageUrl) await removeImage(book.id, book.imageUrl);
+    result.stored++;
+  }
+
+  async function removeImage(bookId: string, imageUrl: string) {
+    await db
+      .delete(schema.bookImages)
+      .where(and(eq(schema.bookImages.bookId, bookId), eq(schema.bookImages.imageUrl, imageUrl)));
+    const key = getFileKey(imageUrl);
+    if (key) await bucket.delete(key);
+  }
+
+  const queue = pending.values();
+  async function storeFromQueue() {
+    for (const book of queue) {
       try {
-        await bucket.put(key, new Uint8Array(await image.arrayBuffer()), {
-          httpMetadata: { contentType: "image/jpeg" },
-        });
+        await store(book);
       } catch (error) {
-        console.error(`No se pudo guardar la portada de «${book.title}»:`, error);
-        errors++;
-        continue;
-      }
-      try {
-        const attached = await addBookImageRecord(
-          { bookId: book.id, imageUrl: storedUrl, isCover: true, displayOrder: 0 },
-          db,
-        );
-        if (!attached) {
-          await bucket.delete(key);
-          missed++;
-          missSet.add(`${book.title}${book.author ? ` — ${book.author}` : ""}`);
-          continue;
-        }
-      } catch (error) {
-        await bucket.delete(key);
-        throw error;
+        console.error(`No se pudo guardar la portada de «${book.title}» (${book.code}):`, error);
+        result.failed++;
       }
     }
-    found++;
   }
-  if (!dryRun) await saveJson(missFile, [...missSet].sort());
-  return { found, missed, errors, total: books.filter((book) => !book.imageUrl).length };
+  await Promise.all(Array.from({ length: PARALLEL_BOOKS }, storeFromQueue));
+  return result;
 }
 
 async function connect(remote: boolean) {
@@ -248,6 +163,7 @@ async function main() {
   const { values } = parseArgs({
     options: {
       remote: { type: "boolean", default: false },
+      replace: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
       help: { type: "boolean", default: false },
     },
@@ -255,29 +171,20 @@ async function main() {
   if (values.help) return console.log(USAGE);
   const { db, bucket, target, close } = await connect(values.remote);
   try {
-    const books = await db
-      .select({
-        id: schema.books.id,
-        title: schema.books.title,
-        author: schema.books.author,
-        imageUrl: schema.books.imageUrl,
-      })
-      .from(schema.books)
-      .where(isNull(schema.books.imageUrl));
+    const dryRun = values["dry-run"];
+    console.log(`Destino: ${target}${dryRun ? " (simulacro: no se escribe nada)" : ""}.`);
+    const result = await fetchCovers({
+      sources: covers,
+      db,
+      bucket,
+      replace: values.replace,
+      dryRun,
+    });
     console.log(
-      `Destino: ${target}${values["dry-run"] ? " (simulacro: no se escribe nada)" : ""}. ` +
-        `Títulos sin portada: ${books.length}.`,
+      `Portadas pendientes: ${result.total}. Guardadas: ${result.stored}. ` +
+        `Errores: ${result.failed}.`,
     );
-    const result = await fetchCovers({ db, bucket, books, dryRun: values["dry-run"] });
-    console.log(
-      `Portadas encontradas: ${result.found}. Sin coincidencia: ${result.missed}. ` +
-        `Errores: ${result.errors}. ` +
-        `Pendientes: ${result.total - result.found}.`,
-    );
-    if (!values["dry-run"])
-      console.log(
-        `Las coincidencias se guardaron en ${CACHE_FILE}; las faltantes en ${MISS_FILE}.`,
-      );
+    if (result.failed) process.exitCode = 1;
   } finally {
     await close();
   }

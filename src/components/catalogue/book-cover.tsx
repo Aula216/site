@@ -55,7 +55,7 @@ export function BookCover({
           priority={priority}
           loading={priority ? undefined : "lazy"}
           sizes={compact ? "64px" : "(max-width: 640px) 160px, 224px"}
-          className="h-full w-full object-cover"
+          className="size-full rounded-sm object-cover outline -outline-offset-1 outline-photo-edge"
         />
       </div>
     );

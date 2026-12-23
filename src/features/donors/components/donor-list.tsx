@@ -12,7 +12,11 @@ export function DonorList({ donors }: { donors: Donor[] }) {
     <ul className="divide-y border-y">
       {donors.map((donor) => (
         <li key={donor.id} className="py-1">
-          <Disclosure title={donor.name} detail={plural(donor.copyCount, "ejemplar", "ejemplares")}>
+          <Disclosure
+            row
+            title={donor.name}
+            detail={plural(donor.copyCount, "ejemplar", "ejemplares")}
+          >
             {donor.motivation && <p className="mb-3 pl-6 text-pretty">{donor.motivation}</p>}
             <ul className="grid gap-1 pl-6">
               {donor.books.map((book) => (

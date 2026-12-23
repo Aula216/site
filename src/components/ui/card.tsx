@@ -32,5 +32,5 @@ export function CardRow({ className, ...props }: React.ComponentProps<"li">) {
 export const rowLink = {
   "data-row-link": "",
   className:
-    "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent",
+    "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-foreground",
 } as const;

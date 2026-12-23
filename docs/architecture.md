@@ -69,7 +69,7 @@ handler runs only after the session, the role and the Zod parse all pass. See
 | `src/lib/db/index.ts`               | `getDb()`: Drizzle over the `DB` D1 binding.                                                                         |
 | `src/lib/db/qualified.ts`           | `outer()`: column references for correlated subqueries.                                                              |
 | `src/lib/storage.ts`                | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                      |
-| `scripts/fetch-covers.ts`           | Open Library matching, disk cache, R2 upload and `books.image_url` updates for titles without a cover.               |
+| `scripts/fetch-covers.ts`           | Downloads the covers listed in `scripts/covers.json`, shrinks them and stores them in R2 and the database.           |
 | `scripts/cloudflare-remote.ts`      | A Drizzle database and an R2 bucket over the `cf` CLI, for scripts that target production.                           |
 | `src/app/media/`                    | Route that serves R2 objects at `/media/<key>`.                                                                      |
 | `src/features/auth/core/mailer.ts`  | Verification and reset emails through the Resend HTTP API.                                                           |
@@ -170,9 +170,9 @@ Three rules keep the cache correct:
 - The entry removes the cookies before it calls `PublicPages`, so a cached page
   never holds anything about a reader. `src/lib/public-pages.ts` lists the
   routes. Add a route there only when it looks the same to every visitor.
-- `staffAction` purges the cache after each success. A change that skips
-  `staffAction`, such as a script that writes to D1, shows up within five
-  minutes on pages people open.
+- `staffAction` purges the cache after each success. A change that skips it,
+  such as a script that writes to D1, can stay hidden from the first visitor
+  after five minutes, who gets the old page while the new one renders.
 - A page that failed while rendering is not kept.
 
 `exports` in `wrangler.jsonc` turns the cache on for `PublicPages` only. Static

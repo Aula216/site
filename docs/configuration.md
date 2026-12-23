@@ -8,13 +8,12 @@ local secrets in `.dev.vars`, copied from
 
 ## Variables and secrets
 
-| Name                      | Where                         | Read by                            | Purpose                                                                                                                 |
-| ------------------------- | ----------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `MAIL_FROM`               | `vars` in `wrangler.jsonc`    | `src/features/auth/core/mailer.ts` | Sender of verification and password reset emails. `onboarding@resend.dev`, which reaches only the Resend account owner. |
-| `RESEND_API_KEY`          | Worker secret, `.dev.vars`    | `src/features/auth/core/mailer.ts` | Resend API key. Optional in development, where codes are logged.                                                        |
-| `SEED_PASSWORD`           | environment of `db:seed`      | `src/lib/db/seed.ts`               | Password of the demo accounts. Default `password123`. Optional.                                                         |
-| `OPEN_LIBRARY_SEARCH_URL` | environment of `covers:fetch` | `scripts/fetch-covers.ts`          | Open Library search endpoint. Optional; the default is the public one.                                                  |
-| `NODE_ENV`                | set by Next.js                | cookies, mailer                    | `production` marks cookies `Secure` and makes a missing mail setting an error.                                          |
+| Name             | Where                      | Read by                            | Purpose                                                                                                                 |
+| ---------------- | -------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `MAIL_FROM`      | `vars` in `wrangler.jsonc` | `src/features/auth/core/mailer.ts` | Sender of verification and password reset emails. `onboarding@resend.dev`, which reaches only the Resend account owner. |
+| `RESEND_API_KEY` | Worker secret, `.dev.vars` | `src/features/auth/core/mailer.ts` | Resend API key. Optional in development, where codes are logged.                                                        |
+| `SEED_PASSWORD`  | environment of `db:seed`   | `src/lib/db/seed.ts`               | Password of the demo accounts. Default `password123`. Optional.                                                         |
+| `NODE_ENV`       | set by Next.js             | cookies, mailer                    | `production` marks cookies `Secure` and makes a missing mail setting an error.                                          |
 
 See [Email](auth.md#email).
 
