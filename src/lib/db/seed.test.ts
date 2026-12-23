@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "./index";
 import { runSeed } from "./seed";
 import register from "./seeds/catalogue.json";
+import { committedCoverCodes } from "./seeds/covers";
 import { createTestDatabase, type TestDatabase } from "./test-database";
 import { createIntakeBookService, createBorrowRequestService } from "@/features/books/service";
 import { listActiveLoans, listPendingRequests } from "@/features/loans/repository";
@@ -124,6 +125,22 @@ describe("the seed on an empty database", () => {
     expect(copyBehind).toEqual([]);
   });
 
+  it("gives every committed cover to its title and leaves the other titles without one", async () => {
+    const covers = await testDb.query<{ code: string; image_url: string; is_cover: number }>(
+      `SELECT b.code, i.image_url, i.is_cover FROM books b
+       JOIN book_images i ON i.book_id = b.id AND i.image_url = b.image_url ORDER BY b.code`,
+    );
+    expect(covers).toEqual(
+      committedCoverCodes().map((code) => ({
+        code,
+        image_url: `/covers/${code}.webp`,
+        is_cover: 1,
+      })),
+    );
+    expect(await count("books WHERE image_url IS NOT NULL")).toBe(covers.length);
+    expect(await count("book_images")).toBe(covers.length);
+  });
+
   it("holds credit lines and nothing else about a donor", async () => {
     const columns = await testDb.query<{ name: string }>("PRAGMA table_info(donors)");
     expect(columns.map((c) => c.name).sort()).toEqual([
@@ -138,16 +155,30 @@ describe("the seed on an empty database", () => {
 
   it("changes nothing when it runs again, and keeps what the librarians edited meanwhile", async () => {
     await testDb.db.prepare("UPDATE books SET title = 'Corregido' WHERE code = 'CAFG.1.05'").run();
-    const before = [await count("books"), await count("copies"), await count("donors")];
+    const uploaded = "/media/book-images/photo.jpg";
+    await testDb.db.batch([
+      testDb.db
+        .prepare(
+          "UPDATE book_images SET image_url = ? WHERE book_id = (SELECT id FROM books WHERE code = 'CAFC06')",
+        )
+        .bind(uploaded),
+      testDb.db.prepare("UPDATE books SET image_url = ? WHERE code = 'CAFC06'").bind(uploaded),
+    ]);
+    const tables = ["books", "copies", "donors", "book_images"];
+    const before = await Promise.all(tables.map(count));
 
     await runSeed(await getDb(), "seed-password");
 
-    expect([await count("books"), await count("copies"), await count("donors")]).toEqual(before);
+    expect(await Promise.all(tables.map(count))).toEqual(before);
     expect(await count("user")).toBe(3);
     const [book] = await testDb.query<{ title: string }>(
       "SELECT title FROM books WHERE code = 'CAFG.1.05'",
     );
     expect(book.title).toBe("Corregido");
+    const [photographed] = await testDb.query<{ image_url: string }>(
+      "SELECT image_url FROM books WHERE code = 'CAFC06'",
+    );
+    expect(photographed.image_url).toBe(uploaded);
   });
 });
 

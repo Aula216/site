@@ -50,37 +50,40 @@ database, render the same seed as one SQL file and apply it with Wrangler, after
 the migrations:
 
 ```bash
-bun run db:seed:sql
-bunx wrangler d1 execute DB --remote --file catalogue.sql
+bun run db:seed:production
 ```
 
 `catalogue.sql` is ignored by git. It holds the categories, locations, donors,
-titles and copies of the register, and no accounts. Every insert skips rows that
-exist, so the file is safe to apply again and keeps edits the librarians made
-since. What the seed holds is in [database](database.md#seeds).
+titles and copies of the register, the links to the committed covers, and no
+accounts. Every insert skips rows that exist, so the file is safe to apply again
+and keeps edits the librarians made since. What the seed holds is in
+[database](database.md#seeds).
 
-## Load the covers
+New covers show after the page cache expires, or at once after a deploy. Deploy
+the commit that adds a cover file before loading it, or its link has no image.
 
-`bun run covers:fetch` fills the local database and bucket. To fill production,
-after the catalogue is loaded:
+## Rebuild the catalogue
+
+To start the catalogue again from the repository, first copy the photos that
+librarians uploaded, commit them and deploy:
 
 ```bash
-bun run covers:fetch --remote
+bun run cover --pull
 ```
 
-It reads the database and bucket named in `wrangler.jsonc` and writes through
-the [`cf`](https://www.npmjs.com/package/cf) CLI, so the machine needs
-`npm install --global cf` and a login with `cf auth login`. It does not use the
-Wrangler login. The login must be allowed to write D1 and R2 in the account that
-owns the Worker. `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the
-environment replace the login.
+Then empty the catalogue and load it. Deleting a title also deletes its copies,
+images, loan history and favorites. Accounts stay.
 
-Add `--dry-run` first to see which covers it would store. A dry run reads the
-production database and writes nothing to it or to the bucket. Running the
-command again stores nothing for titles it already covered. The script does not
-purge the page cache: new covers show after the next deploy, or when the cached
-pages expire. Where the covers come from, and what `--replace` does, is in
-[design](design.md#imported-covers).
+```bash
+bunx wrangler d1 execute DB --remote --command "DELETE FROM books; DELETE FROM locations; DELETE FROM donors; DELETE FROM categories WHERE parent_id IS NOT NULL; DELETE FROM categories"
+bun run db:seed:production
+```
+
+Titles, copies and edits made in the app are not in the repository, so this
+loses them. D1
+[Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) can
+return the database to an earlier minute:
+`bunx wrangler d1 time-travel restore DB --timestamp <time>`.
 
 ## Email
 

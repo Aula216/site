@@ -45,7 +45,7 @@ password `password123`. Demo accounts are listed in
 - Register titles and their physical copies (each with a code for the spine, a
   place, a donor and a condition), edit them and upload cover images as a
   librarian.
-- Load the reviewed list of book covers with `bun run covers:fetch`.
+- Rebuild the whole catalogue, covers included, from this repository.
 - Manage locations and donors as a librarian, and change user roles (which
   includes suspending) as an admin, under Ajustes.
 - Sign up and confirm the account with a six-digit code, and reset a password

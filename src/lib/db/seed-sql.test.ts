@@ -9,11 +9,12 @@ import { renderCatalogueSql } from "./seed-sql";
 import * as schema from "./schema";
 import register from "./seeds/catalogue.json";
 import { runCatalogueSeed } from "./seeds/catalogue";
+import { runCoverSeed } from "./seeds/covers";
 import { createTestDatabase, type TestDatabase } from "./test-database";
 
 const run = promisify(execFile);
 const WRANGLER = join(process.cwd(), "node_modules", ".bin", "wrangler");
-const TABLES = ["categories", "locations", "donors", "books", "copies"];
+const TABLES = ["categories", "locations", "donors", "books", "copies", "book_images"];
 
 let dir: string;
 let testDb: TestDatabase;
@@ -42,7 +43,9 @@ async function stableColumns(table: string) {
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "216-seed-sql-"));
   testDb = await createTestDatabase();
-  await runCatalogueSeed(drizzle(testDb.db, { schema }));
+  const db = drizzle(testDb.db, { schema });
+  await runCatalogueSeed(db);
+  await runCoverSeed(db);
 
   await wrangler("migrations", "apply", "DB");
   const file = join(dir, "catalogue.sql");

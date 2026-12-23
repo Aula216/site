@@ -22,7 +22,9 @@
     "db:seed": "bun src/lib/db/seed.ts",
     "db:seed:sql": "bun src/lib/db/seed-sql.ts",
     "admin:create": "bun src/lib/db/create-admin.ts",
-    "covers:fetch": "bun scripts/fetch-covers.ts"
+    "db:seed:production": "bun run db:seed:sql && wrangler d1 execute DB --remote --file catalogue.sql",
+    "db:reset": "rm -rf .wrangler/state && bun run db:migrate && bun run db:seed",
+    "cover": "bun scripts/cover.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

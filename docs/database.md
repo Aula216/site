@@ -6,18 +6,20 @@ schema is defined in `src/lib/db/schema/`. The SQL that creates it is in
 
 ## Migrations
 
-| Command                         | Does                                                           |
-| ------------------------------- | -------------------------------------------------------------- |
-| `bun run db:migrate`            | Apply pending migrations to the local database.                |
-| `bun run db:migrate:production` | Apply pending migrations to the production database.           |
-| `bun run db:generate`           | Write a new migration from the difference to the schema files. |
-| `bun run db:seed`               | Add the demo accounts and the catalogue to the local database. |
-| `bun run db:seed:sql`           | Write the catalogue as `catalogue.sql` for production.         |
-| `bun run admin:create`          | Create or promote an admin. `--remote` targets production.     |
+| Command                         | Does                                                               |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `bun run db:migrate`            | Apply pending migrations to the local database.                    |
+| `bun run db:migrate:production` | Apply pending migrations to the production database.               |
+| `bun run db:generate`           | Write a new migration from the difference to the schema files.     |
+| `bun run db:seed`               | Add the demo accounts, catalogue and covers to the local database. |
+| `bun run db:reset`              | Delete the local data, then migrate and seed.                      |
+| `bun run db:seed:sql`           | Write the catalogue and covers as `catalogue.sql`.                 |
+| `bun run db:seed:production`    | Write `catalogue.sql` and apply it to production.                  |
+| `bun run admin:create`          | Create or promote an admin. `--remote` targets production.         |
 
 `bun run dev` runs `db:migrate` first. The local database lives in
-`.wrangler/state`; delete that folder to start over. `bun run deploy` runs
-`db:migrate:production` before it uploads the Worker.
+`.wrangler/state`. `bun run deploy` runs `db:migrate:production` before it
+uploads the Worker.
 
 Wrangler records applied migrations in the `d1_migrations` table and applies
 each file once, in order. A migration that fails is rolled back.
@@ -40,7 +42,7 @@ from the seed below; production gets them as
 ## Seeds
 
 [`seed.ts`](../src/lib/db/seed.ts) is the entry point of `bun run db:seed`. It
-runs two seeds and only ever writes to the local database. Every insert does
+runs three seeds and only ever writes to the local database. Every insert does
 nothing when the row exists, so the seed is safe to repeat and never overwrites
 an edit.
 
@@ -53,6 +55,9 @@ an edit.
   ([`seeds/ids.ts`](../src/lib/db/seeds/ids.ts)), so every host gets the same
   rows. D1 allows 100 bound parameters per statement, so the inserts are chunked
   to stay under it.
+- [`seeds/covers.ts`](../src/lib/db/seeds/covers.ts) gives each file in
+  `public/covers/` to the title with that code. A title that has a cover keeps
+  it. See [design](design.md#committed-covers).
 
 The catalogue seed reads
 [`seeds/catalogue.json`](../src/lib/db/seeds/catalogue.json), a normalised copy
@@ -85,8 +90,8 @@ the guesses and the subcategory names.
 
 ### Seeding production
 
-`bun run db:seed:sql` writes the catalogue seed, and only that, to the
-git-ignored `catalogue.sql` ([`seed-sql.ts`](../src/lib/db/seed-sql.ts)). It
+`bun run db:seed:sql` writes the catalogue and cover seeds, and no accounts, to
+the git-ignored `catalogue.sql` ([`seed-sql.ts`](../src/lib/db/seed-sql.ts)). It
 builds the statements with the same code as `db:seed` and writes their values
 into the SQL, because `wrangler d1 execute --file` takes no bound parameters. A
 test applies the file to an empty database with Wrangler and checks that it
