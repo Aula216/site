@@ -8,7 +8,10 @@ import { cacheablePage, isPublicRequest, publicPages, withoutCookies } from "@/l
  */
 export class PublicPages extends WorkerEntrypoint<CloudflareEnv, { version: string }> {
   async fetch(request: Request) {
-    return cacheablePage(await app.fetch(request, this.env, this.ctx));
+    const response = await app.fetch(request, this.env, this.ctx);
+    // While a deploy spreads, the new code can reach the old code here. The cache would keep that
+    // answer for the new version, whose files do not include the styles and scripts it names.
+    return this.ctx.props.version === this.env.VERSION.id ? cacheablePage(response) : response;
   }
 
   /** The cache belongs to the entrypoint, so only a method of this class can purge it. */
