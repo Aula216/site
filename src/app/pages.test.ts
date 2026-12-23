@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static.edge";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
@@ -98,10 +99,13 @@ afterAll(async () => {
 
 describe("about page", () => {
   it("states the titles, the copies and what is available now", async () => {
-    const markup = await html(AboutPage());
+    // The page holds an async component, which only the streaming renderer waits for.
+    const { prelude } = await prerender(await AboutPage());
+    const markup = (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 
     expect(markup).toContain("9 títulos en 10 ejemplares");
     expect(markup).toContain("8 están disponibles hoy");
+    expect(markup).toContain("Cada préstamo dura 14 días y se puede renovar una vez.");
   });
 });
 

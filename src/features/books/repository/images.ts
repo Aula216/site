@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { recordEvent } from "@/lib/db/events";
 import { bookImages, books } from "@/lib/db/schema";
 
 export async function listBookImagesByBookId(bookId: string) {
@@ -33,10 +34,11 @@ const coverUrlOf = (bookId: string) =>
  * Deletes the image. When the book is left without a cover, its first image becomes the cover and
  * the book's image URL follows, or is cleared when no image is left.
  */
-export async function deleteBookImageRecord(imageId: string, bookId: string) {
+export async function deleteBookImageRecord(imageId: string, bookId: string, actorId: string) {
   const db = await getDb();
   await db.batch([
     db.delete(bookImages).where(and(eq(bookImages.id, imageId), eq(bookImages.bookId, bookId))),
+    recordEvent(db, { actorId, kind: "photo.removed", subjectId: bookId }),
     db
       .update(bookImages)
       .set({ isCover: true })
@@ -53,7 +55,7 @@ export async function deleteBookImageRecord(imageId: string, bookId: string) {
   ]);
 }
 
-export async function setCoverImageRecord(imageId: string, bookId: string) {
+export async function setCoverImageRecord(imageId: string, bookId: string, actorId: string) {
   const db = await getDb();
   await db.batch([
     db
@@ -65,6 +67,7 @@ export async function setCoverImageRecord(imageId: string, bookId: string) {
           sql`EXISTS (SELECT 1 FROM "book_images" WHERE "id" = ${imageId} AND "book_id" = ${bookId})`,
         ),
       ),
+    recordEvent(db, { actorId, kind: "photo.cover", subjectId: bookId }),
     db
       .update(books)
       .set({ imageUrl: coverUrlOf(bookId) })
@@ -76,12 +79,10 @@ export async function setCoverImageRecord(imageId: string, bookId: string) {
  * Adds the image, as the cover when `isCover`. Returns false when another image row already
  * stores that URL.
  */
-export async function addBookImageRecord(input: {
-  bookId: string;
-  imageUrl: string;
-  isCover: boolean;
-  displayOrder: number;
-}) {
+export async function addBookImageRecord(
+  input: { bookId: string; imageUrl: string; isCover: boolean; displayOrder: number },
+  actorId: string,
+) {
   const db = await getDb();
   const id = crypto.randomUUID();
   const insert = db
@@ -89,10 +90,12 @@ export async function addBookImageRecord(input: {
     .values({ id, ...input })
     .onConflictDoNothing()
     .returning({ id: bookImages.id });
-  if (!input.isCover) return (await insert).length > 0;
+  const logged = recordEvent(db, { actorId, kind: "photo.added", subjectId: input.bookId });
+  if (!input.isCover) return (await db.batch([insert, logged]))[0].length > 0;
 
   const [inserted] = await db.batch([
     insert,
+    logged,
     db
       .update(bookImages)
       .set({ isCover: false })

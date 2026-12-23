@@ -90,9 +90,9 @@ return the database to an earlier minute:
 Verification codes, reset codes and [loan reminders](borrowing.md#reminders)
 leave through the `EMAIL` binding, which uses
 [Cloudflare Email Service](https://developers.cloudflare.com/email-service/).
-There is no API key. The sender is `biblioteca216@rising.sh`: `rising.sh` is a
-sending domain of the production Cloudflare account, and the binding refuses
-every other sender.
+How they look is in [design](design.md#emails). There is no API key. The sender
+is `biblioteca216@rising.sh`: `rising.sh` is a sending domain of the production
+Cloudflare account, and the binding refuses every other sender.
 
 To send from another domain, add it to Email Service in the Cloudflare account
 of the Worker. Then change the address in `wrangler.jsonc` and in

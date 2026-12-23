@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
+import { Pager } from "@/components/ui/pager";
 import { LOAN_LIST_ID } from "../constants";
 import { overdueCountLabel } from "../format";
 import type { LoanList } from "../types";
@@ -18,41 +19,6 @@ function pageHref(page: number, query: string) {
     ...(page > 1 && { page: String(page) }),
   });
   return params.size > 0 ? `${PATH}?${params}` : PATH;
-}
-
-function Pager({ list }: { list: LoanList }) {
-  if (list.pageCount === 1) return null;
-  const first = (list.page - 1) * list.pageSize + 1;
-  const last = Math.min(list.page * list.pageSize, list.total);
-  return (
-    <nav aria-label="Páginas" className="mt-6 flex items-center justify-between gap-4">
-      {list.page > 1 ? (
-        <Link
-          href={pageHref(list.page - 1, list.query)}
-          className={buttonVariants({ variant: "secondary" })}
-        >
-          <ArrowLeft aria-hidden />
-          Anteriores
-        </Link>
-      ) : (
-        <span />
-      )}
-      <span className="text-sm text-muted-foreground tabular-nums">
-        {first}–{last} de {list.total}
-      </span>
-      {list.page < list.pageCount ? (
-        <Link
-          href={pageHref(list.page + 1, list.query)}
-          className={buttonVariants({ variant: "secondary" })}
-        >
-          Siguientes
-          <ArrowRight aria-hidden />
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
-  );
 }
 
 function Nothing({ list }: { list: LoanList }) {
@@ -117,7 +83,7 @@ export function LoanDesk({ list }: { list: LoanList }) {
                 registra la devolución de este resultado
               </p>
             )}
-            <Pager list={list} />
+            <Pager {...list} href={(page) => pageHref(page, list.query)} />
           </>
         )}
       </DeskSearch>

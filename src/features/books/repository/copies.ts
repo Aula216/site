@@ -1,5 +1,6 @@
-import { asc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { recordBefore, recordEdit, recordEvent, rowAsJson } from "@/lib/db/events";
 import { books, copies, donors, locations } from "@/lib/db/schema";
 import type { CopyFields } from "../schemas";
 import { copyIsHeld, openLoanDue, openLoanId } from "../sql";
@@ -73,18 +74,31 @@ export async function createCopyRecord(
   number: number,
   code: string,
   copy: CopyFields,
+  actorId: string,
 ) {
   const db = await getDb();
-  await db.insert(copies).values({ bookId, number, code, ...copy });
+  const id = crypto.randomUUID();
+  await db.batch([
+    db.insert(copies).values({ id, bookId, number, code, ...copy }),
+    recordEvent(db, { actorId, kind: "copy.added", subjectId: id }),
+  ]);
 }
 
-export async function updateCopyRecord(copyId: string, copy: CopyFields) {
+export async function updateCopyRecord(copyId: string, copy: CopyFields, actorId: string) {
   const db = await getDb();
-  const rows = await db
-    .update(copies)
-    .set({ ...copy, updatedAt: new Date() })
-    .where(eq(copies.id, copyId))
-    .returning({ bookId: copies.bookId });
+  const where = eq(copies.id, copyId);
+  const [, rows] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "copy.edited", subjectId: copyId },
+      { table: copies, where, set: copy },
+    ),
+    db
+      .update(copies)
+      .set({ ...copy, updatedAt: new Date() })
+      .where(where)
+      .returning({ bookId: copies.bookId }),
+  ]);
   return rows[0]?.bookId ?? null;
 }
 
@@ -92,15 +106,22 @@ export async function updateCopyRecord(copyId: string, copy: CopyFields) {
  * Deletes a copy that no loan or request has ever named and returns its book id. A copy with
  * history stays, so the history keeps its copy, and the result is null.
  */
-export async function deleteCopyRecord(copyId: string) {
+export async function deleteCopyRecord(copyId: string, actorId: string) {
   const db = await getDb();
-  const rows = await db.all<{ book_id: string }>(sql`
-    DELETE FROM ${copies}
-    WHERE ${copies.id} = ${copyId}
-      AND NOT EXISTS (SELECT 1 FROM "loans" WHERE "loans"."copy_id" = ${copyId})
-      AND NOT EXISTS (
-        SELECT 1 FROM "requests"
-        WHERE "requests"."book_id" = "copies"."book_id" AND "requests"."copy_id" = ${copyId})
-    RETURNING ${sql.identifier("book_id")}`);
-  return rows[0]?.book_id ?? null;
+  const where = and(
+    eq(copies.id, copyId),
+    sql`NOT EXISTS (SELECT 1 FROM "loans" WHERE "loans"."copy_id" = ${copyId})`,
+    sql`NOT EXISTS (
+      SELECT 1 FROM "requests"
+      WHERE "requests"."book_id" = "copies"."book_id" AND "requests"."copy_id" = ${copyId})`,
+  );
+  const [, rows] = await db.batch([
+    recordBefore(
+      db,
+      { actorId, kind: "copy.deleted", subjectId: copyId },
+      { table: copies, where, detail: rowAsJson(copies, ["code"]) },
+    ),
+    db.delete(copies).where(where).returning({ bookId: copies.bookId }),
+  ]);
+  return rows[0]?.bookId ?? null;
 }

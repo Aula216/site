@@ -1,4 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { renderEmail } from "@/lib/emails/render";
 import { sendAsLibrary, type Message, type Sender } from "@/lib/mail";
 
 interface MailOptions {
@@ -12,11 +13,13 @@ export function sendVerificationEmail(
   code: string,
   options?: MailOptions,
 ): Promise<void> {
-  return sendMail(
+  return sendCode(
     {
       to: email,
+      code,
       subject: "Tu código de verificación",
-      text: `Tu código de verificación es ${code}. Expira en 10 minutos.`,
+      intro: "Tu código de verificación es",
+      ignore: "Si no creaste una cuenta en la biblioteca, ignora este correo.",
     },
     options,
   );
@@ -27,11 +30,35 @@ export function sendPasswordResetEmail(
   code: string,
   options?: MailOptions,
 ): Promise<void> {
-  return sendMail(
+  return sendCode(
     {
       to: email,
+      code,
       subject: "Restablece tu contraseña",
-      text: `Tu código para restablecer la contraseña es ${code}. Expira en 10 minutos.`,
+      intro: "Tu código para restablecer la contraseña es",
+      ignore: "Si no lo pediste, ignora este correo. Tu contraseña sigue siendo la misma.",
+    },
+    options,
+  );
+}
+
+interface CodeEmail {
+  to: string;
+  code: string;
+  subject: string;
+  /** Reads on into the code. */
+  intro: string;
+  ignore: string;
+}
+
+function sendCode({ to, code, subject, intro, ignore }: CodeEmail, options?: MailOptions) {
+  const expiry = "Expira en 10 minutos.";
+  return sendMail(
+    {
+      to,
+      subject,
+      text: `${intro} ${code}. ${expiry}\n\n${ignore}`,
+      html: renderEmail("code", { title: subject, intro, code, expiry, ignore }),
     },
     options,
   );

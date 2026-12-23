@@ -86,14 +86,18 @@ async function requireLeafCategory(categoryId: string) {
   }
 }
 
-export async function updateBookService(id: string, data: BookFields) {
+export async function updateBookService(id: string, data: BookFields, actorId: string) {
   await requireLeafCategory(data.categoryId);
-  if (!(await updateBookRecord(id, data))) throw new UserError("Libro no encontrado.");
+  if (!(await updateBookRecord(id, data, actorId))) throw new UserError("Libro no encontrado.");
   revalidatePath(`/books/${id}`);
   revalidatePath("/");
 }
 
-export async function createIntakeBookService(data: BookFields, copyCount: number) {
+export async function createIntakeBookService(
+  data: BookFields,
+  copyCount: number,
+  actorId: string,
+) {
   await requireLeafCategory(data.categoryId);
   const code = await allocateBookCode(data.categoryId);
   if (!code) throw new UserError("Categoría no encontrada.");
@@ -104,7 +108,7 @@ export async function createIntakeBookService(data: BookFields, copyCount: numbe
   ]);
   if (!categoryRef) throw new UserError("Categoría no encontrada.");
 
-  const created = await createBookRecord({ ...data, code }, copyCount, (number): CopyFields => ({
+  const copyAt = (number: number): CopyFields => ({
     origin: "original",
     volume: null,
     pieces: 1,
@@ -118,7 +122,8 @@ export async function createIntakeBookService(data: BookFields, copyCount: numbe
     condition: null,
     labelled: false,
     notes: null,
-  }));
+  });
+  const created = await createBookRecord({ ...data, code }, copyCount, copyAt, actorId);
   revalidatePath("/");
   return { id: created.id, code, copyCode: created.copyCode, copies: copyCount };
 }

@@ -13,16 +13,16 @@ their states are described in [catalogue](catalogue.md).
    `waiting`. Staff see **Editar libro** on the title instead.
 2. A librarian takes the copy off the shelf and presses **Apartar** on
    [Hoy](#hoy). The request becomes `set_aside`: the copy waits for that reader
-   through the next two open days and counts as taken for everyone else.
+   through the next open days and counts as taken for everyone else.
    **Rechazar** needs a reason of 1 to 300 characters, which the reader sees.
 3. The reader comes for the book and the librarian presses **Entregar**, or
    lends the copy by its code. The request becomes `collected` and the loan
    starts. When nobody comes, the request is `expired` and the copy is free
    again. Nothing has to run for that: a copy is held only while its date is
    ahead, and the next request or set-aside marks the late rows.
-4. The loan is due at the end of the 14th day in Lima, or of the next day the
-   library opens, so a book brought back on its last day is never late. The
-   [calendar](calendar.md#loan-dates) has the exact rules.
+4. The loan is due at the end of its last day in Lima, or of the next day the
+   library opens, so a book brought back on its last day is never late. An admin
+   sets [how many days](#loan-rules) a loan lasts.
 5. The copy comes back and a librarian presses **Recibir**. The loan ends with
    the outcome `returned` and stays as history. **Deshacer** reopens it unless
    the copy has gone to someone else since.
@@ -38,6 +38,21 @@ The actions are in
 one guarded batch, so two librarians cannot lend the same copy. The one who
 loses the race reads why: who has the copy, or who it waits for. The conditions
 and the indexes behind them are in [Architecture](architecture.md#shared-state).
+
+## Loan rules
+
+An admin sets three rules in **Ajustes**, kept in the one row of `loan_rules`:
+
+| Rule                   | Values      | At first |
+| ---------------------- | ----------- | -------- |
+| Days of a loan         | 0 to 60     | 14       |
+| Renewal                | Once, never | Once     |
+| Open days a copy waits | 1 to 14     | 2        |
+
+A loan of 0 days is due the day it is lent and has no renewal. A change applies
+to what is lent, renewed or set aside from then on, and no date already given
+moves. The site says the current rule wherever it explains loans, the terms
+included. The [calendar](calendar.md#loan-dates) has the exact dates.
 
 ## Hoy
 
@@ -68,12 +83,13 @@ The lists show what the day asks for, and an empty one is not shown:
 
 ## Renewing
 
-A reader presses **Renovar** on `/profile`, once per loan. The loan gets 14 more
-days counted from its due date, or until the next day the library opens, so
-renewing early loses nothing. It is refused once the loan is overdue, and while
-the readers who wait for the title outnumber its lendable copies. The condition
-is `loanIsRenewable` in [`sql.ts`](../src/features/loans/repository/sql.ts),
-which both the button and the change use.
+A reader presses **Renovar** on `/profile`, once per loan, unless the
+[rules](#loan-rules) allow no renewal. The loan gets the days of a new loan
+counted from its due date, or until the next day the library opens, so renewing
+early loses nothing. It is refused once the loan is overdue, and while the
+readers who wait for the title outnumber its lendable copies. The condition is
+`loanIsRenewable` in [`sql.ts`](../src/features/loans/repository/sql.ts), which
+both the button and the change use.
 
 ## Reminders
 

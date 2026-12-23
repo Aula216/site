@@ -37,10 +37,10 @@ handler runs only after the session, the permission and the Zod parse all pass.
 See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
-`recovery`, `reports`, `chat`, then `src/app`. `users` uses only `auth` and
-`src/lib`. A page joins what two features know, as the book page does with a
-title and the reader's request. `.oxlintrc.json` refuses an import that runs the
-other way. Tests may cross.
+`recovery`, `reports`, `chat`, `changes`, then `src/app`. `changes` does not use
+`chat`, and `users` uses only `auth` and `src/lib`. A page joins what two
+features know, as the book page does with a title and the reader's request.
+`.oxlintrc.json` refuses an import that runs the other way. Tests may cross.
 
 ## Directory map
 
@@ -50,7 +50,7 @@ other way. Tests may cross.
 | `src/app/books/[id]/`               | Book detail page with its own components.                                                                                  |
 | `src/app/profile/`                  | "Mis libros": the reader's current loans, favorites, past loans and account form.                                          |
 | `src/app/admin/books/`              | Staff pages to register and edit a book. They check the role and render `BookEditorLoader`.                                |
-| `src/app/admin/settings/`           | Staff page for locations and donors; for an admin, also user roles.                                                        |
+| `src/app/admin/settings/`           | Staff page for locations and donors; for an admin, also the loan rules and user roles.                                     |
 | `src/app/auth/`                     | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
 | `src/app/about/`, `src/app/donors/` | Server-rendered reader information and donor pages; both query D1 at render. `privacy` and `terms` are MDX.                |
 | `src/features/loans/`               | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
@@ -60,6 +60,8 @@ other way. Tests may cross.
 | `src/app/admin/recovery/`           | Staff page with the overdue loans and the missing copies.                                                                  |
 | `src/features/reports/`             | What happened in a period, on a page and in CSV files. See [reports](reports.md).                                          |
 | `src/app/admin/reports/`            | Admin page with the report, and the route of its files.                                                                    |
+| `src/features/changes/`             | Reads the log of changes and puts each one in words. See [accounts and roles](auth.md#log-of-changes).                     |
+| `src/app/admin/changes/`            | Admin page with the log of changes.                                                                                        |
 | `src/features/chat/`                | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
 | `src/app/api/bot/`                  | The two routes that the bot calls.                                                                                         |
 | `bot/`                              | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
@@ -86,6 +88,7 @@ other way. Tests may cross.
 | `src/lib/db/index.ts`               | `getDb()`: Drizzle over the `DB` D1 binding.                                                                               |
 | `src/lib/db/qualified.ts`           | `outer()`: column references for correlated subqueries.                                                                    |
 | `src/lib/mail.ts`                   | Sends an email as the library through the `EMAIL` binding.                                                                 |
+| `src/lib/emails/`                   | The MJML sources of the emails and `renderEmail()`. See [design](design.md#emails).                                        |
 | `src/lib/storage.ts`                | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                            |
 | `public/covers/`                    | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
 | `scripts/cover.ts`                  | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
@@ -188,9 +191,10 @@ due date and the kind, and the insert does nothing when the row exists.
 that email.
 
 **Events** (`events`, written by `recordEvent` in `src/lib/db/events.ts`). An
-append-only log of who changed what. The insert follows the change in the same
-batch and adds a row only when that change touched one, so a refused change
-leaves no event.
+append-only log of who changed what. The insert is in the batch of the change
+and adds a row only when that change touched one, so a refused change leaves no
+event. `detail` holds the values before and after. Admins read the log on
+[a page](auth.md#log-of-changes).
 
 **Rate limits** (`rate_limit`, owned by `features/auth/core/rate-limit.ts`). A
 row is `(key, count, stamped_at, expires_at)`. Each limiter changes it with one

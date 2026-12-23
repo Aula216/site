@@ -68,17 +68,19 @@ export const uploadBookImage = publishingAction("catalogue.edit", ImageUploadSch
 export const deleteBookImage = publishingAction(
   "catalogue.edit",
   ImageRefSchema,
-  async ({ imageId, bookId }) => deleteBookImageService(imageId, bookId),
+  async ({ imageId, bookId }, session) => deleteBookImageService(imageId, bookId, session.user.id),
 );
 
 export const setCoverImage = publishingAction(
   "catalogue.edit",
   ImageRefSchema,
-  async ({ imageId, bookId }) => setCoverImageService(imageId, bookId),
+  async ({ imageId, bookId }, session) => setCoverImageService(imageId, bookId, session.user.id),
 );
 
-export const addBookImage = publishingAction("catalogue.edit", AddBookImageSchema, async (input) =>
-  addBookImageService(input),
+export const addBookImage = publishingAction(
+  "catalogue.edit",
+  AddBookImageSchema,
+  async (input, session) => addBookImageService(input, session.user.id),
 );
 
 export const deleteBook = publishingAction(
@@ -90,39 +92,41 @@ export const deleteBook = publishingAction(
 export const updateBook = publishingAction(
   "catalogue.edit",
   UpdateBookSchema,
-  async ({ id, ...data }) => updateBookService(id, data),
+  async ({ id, ...data }, session) => updateBookService(id, data, session.user.id),
 );
 
 export const createIntakeBook = publishingAction(
   "catalogue.edit",
   CreateIntakeSchema,
-  async ({ copies, ...data }) => createIntakeBookService(data, copies),
+  async ({ copies, ...data }, session) => createIntakeBookService(data, copies, session.user.id),
 );
 
 export const addCopy = publishingAction(
   "catalogue.edit",
   AddCopySchema,
-  async ({ bookId, ...data }) => addCopyService(bookId, data),
+  async ({ bookId, ...data }, session) => addCopyService(bookId, data, session.user.id),
 );
 
 export const updateCopy = publishingAction(
   "catalogue.edit",
   UpdateCopySchema,
-  async ({ copyId, ...data }) => updateCopyService(copyId, data),
+  async ({ copyId, ...data }, session) => updateCopyService(copyId, data, session.user.id),
 );
 
-export const deleteCopy = publishingAction("catalogue.edit", CopyIdSchema, async ({ copyId }) =>
-  deleteCopyService(copyId),
+export const deleteCopy = publishingAction(
+  "catalogue.edit",
+  CopyIdSchema,
+  async ({ copyId }, session) => deleteCopyService(copyId, session.user.id),
 );
 
 export const createLocation = publishingAction(
   "catalogue.edit",
   CreateLocationSchema,
-  async (data) => createLocationService(data),
+  async (data, session) => createLocationService(data, session.user.id),
 );
 
 export const updateLocation = publishingAction(
   "catalogue.edit",
   UpdateLocationSchema,
-  async ({ id, ...data }) => updateLocationService(id, data),
+  async ({ id, ...data }, session) => updateLocationService(id, data, session.user.id),
 );

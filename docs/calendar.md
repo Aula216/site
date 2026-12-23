@@ -68,9 +68,10 @@ weeks, and never a name.
 
 ## Loan dates
 
-A loan lasts 14 days. When the calendar has no opening on the last one, it is
-due the next open day. A copy set aside waits through the next two open days.
-The calendar is read 120 days ahead. When it has too few open days, a loan keeps
-its 14 days and a copy waits two weekdays. The dates are set when the book is
-lent or set aside, and a later change of the calendar does not move them
+A loan lasts the days in the [loan rules](borrowing.md#loan-rules). When the
+calendar has no opening on the last one, it is due the next open day. A copy set
+aside waits through the open days that the rules give. The calendar is read 120
+days ahead. When it has too few open days, a loan keeps its days and a copy
+waits that many weekdays. The dates are set when the book is lent or set aside,
+and a later change of the calendar does not move them
 ([`dates.ts`](../src/features/loans/dates.ts)).

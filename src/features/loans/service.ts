@@ -31,7 +31,8 @@ import {
   refuseRequestRecord,
   setRequestAside,
 } from "./repository/requests";
-import { LOANS_PAGE_SIZE } from "./schemas";
+import { getLoanRules, updateLoanRulesRecord } from "./repository/rules";
+import { LOANS_PAGE_SIZE, type LoanRules } from "./schemas";
 import type { LoanList, ReaderActivity, ReaderItem, Received, Today } from "./types";
 
 /** A list of the day longer than this is worked from the top; its count says how many there are. */
@@ -117,11 +118,15 @@ export async function createBorrowRequestService(
 export async function renewLoanService(loanId: string, userId: string, now = new Date()) {
   const loan = await getOwnLoan(loanId, userId);
   if (!loan) throw new UserError("El préstamo no existe.");
-  const dueAt = loanDueAt(loan.dueAt, await getOpenDays(now));
+  const [rules, openDays] = await Promise.all([getLoanRules(), getOpenDays(now)]);
+  const dueAt = loanDueAt(loan.dueAt, rules.loanDays, openDays);
   if (!(await renewLoanRecord(loanId, userId, { from: loan.dueAt, to: dueAt, at: now }))) {
     if (loan.outcome !== null) throw new UserError("El préstamo ya estaba cerrado.");
     if (loan.renewedAt) throw new UserError("Ya renovaste este préstamo una vez.");
     if (loan.dueAt < now) throw new UserError("El préstamo ya venció. Devuelve el libro.");
+    if (!rules.renewable || rules.loanDays === 0) {
+      throw new UserError("Por ahora los préstamos no se renuevan.");
+    }
     throw new UserError("Otro lector espera este libro, así que no se puede renovar.");
   }
 
@@ -143,7 +148,8 @@ export async function setAsideService(
   librarianId: string,
   now = new Date(),
 ) {
-  const heldUntil = holdUntil(now, await getOpenDays(now));
+  const [{ holdDays }, openDays] = await Promise.all([getLoanRules(), getOpenDays(now)]);
+  const heldUntil = holdUntil(now, holdDays, openDays);
   if (!(await setRequestAside(requestId, copyId, { by: librarianId, at: now, heldUntil }))) {
     throw await closedRequest(requestId, "Ese ejemplar ya no está disponible. Elige otro.");
   }
@@ -178,7 +184,8 @@ export async function lendCopyService(
   librarianId: string,
   now = new Date(),
 ) {
-  const dueAt = loanDueAt(now, await getOpenDays(now));
+  const [{ loanDays }, openDays] = await Promise.all([getLoanRules(), getOpenDays(now)]);
+  const dueAt = loanDueAt(now, loanDays, openDays);
   const loanId = await lendCopyRecord({
     copyCode: input.code,
     email: input.email,
@@ -231,4 +238,10 @@ export async function reopenLoanService(loanId: string, librarianId: string) {
   }
 
   revalidateLoanViews();
+}
+
+/** The rules for the books lent and set aside from now on. */
+export async function updateLoanRulesService(rules: LoanRules, actorId: string) {
+  await updateLoanRulesRecord(rules, actorId);
+  for (const path of ["/about", "/terms", "/profile", "/admin/settings"]) revalidatePath(path);
 }

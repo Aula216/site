@@ -24,7 +24,8 @@
     "account": "bun scripts/account.ts",
     "db:seed:production": "bun run db:seed:sql && wrangler d1 execute DB --remote --file catalogue.sql",
     "db:reset": "rm -rf .wrangler/state && bun run db:migrate && bun run db:seed",
-    "cover": "bun scripts/cover.ts"
+    "cover": "bun scripts/cover.ts",
+    "emails": "bun src/lib/emails/write.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
@@ -56,6 +57,7 @@
     "drizzle-kit": "^0.31.11",
     "happy-dom": "^21.0.4",
     "knip": "^6.57.0",
+    "mjml": "5.4.1",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "postcss": "^8.5.35",

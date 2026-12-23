@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, gte, inArray, isNull, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import { rolesWith } from "@/features/auth/permissions";
 import { getDb, type Database } from "@/lib/db";
-import { recordEvent } from "@/lib/db/events";
+import { recordBefore, recordEdit, recordEvent, rowAsJson } from "@/lib/db/events";
 import { attendance, closures, events, shiftChanges, user, weeklySlots } from "@/lib/db/schema";
 import { outer } from "@/lib/db/qualified";
 import { inList } from "@/lib/db/schema/columns";
@@ -122,34 +122,36 @@ export async function setShiftPerson(
 ) {
   const db = await getDb();
   const { slotId, day } = shift;
-  const [rows] = await db.batch([
+  const where = sql`"weekly_slots"."id" = ${slotId}
+    AND "weekly_slots"."weekday" = ${weekdayOf(day)}
+    AND "weekly_slots"."from_day" <= ${day}
+    AND ("weekly_slots"."until_day" IS NULL OR "weekly_slots"."until_day" >= ${day})
+    AND NOT EXISTS (
+      SELECT 1 FROM "closures"
+      WHERE "closures"."from_day" <= ${day} AND "closures"."until_day" >= ${day})
+    AND ${change.to === null ? sql`1` : isStaffId(change.to)}
+    AND ${change.from === undefined ? sql`1` : sql`${personOn(day)} IS ${change.from}`}`;
+  const [, rows] = await db.batch([
+    recordBefore(
+      db,
+      { actorId: change.by, kind: "shift.changed", subjectId: slotId },
+      {
+        table: weeklySlots,
+        where,
+        detail: sql`json_object('day', ${day}, 'startsAt', "weekly_slots"."starts_at",
+          'endsAt', "weekly_slots"."ends_at", 'userId', json_array(${personOn(day)}, ${change.to}))`,
+      },
+    ),
     db
       .insert(shiftChanges)
       .select(
-        sql`
-          SELECT "weekly_slots"."id", ${day}, ${change.to}
-          FROM "weekly_slots"
-          WHERE "weekly_slots"."id" = ${slotId}
-            AND "weekly_slots"."weekday" = ${weekdayOf(day)}
-            AND "weekly_slots"."from_day" <= ${day}
-            AND ("weekly_slots"."until_day" IS NULL OR "weekly_slots"."until_day" >= ${day})
-            AND NOT EXISTS (
-              SELECT 1 FROM "closures"
-              WHERE "closures"."from_day" <= ${day} AND "closures"."until_day" >= ${day})
-            AND ${change.to === null ? sql`1` : isStaffId(change.to)}
-            AND ${change.from === undefined ? sql`1` : sql`${personOn(day)} IS ${change.from}`}`,
+        sql`SELECT "weekly_slots"."id", ${day}, ${change.to} FROM "weekly_slots" WHERE ${where}`,
       )
       .onConflictDoUpdate({
         target: [shiftChanges.slotId, shiftChanges.day],
         set: { userId: sql`excluded.user_id` },
       })
       .returning({ slotId: shiftChanges.slotId }),
-    recordEvent(db, {
-      actorId: change.by,
-      kind: "shift.changed",
-      subjectId: slotId,
-      detail: `${day} ${change.to ?? "nobody"}`,
-    }),
   ]);
   return rows.length > 0;
 }
@@ -172,7 +174,7 @@ export async function addSlotRecord(
       )
       .onConflictDoNothing()
       .returning({ id: weeklySlots.id }),
-    recordEvent(db, { actorId, kind: "week.added", subjectId: id }),
+    recordEvent(db, { actorId, kind: "week.added", subjectId: id, detail: { ...slot } }),
   ]);
   return rows.length > 0;
 }
@@ -180,13 +182,22 @@ export async function addSlotRecord(
 /** The turn stops the day before `day`. One that never applied leaves no row. */
 export async function endSlotRecord(slotId: string, day: number, actorId: string) {
   const db = await getDb();
-  const [rows] = await db.batch([
+  const where = and(eq(weeklySlots.id, slotId), isNull(weeklySlots.untilDay));
+  const [, rows] = await db.batch([
+    recordBefore(
+      db,
+      { actorId, kind: "week.ended", subjectId: slotId },
+      {
+        table: weeklySlots,
+        where,
+        detail: rowAsJson(weeklySlots, ["weekday", "startsAt", "endsAt", "userId"]),
+      },
+    ),
     db
       .update(weeklySlots)
       .set({ untilDay: day - 1 })
-      .where(and(eq(weeklySlots.id, slotId), isNull(weeklySlots.untilDay)))
+      .where(where)
       .returning({ id: weeklySlots.id }),
-    recordEvent(db, { actorId, kind: "week.ended", subjectId: slotId }),
     db
       .delete(weeklySlots)
       .where(and(eq(weeklySlots.id, slotId), lt(weeklySlots.untilDay, weeklySlots.fromDay))),
@@ -199,19 +210,23 @@ export async function addClosureRecord(closure: Omit<Closure, "id">, actorId: st
   const id = crypto.randomUUID();
   await db.batch([
     db.insert(closures).values({ id, ...closure }),
-    recordEvent(db, {
-      actorId,
-      kind: "closure.added",
-      subjectId: id,
-      detail: `${closure.fromDay} ${closure.untilDay}`,
-    }),
+    recordEvent(db, { actorId, kind: "closure.added", subjectId: id, detail: closure }),
   ]);
 }
 
 /** Opens the library again from `day` on. The days that were closed before it stay closed. */
 export async function endClosureRecord(closureId: string, day: number, actorId: string) {
   const db = await getDb();
-  const [ended, , deleted] = await db.batch([
+  const [, ended, deleted] = await db.batch([
+    recordBefore(
+      db,
+      { actorId, kind: "closure.removed", subjectId: closureId },
+      {
+        table: closures,
+        where: and(eq(closures.id, closureId), gte(closures.untilDay, day)),
+        detail: rowAsJson(closures, ["fromDay", "untilDay", "reason"]),
+      },
+    ),
     db
       .update(closures)
       .set({ untilDay: day - 1 })
@@ -219,12 +234,10 @@ export async function endClosureRecord(closureId: string, day: number, actorId: 
         and(eq(closures.id, closureId), lt(closures.fromDay, day), gte(closures.untilDay, day)),
       )
       .returning({ id: closures.id }),
-    recordEvent(db, { actorId, kind: "closure.removed", subjectId: closureId }),
     db
       .delete(closures)
       .where(and(eq(closures.id, closureId), gte(closures.fromDay, day)))
       .returning({ id: closures.id }),
-    recordEvent(db, { actorId, kind: "closure.removed", subjectId: closureId }),
   ]);
   return ended.length + deleted.length > 0;
 }
@@ -255,7 +268,7 @@ export async function arriveRecord(userId: string, now: Date, until: Date) {
       actorId: userId,
       kind: "room.arrived",
       subjectId: userId,
-      detail: until.toISOString(),
+      detail: { until: until.getTime() },
     }),
   ]);
 }
@@ -334,18 +347,22 @@ export async function correctStayRecord(
   actorId: string,
 ) {
   const db = await getDb();
-  const [rows] = await db.batch([
+  const where = eq(attendance.id, stayId);
+  const [, rows] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "attendance.corrected", subjectId: stayId },
+      {
+        table: attendance,
+        where,
+        set: { arrivedAt: times.arrivedAt.getTime(), leftAt: times.leftAt.getTime() },
+      },
+    ),
     db
       .update(attendance)
       .set({ ...times, expectedUntil: times.leftAt, ending: "corrected" })
-      .where(eq(attendance.id, stayId))
+      .where(where)
       .returning({ id: attendance.id }),
-    recordEvent(db, {
-      actorId,
-      kind: "attendance.corrected",
-      subjectId: stayId,
-      detail: `${times.arrivedAt.toISOString()} ${times.leftAt.toISOString()}`,
-    }),
   ]);
   return rows.length > 0;
 }

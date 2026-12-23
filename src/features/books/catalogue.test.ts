@@ -28,11 +28,32 @@ let testDb: TestDatabase;
 beforeAll(async () => {
   testDb = await createTestDatabase();
   await runSeed(await getDb(), "seed-password");
+  await testDb.db.batch(
+    ["lib", "reader"].map((id) =>
+      testDb.db
+        .prepare(
+          "INSERT INTO user (id, email, name, password_hash, created_at) VALUES (?1, ?1 || '@x.test', ?1, 'h', 0)",
+        )
+        .bind(id),
+    ),
+  );
 }, 120_000);
 
 afterAll(async () => {
   await testDb?.drop();
 });
+
+async function eventsOf(subjectId: string) {
+  const rows = await testDb.query<{ actor_id: string; kind: string; detail: string | null }>(
+    "SELECT actor_id, kind, detail FROM events WHERE subject_id = ? ORDER BY id",
+    subjectId,
+  );
+  return rows.map(({ actor_id, kind, detail }) => [
+    actor_id,
+    kind,
+    detail && (JSON.parse(detail) as unknown),
+  ]);
+}
 
 type RegisterBook = (typeof register.books)[number];
 type RegisterCopy = RegisterBook["copies"][number] & { location?: string; donor?: string };
@@ -237,6 +258,7 @@ describe("registering titles and copies", () => {
         categoryId: await categoryId("FG.4"),
       },
       3,
+      "lib",
     );
 
     const copies = await testDb.query<{ code: string; location_id: string | null }>(
@@ -262,7 +284,7 @@ describe("registering titles and copies", () => {
 
     const created = await Promise.all(
       Array.from({ length: 4 }, (_, i) =>
-        createIntakeBookService({ ...book, title: `Óptica ${i}`, categoryId: category }, 1),
+        createIntakeBookService({ ...book, title: `Óptica ${i}`, categoryId: category }, 1, "lib"),
       ),
     );
 
@@ -282,6 +304,7 @@ describe("registering titles and copies", () => {
           categoryId: await categoryId("FG"),
         },
         1,
+        "lib",
       ),
     ).rejects.toThrow("Elige una subcategoría");
   });
@@ -296,14 +319,15 @@ describe("registering titles and copies", () => {
         categoryId: await categoryId("FG.4"),
       },
       1,
+      "lib",
     );
 
-    const second = await addCopyService(id, { ...baseCopy, origin: "copy" });
-    const third = await addCopyService(id, baseCopy);
+    const second = await addCopyService(id, { ...baseCopy, origin: "copy" }, "lib");
+    const third = await addCopyService(id, baseCopy, "lib");
     const detail = await getBookByIdService(id);
     const secondId = detail.ok && detail.value.copies.find((c) => c.code === second.code)!.id;
-    await deleteCopyService(secondId as string);
-    const fourth = await addCopyService(id, baseCopy);
+    await deleteCopyService(secondId as string, "lib");
+    const fourth = await addCopyService(id, baseCopy, "lib");
 
     expect([second.code.slice(-2), third.code.slice(-2), fourth.code.slice(-2)]).toEqual([
       ".2",
@@ -313,34 +337,30 @@ describe("registering titles and copies", () => {
   });
 
   it("refuses a copy for a title that does not exist", async () => {
-    await expect(addCopyService(crypto.randomUUID(), baseCopy)).rejects.toThrow(
+    await expect(addCopyService(crypto.randomUUID(), baseCopy, "lib")).rejects.toThrow(
       "Libro no encontrado.",
     );
   });
 
   it("reuses a donor typed twice instead of crediting two people", async () => {
-    const first = await createDonorService("Persona Nueva", "Para la sala de lectura");
-    const again = await createDonorService("Persona Nueva");
+    const first = await createDonorService("Persona Nueva", "Para la sala de lectura", "lib");
+    const again = await createDonorService("Persona Nueva", null, "lib");
     expect(again.id).toBe(first.id);
     expect(first.motivation).toBe("Para la sala de lectura");
+    expect(await eventsOf(first.id)).toEqual([["lib", "donor.added", null]]);
   });
 
   it("creates and edits a shelf location", async () => {
-    const location = await createLocationService({
-      cabinet: "Prueba",
-      shelf: 9,
-      bay: 9,
-      categoryId: null,
-      holds: "extra",
-    });
+    const location = await createLocationService(
+      { cabinet: "Prueba", shelf: 9, bay: 9, categoryId: null, holds: "extra" },
+      "lib",
+    );
 
-    const updated = await updateLocationService(location.id, {
-      cabinet: "Prueba editada",
-      shelf: 10,
-      bay: 2,
-      categoryId: null,
-      holds: "primary",
-    });
+    const updated = await updateLocationService(
+      location.id,
+      { cabinet: "Prueba editada", shelf: 10, bay: 2, categoryId: null, holds: "primary" },
+      "lib",
+    );
 
     expect(updated).toMatchObject({
       cabinet: "Prueba editada",
@@ -357,15 +377,17 @@ describe("editing", () => {
     const created = await createIntakeBookService(
       { title: "Antes", author: "Autor", isbn: "123", description: "d", categoryId: category },
       1,
+      "lib",
     );
 
-    await updateBookService(created.id, {
+    const edited = {
       title: "Después",
       author: null,
       isbn: null,
       description: null,
       categoryId: category,
-    });
+    };
+    await updateBookService(created.id, edited, "lib");
 
     const [row] = await testDb.query(
       "SELECT code, title, author, isbn, search, title_key FROM books WHERE id = ?",
@@ -379,17 +401,37 @@ describe("editing", () => {
       search: "despues",
       title_key: "despues",
     });
+
+    // Saving the form again without a change logs nothing.
+    await updateBookService(created.id, edited, "lib");
+    expect(await eventsOf(created.id)).toEqual([
+      ["lib", "book.added", { copies: 1 }],
+      [
+        "lib",
+        "book.edited",
+        {
+          title: ["Antes", "Después"],
+          author: ["Autor", null],
+          isbn: ["123", null],
+          description: ["d", null],
+        },
+      ],
+    ]);
   });
 
   it("reports a title that does not exist", async () => {
     await expect(
-      updateBookService(crypto.randomUUID(), {
-        title: "T",
-        author: null,
-        isbn: null,
-        description: null,
-        categoryId: await categoryId("FG.5"),
-      }),
+      updateBookService(
+        crypto.randomUUID(),
+        {
+          title: "T",
+          author: null,
+          isbn: null,
+          description: null,
+          categoryId: await categoryId("FG.5"),
+        },
+        "lib",
+      ),
     ).rejects.toThrow("Libro no encontrado.");
   });
 
@@ -401,13 +443,17 @@ describe("editing", () => {
       "SELECT id FROM locations WHERE cabinet = 'Mueble Principal' AND shelf = 5 AND bay = 1",
     );
 
-    await updateCopyService(copy.id, {
-      ...baseCopy,
-      status: "maintenance",
-      condition: "poor",
-      locationId: place.id,
-      labelled: true,
-    });
+    await updateCopyService(
+      copy.id,
+      {
+        ...baseCopy,
+        status: "maintenance",
+        condition: "poor",
+        locationId: place.id,
+        labelled: true,
+      },
+      "lib",
+    );
 
     const [row] = await testDb.query(
       "SELECT code, status, condition, location_id FROM copies WHERE id = ?",
@@ -423,22 +469,15 @@ describe("editing", () => {
 });
 
 describe("removing", () => {
-  beforeAll(async () => {
-    await testDb.db
-      .prepare(
-        "INSERT INTO user (id, email, name, password_hash, created_at) VALUES ('reader', 'r@x.test', 'R', 'h', 0)",
-      )
-      .run();
-  });
-
   /** A new title with two copies. */
   async function titleWithCopies(title: string) {
     const category = await categoryId("FG.5");
     const created = await createIntakeBookService(
       { title, author: null, isbn: null, description: null, categoryId: category },
       1,
+      "lib",
     );
-    await addCopyService(created.id, baseCopy);
+    await addCopyService(created.id, baseCopy, "lib");
     const detail = await getBookByIdService(created.id);
     if (!detail.ok) throw new Error("title missing");
     return detail.value;
@@ -452,8 +491,13 @@ describe("removing", () => {
     const [first, second] = created.copies;
     await insertLoan(first, "reader");
 
-    await expect(deleteCopyService(first.id)).rejects.toThrow("Márcalo como extraviado");
-    await deleteCopyService(second.id);
+    await expect(deleteCopyService(first.id, "lib")).rejects.toThrow("Márcalo como extraviado");
+    await deleteCopyService(second.id, "lib");
+    expect(await eventsOf(first.id)).toEqual([]);
+    expect(await eventsOf(second.id)).toEqual([
+      ["lib", "copy.added", null],
+      ["lib", "copy.deleted", { code: second.code }],
+    ]);
 
     const rows = await testDb.query("SELECT code FROM copies WHERE book_id = ?", created.id);
     expect(rows).toEqual([{ code: first.code }]);
@@ -466,6 +510,11 @@ describe("removing", () => {
 
     expect(await rowsOf("copies", book.id)).toEqual([]);
     expect((await getBookByIdService(book.id)).ok).toBe(false);
+    expect((await eventsOf(book.id)).at(-1)).toEqual([
+      "reader",
+      "book.deleted",
+      { code: book.code, title: "Repetido" },
+    ]);
   });
 
   it("archives a title with loan history: out of the catalogue, its loans kept", async () => {

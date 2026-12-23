@@ -56,6 +56,21 @@ vi.mock("@/features/loans/service", async () => {
     }),
   };
 });
+vi.mock("@/features/loans/repository/rules", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/loans/repository/rules")>()),
+  getLoanRules: async () => ({ loanDays: 14, holdDays: 2, renewable: true }),
+}));
+vi.mock("@/features/changes/service", () => ({
+  getChanges: async () => ({
+    changes: [],
+    people: [],
+    area: null,
+    who: null,
+    page: 1,
+    pageSize: 50,
+    total: 0,
+  }),
+}));
 vi.mock("@/features/loans/repository/reader", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/loans/repository/reader")>()),
   listReaderItems: async () => [],
@@ -165,6 +180,7 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/loans/actions.ts#reopenLoan": "staff",
   "features/loans/actions.ts#returnLoan": "staff",
   "features/loans/actions.ts#setAside": "staff",
+  "features/loans/actions.ts#updateLoanRules": "admin",
   "features/recovery/actions.ts#closeLoan": "admin",
   "features/recovery/actions.ts#extendLoan": "admin",
   "features/recovery/actions.ts#followLoan": "staff",
@@ -269,6 +285,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/about": "public",
   "/admin/books/[id]": "staff",
   "/admin/books/create": "staff",
+  "/admin/changes": "admin",
   "/admin/loans": "staff",
   "/admin/recovery": "staff",
   "/admin/reports": "admin",

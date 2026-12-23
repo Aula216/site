@@ -231,10 +231,14 @@ describe("adding a title after the seed", () => {
     const [category] = await testDb.query<{ id: string; next_number: number }>(
       "SELECT id, next_number FROM categories WHERE code = 'FG.1'",
     );
+    const [librarian] = await testDb.query<{ id: string }>(
+      "SELECT id FROM user WHERE role = 'librarian'",
+    );
 
     const created = await createIntakeBookService(
       { title: "Nuevo", author: null, isbn: null, description: null, categoryId: category.id },
       1,
+      librarian.id,
     );
 
     expect(created.code).toBe(`CAFG.1.${String(category.next_number).padStart(2, "0")}`);

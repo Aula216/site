@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { recordEvent } from "@/lib/db/events";
+import { recordEdit, recordEvent } from "@/lib/db/events";
 import { user, type Role } from "@/lib/db/schema";
 
 /** Every `user` column except the password hash. Select this, never the whole table, for data that reaches the browser. */
@@ -63,13 +63,14 @@ export async function updateUserName(userId: string, name?: string) {
 
 export async function setUserRole(actorId: string, userId: string, newRole: Role) {
   const db = await getDb();
-  const [rows] = await db.batch([
-    db
-      .update(user)
-      .set({ role: newRole })
-      .where(and(eq(user.id, userId), newRole === "admin" ? undefined : anotherAdminRemains))
-      .returning({ id: user.id }),
-    recordEvent(db, { actorId, kind: "person.role", subjectId: userId, detail: newRole }),
+  const where = and(eq(user.id, userId), newRole === "admin" ? undefined : anotherAdminRemains);
+  const [, rows] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "person.role", subjectId: userId },
+      { table: user, where, set: { role: newRole } },
+    ),
+    db.update(user).set({ role: newRole }).where(where).returning({ id: user.id }),
   ]);
   return rows.length > 0;
 }

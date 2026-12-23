@@ -68,7 +68,7 @@ describe("changing roles", () => {
     expect(
       await testDb.query("SELECT actor_id, kind, detail FROM events WHERE subject_id = 'reader'"),
     ).toEqual([
-      { actor_id: "admin", kind: "person.role", detail: "librarian" },
+      { actor_id: "admin", kind: "person.role", detail: '{"role":["user","librarian"]}' },
       { actor_id: "admin", kind: "person.suspended", detail: null },
       { actor_id: "admin", kind: "person.restored", detail: null },
     ]);

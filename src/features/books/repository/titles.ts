@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb, type Database } from "@/lib/db";
-import { recordEvent } from "@/lib/db/events";
+import { recordBefore, recordEdit, recordEvent, rowAsJson } from "@/lib/db/events";
 import { outer } from "@/lib/db/qualified";
 import { books, categories, copies, userBookHearts } from "@/lib/db/schema";
 import { PAGE_SIZE, type BookFields, type BookFilters, type CopyFields } from "../schemas";
@@ -254,6 +254,7 @@ export async function createBookRecord(
   book: BookFields & { code: string },
   copiesToCreate: number,
   copyAt: (number: number) => CopyFields,
+  actorId: string,
 ) {
   const db = await getDb();
   const bookId = crypto.randomUUID();
@@ -274,18 +275,32 @@ export async function createBookRecord(
       ...derivedTitleColumns(book.title, book.author),
       nextCopy: copiesToCreate + 1,
     }),
+    recordEvent(db, {
+      actorId,
+      kind: "book.added",
+      subjectId: bookId,
+      detail: { copies: copiesToCreate },
+    }),
     ...copyStatements,
   ]);
   return { id: bookId, copyCode: `${book.code}.1` };
 }
 
-export async function updateBookRecord(id: string, data: BookFields) {
+export async function updateBookRecord(id: string, data: BookFields, actorId: string) {
   const db = await getDb();
-  const rows = await db
-    .update(books)
-    .set({ ...data, ...derivedTitleColumns(data.title, data.author), updatedAt: new Date() })
-    .where(eq(books.id, id))
-    .returning({ id: books.id });
+  const where = eq(books.id, id);
+  const [, rows] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "book.edited", subjectId: id },
+      { table: books, where, set: data },
+    ),
+    db
+      .update(books)
+      .set({ ...data, ...derivedTitleColumns(data.title, data.author), updatedAt: new Date() })
+      .where(where)
+      .returning({ id: books.id }),
+  ]);
   return rows.length > 0;
 }
 
@@ -306,18 +321,20 @@ export async function removeBookRecord(bookId: string, actorId: string) {
   const db = await getDb();
   const wasLent = sql`EXISTS (SELECT 1 FROM "loans" WHERE "loans"."book_id" = "books"."id")`;
   const target = and(eq(books.id, bookId), inCatalogue, isFree);
-  const [archived, , deleted] = await db.batch([
+  const neverLent = and(target, not(wasLent));
+  const [archived, , , deleted] = await db.batch([
     db
       .update(books)
       .set({ archivedAt: new Date(), updatedAt: new Date() })
       .where(and(target, wasLent))
       .returning({ id: books.id }),
     recordEvent(db, { actorId, kind: "book.archived", subjectId: bookId }),
-    db
-      .delete(books)
-      .where(and(target, not(wasLent)))
-      .returning({ id: books.id }),
-    recordEvent(db, { actorId, kind: "book.deleted", subjectId: bookId }),
+    recordBefore(
+      db,
+      { actorId, kind: "book.deleted", subjectId: bookId },
+      { table: books, where: neverLent, detail: rowAsJson(books, ["code", "title"]) },
+    ),
+    db.delete(books).where(neverLent).returning({ id: books.id }),
   ]);
   if (archived.length > 0) return "archived";
   return deleted.length > 0 ? "deleted" : null;
