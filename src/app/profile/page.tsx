@@ -6,11 +6,14 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { Empty } from "@/components/ui/empty";
 import { PageHead } from "@/components/layout/page-head";
 import { Page, SectionTitle } from "@/components/ui/page";
+import { can } from "@/features/auth/permissions";
 import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { BookRow } from "@/features/books/components/book-row";
 import { listFavoriteBooks } from "@/features/books/repository/titles";
 import { OpenSign } from "@/features/calendar/components/open-sign";
 import { getRoomSign } from "@/features/calendar/service";
+import { ChatLink } from "@/features/chat/components/chat-link";
+import { getChatLink } from "@/features/chat/service";
 import { getReaderActivityService } from "@/features/loans/service";
 import { AccountForm } from "./account-form";
 import { ReaderRow } from "./loan-rows";
@@ -21,10 +24,11 @@ export default async function ProfilePage() {
   const { user } = await requireVerifiedPage();
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
   const now = new Date();
-  const [{ current, past }, saved, sign] = await Promise.all([
+  const [{ current, past }, saved, sign, chat] = await Promise.all([
     getReaderActivityService(user.id, now),
     listFavoriteBooks(user.id),
     getRoomSign(now),
+    can(user, "shift.take") ? getChatLink(user.id) : null,
   ]);
   // Only a book to collect or to give back makes the hours matter.
   const visiting = current.some(({ status }) => status !== "waiting");
@@ -90,6 +94,7 @@ export default async function ProfilePage() {
 
         <Disclosure title="Cuenta" className="mt-6">
           <AccountForm name={user.name} email={user.email} />
+          {chat && <ChatLink linked={chat.linked} />}
         </Disclosure>
       </Page>
     </>

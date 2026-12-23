@@ -16,6 +16,9 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return response;
   }
 
+  // The bot proves itself with a token and no cookie, so another site cannot forge its requests.
+  if (request.nextUrl.pathname.startsWith("/api/bot/")) return NextResponse.next();
+
   const origin = request.headers.get("Origin");
   const host = request.headers.get("Host");
   if (!origin || !host) {

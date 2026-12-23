@@ -35,6 +35,8 @@
   ],
   // Reminders to readers, each hour from 09:00 to 18:00 in Lima. A run sends only what is missing.
   "triggers": { "crons": ["0 14-23 * * *"] },
+  // The bot's token is random and long, so its SHA-256 says nothing about it. Empty turns the bot off.
+  "vars": { "BOT_TOKEN_HASH": "", "BOT_PHONE": "" },
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["biblioteca216@rising.sh"] }],
   "r2_buckets": [
     {

@@ -63,6 +63,10 @@ vi.mock("@/features/recovery/repository", async (importOriginal) => ({
   listOverdueCases: async () => [],
   listMissingCopies: async () => [],
 }));
+vi.mock("@/features/chat/service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/chat/service")>()),
+  getChatLink: async () => null,
+}));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),
   listUsers: async () => [],
@@ -132,6 +136,8 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/calendar/actions.ts#offerShift": "staff",
   "features/calendar/actions.ts#openRoom": "staff",
   "features/calendar/actions.ts#takeShift": "staff",
+  "features/chat/actions.ts#requestChatCode": "staff",
+  "features/chat/actions.ts#unlinkChat": "staff",
   "features/donors/actions.ts#createDonor": "staff",
   "features/donors/actions.ts#updateDonor": "staff",
   "features/loans/actions.ts#createBorrowRequest": "authenticated",
@@ -236,8 +242,11 @@ describe("server action guards", () => {
   }
 });
 
-/** Who may open each page. Under `src/app/admin` only `staff` is acceptable. */
-type PagePolicy = "public" | "signed-in" | "staff";
+/**
+ * Who may open each page. Under `src/app/admin` only `staff` is acceptable. A `bot` route takes a
+ * token and no session, and `chat.test.ts` proves that it does.
+ */
+type PagePolicy = "public" | "signed-in" | "staff" | "bot";
 
 const pagePolicies: Record<string, PagePolicy> = {
   "/about": "public",
@@ -247,6 +256,8 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/recovery": "staff",
   "/admin/settings": "staff",
   "/admin/shifts": "staff",
+  "/api/bot/command": "bot",
+  "/api/bot/notices": "bot",
   "/auth/reset-password": "public",
   "/auth/signin": "public",
   "/auth/signup": "public",
@@ -285,7 +296,7 @@ describe("page guards", () => {
 
   const redirectError = { digest: expect.stringContaining("NEXT_REDIRECT") };
   const props = { params: Promise.resolve({ id: "6f1c1a52-8f0e-4f7e-9d4b-0b7f5a3c2e11" }) };
-  const redirecting = routes.filter(([route]) => pagePolicies[route] !== "public");
+  const redirecting = routes.filter(([route]) => !["public", "bot"].includes(pagePolicies[route]));
 
   for (const { label, role, verified, suspended = false } of callers) {
     it(

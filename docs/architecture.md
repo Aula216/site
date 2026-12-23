@@ -1,9 +1,9 @@
 # Architecture
 
 216 is a Next.js App Router application. Pages render on the server, and the
-browser calls server actions for every mutation. There is no REST API and no
-`src/app/api` directory. Cloudflare D1 (SQLite) holds the data and Cloudflare R2
-holds the images.
+browser calls server actions for every mutation. The only HTTP API is
+`src/app/api/bot/`, for the [WhatsApp bot](bot.md). Cloudflare D1 (SQLite) holds
+the data and Cloudflare R2 holds the images.
 
 ```text
 browser
@@ -37,10 +37,10 @@ handler runs only after the session, the permission and the Zod parse all pass.
 See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
-`recovery`, then `src/app`. `users` uses only `auth` and `src/lib`. A page joins
-what two features know, as the book page does with a title and the reader's
-request. `.oxlintrc.json` refuses an import that runs the other way. Tests may
-cross.
+`recovery`, `chat`, then `src/app`. `users` uses only `auth` and `src/lib`. A
+page joins what two features know, as the book page does with a title and the
+reader's request. `.oxlintrc.json` refuses an import that runs the other way.
+Tests may cross.
 
 ## Directory map
 
@@ -58,6 +58,9 @@ cross.
 | `src/app/admin/loans/`              | Staff page with every copy that is out.                                                                                    |
 | `src/features/recovery/`            | Overdue loans: contacts, decisions, missing copies, and the reminder emails. See [borrowing](borrowing.md#por-recuperar).  |
 | `src/app/admin/recovery/`           | Staff page with the overdue loans and the missing copies.                                                                  |
+| `src/features/chat/`                | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
+| `src/app/api/bot/`                  | The two routes that the bot calls.                                                                                         |
+| `bot/`                              | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
 | `src/features/calendar/`            | Shifts, closures, attendance and the open sign. See [calendar](calendar.md).                                               |
 | `src/app/admin/shifts/`             | Staff page with the shifts of a week; for an admin, also the usual week, closures and attendance.                          |
 | `src/app/horario/`                  | Public page with the opening hours of the next two weeks.                                                                  |

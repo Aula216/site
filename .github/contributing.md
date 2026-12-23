@@ -23,6 +23,9 @@ no server and no Docker.
 `bun run fix` applies the safe lint fixes and formats every file, Markdown
 included: 80 columns, prose wrapped (see [`.oxfmtrc.json`](../.oxfmtrc.json)).
 
+The [WhatsApp bot](../docs/bot.md) is a Go program with its own checks. In
+`bot/`, run `go vet ./...` and `go test ./...`.
+
 `bun run knip` reports unused files, exports and dependencies, and
 `bun run knip:fix` removes them. CI does not run it.
 

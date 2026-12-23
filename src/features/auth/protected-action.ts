@@ -1,7 +1,7 @@
 import { getCurrentSession } from "@/features/auth/core/session";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { UNEXPECTED_ERROR, UserError, type ActionResult } from "@/lib/action";
+import { UNEXPECTED_ERROR, UserError, type ActionError, type ActionResult } from "@/lib/action";
 import { purgePublicPages } from "@/lib/public-pages";
 import { Err, Ok } from "@/lib/result";
 import type { Session, AuthUser } from "@/features/auth/core/session";
@@ -36,6 +36,23 @@ type Handler<TInput extends z.ZodTypeAny, TOutput> = (
   session: AuthSession,
 ) => Promise<TOutput>;
 
+/** Why the person may not do this, or null. Without a permission, any account in good standing may. */
+export function refusal(user: AuthUser, permission: Permission | null): ActionError | null {
+  if (user.suspended) {
+    return {
+      code: "forbidden",
+      message: "Tu cuenta está suspendida. Pregunta en el ambiente 216.",
+    };
+  }
+  if (permission !== null && !roleGrants(user.role, permission)) {
+    return { code: "forbidden", message: "No tienes permiso para hacer esto." };
+  }
+  if (!user.emailVerified) {
+    return { code: "unverified", message: "Verifica tu correo electrónico para continuar." };
+  }
+  return null;
+}
+
 /** With `permission` null, any verified account that is not suspended may call the action. */
 function guardedAction<TInput extends z.ZodTypeAny, TOutput>(
   permission: Permission | null,
@@ -48,18 +65,8 @@ function guardedAction<TInput extends z.ZodTypeAny, TOutput>(
     if (!session || !user) {
       return Err({ code: "unauthorized", message: "Inicia sesión para continuar." });
     }
-    if (user.suspended) {
-      return Err({
-        code: "forbidden",
-        message: "Tu cuenta está suspendida. Pregunta en el ambiente 216.",
-      });
-    }
-    if (permission !== null && !roleGrants(user.role, permission)) {
-      return Err({ code: "forbidden", message: "No tienes permiso para hacer esto." });
-    }
-    if (!user.emailVerified) {
-      return Err({ code: "unverified", message: "Verifica tu correo electrónico para continuar." });
-    }
+    const refused = refusal(user, permission);
+    if (refused) return Err(refused);
 
     const parsed = schema.safeParse(input);
     if (!parsed.success) {

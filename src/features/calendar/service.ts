@@ -61,12 +61,11 @@ export async function getSchedule(now: Date) {
 
 export const getRoomSign = async (now: Date) => (await getSchedule(now)).sign;
 
+export const getDays = async (fromDay: number, untilDay: number) =>
+  planDays(await getCalendarRows(fromDay, untilDay), fromDay, untilDay);
+
 /** The seven days from the Monday of the week that has `day`. */
-export async function getWeek(day: number) {
-  const monday = mondayOf(day);
-  const rows = await getCalendarRows(monday, monday + 6);
-  return planDays(rows, monday, monday + 6);
-}
+export const getWeek = (day: number) => getDays(mondayOf(day), mondayOf(day) + 6);
 
 export async function getRoomDesk(userId: string, now = new Date()): Promise<RoomDesk> {
   const today = limaDay(now);

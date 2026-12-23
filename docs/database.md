@@ -129,24 +129,26 @@ unset. The accounts are created already email-verified.
 
 ## Tables
 
-| Table                                                  | Holds                                       |
-| ------------------------------------------------------ | ------------------------------------------- |
-| `user`, `session`                                      | Accounts and sign-in sessions.              |
-| `email_verification_request`, `password_reset_session` | One-time codes.                             |
-| `categories`                                           | Categories, two levels deep.                |
-| `books`, `book_images`                                 | Titles and their images.                    |
-| `copies`                                               | Physical copies of a title.                 |
-| `locations`                                            | Bays of cabinets, where copies stand.       |
-| `donors`                                               | Credit lines for the people who gave books. |
-| `user_book_hearts`                                     | Favorites.                                  |
-| `requests`                                             | Who asked for which title, and the answer.  |
-| `loans`                                                | Which copy each person took and brought.    |
-| `weekly_slots`, `shift_changes`, `closures`            | The [calendar](calendar.md).                |
-| `attendance`                                           | When each librarian was in the room.        |
-| `follow_ups`                                           | Contacts with readers about overdue books.  |
-| `reminders`                                            | Emails about due dates, sent or to send.    |
-| `rate_limit`                                           | Counters behind rate limits.                |
-| `events`                                               | Append-only log of who changed what.        |
+| Table                                                  | Holds                                        |
+| ------------------------------------------------------ | -------------------------------------------- |
+| `user`, `session`                                      | Accounts and sign-in sessions.               |
+| `email_verification_request`, `password_reset_session` | One-time codes.                              |
+| `categories`                                           | Categories, two levels deep.                 |
+| `books`, `book_images`                                 | Titles and their images.                     |
+| `copies`                                               | Physical copies of a title.                  |
+| `locations`                                            | Bays of cabinets, where copies stand.        |
+| `donors`                                               | Credit lines for the people who gave books.  |
+| `user_book_hearts`                                     | Favorites.                                   |
+| `requests`                                             | Who asked for which title, and the answer.   |
+| `loans`                                                | Which copy each person took and brought.     |
+| `weekly_slots`, `shift_changes`, `closures`            | The [calendar](calendar.md).                 |
+| `attendance`                                           | When each librarian was in the room.         |
+| `follow_ups`                                           | Contacts with readers about overdue books.   |
+| `reminders`                                            | Emails about due dates, sent or to send.     |
+| `chat_accounts`, `chat_codes`                          | Linked WhatsApp accounts, and codes to link. |
+| `notices`                                              | What the [bot](bot.md) already said.         |
+| `rate_limit`                                           | Counters behind rate limits.                 |
+| `events`                                               | Append-only log of who changed what.         |
 
 The columns and the reasons for the catalogue tables are in
 [catalogue](catalogue.md).
