@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Actions from "../actions";
-import type { BookDetailed, CatalogueFacets, CopyView, LocationOption } from "../types";
+import type { BookDetailed, CatalogueFacets, CopyView } from "../types";
 import { BookEditor } from "./book-editor";
 
 const mocks = vi.hoisted(() => ({
@@ -47,14 +47,12 @@ const facets = {
       nextNumber: 2,
       createdAt: new Date(),
       updatedAt: new Date(),
-      bookCount: 1,
       children: [],
     },
   ],
   donors: [],
-  copyHealth: { present: 1, maintenance: 0, missing: 0, unlabelled: 0, unplaced: 0 },
   locations: [],
-} satisfies CatalogueFacets & { locations: LocationOption[] };
+} satisfies CatalogueFacets;
 
 const copy: CopyView = {
   id: "00000000-0000-4000-8000-000000000002",

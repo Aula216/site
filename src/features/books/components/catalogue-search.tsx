@@ -9,15 +9,15 @@ import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { rememberCatalogue } from "../catalogue-memory";
 import type { BookFilters } from "../schemas";
-import type { CatalogueFacets } from "../types";
+import type { CategoryNode, CopyReview } from "../types";
 
 type Review = "" | "unlabelled" | "unplaced";
 
 interface CatalogueSearchProps {
   filters: BookFilters;
-  categories: CatalogueFacets["categories"];
+  categories: CategoryNode[];
   /** Present only for staff: the copies that still need a label or a place. */
-  review?: Pick<CatalogueFacets["copyHealth"], "unlabelled" | "unplaced">;
+  review?: CopyReview;
   children: React.ReactNode;
 }
 

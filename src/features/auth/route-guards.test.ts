@@ -12,7 +12,6 @@ vi.mock("@/features/books/service", async () => {
       categories: [],
       donors: [],
       locations: [],
-      copyHealth: { present: 0, maintenance: 0, missing: 0, unlabelled: 0, unplaced: 0 },
     }),
   };
 });

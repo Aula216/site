@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { Disclosure } from "@/components/ui/disclosure";
+import { IntentLink } from "@/components/ui/intent-link";
 import type { listDonorGifts } from "../repository";
 
 type Donor = Awaited<ReturnType<typeof listDonorGifts>>["donors"][number];
@@ -18,7 +17,7 @@ export function DonorList({ donors }: { donors: Donor[] }) {
             <ul className="grid gap-1 pl-6">
               {donor.books.map((book) => (
                 <li key={book.id}>
-                  <Link
+                  <IntentLink
                     href={`/books/${book.id}`}
                     className="-mx-2 grid min-h-control content-center rounded-md px-2 py-1 transition-colors hover:bg-sunken"
                   >
@@ -27,7 +26,7 @@ export function DonorList({ donors }: { donors: Donor[] }) {
                       {book.author ?? "Autor no registrado"}
                       {book.copyCount > 1 ? ` · ${book.copyCount} ejemplares` : ""}
                     </span>
-                  </Link>
+                  </IntentLink>
                 </li>
               ))}
             </ul>

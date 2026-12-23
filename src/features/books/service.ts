@@ -31,14 +31,15 @@ import {
   allocateCopy,
   isLeafCategory,
   ensureDonor,
-  listFacets,
+  listCategoryTree,
+  listDonorOptions,
   getCategoryRef,
   listLocations,
   createLocationRecord,
   updateLocationRecord,
   updateDonorRecord,
 } from "./repository";
-import type { BookDetailed, BookPage } from "./types";
+import type { BookDetailed, BookPage, CatalogueFacets } from "./types";
 import { defaultLocation } from "./location";
 
 /** The unlabelled and unplaced filters are for staff; anyone else's are ignored. */
@@ -75,9 +76,13 @@ export async function getBookByIdService(id: string, userId?: string | null) {
   return Ok(detailed);
 }
 
-export async function getFacetsService() {
-  const [facets, locations] = await Promise.all([listFacets(), listLocations()]);
-  return { ...facets, locations };
+export async function getFacetsService(): Promise<CatalogueFacets> {
+  const [categories, donors, locations] = await Promise.all([
+    listCategoryTree(),
+    listDonorOptions(),
+    listLocations(),
+  ]);
+  return { categories, donors, locations };
 }
 
 /** `prefix` ends in a slash. The name comes from the file type, never from the client's file name. */

@@ -36,10 +36,11 @@ import {
 import type {
   BookListItem,
   BookPage,
-  CatalogueFacets,
   CategoryNode,
   CategoryRef,
+  CopyReview,
   CopyView,
+  DonorOption,
   LocationOption,
   ReaderRequest,
 } from "./types";
@@ -385,38 +386,9 @@ export async function listLocations(): Promise<LocationOption[]> {
     .orderBy(locations.cabinet, locations.shelf, locations.bay);
 }
 
-export async function listFacets(): Promise<CatalogueFacets> {
+export async function listCategoryTree(): Promise<CategoryNode[]> {
   const db = await getDb();
-  const [rows, donorRows, healthRows] = await Promise.all([
-    db
-      .select({
-        ...getTableColumns(categories),
-        bookCount:
-          sql<number>`(SELECT count(*) FROM ${books} WHERE ${books.categoryId} = ${outer("categories", "id")})`.mapWith(
-            Number,
-          ),
-      })
-      .from(categories)
-      .orderBy(categories.code),
-    db
-      .select({
-        id: donors.id,
-        name: donors.name,
-        motivation: donors.motivation,
-        copyCount: sql<number>`count(${copies.id})`.mapWith(Number),
-      })
-      .from(donors)
-      .leftJoin(copies, eq(copies.donorId, donors.id))
-      .groupBy(donors.id)
-      .orderBy(donors.name),
-    db
-      .select({
-        status: copies.status,
-        count: count(),
-      })
-      .from(copies)
-      .groupBy(copies.status),
-  ]);
+  const rows = await db.select().from(categories).orderBy(categories.code);
 
   const nodes = new Map<string, CategoryNode>(
     rows.map((row) => [row.id, { ...row, children: [] }]),
@@ -424,34 +396,37 @@ export async function listFacets(): Promise<CatalogueFacets> {
   const roots: CategoryNode[] = [];
   for (const node of nodes.values()) {
     const parent = node.parentId ? nodes.get(node.parentId) : undefined;
-    if (parent) {
-      parent.children.push(node);
-      parent.bookCount += node.bookCount;
-    } else {
-      roots.push(node);
-    }
+    if (parent) parent.children.push(node);
+    else roots.push(node);
   }
-  roots.sort((a, b) => a.name.localeCompare(b.name, "es"));
+  return roots.sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
 
-  const copyHealth = {
-    present: 0,
-    maintenance: 0,
-    missing: 0,
-    unlabelled: 0,
-    unplaced: 0,
-  };
-  for (const row of healthRows) copyHealth[row.status] = Number(row.count);
-  const [[{ count: unlabelled }], [{ count: unplaced }]] = await Promise.all([
-    db.select({ count: count() }).from(copies).where(eq(copies.labelled, false)),
-    db
-      .select({ count: count() })
-      .from(copies)
-      .where(sql`${copies.locationId} IS NULL`),
-  ]);
-  copyHealth.unlabelled = Number(unlabelled);
-  copyHealth.unplaced = Number(unplaced);
+export async function listDonorOptions(): Promise<DonorOption[]> {
+  const db = await getDb();
+  return db
+    .select({
+      id: donors.id,
+      name: donors.name,
+      motivation: donors.motivation,
+      copyCount: sql<number>`count(${copies.id})`.mapWith(Number),
+    })
+    .from(donors)
+    .leftJoin(copies, eq(copies.donorId, donors.id))
+    .groupBy(donors.id)
+    .orderBy(donors.name);
+}
 
-  return { categories: roots, donors: donorRows, copyHealth };
+/** The copies that still need a label or a place on a shelf. */
+export async function getCopyReview(): Promise<CopyReview> {
+  const db = await getDb();
+  const [row] = await db
+    .select({
+      unlabelled: sql<number>`count(*) FILTER (WHERE ${copies.labelled} = 0)`.mapWith(Number),
+      unplaced: sql<number>`count(*) FILTER (WHERE ${copies.locationId} IS NULL)`.mapWith(Number),
+    })
+    .from(copies);
+  return row;
 }
 
 export async function getBookImageById(imageId: string, bookId: string) {

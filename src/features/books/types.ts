@@ -72,9 +72,8 @@ export interface BookDetailed extends Book {
   request: ReaderRequest | null;
 }
 
-/** A node of the category tree with the number of titles under it. */
+/** A node of the category tree. */
 export interface CategoryNode extends Category {
-  bookCount: number;
   children: CategoryNode[];
 }
 
@@ -82,14 +81,21 @@ export interface LocationOption extends Location {
   categoryCode: string | null;
 }
 
+export interface DonorOption {
+  id: string;
+  name: string;
+  motivation: string | null;
+  copyCount: number;
+}
+
+/** What the staff forms offer to choose from. */
 export interface CatalogueFacets {
   categories: CategoryNode[];
-  donors: { id: string; name: string; motivation: string | null; copyCount: number }[];
-  copyHealth: {
-    present: number;
-    maintenance: number;
-    missing: number;
-    unlabelled: number;
-    unplaced: number;
-  };
+  donors: DonorOption[];
+  locations: LocationOption[];
+}
+
+export interface CopyReview {
+  unlabelled: number;
+  unplaced: number;
 }

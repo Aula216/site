@@ -26,12 +26,10 @@ const facets = {
       nextNumber: 1,
       createdAt: new Date(),
       updatedAt: new Date(),
-      bookCount: 0,
       children: [],
     },
   ],
   donors: [],
-  copyHealth: { present: 0, maintenance: 0, missing: 0, unlabelled: 0, unplaced: 0 },
   locations: [],
 } satisfies CatalogueFacets & { locations: LocationOption[] };
 

@@ -24,7 +24,7 @@ import type {
 } from "../types";
 
 interface BookEditorProps {
-  facets: CatalogueFacets & { locations: LocationOption[] };
+  facets: CatalogueFacets;
   book: BookDetailed;
 }
 
