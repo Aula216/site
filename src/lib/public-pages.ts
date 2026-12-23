@@ -22,6 +22,19 @@ export function isPublicRequest(request: Request) {
   return PUBLIC_PAGE.test(pathname) && !SESSION_COOKIE.test(request.headers.get("Cookie") ?? "");
 }
 
+/**
+ * The entrypoint behind the page cache, named by the version of the code that calls it. While a
+ * deploy spreads, the old code still answers some requests, and Cloudflare can keep that answer
+ * under the new version. Its styles and scripts are gone by then. Props are part of the cache key,
+ * so the new code never finds such a page.
+ */
+export function publicPages(
+  { exports }: Pick<ExecutionContext, "exports">,
+  { VERSION }: Pick<CloudflareEnv, "VERSION">,
+) {
+  return exports.PublicPages({ props: { version: VERSION.id } });
+}
+
 /** Cookies never reach a cached render, so a cached page cannot hold anything about a reader. */
 export function withoutCookies(request: Request) {
   const anonymous = new Request(request);
@@ -56,9 +69,9 @@ export async function cacheablePage(response: Response) {
  */
 export async function purgePublicPages() {
   try {
-    const { ctx } = await getCloudflareContext({ async: true });
-    const pages = (ctx as Partial<ExecutionContext>).exports?.PublicPages;
-    if (pages) await pages.purge();
+    const { ctx, env } = await getCloudflareContext({ async: true });
+    const { exports } = ctx as Partial<ExecutionContext>;
+    if (exports?.PublicPages) await publicPages({ exports }, env).purge();
   } catch (error) {
     console.error("Purging the public pages failed:", error);
   }
