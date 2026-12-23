@@ -12,6 +12,8 @@ interface HeaderClientProps {
   user: AuthUser | null;
   /** A librarian or admin with a verified email. */
   staff: boolean;
+  /** An admin with a verified email. */
+  reports: boolean;
   /** Requests waiting for a librarian. Zero for readers. */
   waiting: number;
   /** Overdue loans. Zero for readers. */
@@ -21,7 +23,7 @@ interface HeaderClientProps {
 const link =
   "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap decoration-2 underline-offset-8 hover:underline sm:px-3 aria-[current=page]:underline";
 
-export function HeaderClient({ user, staff, waiting, overdue }: HeaderClientProps) {
+export function HeaderClient({ user, staff, reports, waiting, overdue }: HeaderClientProps) {
   const pathname = usePathname() ?? "";
 
   const items = [
@@ -31,6 +33,7 @@ export function HeaderClient({ user, staff, waiting, overdue }: HeaderClientProp
           { href: "/admin/loans", label: "Préstamos", count: 0 },
           { href: "/admin/recovery", label: "Por recuperar", count: overdue },
           { href: "/admin/shifts", label: "Turnos", count: 0 },
+          ...(reports ? [{ href: "/admin/reports", label: "Reportes", count: 0 }] : []),
           { href: "/admin/books/create", label: "Registrar", count: 0 },
           { href: "/admin/settings", label: "Ajustes", count: 0 },
         ]
@@ -59,7 +62,7 @@ export function HeaderClient({ user, staff, waiting, overdue }: HeaderClientProp
         {items.length > 0 && (
           <nav
             aria-label="Principal"
-            // Staff have seven destinations, which need the width of a laptop to fit beside the logo.
+            // Staff have up to eight destinations, which need the width of a laptop to fit beside the logo.
             className={cn(
               "flex min-w-0 items-center",
               staff && "max-lg:order-last max-lg:-mx-2 max-lg:basis-full max-lg:overflow-x-auto",

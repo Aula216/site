@@ -99,11 +99,11 @@ it ends, the next request starts a new window of 3 codes.
 
 `user.role` is one of three values. Sign-up creates `user`.
 
-| Role        | Can do                                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| `user`      | Browse, favorite, request and renew loans, edit own name.                                                   |
-| `librarian` | Everything a user can, plus manage books, lend, receive, take shifts and recover late books.                |
-| `admin`     | Everything a librarian can, plus delete books, plan shifts, extend or close late loans, set roles, suspend. |
+| Role        | Can do                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `user`      | Browse, favorite, request and renew loans, edit own name.                                                                 |
+| `librarian` | Everything a user can, plus manage books, lend, receive, take shifts and recover late books.                              |
+| `admin`     | Everything a librarian can, plus delete books, plan shifts, extend or close late loans, read reports, set roles, suspend. |
 
 Code asks for a permission and never for a role.
 [`permissions.ts`](../src/features/auth/permissions.ts) is the only file that
@@ -159,5 +159,6 @@ Staff use the same home page as readers. Their header adds
 [**Hoy**](borrowing.md#hoy), **Préstamos** (the
 [loan desk](borrowing.md#loan-desk)),
 [**Turnos**](calendar.md#who-changes-what), **Registrar** (intake) and
-**Ajustes** (`/admin/settings`). Every signed-in user, staff included, has **Mis
-libros** (`/profile`), where the account name is changed.
+**Ajustes** (`/admin/settings`), and for an admin [**Reportes**](reports.md).
+Every signed-in user, staff included, has **Mis libros** (`/profile`), where the
+account name is changed.

@@ -1,14 +1,18 @@
 import { siteConfig } from "@/config/site";
-import { limaDay, limaMinute, limaMoment } from "@/lib/lima";
+import { limaDay, limaMinute, limaMoment, weekdayOf } from "@/lib/lima";
 import { locationLabel } from "@/features/books/labels";
-import { formatHours, formatMinute } from "@/features/calendar/format";
+import { formatHours, formatMinute, formatRange } from "@/features/calendar/format";
 import { openHours } from "@/features/calendar/plan";
 import { listStays } from "@/features/calendar/repository";
 import { getDays } from "@/features/calendar/service";
 import type { PlannedDay, Stay } from "@/features/calendar/types";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
+import { getDeskCounts } from "@/features/loans/service";
+import { formatDuration } from "@/features/reports/format";
+import { periodQuery, type Period } from "@/features/reports/period";
+import { getReport } from "@/features/reports/service";
 import { describeShift, firstName, joinWords, listHours, shiftCommand } from "./format";
-import { listAddresses, listSent } from "./repository";
+import { listAddresses, listAddressesWith, listSent } from "./repository";
 
 /** The evening, when tomorrow's shifts are announced. */
 const EVENING = { from: 19 * 60, until: 22 * 60 };
@@ -18,6 +22,8 @@ const LATE_AFTER = 15;
 const LATE_UNTIL = 75;
 const DAYS_AHEAD = 6;
 const REQUESTS_READ = 20;
+/** The hours of Monday in which the week that ended is reported. */
+const WEEKLY = { weekday: 1, from: 8 * 60, until: 20 * 60 };
 
 /** `to` is null for the librarians' group. */
 export interface Notice {
@@ -118,6 +124,43 @@ async function requestNotices(present: Stay[]): Promise<Notice[]> {
     }));
 }
 
+/** Last week in a few lines, in private to each person who reads reports. */
+async function weeklyNotices(now: Date): Promise<Notice[]> {
+  const today = limaDay(now);
+  const minute = limaMinute(now);
+  if (weekdayOf(today) !== WEEKLY.weekday || minute < WEEKLY.from || minute >= WEEKLY.until) {
+    return [];
+  }
+  const readers = (await listAddressesWith("report.read")).map(({ userId, address }) => ({
+    key: `week:${today}:${userId}`,
+    to: address,
+  }));
+  // The report is the only notice that costs more than a few rows, so it is read when one is left.
+  const sent = await listSent(readers.map(({ key }) => key));
+  const left = readers.filter(({ key }) => !sent.has(key));
+  if (left.length === 0) return [];
+  const text = await weeklyText({ fromDay: today - 7, untilDay: today - 1 }, now);
+  return left.map((reader) => ({ ...reader, text }));
+}
+
+async function weeklyText(week: Period, now: Date) {
+  const [{ attendance, loans }, { overdue }] = await Promise.all([
+    getReport(week, now),
+    getDeskCounts(),
+  ]);
+  const { plannedMinutes, coveredMinutes, openMinutes, emptyShifts } = attendance;
+  return [
+    `Semana del ${formatRange(week.fromDay, week.untilDay)}:`,
+    plannedMinutes > 0
+      ? `- Horario cumplido: ${formatDuration(coveredMinutes)} de ${formatDuration(plannedMinutes)}`
+      : `- Sala abierta: ${formatDuration(openMinutes)}`,
+    ...(emptyShifts > 0 ? [`- Turnos sin nadie: ${emptyShifts}`] : []),
+    `- Préstamos: ${loans.lent}. Devoluciones: ${loans.returned}`,
+    `- Vencidos hoy: ${overdue}`,
+    `${siteConfig.url}/admin/reports?${periodQuery(week)}`,
+  ].join("\n");
+}
+
 /** What the bot should say now and has not said. Nothing is stored until it was said. */
 export async function listNotices(now = new Date()): Promise<Notice[]> {
   const today = limaDay(now);
@@ -132,6 +175,7 @@ export async function listNotices(now = new Date()): Promise<Notice[]> {
     ...lateNotices(days[0], stays, now),
     ...(await shiftNotices(days[0], present, now)),
     ...(await requestNotices(present)),
+    ...(await weeklyNotices(now)),
   ];
   const sent = await listSent(due.map(({ key }) => key));
   return due.filter(({ key }) => !sent.has(key));

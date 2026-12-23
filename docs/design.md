@@ -4,9 +4,10 @@ Every screen has one purpose and one primary action. The catalogue answers "is
 it available". The book page answers it for one title and offers the request.
 "Mis libros" shows what the reader has and what they saved. "Hoy" lends and
 receives at the door and lists what the day asks for. The loans desk finds any
-book that is out. "Por recuperar" follows the late ones. Intake registers a
-book. The donors page thanks the people who gave books and shows how to give
-one. What serves none of these is not on the screen.
+book that is out. "Por recuperar" follows the late ones. "Reportes" shows an
+admin how a period went. Intake registers a book. The donors page thanks the
+people who gave books and shows how to give one. What serves none of these is
+not on the screen.
 
 216 is a student-run physics library. Its readers look along a shelf on a phone
 between classes, and its volunteers register books at a desk. The interface is

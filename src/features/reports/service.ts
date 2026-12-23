@@ -1,0 +1,86 @@
+import { formatTime } from "@/features/calendar/format";
+import { listStays } from "@/features/calendar/repository";
+import { getPastDays } from "@/features/calendar/service";
+import type { AttendanceEnd, LoanOutcome } from "@/lib/db/schema";
+import { isoDay, limaDay, MINUTE_MS } from "@/lib/lima";
+import { compareAttendance } from "./attendance";
+import { toCsv } from "./csv";
+import type { Period } from "./period";
+import { countLoans, countRequests, listLoansMade, listWantedTitles } from "./repository";
+import type { ReportFile } from "./schemas";
+
+const TITLES_SHOWN = 10;
+
+/** Someone who opened the room by mistake and closed it again was not there. */
+const listVisits = async ({ fromDay, untilDay }: Period, now: Date) =>
+  (await listStays(fromDay, untilDay, now)).filter(
+    ({ arrivedAt, until }) => until.getTime() - arrivedAt.getTime() >= MINUTE_MS,
+  );
+
+export async function getAttendanceReport(period: Period, now: Date) {
+  const [days, visits] = await Promise.all([
+    getPastDays(period.fromDay, period.untilDay),
+    listVisits(period, now),
+  ]);
+  return compareAttendance(days, visits, now);
+}
+
+export async function getReport(period: Period, now: Date) {
+  const [attendance, loans, requests, wanted] = await Promise.all([
+    getAttendanceReport(period, now),
+    countLoans(period, now),
+    countRequests(period),
+    listWantedTitles(period, TITLES_SHOWN),
+  ]);
+  return { attendance, loans, requests, wanted };
+}
+
+const ENDINGS: Record<AttendanceEnd, string> = {
+  marked: "Marcada",
+  unmarked: "Sin marcar",
+  corrected: "Corregida",
+};
+
+const OUTCOMES: Record<LoanOutcome, string> = {
+  returned: "Devuelto",
+  lost: "Perdido",
+  written_off: "Dado de baja",
+};
+
+async function attendanceRows(period: Period, now: Date) {
+  const visits = await listVisits(period, now);
+  return [
+    ["Fecha", "Persona", "Llegada", "Salida", "Minutos", "Tipo de salida"],
+    ...visits.map(({ person, arrivedAt, until, ending }) => [
+      isoDay(limaDay(arrivedAt)),
+      person.name,
+      formatTime(arrivedAt),
+      ending ? formatTime(until) : null,
+      ending ? Math.round((until.getTime() - arrivedAt.getTime()) / MINUTE_MS) : null,
+      ending ? ENDINGS[ending] : "En la sala",
+    ]),
+  ];
+}
+
+async function loanRows(period: Period) {
+  const made = await listLoansMade(period);
+  return [
+    ["Código", "Título", "Lector", "Prestado", "Prestó", "Vence", "Resultado", "Fin", "Recibió"],
+    ...made.map((loan) => [
+      loan.code,
+      loan.title,
+      loan.reader,
+      isoDay(limaDay(loan.lentAt)),
+      loan.lentBy,
+      isoDay(limaDay(loan.dueAt)),
+      loan.outcome ? OUTCOMES[loan.outcome] : "En préstamo",
+      loan.endedAt ? isoDay(limaDay(loan.endedAt)) : null,
+      loan.endedBy,
+    ]),
+  ];
+}
+
+export async function getReportFile(file: ReportFile, period: Period, now: Date) {
+  const rows = file === "asistencia" ? attendanceRows(period, now) : loanRows(period);
+  return toCsv(await rows);
+}

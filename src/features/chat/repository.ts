@@ -1,7 +1,8 @@
-import { and, eq, gt, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
 import { chatAccounts, chatCodes, notices, user } from "@/lib/db/schema";
+import { rolesWith, type Permission } from "@/features/auth/permissions";
 import { authUserColumns, type AuthUser } from "@/features/auth/core/session";
 
 export async function getUserByAddress(address: string): Promise<AuthUser | undefined> {
@@ -33,6 +34,16 @@ export async function listAddresses(userIds: string[]) {
     .from(chatAccounts)
     .where(inArray(chatAccounts.userId, userIds));
   return new Map(rows.map((row) => [row.userId, row.address]));
+}
+
+/** The linked accounts of the people who have a permission. */
+export async function listAddressesWith(permission: Permission) {
+  const db = await getDb();
+  return db
+    .select({ userId: chatAccounts.userId, address: chatAccounts.address })
+    .from(chatAccounts)
+    .innerJoin(user, eq(user.id, chatAccounts.userId))
+    .where(and(inArray(user.role, [...rolesWith(permission)]), isNull(user.suspendedAt)));
 }
 
 export async function saveCode(userId: string, code: string, expiresAt: Date) {
