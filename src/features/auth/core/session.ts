@@ -28,7 +28,7 @@ export interface AuthUser {
   suspended: boolean;
 }
 
-const authUserColumns = {
+export const authUserColumns = {
   id: userTable.id,
   email: userTable.email,
   name: userTable.name,

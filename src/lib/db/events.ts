@@ -7,6 +7,8 @@ type EventKind =
   | "person.suspended"
   | "person.restored"
   | "person.registered"
+  | "chat.linked"
+  | "chat.unlinked"
   | "book.archived"
   | "book.deleted"
   | "request.set_aside"

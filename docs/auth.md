@@ -116,10 +116,11 @@ Permissions are enforced in server actions by three wrappers in
 the public pages after a success; every change to a book, an image, a location,
 a donor, a loan or the calendar uses it. `authenticatedAction` asks only for a
 verified account that is not suspended. A wrapper checks the session and the
-permission before it validates the input. `/hoy` and the pages under `/admin`
-call `requirePermissionPage` and send anyone without the permission to the home
-page. The people list on `/admin/settings` is read and rendered only for an
-admin.
+permission before it validates the input. The [bot](bot.md) has no session: it
+proves itself with a token, and each command asks for the permission of the
+person who wrote it, by the same rule. `/hoy` and the pages under `/admin` call
+`requirePermissionPage` and send anyone without the permission to the home page.
+The people list on `/admin/settings` is read and rendered only for an admin.
 
 No role acts before its email is verified, because anyone can sign up with any
 address. The wrapper refuses an unverified caller with the `unverified` code.

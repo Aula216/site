@@ -85,7 +85,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{books,calendar,loans,recovery}/**"] }
+          { "patterns": ["@/app/**", "**/{books,calendar,chat,loans,recovery}/**"] }
         ]
       }
     },
@@ -95,7 +95,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{books,loans,recovery}/**"] }
+          { "patterns": ["@/app/**", "**/{books,chat,loans,recovery}/**"] }
         ]
       }
     },
@@ -103,18 +103,28 @@
       "files": ["src/features/books/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{loans,recovery}/**"] }]
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["@/app/**", "**/{chat,loans,recovery}/**"] }
+        ]
       }
     },
     {
       "files": ["src/features/loans/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/recovery/**"] }]
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{chat,recovery}/**"] }]
       }
     },
     {
       "files": ["src/features/recovery/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/chat/**"] }]
+      }
+    },
+    {
+      "files": ["src/features/chat/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": ["error", { "patterns": ["@/app/**"] }]

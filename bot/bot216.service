@@ -1,0 +1,14 @@
+[Unit]
+Description=WhatsApp bot of the library 216
+
+[Service]
+WorkingDirectory=%h/.local/share/bot216
+EnvironmentFile=%h/.local/share/bot216/env
+ExecStart=%h/.local/share/bot216/bot216 run
+Restart=on-failure
+RestartSec=5
+# 78 means that WhatsApp ended the session, and only pairing again fixes it.
+RestartPreventExitStatus=78
+
+[Install]
+WantedBy=default.target

@@ -36,6 +36,8 @@ one has the shift and the other reads that it is taken. An admin chooses the
 person of each shift, and has the attendance of the week, the usual week and the
 closures below it.
 
+Librarians can do the same from WhatsApp, through the [bot](bot.md).
+
 ## Attendance
 
 On [Hoy](borrowing.md#hoy) a librarian presses **Abrir la sala** and says until

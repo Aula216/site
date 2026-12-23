@@ -1,15 +1,18 @@
 # Configuration
 
 The deployed app gets its settings from Cloudflare bindings, variables in
-[`wrangler.jsonc`](../wrangler.jsonc). It has no Worker secrets. Settings for
-the scripts go in `.env.local`, copied from [`.env.example`](../.env.example).
+[`wrangler.jsonc`](../wrangler.jsonc). It has no Worker secrets: the bot's token
+is there only as a hash. Settings for the scripts go in `.env.local`, copied
+from [`.env.example`](../.env.example).
 
 ## Variables and secrets
 
-| Name            | Where                    | Read by           | Purpose                                                                    |
-| --------------- | ------------------------ | ----------------- | -------------------------------------------------------------------------- |
-| `SEED_PASSWORD` | environment of `db:seed` | `src/seed/run.ts` | Password of the demo accounts. Default `password123`. Optional.            |
-| `NODE_ENV`      | set by Next.js           | cookies, mailer   | `production` marks cookies `Secure` and sends email instead of logging it. |
+| Name             | Where                      | Read by                    | Purpose                                                                       |
+| ---------------- | -------------------------- | -------------------------- | ----------------------------------------------------------------------------- |
+| `SEED_PASSWORD`  | environment of `db:seed`   | `src/seed/run.ts`          | Password of the demo accounts. Default `password123`. Optional.               |
+| `BOT_TOKEN_HASH` | `vars` in `wrangler.jsonc` | `features/chat/service.ts` | SHA-256, in hex, of the token of the [bot](bot.md). Empty refuses every call. |
+| `BOT_PHONE`      | `vars` in `wrangler.jsonc` | `features/chat/service.ts` | Number of the bot, digits only with the country code. Empty hides linking.    |
+| `NODE_ENV`       | set by Next.js             | cookies, mailer            | `production` marks cookies `Secure` and sends email instead of logging it.    |
 
 See [Email](auth.md#email).
 

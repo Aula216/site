@@ -38,6 +38,8 @@ export interface Shift extends Hours {
   slotId: string;
   day: number;
   person: Person | null;
+  /** Whoever had the turn gave it up for this date, and nobody has taken it. */
+  offered: boolean;
 }
 
 export interface PlannedDay {

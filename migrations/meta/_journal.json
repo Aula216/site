@@ -78,6 +78,13 @@
       "when": 1798016876186,
       "tag": "0010_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798018066444,
+      "tag": "0011_chat",
+      "breakpoints": true
     }
   ]
 }

@@ -27,6 +27,7 @@ export function planDays(rows: CalendarRows, fromDay: number, untilDay: number):
           startsAt: slot.startsAt,
           endsAt: slot.endsAt,
           person: change === undefined ? slot.person : change,
+          offered: change === null,
         };
       })
       .toSorted((a, b) => a.startsAt - b.startsAt || a.endsAt - b.endsAt);
