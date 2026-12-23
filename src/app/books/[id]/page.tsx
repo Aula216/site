@@ -8,6 +8,7 @@ import { Page, PageTitle } from "@/components/ui/page";
 import { getSession, isVerifiedStaff } from "@/features/auth/protected-action";
 import { getBookById } from "@/features/books/actions";
 import { locationLabel } from "@/features/books/labels";
+import { listRelatedBooks } from "@/features/books/repository";
 import { daysOverdue, formatDay } from "@/features/loans/format";
 import { isErr } from "@/lib/result";
 import { BackLink } from "./components/back-link";
@@ -18,6 +19,9 @@ import { FavoriteButton } from "./components/favorite-button";
 import { NotFoundState } from "./components/not-found-state";
 import { RelatedBooks } from "./components/related-books";
 import type { BookDetailed } from "@/features/books/types";
+
+/** Books on the "Más de" shelf: one row on a desktop, two on a phone. */
+const SHELF = 6;
 
 /** A due date that has passed promises nothing, so only dates still ahead say when it returns. */
 function whereOrWhen(book: BookDetailed, now: Date) {
@@ -44,6 +48,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
 
   if (isErr(book)) return <NotFoundState />;
   const detail = book.value;
+
+  const related = await listRelatedBooks(detail, SHELF);
 
   const staff = isVerifiedStaff(user);
   const reader = !user ? "anonymous" : user.emailVerified ? "verified" : "unverified";
@@ -150,7 +156,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
         </div>
       </article>
 
-      <RelatedBooks book={detail} />
+      <RelatedBooks category={detail.category.name} books={related} />
     </Page>
   );
 }
