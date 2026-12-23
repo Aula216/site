@@ -1,12 +1,12 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import app from "../.open-next/worker.js";
-import { cacheablePage, isPublicRequest, withoutCookies } from "@/lib/public-pages";
+import { cacheablePage, isPublicRequest, publicPages, withoutCookies } from "@/lib/public-pages";
 
 /**
  * Answers visitors without a session. `wrangler.jsonc` puts the Workers cache in front of this
  * entrypoint only, so a cached answer costs no render and no database read.
  */
-export class PublicPages extends WorkerEntrypoint<CloudflareEnv> {
+export class PublicPages extends WorkerEntrypoint<CloudflareEnv, { version: string }> {
   async fetch(request: Request) {
     return cacheablePage(await app.fetch(request, this.env, this.ctx));
   }
@@ -20,7 +20,7 @@ export class PublicPages extends WorkerEntrypoint<CloudflareEnv> {
 export default {
   fetch(request, env, ctx) {
     return isPublicRequest(request)
-      ? ctx.exports.PublicPages.fetch(withoutCookies(request))
+      ? publicPages(ctx, env).fetch(withoutCookies(request))
       : app.fetch(request, env, ctx);
   },
 } satisfies ExportedHandler<CloudflareEnv>;

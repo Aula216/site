@@ -23,6 +23,8 @@
       "service": "216",
     },
   ],
+  // Part of the key of the page cache. See docs/architecture.md.
+  "version_metadata": { "binding": "VERSION" },
   "d1_databases": [
     {
       "binding": "DB",

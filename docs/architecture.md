@@ -177,7 +177,9 @@ Three rules keep the cache correct:
 
 `exports` in `wrangler.jsonc` turns the cache on for `PublicPages` only. Static
 files stay outside it, where they are free. Each deploy starts with an empty
-cache.
+cache. `publicPages` also puts the version of the calling code in the cache key:
+without it, a page that the old code answered while a deploy spread stayed in
+the new cache, and its stylesheet no longer existed.
 
 Tooling configuration at the root: `mise.toml` (tool versions), `package.json`
 (the scripts), `.oxfmtrc.json` (formatter, including Markdown), `.oxlintrc.json`
