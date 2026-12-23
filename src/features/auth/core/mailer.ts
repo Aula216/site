@@ -17,7 +17,7 @@ export function sendVerificationEmail(
     {
       to: email,
       code,
-      subject: "Tu código de verificación",
+      title: "Tu código de verificación",
       intro: "Tu código de verificación es",
       ignore: "Si no creaste una cuenta en la biblioteca, ignora este correo.",
     },
@@ -34,7 +34,7 @@ export function sendPasswordResetEmail(
     {
       to: email,
       code,
-      subject: "Restablece tu contraseña",
+      title: "Restablece tu contraseña",
       intro: "Tu código para restablecer la contraseña es",
       ignore: "Si no lo pediste, ignora este correo. Tu contraseña sigue siendo la misma.",
     },
@@ -45,20 +45,21 @@ export function sendPasswordResetEmail(
 interface CodeEmail {
   to: string;
   code: string;
-  subject: string;
+  title: string;
   /** Reads on into the code. */
   intro: string;
   ignore: string;
 }
 
-function sendCode({ to, code, subject, intro, ignore }: CodeEmail, options?: MailOptions) {
+function sendCode({ to, code, title, intro, ignore }: CodeEmail, options?: MailOptions) {
   const expiry = "Expira en 10 minutos.";
   return sendMail(
     {
       to,
-      subject,
+      // Gmail threads equal subjects and folds the text two emails share, such as the expiry.
+      subject: `${code} · ${title}`,
       text: `${intro} ${code}. ${expiry}\n\n${ignore}`,
-      html: renderEmail("code", "navy", { title: subject, intro, code, expiry, ignore }),
+      html: renderEmail("code", "navy", { title, intro, code, expiry, ignore }),
     },
     options,
   );
