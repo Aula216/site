@@ -106,7 +106,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
         </div>
       </Band>
 
-      <Page className="pt-6 sm:pt-8">
+      <Page>
         <div className={bookColumns}>
           <div className="max-sm:hidden" />
           <div className="min-w-0 max-sm:col-span-2">

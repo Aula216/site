@@ -32,18 +32,19 @@ prose only and are not linted.
 
 ### Typeface
 
-One family, Archivo, in weights 400 and 600, with Geist Mono for what is read
-letter by letter: book and copy codes, the ISBN and keycaps.
+Newsreader, a book serif, for page titles, section titles and the title on a
+generated cover (`font-display`, weight 600). Figtree for everything else, in
+weights 400 and 600. Geist Mono for what is read letter by letter: book and copy
+codes, the ISBN and keycaps.
 
-- One family, because a catalogue is titles, authors and states, and hierarchy
-  there comes from size and weight.
+- A serif for titles, because most covers are generated, and a serif makes them
+  look like printed bindings. A label, a control or a row never uses it.
 - Two weights, because a third sits too close to either to be told apart at
   14px, and so adds a level without adding a meaning.
-- Archivo, because it covers Spanish accents and ñ and has a width axis. The
-  title on a generated cover is set condensed (`font-stretch-condensed`), so a
-  long title fits a narrow cover at a readable size.
+- Figtree, because it stays clear at 12 and 14px and covers Spanish accents and
+  ñ. Newsreader is narrow, so a long title fits a cover at a readable size.
 
-[`layout.tsx`](../src/app/layout.tsx) loads both with `next/font/google`. The
+[`layout.tsx`](../src/app/layout.tsx) loads them with `next/font/google`. The
 files are self-hosted, preloaded and use `font-display: swap` against a fallback
 with adjusted metrics, so the swap moves no text. The font variables sit on
 `<html>` because the theme resolves the font stacks there.
@@ -82,13 +83,13 @@ step numbers of Radix Colors (1 and 2 are backgrounds, 3 to 5 fill an element, 6
 to 8 are edges, 9 and 10 are solid, 11 and 12 are text) and define only the
 steps a role reads.
 
-There is one accent. It is the fill of the primary button, the colour of links,
-the current item in the header and the number on a step. A single colour that
-can be acted on lets a reader find the next step without reading, and a blue is
-the colour a university reader already reads as a link. Status colours (green,
-amber, red) mark a state and never decorate: badges, the copy-state dot, request
-and loan states, field errors, the danger button and error toasts. Each comes
-with an icon or a word, so colour is never the only cue.
+There is one accent. It is the fill of the primary button, the colour of links
+and the number on a step. A single colour that can be acted on lets a reader
+find the next step without reading, and a blue is the colour a university reader
+already reads as a link. Status colours (green, amber, red) mark a state and
+never decorate: badges, the copy-state dot, request and loan states, field
+errors, the danger button and error toasts. Each comes with an icon or a word,
+so colour is never the only cue.
 
 | Role               | Light               | Dark                | Step            |
 | ------------------ | ------------------- | ------------------- | --------------- |
@@ -148,10 +149,11 @@ The lettering, `cloth-ink`, reaches 5.85:1 on ochre, the lightest cloth, and
 ### Space, shape and elevation
 
 - Spacing is Tailwind's 4px unit, and layouts use 4, 8, 12, 16, 24, 32, 48 and
-  64px. A page is 32px from the header on phones and 48px from 640px. The
+  64px. A page starts 24px under its band on phones and 32px from 640px. The
   content column is 76rem wide (`max-w-page`) with 16px gutters on phones and
-  24px from 640px; the header and footer share it. Reading text is held to 40rem
-  (`max-w-measure`), and narrow forms to 24rem (`max-w-sm`).
+  24px from 640px; the header, the band and the footer share it. Reading text is
+  held to 40rem (`max-w-measure`), and narrow forms to 24rem (`max-w-sm`). Both
+  start at the left edge of the column, under the logo and the title.
 - Two radii, because every control, card and dialog is the same kind of rounded
   rectangle. `md` is 8px (buttons, fields, cards, lists, dialog, toast, the
   segmented track) and `sm` is 4px for what sits inside one (covers, keycaps,
@@ -189,10 +191,16 @@ The lettering, `cloth-ink`, reaches 5.85:1 on ochre, the lightest cloth, and
 
 Motion confirms a response and never decorates, so nothing moves on its own
 except a skeleton. A cover pressed on a shelf travels to its place on the book
-page with a view transition, which shows that it is the same book. The curve
-starts fast and settles, which reads as a reply to a touch. Results dim 150ms
-after a search starts, so a fast answer never flickers. `prefers-reduced-motion`
-turns every animation and transition off.
+page with a view transition, which shows that it is the same book. The loading
+screen of the book already draws that cover and title (`rememberPressed`), so
+the cover leaves at the press and not when the server answers. `src/app` has no
+`loading.tsx` of its own: that screen would replace the shelf before the cover
+could leave it. No other navigation moves: the page is replaced at once. A
+transition on the whole page would slide it by the scroll distance, since the
+links in the footer are pressed at the bottom and the next page opens at the
+top. The curve starts fast and settles, which reads as a reply to a touch.
+Results dim 150ms after a search starts, so a fast answer never flickers.
+`prefers-reduced-motion` turns every animation and transition off.
 
 ## Primitives
 
@@ -226,8 +234,11 @@ turns every animation and transition off.
 - `Skeleton`, a pulsing block for a loading layout.
 - `Empty`, a title, one sentence and at most one action. When it is the whole
   page, as for an error or a missing page, its title is the `h1`.
-- `Band`, the strip of bookcloth under the header, which holds the page title.
-  `deep` darkens it, so a cover in the same cloth stands off it.
+- `Band`, the bookcloth at the top of a page, which holds the page title. Its
+  cloth runs up behind the header, so the two are one surface. `deep` darkens
+  it, so a cover in the same cloth stands off it.
+- `PageHead`, the band of a page about no subject: its title and at most two
+  sentences, on the cloth of the house.
 - `Page`, the width container, with `PageTitle` and `SectionTitle` for the
   headings in it.
 - `Kbd`, a keycap for a shortcut hint. It is hidden on touch screens.
@@ -277,12 +288,12 @@ small thumbnail it shows only the title's first letter.
 
 ## Catalogue
 
-The band holds the name of the open subject and the search. Under it is the
-shelf: two covers in a row on a phone and five on a desktop. From 1024px a list
-of subjects stands beside the shelf, each with its cloth and its number of
-titles, and the open subject shows its divisions. Below that width a select does
-the same job, because the list would push the shelf off the screen. Staff also
-see the spine code under each title.
+The band holds the name of the open subject, or _Catálogo_, and the search.
+Under it is the shelf: two covers in a row on a phone and five on a desktop.
+From 1024px a list of subjects stands beside the shelf, each with its cloth and
+its number of titles, and the open subject shows its divisions. Below that width
+a select does the same job, because the list would push the shelf off the
+screen. Staff also see the spine code under each title.
 
 ## Book page
 

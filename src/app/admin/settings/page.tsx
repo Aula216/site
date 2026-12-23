@@ -1,4 +1,5 @@
-import { Page, PageTitle, SectionTitle } from "@/components/ui/page";
+import { PageHead } from "@/components/layout/page-head";
+import { Page, SectionTitle } from "@/components/ui/page";
 import { requireStaffPage } from "@/features/auth/protected-action";
 import { DonorSettings } from "@/features/books/components/donor-settings";
 import { LocationSettings } from "@/features/books/components/location-settings";
@@ -14,9 +15,9 @@ export default async function SettingsPage() {
   ]);
 
   return (
-    <Page width="prose">
-      <PageTitle className="mb-6">Ajustes</PageTitle>
-      <div className="grid gap-10">
+    <>
+      <PageHead title="Ajustes" />
+      <Page width="prose" className="grid gap-10">
         <LocationSettings locations={facets.locations} categories={facets.categories} />
         <DonorSettings donors={facets.donors} />
         {users && (
@@ -25,7 +26,7 @@ export default async function SettingsPage() {
             <UserRoles users={users} selfId={user.id} />
           </section>
         )}
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 }

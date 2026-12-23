@@ -5,7 +5,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { CardRow } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
-import { PageTitle } from "@/components/ui/page";
 import { SegmentedNav } from "@/components/ui/segmented";
 import { daysOverdue, formatDay, overdueCountLabel, overdueLabel, requestedLabel } from "../format";
 import type { DeskView } from "../schemas";
@@ -203,7 +202,6 @@ export function LoanDesk({ desk }: { desk: Desk }) {
   const label = desk.view === "requests" ? "Solicitudes pendientes" : "Préstamos vigentes";
   return (
     <div className="grid gap-4">
-      <PageTitle>Préstamos</PageTitle>
       <Views desk={desk} />
       <DeskSearch view={desk.view} query={desk.query}>
         {desk.items.length === 0 ? (

@@ -111,9 +111,12 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
 
   return (
     <>
-      <Band cloth={subject ? clothFor(subject.code) : houseCloth} className="py-8 sm:py-12">
-        <PageTitle className="mb-5 hyphens-auto break-words sm:mb-6">
-          {subject?.name ?? "Biblioteca 216"}
+      <Band
+        cloth={subject ? clothFor(subject.code) : houseCloth}
+        className="pt-4 pb-6 sm:pt-8 sm:pb-10"
+      >
+        <PageTitle className="mb-4 hyphens-auto break-words sm:mb-6">
+          {subject?.name ?? "Catálogo"}
         </PageTitle>
         <form
           role="search"
@@ -222,7 +225,7 @@ export function CatalogueSearch({ filters, categories, review, children }: Catal
         </form>
       </Band>
 
-      <Page className="grid grid-cols-[minmax(0,1fr)] gap-x-12 pt-4 sm:pt-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <Page className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <div className="max-lg:hidden">
           <SubjectNav
             categories={categories}

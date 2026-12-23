@@ -5,8 +5,6 @@ export const metadata = {
   description: "Cómo funcionan los préstamos de la biblioteca",
 };
 
-# Términos
-
 ## Préstamos
 
 - Pides un libro desde su página cuando hay un ejemplar disponible. El equipo aprueba el pedido y lo ves en Mis libros, listo para recoger en el ambiente 216.
@@ -24,5 +22,5 @@ export const metadata = {
 Si estas reglas cambian, esta página se actualiza. Cualquier duda, pregunta en el ambiente 216.
 
 export default function MDXPage({ children }) {
-  return <MdxLayout>{children}</MdxLayout>;
+  return <MdxLayout title="Términos">{children}</MdxLayout>;
 }

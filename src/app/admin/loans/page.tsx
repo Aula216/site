@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
 import { requireStaffPage } from "@/features/auth/protected-action";
 import { LoanDesk } from "@/features/loans/components/loan-desk";
@@ -14,8 +15,11 @@ export default async function LoansPage({
   const desk = await getDeskService(view, page, undefined, q);
 
   return (
-    <Page width="page">
-      <LoanDesk desk={desk} />
-    </Page>
+    <>
+      <PageHead title="Préstamos" />
+      <Page>
+        <LoanDesk desk={desk} />
+      </Page>
+    </>
   );
 }

@@ -1,18 +1,12 @@
 import { ViewTransition } from "react";
 import { BookCover } from "@/components/catalogue/book-cover";
-import { rowLink } from "@/components/ui/card";
-import { IntentLink } from "@/components/ui/intent-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { coverTransition } from "../cover-transition";
+import type { PressedBook } from "../pressed-book";
+import { BookLink } from "./book-link";
 
-interface ShelfBook {
-  id: string;
-  code: string;
-  title: string;
-  author: string | null;
-  imageUrl: string | null;
-  categoryCode: string;
+interface ShelfBook extends PressedBook {
   /** Set only where the shelf says which titles are out. */
   out?: "lent" | "empty";
 }
@@ -58,16 +52,16 @@ export function BookShelf({
             />
           </ViewTransition>
           <Heading className="mt-3 line-clamp-3 text-sm font-semibold break-words hyphens-auto">
-            <IntentLink
-              href={`/books/${book.id}`}
-              {...rowLink}
-              className={cn(
-                rowLink.className,
-                "after:rounded-sm decoration-1 underline-offset-2 group-hover:underline",
-              )}
-            >
-              {book.title}
-            </IntentLink>
+            <BookLink
+              book={{
+                id: book.id,
+                code: book.code,
+                title: book.title,
+                author: book.author,
+                imageUrl: book.imageUrl,
+                categoryCode: book.categoryCode,
+              }}
+            />
           </Heading>
           {book.author && (
             <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{book.author}</p>
