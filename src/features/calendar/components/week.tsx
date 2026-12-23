@@ -9,7 +9,7 @@ import { SectionTitle } from "@/components/ui/page";
 import { assignShift, offerShift, takeShift } from "../actions";
 import { capitalize, formatHours, formatWeekday } from "../format";
 import type { Person, PlannedDay, Shift } from "../types";
-import { useChange } from "./use-change";
+import { useChange } from "@/components/ui/use-change";
 
 interface WeekProps {
   days: PlannedDay[];

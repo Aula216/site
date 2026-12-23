@@ -14,6 +14,7 @@ import {
   lendCopyService,
   receiveCopyService,
   refuseRequestService,
+  renewLoanService,
   reopenLoanService,
   returnLoanService,
   setAsideService,
@@ -23,6 +24,10 @@ export const createBorrowRequest = protectedAction(
   "loan.request",
   BorrowRequestSchema,
   async ({ bookId, note }, session) => createBorrowRequestService(bookId, session.user.id, note),
+);
+
+export const renewLoan = publishingAction("loan.renew", LoanIdSchema, async ({ loanId }, session) =>
+  renewLoanService(loanId, session.user.id),
 );
 
 export const setAside = publishingAction(

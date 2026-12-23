@@ -1,0 +1,209 @@
+import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
+import { getDb } from "@/lib/db";
+import { recordEvent } from "@/lib/db/events";
+import {
+  books,
+  copies,
+  followUps,
+  loans,
+  locations,
+  reminders,
+  user,
+  type ContactChannel,
+  type LoanOutcome,
+} from "@/lib/db/schema";
+import type { MissingCopy, RecoveryCase } from "./types";
+
+const isOpen = isNull(loans.outcome);
+
+/** Every overdue loan, the oldest first, with its contacts and the emails about its due date. */
+export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
+  const db = await getDb();
+  const follower = alias(user, "follower");
+  const overdue = and(isOpen, lt(loans.dueAt, now));
+  const overdueIds = db.select({ id: loans.id }).from(loans).where(overdue);
+
+  const [rows, contacts, emails] = await Promise.all([
+    db
+      .select({
+        id: loans.id,
+        dueAt: loans.dueAt,
+        book: { id: books.id, code: books.code, title: books.title },
+        copy: { code: copies.code, volume: copies.volume },
+        reader: { name: user.name, email: user.email },
+        follower: { id: follower.id, name: follower.name },
+      })
+      .from(loans)
+      .innerJoin(books, eq(loans.bookId, books.id))
+      .innerJoin(copies, eq(loans.copyId, copies.id))
+      .innerJoin(user, eq(loans.userId, user.id))
+      .leftJoin(follower, eq(loans.followedBy, follower.id))
+      .where(overdue)
+      .orderBy(asc(loans.dueAt), asc(loans.id)),
+    db
+      .select({
+        id: followUps.id,
+        loanId: followUps.loanId,
+        at: followUps.at,
+        author: user.name,
+        channel: followUps.channel,
+        note: followUps.note,
+        nextDay: followUps.nextDay,
+      })
+      .from(followUps)
+      .innerJoin(user, eq(followUps.authorId, user.id))
+      .where(inArray(followUps.loanId, overdueIds))
+      .orderBy(desc(followUps.at), desc(followUps.id)),
+    db
+      .select({ loanId: reminders.loanId, sentAt: reminders.sentAt })
+      .from(reminders)
+      .innerJoin(loans, and(eq(reminders.loanId, loans.id), eq(reminders.dueAt, loans.dueAt)))
+      .where(and(overdue, sql`${reminders.sentAt} IS NOT NULL`))
+      .orderBy(asc(reminders.sentAt)),
+  ]);
+
+  const contactsOf = Map.groupBy(contacts, ({ loanId }) => loanId);
+  const emailsOf = Map.groupBy(emails, ({ loanId }) => loanId);
+  return rows.map((row) => {
+    const own = contactsOf.get(row.id) ?? [];
+    return {
+      ...row,
+      contacts: own.map(({ id, at, author, channel, note }) => ({ id, at, author, channel, note })),
+      nextDay: own[0]?.nextDay ?? null,
+      emailedAt: (emailsOf.get(row.id) ?? []).map(({ sentAt }) => sentAt!),
+    };
+  });
+}
+
+export async function listMissingCopies(): Promise<MissingCopy[]> {
+  const db = await getDb();
+  return db
+    .select({
+      id: copies.id,
+      code: copies.code,
+      volume: copies.volume,
+      book: { id: books.id, title: books.title },
+      location: { cabinet: locations.cabinet, shelf: locations.shelf, bay: locations.bay },
+      lastReader: sql<string | null>`(
+        SELECT "reader"."name" FROM "loans" INNER JOIN "user" AS "reader" ON "reader"."id" = "loans"."user_id"
+        WHERE "loans"."copy_id" = "copies"."id" AND "loans"."outcome" IN ('lost', 'written_off')
+        ORDER BY "loans"."ended_at" DESC LIMIT 1)`,
+    })
+    .from(copies)
+    .innerJoin(books, eq(copies.bookId, books.id))
+    .leftJoin(locations, eq(copies.locationId, locations.id))
+    .where(and(eq(copies.status, "missing"), isNull(books.archivedAt)))
+    .orderBy(asc(books.title), asc(copies.number));
+}
+
+export async function getLoanState(loanId: string) {
+  const db = await getDb();
+  const [loan] = await db
+    .select({ outcome: loans.outcome, dueAt: loans.dueAt })
+    .from(loans)
+    .where(eq(loans.id, loanId))
+    .limit(1);
+  return loan;
+}
+
+/** Puts the case in the librarian's name, whoever had it. */
+export async function followLoanRecord(loanId: string, librarianId: string) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .update(loans)
+      .set({ followedBy: librarianId })
+      .where(and(eq(loans.id, loanId), isOpen))
+      .returning({ id: loans.id }),
+    recordEvent(db, { actorId: librarianId, kind: "loan.followed", subjectId: loanId }),
+  ]);
+  return rows.length > 0;
+}
+
+interface NewContact {
+  loanId: string;
+  authorId: string;
+  at: Date;
+  channel: ContactChannel;
+  note: string;
+  nextDay: number | null;
+}
+
+/** Writes the contact while the loan is open. A case without a librarian becomes the author's. */
+export async function addContactRecord(contact: NewContact) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .insert(followUps)
+      .select(
+        sql`
+          SELECT ${crypto.randomUUID()}, "loans"."id", ${contact.authorId}, ${contact.at.getTime()},
+            ${contact.channel}, ${contact.note}, ${contact.nextDay}
+          FROM "loans" WHERE "loans"."id" = ${contact.loanId} AND "loans"."outcome" IS NULL`,
+      )
+      .returning({ id: followUps.id }),
+    db
+      .update(loans)
+      .set({ followedBy: contact.authorId })
+      .where(and(eq(loans.id, contact.loanId), isOpen, isNull(loans.followedBy))),
+  ]);
+  return rows.length > 0;
+}
+
+export async function extendLoanRecord(loanId: string, dueAt: Date, actorId: string) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .update(loans)
+      .set({ dueAt })
+      .where(and(eq(loans.id, loanId), isOpen, lt(loans.dueAt, dueAt)))
+      .returning({ id: loans.id }),
+    recordEvent(db, {
+      actorId,
+      kind: "loan.extended",
+      subjectId: loanId,
+      detail: dueAt.toISOString(),
+    }),
+  ]);
+  return rows.length > 0;
+}
+
+/** Ends an open loan whose book did not come back, and marks its copy missing. */
+export async function closeLoanRecord(
+  loanId: string,
+  outcome: Exclude<LoanOutcome, "returned">,
+  actorId: string,
+  at: Date,
+) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .update(loans)
+      .set({ outcome, endedBy: actorId, endedAt: at })
+      .where(and(eq(loans.id, loanId), isOpen))
+      .returning({ id: loans.id }),
+    recordEvent(db, { actorId, kind: `loan.${outcome}`, subjectId: loanId }),
+    db
+      .update(copies)
+      .set({ status: "missing", updatedAt: at })
+      .where(
+        sql`${copies.id} = (SELECT "loans"."copy_id" FROM "loans" WHERE "loans"."id" = ${loanId}
+          AND "loans"."outcome" = ${outcome} AND "loans"."ended_at" = ${at.getTime()})`,
+      ),
+  ]);
+  return rows.length > 0;
+}
+
+export async function markFoundRecord(copyId: string, actorId: string) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .update(copies)
+      .set({ status: "present", updatedAt: new Date() })
+      .where(and(eq(copies.id, copyId), eq(copies.status, "missing")))
+      .returning({ id: copies.id }),
+    recordEvent(db, { actorId, kind: "copy.found", subjectId: copyId }),
+  ]);
+  return rows.length > 0;
+}

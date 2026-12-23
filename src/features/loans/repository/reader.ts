@@ -1,9 +1,10 @@
 import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { recordEvent } from "@/lib/db/events";
 import { books, categories, copies, loans, requests } from "@/lib/db/schema";
 import { bookSummaryColumns } from "@/features/books/repository/titles";
 import type { ReaderHold, ReaderItem } from "../types";
-import { readerIsLate } from "./sql";
+import { loanIsRenewable, readerIsLate } from "./sql";
 
 const categoryColumns = { id: categories.id, code: categories.code, name: categories.name };
 
@@ -52,6 +53,41 @@ export async function readerHoldsLateBook(userId: string, now: Date) {
   return row.late === 1;
 }
 
+export async function getOwnLoan(loanId: string, userId: string) {
+  const db = await getDb();
+  const [loan] = await db
+    .select({ outcome: loans.outcome, dueAt: loans.dueAt, renewedAt: loans.renewedAt })
+    .from(loans)
+    .where(and(eq(loans.id, loanId), eq(loans.userId, userId)))
+    .limit(1);
+  return loan;
+}
+
+/** Moves the due date from `from`, the date the new one was counted from, to `to`. */
+export async function renewLoanRecord(
+  loanId: string,
+  userId: string,
+  { from, to, at }: { from: Date; to: Date; at: Date },
+) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .update(loans)
+      .set({ dueAt: to, renewedAt: at })
+      .where(
+        and(
+          eq(loans.id, loanId),
+          eq(loans.userId, userId),
+          eq(loans.dueAt, from),
+          loanIsRenewable(at),
+        ),
+      )
+      .returning({ id: loans.id }),
+    recordEvent(db, { actorId: userId, kind: "loan.renewed", subjectId: loanId }),
+  ]);
+  return rows.length > 0;
+}
+
 /** The reader's loans, and their requests that did not become one, newest first. */
 export async function listReaderItems(userId: string, now: Date): Promise<ReaderItem[]> {
   const db = await getDb();
@@ -63,6 +99,8 @@ export async function listReaderItems(userId: string, now: Date): Promise<Reader
         outcome: loans.outcome,
         dueAt: loans.dueAt,
         endedAt: loans.endedAt,
+        renewed: sql<boolean>`${loans.renewedAt} IS NOT NULL`.mapWith(Boolean),
+        renewable: loanIsRenewable(now).mapWith(Boolean),
         copyCode: copies.code,
         book: bookSummaryColumns,
         category: categoryColumns,
@@ -94,9 +132,9 @@ export async function listReaderItems(userId: string, now: Date): Promise<Reader
 
   const lent = loanRows
     .map((row) => withCategory(row))
-    .map(({ outcome, dueAt, endedAt, ...row }): ReaderItem =>
+    .map(({ outcome, dueAt, endedAt, renewed, renewable, ...row }): ReaderItem =>
       outcome === null
-        ? { ...row, status: "on_loan", dueAt }
+        ? { ...row, status: "on_loan", dueAt, renewed, renewable }
         : { ...row, status: outcome, endedAt: endedAt! },
     );
   const asked = requestRows

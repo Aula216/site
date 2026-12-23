@@ -117,7 +117,8 @@ export async function lendCopyRecord(loan: NewLoan) {
           (SELECT "requests"."id" FROM "requests"
             WHERE "requests"."user_id" = "reader"."id" AND "requests"."book_id" = "copies"."book_id"
               AND "requests"."status" IN ('waiting', 'set_aside')),
-          ${loan.lentBy}, ${loan.lentAt.getTime()}, ${loan.dueAt.getTime()}, NULL, NULL, NULL
+          ${loan.lentBy}, ${loan.lentAt.getTime()}, ${loan.dueAt.getTime()}, NULL, NULL, NULL,
+          NULL, NULL
         FROM "copies"
           INNER JOIN "books" ON "books"."id" = "copies"."book_id"
           INNER JOIN "user" AS "reader" ON "reader"."email" = ${loan.email}

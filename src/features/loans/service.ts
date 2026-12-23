@@ -17,7 +17,12 @@ import {
   reopenLoanRecord,
   returnLoanRecord,
 } from "./repository/loans";
-import { listReaderItems, readerHoldsLateBook } from "./repository/reader";
+import {
+  getOwnLoan,
+  listReaderItems,
+  readerHoldsLateBook,
+  renewLoanRecord,
+} from "./repository/reader";
 import {
   createRequestRecord,
   getRequestStatus,
@@ -32,10 +37,10 @@ import type { LoanList, ReaderActivity, ReaderItem, Received, Today } from "./ty
 /** A list of the day longer than this is worked from the top; its count says how many there are. */
 const TODAY_LIMIT = 50;
 
-function revalidateLoanViews() {
-  revalidatePath("/");
-  revalidatePath("/hoy");
-  revalidatePath("/admin/loans");
+export function revalidateLoanViews() {
+  for (const path of ["/", "/hoy", "/profile", "/admin/loans", "/admin/recovery"]) {
+    revalidatePath(path);
+  }
 }
 
 export const getDeskCounts = (now = new Date()) => getLoanCounts(now);
@@ -106,6 +111,22 @@ export async function createBorrowRequestService(
   }
 
   revalidatePath("/");
+}
+
+/** Gives the reader a second loan period, counted from the day the first one ends. */
+export async function renewLoanService(loanId: string, userId: string, now = new Date()) {
+  const loan = await getOwnLoan(loanId, userId);
+  if (!loan) throw new UserError("El préstamo no existe.");
+  const dueAt = loanDueAt(loan.dueAt, await getOpenDays(now));
+  if (!(await renewLoanRecord(loanId, userId, { from: loan.dueAt, to: dueAt, at: now }))) {
+    if (loan.outcome !== null) throw new UserError("El préstamo ya estaba cerrado.");
+    if (loan.renewedAt) throw new UserError("Ya renovaste este préstamo una vez.");
+    if (loan.dueAt < now) throw new UserError("El préstamo ya venció. Devuelve el libro.");
+    throw new UserError("Otro lector espera este libro, así que no se puede renovar.");
+  }
+
+  revalidateLoanViews();
+  return { due: formatDay(dueAt) };
 }
 
 async function closedRequest(requestId: string, otherwise: string) {

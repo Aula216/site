@@ -99,11 +99,11 @@ it ends, the next request starts a new window of 3 codes.
 
 `user.role` is one of three values. Sign-up creates `user`.
 
-| Role        | Can do                                                                          |
-| ----------- | ------------------------------------------------------------------------------- |
-| `user`      | Browse, favorite, request loans, edit own name.                                 |
-| `librarian` | Everything a user can, plus manage books, lend, receive and take shifts.        |
-| `admin`     | Everything a librarian can, plus delete books, plan shifts, set roles, suspend. |
+| Role        | Can do                                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| `user`      | Browse, favorite, request and renew loans, edit own name.                                                   |
+| `librarian` | Everything a user can, plus manage books, lend, receive, take shifts and recover late books.                |
+| `admin`     | Everything a librarian can, plus delete books, plan shifts, extend or close late loans, set roles, suspend. |
 
 Code asks for a permission and never for a role.
 [`permissions.ts`](../src/features/auth/permissions.ts) is the only file that

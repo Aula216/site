@@ -70,7 +70,7 @@
         "no-await-in-loop": "off"
       }
     },
-    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, then `app`.
+    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, `recovery`, then `app`.
     // Tests may cross.
     {
       "files": ["src/lib/**", "src/components/ui/**", "src/components/catalogue/**"],
@@ -85,7 +85,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{books,calendar,loans}/**"] }
+          { "patterns": ["@/app/**", "**/{books,calendar,loans,recovery}/**"] }
         ]
       }
     },
@@ -93,18 +93,28 @@
       "files": ["src/features/calendar/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{books,loans}/**"] }]
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["@/app/**", "**/{books,loans,recovery}/**"] }
+        ]
       }
     },
     {
       "files": ["src/features/books/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/loans/**"] }]
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{loans,recovery}/**"] }]
       }
     },
     {
       "files": ["src/features/loans/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/recovery/**"] }]
+      }
+    },
+    {
+      "files": ["src/features/recovery/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": ["error", { "patterns": ["@/app/**"] }]

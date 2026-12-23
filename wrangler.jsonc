@@ -33,6 +33,8 @@
       "migrations_dir": "migrations",
     },
   ],
+  // Reminders to readers, each hour from 09:00 to 18:00 in Lima. A run sends only what is missing.
+  "triggers": { "crons": ["0 14-23 * * *"] },
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["biblioteca216@rising.sh"] }],
   "r2_buckets": [
     {

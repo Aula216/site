@@ -58,6 +58,11 @@ vi.mock("@/features/loans/repository/reader", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/loans/repository/reader")>()),
   listReaderItems: async () => [],
 }));
+vi.mock("@/features/recovery/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/recovery/repository")>()),
+  listOverdueCases: async () => [],
+  listMissingCopies: async () => [],
+}));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),
   listUsers: async () => [],
@@ -133,9 +138,15 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/loans/actions.ts#lendCopy": "staff",
   "features/loans/actions.ts#receiveCopy": "staff",
   "features/loans/actions.ts#refuseRequest": "staff",
+  "features/loans/actions.ts#renewLoan": "authenticated",
   "features/loans/actions.ts#reopenLoan": "staff",
   "features/loans/actions.ts#returnLoan": "staff",
   "features/loans/actions.ts#setAside": "staff",
+  "features/recovery/actions.ts#closeLoan": "admin",
+  "features/recovery/actions.ts#extendLoan": "admin",
+  "features/recovery/actions.ts#followLoan": "staff",
+  "features/recovery/actions.ts#markFound": "staff",
+  "features/recovery/actions.ts#noteContact": "staff",
   "features/users/actions.ts#findPeople": "staff",
   "features/users/actions.ts#setUserSuspended": "admin",
   "features/users/actions.ts#updateUserProfile": "authenticated",
@@ -233,6 +244,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/books/[id]": "staff",
   "/admin/books/create": "staff",
   "/admin/loans": "staff",
+  "/admin/recovery": "staff",
   "/admin/settings": "staff",
   "/admin/shifts": "staff",
   "/auth/reset-password": "public",

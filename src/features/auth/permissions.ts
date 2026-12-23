@@ -7,7 +7,11 @@ import type { AuthUser } from "./core/session";
  */
 const GRANTS = {
   "loan.request": ["user", "librarian", "admin"],
+  "loan.renew": ["user", "librarian", "admin"],
   "loan.handle": ["librarian", "admin"],
+  "loan.extend": ["admin"],
+  "loan.write_off": ["admin"],
+  "recovery.contact": ["librarian", "admin"],
   "shift.take": ["librarian", "admin"],
   "shift.plan": ["admin"],
   "catalogue.edit": ["librarian", "admin"],

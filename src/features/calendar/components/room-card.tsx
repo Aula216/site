@@ -9,7 +9,7 @@ import { SectionTitle } from "@/components/ui/page";
 import { leaveRoom, openRoom } from "../actions";
 import { formatHours, formatMinute, formatTime } from "../format";
 import type { RoomDesk } from "../types";
-import { useChange } from "./use-change";
+import { useChange } from "@/components/ui/use-change";
 
 /** Opening the room and leaving it, which is also how attendance is marked. */
 export function RoomCard({ desk }: { desk: RoomDesk }) {

@@ -4,6 +4,7 @@ import { BookCover } from "@/components/catalogue/book-cover";
 import { CoverRow } from "@/components/catalogue/cover-row";
 import { Badge } from "@/components/ui/badge";
 import { rowLink } from "@/components/ui/card";
+import { RenewButton } from "@/features/loans/components/renew-button";
 import { daysOverdue, formatDay, overdueLabel } from "@/features/loans/format";
 import type { ReaderItem } from "@/features/loans/types";
 
@@ -32,7 +33,17 @@ function Status({ item, now }: { item: ReaderItem; now: Date }) {
       );
     case "on_loan": {
       const late = daysOverdue(item.dueAt, now);
-      if (late === null) return <Detail>Devuélvelo hasta el {formatDay(item.dueAt)}</Detail>;
+      if (late === null) {
+        return (
+          <>
+            <Detail>
+              Devuélvelo hasta el {formatDay(item.dueAt)}
+              {item.renewed && ". Ya lo renovaste."}
+            </Detail>
+            {item.renewable && <RenewButton loanId={item.id} title={item.book.title} />}
+          </>
+        );
+      }
       return (
         <>
           <Badge tone="destructive">
