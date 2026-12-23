@@ -96,11 +96,16 @@ export const loans = sqliteTable(
     outcome: text("outcome").$type<LoanOutcome>(),
     endedBy: text("ended_by").references(() => user.id, { onDelete: "restrict" }),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+    /** When the reader took their one renewal. */
+    renewedAt: integer("renewed_at", { mode: "timestamp_ms" }),
+    /** The librarian who is getting the book back. */
+    followedBy: text("followed_by").references(() => user.id, { onDelete: "set null" }),
   },
   (table) => [
     index("loans_user_idx").on(table.userId, table.lentAt),
     index("loans_book_idx").on(table.bookId, table.copyId),
     index("loans_copy_idx").on(table.copyId),
+    index("loans_followed_idx").on(table.followedBy),
     uniqueIndex("loans_request_idx").on(table.requestId),
     index("loans_due_idx")
       .on(table.dueAt, table.id)

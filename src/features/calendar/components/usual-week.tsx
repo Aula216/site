@@ -8,7 +8,7 @@ import { SectionTitle } from "@/components/ui/page";
 import { addSlot, endSlot } from "../actions";
 import { capitalize, formatHours, WEEK_ORDER, WEEKDAYS } from "../format";
 import type { Person, WeeklySlot } from "../types";
-import { useChange } from "./use-change";
+import { useChange } from "@/components/ui/use-change";
 
 function SlotRow({ slot }: { slot: WeeklySlot }) {
   const { busy, error, run } = useChange();

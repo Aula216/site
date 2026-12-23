@@ -4,9 +4,9 @@ Every screen has one purpose and one primary action. The catalogue answers "is
 it available". The book page answers it for one title and offers the request.
 "Mis libros" shows what the reader has and what they saved. "Hoy" lends and
 receives at the door and lists what the day asks for. The loans desk finds any
-book that is out. Intake registers a book. The donors page thanks the people who
-gave books and shows how to give one. What serves none of these is not on the
-screen.
+book that is out. "Por recuperar" follows the late ones. Intake registers a
+book. The donors page thanks the people who gave books and shows how to give
+one. What serves none of these is not on the screen.
 
 216 is a student-run physics library. Its readers look along a shelf on a phone
 between classes, and its volunteers register books at a desk. The interface is
@@ -347,11 +347,12 @@ so an empty day is one short line.
 
 The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). A destructive badge counts the overdue
-loans. Keyboard hints appear only where a keyboard exists. On a phone the six
-staff destinations sit on a second row under the logo, because they do not fit
-beside it. The logo row scrolls away and the destinations stay. Intake remembers
-the librarian's last category in the browser. After a book is saved, a card
-shows the spine code and puts focus on _Registrar otro_.
+loans. Keyboard hints appear only where a keyboard exists. Below the `lg`
+breakpoint the seven staff destinations sit on a second row under the logo,
+because they do not fit beside it. The logo row scrolls away and the
+destinations stay. Intake remembers the librarian's last category in the
+browser. After a book is saved, a card shows the spine code and puts focus on
+_Registrar otro_.
 
 ## Committed covers
 

@@ -143,6 +143,8 @@ unset. The accounts are created already email-verified.
 | `loans`                                                | Which copy each person took and brought.    |
 | `weekly_slots`, `shift_changes`, `closures`            | The [calendar](calendar.md).                |
 | `attendance`                                           | When each librarian was in the room.        |
+| `follow_ups`                                           | Contacts with readers about overdue books.  |
+| `reminders`                                            | Emails about due dates, sent or to send.    |
 | `rate_limit`                                           | Counters behind rate limits.                |
 | `events`                                               | Append-only log of who changed what.        |
 
@@ -218,6 +220,9 @@ A search (`?q=`) adds `countOpenLoans`, because the count of a filtered list is
 not one of the four. The search is a `LIKE` over the normalised title and
 author, the reader's name and email, and the copy code. It reads only the open
 loans, a small set.
+
+[Por recuperar](borrowing.md#por-recuperar) runs four statements: the overdue
+loans, their contacts, their sent emails and the missing copies.
 
 The waiting requests are read through `requests_queue_idx` and the loans through
 `loans_due_idx`, which hold the rows in the order they are shown, so neither

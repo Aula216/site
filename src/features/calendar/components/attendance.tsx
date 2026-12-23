@@ -10,7 +10,7 @@ import { limaDay } from "@/lib/lima";
 import { correctStay } from "../actions";
 import { capitalize, formatTime, formatWeekday } from "../format";
 import type { Stay } from "../types";
-import { useChange } from "./use-change";
+import { useChange } from "@/components/ui/use-change";
 
 const ENDINGS = { marked: null, unmarked: "Salida sin marcar", corrected: "Corregida" } as const;
 

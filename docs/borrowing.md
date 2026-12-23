@@ -27,6 +27,9 @@ their states are described in [catalogue](catalogue.md).
    the outcome `returned` and stays as history. **Deshacer** reopens it unless
    the copy has gone to someone else since.
 
+Two days before the date the reader can still ask for more time, and after it
+the book is [to be recovered](#por-recuperar).
+
 A person who has an overdue book can neither ask for another nor be lent one,
 and neither can a suspended person.
 
@@ -62,6 +65,52 @@ The lists show what the day asks for, and an empty one is not shown:
   says _Sin ejemplares libres_ and offers only **Rechazar**.
 - **Para recoger**: copies set aside, the first to be freed on top.
 - **Vencen hoy**: loans due today.
+
+## Renewing
+
+A reader presses **Renovar** on `/profile`, once per loan. The loan gets 14 more
+days counted from its due date, or until the next day the library opens, so
+renewing early loses nothing. It is refused once the loan is overdue, and while
+the readers who wait for the title outnumber its lendable copies. The condition
+is `loanIsRenewable` in [`sql.ts`](../src/features/loans/repository/sql.ts),
+which both the button and the change use.
+
+## Reminders
+
+The site writes to the reader about each due date up to three times:
+
+| Email          | When                                       |
+| -------------- | ------------------------------------------ |
+| `due_soon`     | From two days before, through the due day. |
+| `overdue`      | From the day after.                        |
+| `overdue_week` | From the seventh day after.                |
+
+A cron runs every hour from 09:00 to 18:00 in Lima and sends what is due
+([`reminders.ts`](../src/features/recovery/reminders.ts)). Each email is a row
+in `reminders`, keyed by loan, due date and kind, so an hour that runs twice
+sends nothing twice. A reminder that was not sent is dropped when the book comes
+back or its date moves, and a new date starts again. A run sends 50 emails and
+leaves the rest for the next hour. An address that refuses five times is left to
+the librarians.
+
+## Por recuperar
+
+`/admin/recovery` lists every overdue loan, the oldest first. Each one shows the
+days late, the email of the reader, who has the case, the last contact and the
+day to write again. The overdue counts on Hoy and in the header lead here.
+
+- **Anotar contacto** saves how the librarian reached the reader, what they
+  answered and, optionally, the day to write again. The first person to write
+  has the case. Contacts are seen only by staff.
+- **Tomar el caso** puts it in your name, whoever had it.
+- **Recibir** ends the loan as at the door.
+- **Decidir**, for an admin, gives more time or closes the loan as `lost` (the
+  reader lost it) or `written_off` (it could not be recovered). Closing marks
+  the copy `missing` and lets the reader borrow again. After 30 days late the
+  case says _Falta decidir_.
+
+**Ejemplares perdidos** lists the missing copies with their place and the last
+person who had them. **Apareció** makes one `present` again.
 
 ## Loan desk
 

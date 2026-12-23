@@ -8,7 +8,7 @@ const TimeSchema = z
   .transform((text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3)));
 
 /** `2026-12-23`, as days since 1970. */
-const DaySchema = z.string().transform((text, context) => {
+export const DaySchema = z.string().transform((text, context) => {
   const day = parseIsoDay(text);
   if (day === null) context.addIssue({ code: "custom", message: "Fecha no válida" });
   return day ?? z.NEVER;

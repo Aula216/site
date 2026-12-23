@@ -37,9 +37,10 @@ handler runs only after the session, the permission and the Zod parse all pass.
 See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
-then `src/app`. `users` uses only `auth` and `src/lib`. A page joins what two
-features know, as the book page does with a title and the reader's request.
-`.oxlintrc.json` refuses an import that runs the other way. Tests may cross.
+`recovery`, then `src/app`. `users` uses only `auth` and `src/lib`. A page joins
+what two features know, as the book page does with a title and the reader's
+request. `.oxlintrc.json` refuses an import that runs the other way. Tests may
+cross.
 
 ## Directory map
 
@@ -55,6 +56,8 @@ features know, as the book page does with a title and the reader's request.
 | `src/features/loans/`               | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
 | `src/app/hoy/`                      | First staff page: lend and receive at the door, and what the day asks for.                                                 |
 | `src/app/admin/loans/`              | Staff page with every copy that is out.                                                                                    |
+| `src/features/recovery/`            | Overdue loans: contacts, decisions, missing copies, and the reminder emails. See [borrowing](borrowing.md#por-recuperar).  |
+| `src/app/admin/recovery/`           | Staff page with the overdue loans and the missing copies.                                                                  |
 | `src/features/calendar/`            | Shifts, closures, attendance and the open sign. See [calendar](calendar.md).                                               |
 | `src/app/admin/shifts/`             | Staff page with the shifts of a week; for an admin, also the usual week, closures and attendance.                          |
 | `src/app/horario/`                  | Public page with the opening hours of the next two weeks.                                                                  |
@@ -77,11 +80,12 @@ features know, as the book page does with a title and the reader's request.
 | `scripts/account.ts`                | `bun run account`: creates an account or changes its role. The logic is in `auth/core/account.ts`.                         |
 | `src/lib/db/index.ts`               | `getDb()`: Drizzle over the `DB` D1 binding.                                                                               |
 | `src/lib/db/qualified.ts`           | `outer()`: column references for correlated subqueries.                                                                    |
+| `src/lib/mail.ts`                   | Sends an email as the library through the `EMAIL` binding.                                                                 |
 | `src/lib/storage.ts`                | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                            |
 | `public/covers/`                    | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
 | `scripts/cover.ts`                  | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
 | `src/app/media/`                    | Route that serves R2 objects at `/media/<key>`.                                                                            |
-| `src/features/auth/core/mailer.ts`  | Verification and reset emails through the `EMAIL` binding.                                                                 |
+| `src/features/auth/core/mailer.ts`  | Verification and reset emails.                                                                                             |
 | `src/lib/result.ts`                 | `Ok`/`Err` result type for fallible service calls.                                                                         |
 | `src/middleware.ts`                 | Session cookie refresh and the same-origin check on non-GET requests.                                                      |
 
@@ -112,7 +116,8 @@ a state, decides, and then writes. A transition whose precondition fails changes
 nothing and reports that it did not happen.
 
 **Request** (`requests.status`) and **loan** (`loans.outcome`, null while the
-copy is out). Only the files in `features/loans/repository/` change them.
+copy is out). Only `features/loans/repository/` and
+`features/recovery/repository.ts` change them.
 
 | Request from           | To          | Owner                 | Condition                                                                        |
 | ---------------------- | ----------- | --------------------- | -------------------------------------------------------------------------------- |
@@ -122,11 +127,14 @@ copy is out). Only the files in `features/loans/repository/` change them.
 | `waiting`, `set_aside` | `collected` | `lendCopyRecord`      | In the batch that writes the loan                                                |
 | `set_aside`            | `expired`   | `expireHolds`         | `held_until` has passed                                                          |
 
-| Loan from  | To         | Owner              | Condition                                                                      |
-| ---------- | ---------- | ------------------ | ------------------------------------------------------------------------------ |
-| (none)     | open       | `lendCopyRecord`   | The copy is lendable to that reader, who is not suspended and has no late book |
-| open       | `returned` | `returnLoanRecord` | Still open                                                                     |
-| `returned` | open       | `reopenLoanRecord` | The copy is on no other loan and set aside for nobody                          |
+| Loan from  | To                    | Owner              | Condition                                                                      |
+| ---------- | --------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| (none)     | open                  | `lendCopyRecord`   | The copy is lendable to that reader, who is not suspended and has no late book |
+| open       | `returned`            | `returnLoanRecord` | Still open                                                                     |
+| `returned` | open                  | `reopenLoanRecord` | The copy is on no other loan and set aside for nobody                          |
+| open       | open, later date      | `renewLoanRecord`  | The reader's own, not renewed or late, and no waiting reader needs the copy    |
+| open       | open, later date      | `extendLoanRecord` | Still open, and the new date is later                                          |
+| open       | `lost`, `written_off` | `closeLoanRecord`  | Still open. Marks the copy `missing` in the same batch                         |
 
 Unique partial indexes stop the races: `requests_open_idx` allows one open
 request per user and book, `requests_held_copy_idx` one set-aside request per
@@ -134,7 +142,8 @@ copy, `loans_open_copy_idx` one open loan per copy, and `loans_request_idx` one
 loan per request. An insert that loses is ignored and writes no row.
 
 **Copy** (`copies.status`). A librarian sets `present`, `maintenance` or
-`missing` from the title page or the editor; a loan never changes it. Whether a
+`missing` from the title page or the editor. Closing a loan whose book did not
+come back marks it `missing`, and **Apareció** marks it `present`. Whether a
 copy is taken is not stored. It is **lendable** when it is `present`, on no open
 loan, and set aside for nobody with a `held_until` still ahead
 ([`books/sql.ts`](../src/features/books/sql.ts)). So lending takes the copy and
@@ -168,6 +177,11 @@ up that it is the caller's, both checked in the statement that writes the row.
 person, so pressing twice opens once. The room is open while a stay has no
 `left_at` and its `expected_until` is ahead, so nothing has to run to close it.
 
+**Reminder** (`reminders`, owned by `sendReminders`). Its key is the loan, the
+due date and the kind, and the insert does nothing when the row exists.
+`sent_at` is written after the send, so a run that dies between the two repeats
+that email.
+
 **Events** (`events`, written by `recordEvent` in `src/lib/db/events.ts`). An
 append-only log of who changed what. The insert follows the change in the same
 batch and adds a row only when that change touched one, so a refused change
@@ -184,8 +198,9 @@ rows past `expires_at`. Only the limiter that owns a key prefix writes it. See
 `next dev` runs with the Workers bindings simulated locally
 (`initOpenNextCloudflareForDev` in `next.config.ts`).
 `opennextjs-cloudflare build` turns the Next.js output into
-`.open-next/worker.js`. The Worker entry is `src/worker.ts`, which calls it. See
-[deployment](deployment.md).
+`.open-next/worker.js`. The Worker entry is `src/worker.ts`, which calls it and
+runs the [reminders](borrowing.md#reminders) on the cron in `wrangler.jsonc`.
+See [deployment](deployment.md).
 
 ## The public page cache
 

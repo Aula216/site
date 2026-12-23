@@ -9,7 +9,7 @@ import { isoDay } from "@/lib/lima";
 import { addClosure, endClosure } from "../actions";
 import { formatRange } from "../format";
 import type { Closure } from "../types";
-import { useChange } from "./use-change";
+import { useChange } from "@/components/ui/use-change";
 
 function ClosureRow({ closure, today }: { closure: Closure; today: number }) {
   const { busy, error, run } = useChange();

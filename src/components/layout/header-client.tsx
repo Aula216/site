@@ -14,12 +14,14 @@ interface HeaderClientProps {
   staff: boolean;
   /** Requests waiting for a librarian. Zero for readers. */
   waiting: number;
+  /** Overdue loans. Zero for readers. */
+  overdue: number;
 }
 
 const link =
   "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap decoration-2 underline-offset-8 hover:underline sm:px-3 aria-[current=page]:underline";
 
-export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
+export function HeaderClient({ user, staff, waiting, overdue }: HeaderClientProps) {
   const pathname = usePathname() ?? "";
 
   const items = [
@@ -27,6 +29,7 @@ export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
       ? [
           { href: "/hoy", label: "Hoy", count: waiting },
           { href: "/admin/loans", label: "Préstamos", count: 0 },
+          { href: "/admin/recovery", label: "Por recuperar", count: overdue },
           { href: "/admin/shifts", label: "Turnos", count: 0 },
           { href: "/admin/books/create", label: "Registrar", count: 0 },
           { href: "/admin/settings", label: "Ajustes", count: 0 },
@@ -40,7 +43,7 @@ export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
     // The band of the page paints its own cloth over this one. A page without a band keeps it.
     <header className={cn(houseCloth, "text-cloth-ink [&_:focus-visible]:outline-cloth-ink")}>
       <Column
-        className={cn("relative z-20 flex items-center gap-x-1 pt-2", staff && "max-sm:flex-wrap")}
+        className={cn("relative z-20 flex items-center gap-x-1 pt-2", staff && "max-lg:flex-wrap")}
       >
         <Link
           href="/"
@@ -56,10 +59,10 @@ export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
         {items.length > 0 && (
           <nav
             aria-label="Principal"
-            // Staff have six destinations, which do not fit beside the logo on a phone.
+            // Staff have seven destinations, which need the width of a laptop to fit beside the logo.
             className={cn(
               "flex min-w-0 items-center",
-              staff && "max-sm:order-last max-sm:-mx-2 max-sm:basis-full max-sm:overflow-x-auto",
+              staff && "max-lg:order-last max-lg:-mx-2 max-lg:basis-full max-lg:overflow-x-auto",
             )}
           >
             {items.map(({ href, label, count }) => (

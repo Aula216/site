@@ -58,10 +58,13 @@ export function TodayLists({ today }: { today: Today }) {
             Ver todos los préstamos
           </Link>
           {counts.overdue > 0 && (
-            <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-destructive">
+            <Link
+              href="/admin/recovery"
+              className="inline-flex min-h-control items-center gap-1.5 rounded-sm text-sm font-semibold text-destructive underline-offset-4 hover:underline"
+            >
               <AlertTriangle aria-hidden className="size-4" />
               {overdueCountLabel(counts.overdue)}
-            </p>
+            </Link>
           )}
         </div>
       )}

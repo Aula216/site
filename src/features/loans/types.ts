@@ -20,7 +20,7 @@ export type ReaderHold =
 
 /** A loan or a request in the reader's own list. A collected request shows as its loan. */
 export type ReaderItem = { id: string; date: Date; book: BookSummary } & (
-  | { status: "on_loan"; copyCode: string; dueAt: Date }
+  | { status: "on_loan"; copyCode: string; dueAt: Date; renewed: boolean; renewable: boolean }
   | { status: LoanOutcome; copyCode: string; endedAt: Date }
   | { status: "set_aside"; copyCode: string; heldUntil: Date }
   | { status: "refused"; reason: string }

@@ -1,19 +1,11 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { sendAsLibrary, type Message, type Sender } from "@/lib/mail";
 
 interface MailOptions {
   /** Defaults to the `EMAIL` binding. */
-  sender?: Pick<SendEmail, "send">;
+  sender?: Sender;
   production?: boolean;
 }
-
-interface Message {
-  to: string;
-  subject: string;
-  text: string;
-}
-
-/** `allowed_sender_addresses` in `wrangler.jsonc` refuses any other address. */
-const FROM = { name: "Biblioteca 216", email: "biblioteca216@rising.sh" };
 
 export function sendVerificationEmail(
   email: string,
@@ -51,5 +43,5 @@ async function sendMail(message: Message, options: MailOptions = {}): Promise<vo
     return;
   }
   const sender = options.sender ?? (await getCloudflareContext({ async: true })).env.EMAIL;
-  await sender.send({ from: FROM, ...message });
+  await sendAsLibrary(sender, message);
 }

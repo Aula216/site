@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
@@ -92,10 +91,13 @@ export function LoanDesk({ list }: { list: LoanList }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="tabular-nums">{open === 1 ? "1 libro fuera" : `${open} libros fuera`}</p>
           {overdue > 0 && (
-            <Badge tone="destructive">
-              <AlertTriangle aria-hidden />
+            <Link
+              href="/admin/recovery"
+              className="inline-flex min-h-control items-center gap-1.5 rounded-sm text-sm font-semibold text-destructive underline-offset-4 hover:underline"
+            >
+              <AlertTriangle aria-hidden className="size-4" />
               {overdueCountLabel(overdue)}
-            </Badge>
+            </Link>
           )}
         </div>
       )}
