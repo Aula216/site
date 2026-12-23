@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { getSession, getVerifiedUserId, isVerifiedStaff } from "@/features/auth/protected-action";
+import { can } from "@/features/auth/permissions";
+import { getSession, getVerifiedUserId } from "@/features/auth/protected-action";
 import { SearchSchema, type BookFilters } from "@/features/books/schemas";
 import { listCategoryTree } from "@/features/books/repository/categories";
 import { getCopyReview } from "@/features/books/repository/copies";
@@ -27,7 +28,7 @@ export default async function CataloguePage({
 }) {
   const { user } = await getSession();
   const parsed = SearchSchema.safeParse(await searchParams);
-  const staff = isVerifiedStaff(user);
+  const staff = can(user, "catalogue.edit");
   const requested = parsed.success ? parsed.data : {};
   const filters = staff ? requested : { ...requested, unlabelled: undefined, unplaced: undefined };
   // Start the books query before awaiting the filters so the queries run concurrently.

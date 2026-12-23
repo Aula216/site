@@ -5,7 +5,11 @@ import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { listPendingRequests } from "@/features/loans/repository/desk";
 import { listUsers } from "./repository";
-import { updateUserRoleService, updateUserProfileService } from "./service";
+import {
+  setUserSuspendedService,
+  updateUserProfileService,
+  updateUserRoleService,
+} from "./service";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -55,12 +59,30 @@ describe("changing roles", () => {
     );
   });
 
-  it("suspends another user and lets them back in with the same change", async () => {
-    await updateUserRoleService("admin", "reader", "suspended");
-    expect(await roleOf("reader")).toBe("suspended");
+  it("suspends a person, keeps their role, and logs each change once with who made it", async () => {
+    await setUserSuspendedService("admin", "reader", true);
+    await expect(setUserSuspendedService("admin", "reader", true)).rejects.toThrow("suspendida");
+    expect(await roleOf("reader")).toBe("librarian");
+    await setUserSuspendedService("admin", "reader", false);
 
-    await updateUserRoleService("admin", "reader", "user");
-    expect(await roleOf("reader")).toBe("user");
+    expect(
+      await testDb.query("SELECT actor_id, kind, detail FROM events WHERE subject_id = 'reader'"),
+    ).toEqual([
+      { actor_id: "admin", kind: "person.role", detail: "librarian" },
+      { actor_id: "admin", kind: "person.suspended", detail: null },
+      { actor_id: "admin", kind: "person.restored", detail: null },
+    ]);
+  });
+
+  it("keeps one admin when two admins demote each other at once", async () => {
+    await updateUserRoleService("admin", "reader", "admin");
+    const outcomes = await Promise.allSettled([
+      updateUserRoleService("admin", "reader", "user"),
+      updateUserRoleService("reader", "admin", "user"),
+    ]);
+
+    expect(outcomes.filter(({ status }) => status === "rejected")).toHaveLength(1);
+    expect(await testDb.query("SELECT id FROM user WHERE role = 'admin'")).toHaveLength(1);
   });
 });
 

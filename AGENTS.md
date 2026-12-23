@@ -7,8 +7,8 @@
 - `worker-configuration.d.ts` is generated, ignored by git and rewritten by
   `bun run typegen`, `bun run typecheck` and `bun run build`. Do not edit it or
   commit it.
-- Wrap every server action that changes data in `staffAction` (catalogue and
-  loan mutations), `protectedAction` or `authenticatedAction`. The public reads
+- Wrap every server action that changes data in `publishingAction` (what public
+  pages show), `protectedAction` or `authenticatedAction`. The public reads
   `getBooks` and `getBookById` and the actions in `src/features/auth/actions/`
   are the only exceptions.
 - A schema change is a change to `src/lib/db/schema/` plus a migration from

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Page, SectionTitle } from "@/components/ui/page";
-import { requireStaffPage } from "@/features/auth/protected-action";
+import { can } from "@/features/auth/permissions";
+import { requirePermissionPage } from "@/features/auth/protected-action";
 import { DonorSettings } from "@/features/donors/components/donor-settings";
 import { LocationSettings } from "@/features/books/components/location-settings";
 import { getFacetsService } from "@/features/books/service/titles";
@@ -11,10 +12,10 @@ import { listUsers } from "@/features/users/repository";
 export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
-  const { user } = await requireStaffPage();
+  const { user } = await requirePermissionPage("catalogue.edit");
   const [facets, users] = await Promise.all([
     getFacetsService(),
-    user.role === "admin" ? listUsers() : null,
+    can(user, "people.manage") ? listUsers() : null,
   ]);
 
   return (

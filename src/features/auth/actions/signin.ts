@@ -7,6 +7,7 @@ import {
   createSession,
   setSessionTokenCookie,
 } from "@/features/auth/core/session";
+import { parseEmail } from "@/features/auth/core/email";
 import { verifyPasswordHash } from "@/features/auth/core/password";
 import { Throttler, RefillingTokenBucket } from "@/features/auth/core/rate-limit";
 import { getClientIp } from "@/features/auth/core/client-ip";
@@ -19,10 +20,10 @@ const loginIpBucket = new RefillingTokenBucket("login-ip", 20, 1);
 type FormState = { error: string } | null;
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const email = formData.get("email");
+  const typedEmail = formData.get("email");
   const password = formData.get("password");
 
-  if (typeof email !== "string" || typeof password !== "string") {
+  if (typeof typedEmail !== "string" || typeof password !== "string") {
     return { error: "Datos de formulario inválidos." };
   }
 
@@ -30,9 +31,8 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     return { error: "Demasiados intentos. Intente más tarde." };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { error: "Credenciales inválidas." };
-  }
+  const email = parseEmail(typedEmail);
+  if (!email) return { error: "Credenciales inválidas." };
 
   const userResult = await getUserFromEmail(email);
 

@@ -1,8 +1,12 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
-export const Role = ["user", "librarian", "admin", "suspended"] as const;
+export const Role = ["user", "librarian", "admin"] as const;
 export type Role = (typeof Role)[number];
 
+/**
+ * A person. `email` is lowercase, so one address is one account. `passwordHash` is empty for someone
+ * the library registered at the door: no password matches it until they set one by email.
+ */
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
@@ -10,6 +14,7 @@ export const user = sqliteTable("user", {
   name: text("name").notNull(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   role: text("role").$type<Role>().notNull().default("user"),
+  suspendedAt: integer("suspended_at", { mode: "timestamp_ms" }),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 

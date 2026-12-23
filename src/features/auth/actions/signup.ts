@@ -9,6 +9,7 @@ import {
   createSession,
   setSessionTokenCookie,
 } from "@/features/auth/core/session";
+import { parseEmail } from "@/features/auth/core/email";
 import { verifyPasswordStrength } from "@/features/auth/core/password";
 import { setEmailVerificationCookie } from "@/features/auth/core/email-verification";
 import { registerUser } from "@/features/auth/core/registration";
@@ -22,10 +23,10 @@ type FormState = { error: string } | null;
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const db = await getDb();
   const name = formData.get("name");
-  const email = formData.get("email");
+  const typedEmail = formData.get("email");
   const password = formData.get("password");
 
-  if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
+  if (typeof name !== "string" || typeof typedEmail !== "string" || typeof password !== "string") {
     return { error: "Datos de formulario inválidos." };
   }
 
@@ -37,9 +38,8 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     return { error: "El nombre es requerido y debe tener menos de 100 caracteres." };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { error: "Correo electrónico inválido." };
-  }
+  const email = parseEmail(typedEmail);
+  if (!email) return { error: "Correo electrónico inválido." };
 
   if (password.length < 8 || password.length > 255) {
     return { error: "La contraseña debe tener entre 8 y 255 caracteres." };

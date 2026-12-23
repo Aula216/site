@@ -5,13 +5,21 @@ import { DeleteBook } from "./delete-book";
 import { ImageManager } from "./image-manager";
 
 /** Each part saves on its own, so a refused change never holds back another. */
-export function BookEditor({ facets, book }: { facets: CatalogueFacets; book: BookDetailed }) {
+export function BookEditor({
+  facets,
+  book,
+  canDelete,
+}: {
+  facets: CatalogueFacets;
+  book: BookDetailed;
+  canDelete: boolean;
+}) {
   return (
     <div className="grid gap-8">
       <BookFieldsForm book={book} categories={facets.categories} />
       <CopiesEditor book={book} locations={facets.locations} donors={facets.donors} />
       <ImageManager bookId={book.id} images={book.images} />
-      <DeleteBook book={book} />
+      {canDelete && <DeleteBook book={book} />}
     </div>
   );
 }

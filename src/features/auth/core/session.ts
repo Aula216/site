@@ -2,7 +2,7 @@ import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from "@oslojs/enco
 import { sha256 } from "@oslojs/crypto/sha2";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   passwordResetSession as resetTable,
@@ -25,7 +25,17 @@ export interface AuthUser {
   name: string;
   emailVerified: boolean;
   role: Role;
+  suspended: boolean;
 }
+
+const authUserColumns = {
+  id: userTable.id,
+  email: userTable.email,
+  name: userTable.name,
+  emailVerified: userTable.emailVerified,
+  role: userTable.role,
+  suspended: sql<boolean>`${userTable.suspendedAt} IS NOT NULL`.mapWith(Boolean),
+};
 
 export type SessionValidationResult =
   | { session: Session; user: AuthUser }
@@ -56,13 +66,7 @@ async function validateSessionToken(token: string): Promise<SessionValidationRes
         userId: sessionTable.userId,
         expiresAt: sessionTable.expiresAt,
       },
-      user: {
-        id: userTable.id,
-        email: userTable.email,
-        name: userTable.name,
-        emailVerified: userTable.emailVerified,
-        role: userTable.role,
-      },
+      user: authUserColumns,
     })
     .from(sessionTable)
     .innerJoin(userTable, eq(sessionTable.userId, userTable.id))
@@ -124,17 +128,12 @@ export async function getUserFromEmail(
   email: string,
 ): Promise<Result<AuthUser & { passwordHash: string }, "not_found">> {
   const db = await getDb();
-  const rows = await db.select().from(userTable).where(eq(userTable.email, email)).limit(1);
-  if (rows.length === 0) return Err("not_found");
-  const u = rows[0];
-  return Ok({
-    id: u.id,
-    email: u.email,
-    name: u.name,
-    emailVerified: u.emailVerified,
-    role: u.role,
-    passwordHash: u.passwordHash,
-  });
+  const [found] = await db
+    .select({ ...authUserColumns, passwordHash: userTable.passwordHash })
+    .from(userTable)
+    .where(eq(userTable.email, email))
+    .limit(1);
+  return found ? Ok(found) : Err("not_found");
 }
 
 export async function createUser(email: string, name: string, password: string): Promise<AuthUser> {
@@ -144,13 +143,7 @@ export async function createUser(email: string, name: string, password: string):
   const [u] = await db
     .insert(userTable)
     .values({ id, email, passwordHash, name, emailVerified: false, createdAt: new Date() })
-    .returning({
-      id: userTable.id,
-      email: userTable.email,
-      name: userTable.name,
-      emailVerified: userTable.emailVerified,
-      role: userTable.role,
-    });
+    .returning(authUserColumns);
   return u;
 }
 

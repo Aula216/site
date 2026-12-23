@@ -13,4 +13,5 @@ export {
   borrowRequests,
   bookImages,
 } from "./library";
+export { events } from "./events";
 export { rateLimit } from "./rate-limit";

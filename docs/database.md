@@ -141,6 +141,7 @@ unset. The accounts are created already email-verified.
 | `user_book_hearts`                                     | Favorites.                                  |
 | `borrow_requests`                                      | Loan requests and their status.             |
 | `rate_limit`                                           | Counters behind rate limits.                |
+| `events`                                               | Append-only log of who changed what.        |
 
 The columns and the reasons for the catalogue tables are in
 [catalogue](catalogue.md).

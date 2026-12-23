@@ -49,7 +49,7 @@ describe("saveAccount", () => {
       createdAt: new Date(),
     });
 
-    expect(await saveAccount(db, { email: "b@x.test", role: "admin" })).toBe("updated");
+    expect(await saveAccount(db, { email: " B@X.test", role: "admin" })).toBe("updated");
 
     expect(await findUser("b@x.test")).toMatchObject({
       name: "B",

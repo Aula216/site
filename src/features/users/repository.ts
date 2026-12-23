@@ -1,6 +1,7 @@
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { recordEvent } from "@/lib/db/events";
 import { user, type Role } from "@/lib/db/schema";
-import { eq, desc } from "drizzle-orm";
 
 /** Every `user` column except the password hash. Select this, never the whole table, for data that reaches the browser. */
 const publicUserColumns = {
@@ -9,12 +10,24 @@ const publicUserColumns = {
   name: user.name,
   emailVerified: user.emailVerified,
   role: user.role,
+  suspendedAt: user.suspendedAt,
   createdAt: user.createdAt,
 };
+
+/** Holds unless the row is the last admin who can sign in, however many changes arrive at once. */
+const anotherAdminRemains = sql`("user"."role" <> 'admin' OR "user"."suspended_at" IS NOT NULL OR EXISTS (
+  SELECT 1 FROM "user" AS "other"
+  WHERE "other"."role" = 'admin' AND "other"."suspended_at" IS NULL AND "other"."id" <> "user"."id"))`;
 
 export async function listUsers() {
   const db = await getDb();
   return db.select(publicUserColumns).from(user).orderBy(desc(user.createdAt));
+}
+
+export async function userExists(userId: string) {
+  const db = await getDb();
+  const [row] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId)).limit(1);
+  return row !== undefined;
 }
 
 export async function updateUserName(userId: string, name?: string) {
@@ -35,12 +48,40 @@ export async function updateUserName(userId: string, name?: string) {
   return updatedUser;
 }
 
-export async function setUserRole(userId: string, newRole: Role) {
+export async function setUserRole(actorId: string, userId: string, newRole: Role) {
   const db = await getDb();
-  const rows = await db
-    .update(user)
-    .set({ role: newRole })
-    .where(eq(user.id, userId))
-    .returning({ id: user.id });
+  const [rows] = await db.batch([
+    db
+      .update(user)
+      .set({ role: newRole })
+      .where(and(eq(user.id, userId), newRole === "admin" ? undefined : anotherAdminRemains))
+      .returning({ id: user.id }),
+    recordEvent(db, { actorId, kind: "person.role", subjectId: userId, detail: newRole }),
+  ]);
+  return rows.length > 0;
+}
+
+/** Returns false when nothing changed, which includes a person already in the state asked for. */
+export async function setUserSuspended(actorId: string, userId: string, suspended: boolean) {
+  const db = await getDb();
+  const [rows] = await db.batch([
+    db
+      .update(user)
+      .set({ suspendedAt: suspended ? new Date() : null })
+      .where(
+        and(
+          eq(user.id, userId),
+          suspended
+            ? and(isNull(user.suspendedAt), anotherAdminRemains)
+            : isNotNull(user.suspendedAt),
+        ),
+      )
+      .returning({ id: user.id }),
+    recordEvent(db, {
+      actorId,
+      kind: suspended ? "person.suspended" : "person.restored",
+      subjectId: userId,
+    }),
+  ]);
   return rows.length > 0;
 }

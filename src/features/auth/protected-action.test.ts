@@ -1,13 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { UNEXPECTED_ERROR, UserError } from "@/lib/action";
-import { authenticatedAction, staffAction } from "./protected-action";
+import { authenticatedAction, protectedAction } from "./protected-action";
 
 // Session cookies need a Next.js request, so the session lookup is the only fake.
 vi.mock("@/features/auth/core/session", () => ({
   getCurrentSession: async () => ({
     session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 60_000) },
-    user: { id: "u", email: "u@example.com", name: "U", emailVerified: true, role: "user" },
+    user: {
+      id: "u",
+      email: "u@example.com",
+      name: "U",
+      emailVerified: true,
+      role: "user",
+      suspended: false,
+    },
   }),
 }));
 
@@ -60,7 +67,7 @@ describe("what a server action returns", () => {
 
   it("refuses a role the action does not allow before it reads the input", async () => {
     const handler = vi.fn(async () => "ran");
-    const action = staffAction(Input, handler);
+    const action = protectedAction("loan.handle", Input, handler);
 
     expect(await action("not even an object" as never)).toMatchObject({
       ok: false,
