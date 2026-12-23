@@ -22,7 +22,7 @@ describe("mailer", () => {
         {
           from,
           to: "a@b.pe",
-          subject: "Tu código de verificación",
+          subject: "123456 · Tu código de verificación",
           text: expect.stringContaining(
             "Tu código de verificación es 123456. Expira en 10 minutos.",
           ),
@@ -33,7 +33,7 @@ describe("mailer", () => {
         {
           from,
           to: "a@b.pe",
-          subject: "Restablece tu contraseña",
+          subject: "654321 · Restablece tu contraseña",
           text: expect.stringContaining("la contraseña es 654321. Expira en 10 minutos."),
           html: expect.stringContaining("654321"),
         },

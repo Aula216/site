@@ -66,7 +66,7 @@ export function reminderMessage(reminder: Reminder, now: Date): Message {
   const book = author ? `${title}, de ${author}` : title;
   return {
     to: reminder.email,
-    subject,
+    subject: `${subject}: ${title}`,
     text: [greeting, `${book}\n${due}`, message, hint, `${action}: ${url}`, siteConfig.name].join(
       "\n\n",
     ),
