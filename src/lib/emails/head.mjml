@@ -4,17 +4,17 @@
   <mj-body background-color="#f4f5f6" width="600px" />
   <mj-section padding="0" />
   <mj-column padding="0" />
-  <mj-text color="#151618" font-size="16px" line-height="24px" padding="0 32px 16px" />
-  <mj-class name="card" background-color="#fdfdfe" />
+  <mj-text color="#151618" font-size="16px" line-height="24px" padding="0 20px 16px" />
   <mj-class
     name="title"
+    color="#fbfaf6"
     font-family="Newsreader, Georgia, 'Times New Roman', serif"
-    font-size="24px"
+    font-size="32px"
     font-weight="600"
-    line-height="28px"
-    padding="32px 32px 16px"
+    line-height="36px"
+    padding="0 20px 8px"
   />
-  <mj-class name="muted" color="#505357" font-size="14px" line-height="20px" />
+  <mj-class name="muted" color="#505357" font-size="14px" line-height="24px" />
 </mj-attributes>
 <mj-style inline="inline">
   a {
@@ -24,18 +24,80 @@
     margin: 0;
     font: inherit;
   }
-  .label {
+  .label,
+  .code {
     background: #f8f5ec;
     border-radius: 4px;
     color: #23211c;
     font-family: "Geist Mono", Menlo, Consolas, monospace;
-    font-size: 14px;
     font-weight: 400;
+  }
+  .label {
+    font-size: 14px;
     padding: 3px 8px;
+  }
+  .code {
+    display: inline-block;
+    font-size: 32px;
+    letter-spacing: 6px;
+    line-height: 40px;
+    padding: 8px 10px 8px 16px;
   }
   .brand a {
     color: #fbfaf6;
     text-decoration: none;
+  }
+  .photo {
+    background: #1d3c79;
+    border-radius: 4px;
+    color: #fbfaf6;
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    object-fit: cover;
+  }
+  .binding {
+    border-collapse: separate;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .spine,
+  .hinge {
+    font-size: 0;
+    line-height: 0;
+    padding: 0;
+  }
+  .groove {
+    background: rgba(0, 0, 0, 0.25);
+    height: 108px;
+  }
+  .board {
+    color: #fbfaf6;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 0 10px 0 0;
+  }
+  .book {
+    color: #151618;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .author {
+    color: #505357;
+  }
+  .due {
+    padding-top: 8px;
+  }
+  .late {
+    background: #ffe9e6;
+    border-radius: 12px;
+    color: #b02a2d;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 24px;
+    margin-top: 6px;
+    padding: 0 12px;
   }
 </mj-style>
 <mj-raw>

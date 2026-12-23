@@ -1,13 +1,12 @@
-import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { saveAccount } from "../src/features/auth/core/account";
-import * as schema from "../src/lib/db/schema";
+import { Role } from "../src/lib/db/schema";
+import { openD1 } from "./d1";
 
 const USAGE = `Usage: bun run account --email <email> --role <role> [--name <name>] [--remote]
 
 Creates a verified account, or changes the role of an existing one. The role is one of
-${schema.Role.join(", ")}. The password is read from stdin, or prompted for on a terminal.
+${Role.join(", ")}. The password is read from stdin, or prompted for on a terminal.
 A new account needs --name and a password.
 Without --remote it writes to the local database. With --remote it writes to production.`;
 
@@ -23,12 +22,11 @@ async function main() {
   });
   if (values.help) return console.log(USAGE);
   if (!values.email) throw new Error(`--email is required.\n\n${USAGE}`);
-  const role = schema.Role.find((known) => known === values.role);
+  const role = Role.find((known) => known === values.role);
   if (!role) throw new Error(`--role is missing or unknown.\n\n${USAGE}`);
 
   const password = await readPassword();
-  const db = drizzle((sql, params) => execute(sql, params, values.remote), { schema });
-  const outcome = await saveAccount(db, {
+  const outcome = await saveAccount(openD1(values.remote), {
     email: values.email,
     role,
     name: values.name,
@@ -38,40 +36,6 @@ async function main() {
   console.log(
     `${outcome === "created" ? "Created" : "Updated"} ${values.email} as ${role} in the ${where} database.`,
   );
-}
-
-/**
- * Runs one statement on the `DB` binding of `wrangler.jsonc` through `wrangler d1 execute`, which
- * takes no bound parameters, so they are written into the statement as SQL literals.
- */
-async function execute(sql: string, params: unknown[], remote: boolean) {
-  const statement = sql.replace(/\?/g, () => literal(params.shift()));
-  const result = spawnSync(
-    "bunx",
-    [
-      "wrangler",
-      "d1",
-      "execute",
-      "DB",
-      remote ? "--remote" : "--local",
-      "--json",
-      "--command",
-      statement,
-    ],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
-  if (result.status !== 0)
-    throw new Error(`wrangler d1 execute failed:\n${result.stderr}${result.stdout}`);
-  const [{ results }] = JSON.parse(result.stdout) as [{ results: Record<string, unknown>[] }];
-  return { rows: results.map((row) => Object.values(row)) };
-}
-
-function literal(value: unknown): string {
-  if (value === null || value === undefined) return "NULL";
-  if (typeof value === "number") return String(value);
-  if (typeof value === "boolean") return value ? "1" : "0";
-  if (typeof value === "string") return `'${value.replaceAll("'", "''")}'`;
-  throw new Error(`Cannot write a ${typeof value} into a statement.`);
 }
 
 async function readPassword(): Promise<string> {

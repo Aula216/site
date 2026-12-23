@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { clothFor } from "./cloth";
+import { clothFor, coverInitial } from "./cloth";
 
 // The shadow's hairline keeps a white or pale cover from melting into the page.
 const frame = "relative aspect-cover w-full overflow-hidden rounded-sm shadow-raised";
@@ -64,7 +64,7 @@ export function BookCover({
   if (size === "thumb") {
     return (
       <div aria-hidden className={cn(cloth, "grid place-items-center")}>
-        <span className="pl-3 text-xl font-semibold">{title.match(/\p{L}|\d/u)?.[0]}</span>
+        <span className="pl-3 text-xl font-semibold">{coverInitial(title)}</span>
       </div>
     );
   }

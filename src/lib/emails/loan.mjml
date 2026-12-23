@@ -1,0 +1,84 @@
+<mjml lang="es">
+  <mj-head>
+    <mj-title>{{ title }}</mj-title>
+    <mj-preview>{{ book }}. {{ message }}</mj-preview>
+    <mj-include path="./head.mjml" />
+  </mj-head>
+  <mj-body>
+    <mj-include path="./band.mjml" />
+    <mj-section padding="24px 0 0">
+      <mj-column>
+        <mj-text>{{ greeting }}</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column
+        padding="0 20px"
+        inner-background-color="#fdfdfe"
+        inner-border="1px solid #d6d8da"
+        inner-border-radius="8px"
+      >
+        <mj-table padding="16px" color="#151618" font-size="16px" line-height="24px">
+          <tr>
+            <td width="72" valign="top" style="width: 72px">
+              {{#photo
+              }}<img
+                src="{{photo}}"
+                width="72"
+                height="108"
+                alt="Portada de {{book}}"
+                class="photo"
+              />{{/photo}}{{^photo}}
+              <table
+                aria-hidden="true"
+                role="presentation"
+                width="72"
+                cellpadding="0"
+                cellspacing="0"
+                class="binding"
+              >
+                <tr>
+                  <td width="7" height="108" bgcolor="#1d3c79" class="spine">&nbsp;</td>
+                  <td width="3" bgcolor="#1d3c79" class="hinge">
+                    <div class="groove">&nbsp;</div>
+                  </td>
+                  <td align="center" bgcolor="#1d3c79" class="board">{{ initial }}</td>
+                </tr>
+              </table>
+              {{/photo}}
+            </td>
+            <td valign="middle" style="padding-left: 16px">
+              <a href="{{bookUrl}}" class="book">{{ book }}</a>
+              {{#author}}
+              <div class="author">{{ author }}</div>
+              {{/author}}
+              <div class="due">{{ due }}</div>
+              {{#late}}<span class="late">{{ late }}</span
+              >{{/late}}
+            </td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="24px 0 32px">
+      <mj-column>
+        <mj-text>{{ message }}</mj-text>
+        <mj-text>{{ hint }}</mj-text>
+        <mj-button
+          align="left"
+          background-color="#0c67c5"
+          border-radius="8px"
+          color="#fdfdfe"
+          font-size="16px"
+          font-weight="600"
+          href="{{url}}"
+          inner-padding="10px 20px"
+          line-height="24px"
+          padding="8px 20px 0"
+          >{{ action }}</mj-button
+        >
+      </mj-column>
+    </mj-section>
+    <mj-include path="./footer.mjml" />
+  </mj-body>
+</mjml>

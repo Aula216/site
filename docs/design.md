@@ -358,24 +358,31 @@ _Registrar otro_.
 
 ## Emails
 
-An email looks like the site in the light theme: the navy band with the label
-_216_, a white card, one title and at most one button. Every email also carries
-the same words as plain text.
+An email looks like a page of the site in the light theme: a band of cloth from
+edge to edge with the label _216_ and the title, then the text on the page, and
+at most one button. Every email also carries the same words as plain text.
 
 There are two templates in [`src/lib/emails/`](../src/lib/emails), written in
-[MJML](https://documentation.mjml.io): `code.mjml` for a code and `notice.mjml`
-for a message with a button. They share `head.mjml`, `header.mjml` and
-`footer.mjml`. A `{{name}}` in them is filled by `renderEmail`, which escapes
-the value.
+[MJML](https://documentation.mjml.io). They share `head.mjml`, `band.mjml` and
+`footer.mjml`.
+
+- `code.mjml` prints a code on a spine label, on the navy cloth.
+- `loan.mjml` is about one book. Its band takes the cloth of the subject, and
+  the book has a row like the ones in _Mis libros_: its cover, its title and
+  when it is due. A book without a photo gets its generated binding.
+
+`renderEmail` fills them. It replaces `{{name}}` with the escaped value, and
+keeps a `{{#name}}…{{/name}}` block only when there is a value (`{{^name}}` when
+there is none).
 
 `bun run emails` compiles them to `templates.ts`, so MJML is not part of the
 Worker. Run it after editing a `.mjml` file and commit both; a test fails when
 they differ.
 
-`head.mjml` repeats the colours of `globals.css` as hex, because mail clients
-read neither variables nor OKLCH. The emails name the fonts of the site and load
-none, so most readers see Georgia and Helvetica or Arial in their place, and
-opening an email makes no request to anyone.
+`head.mjml` and `cloth.ts` repeat the colours of `globals.css` as hex, because
+mail clients read neither variables nor OKLCH. The emails name the fonts of the
+site and load none, so most readers see Georgia and Helvetica or Arial in their
+place. The only thing an email loads is the photo of the book, from the site.
 
 ## Committed covers
 

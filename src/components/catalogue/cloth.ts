@@ -11,11 +11,13 @@ const cloths = {
   indigo: "bg-cloth-indigo",
 } as const;
 
+export type ClothName = keyof typeof cloths;
+
 /** The band of a page about no subject. */
 export const houseCloth = cloths.navy;
 
 /** One cloth per subject, by category code. Neighbours in the list of subjects differ. */
-const subjects: Record<string, keyof typeof cloths> = {
+const subjects: Record<string, ClothName> = {
   AA: "indigo",
   AL: "teal",
   AM: "forest",
@@ -44,8 +46,11 @@ const subjects: Record<string, keyof typeof cloths> = {
   TE: "brick",
 };
 
+/** All a small generated cover has room for. */
+export const coverInitial = (title: string) => title.match(/\p{L}|\d/u)?.[0] ?? "";
+
 /** A subcategory (`FG.4`) wears the cloth of its subject (`FG`). */
-export function clothFor(categoryCode: string) {
-  const subject = subjects[categoryCode.split(".")[0]];
-  return subject ? cloths[subject] : cloths.slate;
-}
+export const clothNameFor = (categoryCode: string): ClothName =>
+  subjects[categoryCode.split(".")[0]] ?? "slate";
+
+export const clothFor = (categoryCode: string) => cloths[clothNameFor(categoryCode)];
