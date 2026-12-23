@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { createTestDatabase, type TestDatabase } from "@/lib/db/test-database";
-import { insertBook } from "@/lib/db/test-fixtures";
+import { createTestDatabase, type TestDatabase } from "@/testing/database";
+import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
-import { listPendingRequests } from "@/features/loans/repository";
+import { listPendingRequests } from "@/features/loans/repository/desk";
 import { listUsers } from "./repository";
 import { updateUserRoleService, updateUserProfileService } from "./service";
 

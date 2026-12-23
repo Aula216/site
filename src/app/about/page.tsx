@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
-import { getLibraryCounts } from "@/features/readers/repository";
+import { getLibraryCounts } from "@/features/books/repository/counts";
 
 export const metadata: Metadata = { title: "Acerca de" };
 

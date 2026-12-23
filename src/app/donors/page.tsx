@@ -5,7 +5,7 @@ import { Empty } from "@/components/ui/empty";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { DonorList } from "@/features/donors/components/donor-list";
 import { listDonorGifts } from "@/features/donors/repository";
-import { getLibraryCounts } from "@/features/readers/repository";
+import { getLibraryCounts } from "@/features/books/repository/counts";
 
 const steps = [
   "Lleva los libros al ambiente 216.",

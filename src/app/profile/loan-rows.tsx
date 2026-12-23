@@ -4,7 +4,7 @@ import { BookCover } from "@/components/catalogue/book-cover";
 import { Badge } from "@/components/ui/badge";
 import { CardRow, rowLink } from "@/components/ui/card";
 import { daysOverdue, formatDay, overdueLabel } from "@/features/loans/format";
-import type { BorrowRequest } from "@/features/users/types";
+import type { BorrowRequest } from "@/features/loans/types";
 
 function Status({ request, now }: { request: BorrowRequest; now: Date }) {
   if (request.status === "pending") {

@@ -1,27 +1,24 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { runSeed } from "@/lib/db/seed";
-import register from "@/lib/db/seeds/catalogue.json";
-import { createTestDatabase, type TestDatabase } from "@/lib/db/test-database";
-import { listBooks, listCategoryTree, listDonorOptions } from "./repository";
+import { runSeed } from "@/seed/run";
+import register from "@/seed/catalogue.json";
+import { createTestDatabase, type TestDatabase } from "@/testing/database";
+import { listDonorOptions } from "@/features/donors/repository";
+import { createDonorService } from "@/features/donors/service";
+import { listCategoryTree } from "./repository/categories";
+import { listBooks } from "./repository/titles";
 import { normalizeSearch, titleKey } from "./search";
+import { addCopyService, deleteCopyService, updateCopyService } from "./service/copies";
+import { createLocationService, updateLocationService } from "./service/locations";
 import {
-  addCopyService,
   createIntakeBookService,
-  createDonorService,
-  createLocationService,
   deleteBookService,
-  deleteCopyService,
   getBookByIdService,
   getBooksService,
   updateBookService,
-  updateCopyService,
-  updateLocationService,
-} from "./service";
-import type { CopyFields } from "./schemas";
-import type { BookFilters } from "./schemas";
-import { createBorrowRequestService } from "./service";
-import { approveRequestService } from "@/features/loans/service";
+} from "./service/titles";
+import type { BookFilters, CopyFields } from "./schemas";
+import { approveRequestService, createBorrowRequestService } from "@/features/loans/service";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));

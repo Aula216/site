@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { createTestDatabase, type TestDatabase } from "@/lib/db/test-database";
-import { insertBook } from "@/lib/db/test-fixtures";
+import { createTestDatabase, type TestDatabase } from "@/testing/database";
+import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import type { Role } from "@/lib/db/schema";
-import { createBorrowRequestService } from "@/features/books/service";
-import { listUserActivity } from "@/features/users/repository";
 import { approveRequest, rejectRequest, reopenLoan, returnLoan } from "./actions";
+import { listUserActivity } from "./repository/reader";
 import { RejectionReasonSchema } from "./schemas";
+import { createBorrowRequestService } from "./service";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));

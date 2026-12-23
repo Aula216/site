@@ -1,10 +1,10 @@
+import type { Donor, DonorOption } from "@/features/donors/types";
 import type {
   books,
   categories,
   bookImages,
   copies,
   locations,
-  donors,
   CopyOrigin,
   CopyStatus,
   CopyCondition,
@@ -16,7 +16,6 @@ export type Category = typeof categories.$inferSelect;
 export type BookImage = typeof bookImages.$inferSelect;
 export type Copy = typeof copies.$inferSelect;
 export type Location = typeof locations.$inferSelect;
-export type Donor = typeof donors.$inferSelect;
 export type { CopyOrigin, CopyStatus, CopyCondition, LocationHolds };
 
 /** Selects the title fields shown in a loan or statistics row. */
@@ -55,12 +54,6 @@ export interface CopyView extends Copy {
   dueDate: Date | null;
 }
 
-/** The reader's own open request for a title: waiting for a librarian, or on loan. */
-export interface ReaderRequest {
-  status: "pending" | "approved";
-  dueDate: Date | null;
-}
-
 export interface BookDetailed extends Book {
   category: CategoryRef;
   images: BookImage[];
@@ -68,8 +61,6 @@ export interface BookDetailed extends Book {
   copies: CopyView[];
   lendableCount: number;
   isHearted: boolean;
-  /** Null for a visitor and for a reader with no open request. */
-  request: ReaderRequest | null;
 }
 
 /** What a cover on a shelf of suggestions shows. */
@@ -92,18 +83,17 @@ export interface LocationOption extends Location {
   categoryCode: string | null;
 }
 
-export interface DonorOption {
-  id: string;
-  name: string;
-  motivation: string | null;
-  copyCount: number;
-}
-
 /** What the staff forms offer to choose from. */
 export interface CatalogueFacets {
   categories: CategoryNode[];
   donors: DonorOption[];
   locations: LocationOption[];
+}
+
+export interface LibraryCounts {
+  titleCount: number;
+  copyCount: number;
+  availableNow: number;
 }
 
 export interface CopyReview {

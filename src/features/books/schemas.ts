@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CopyCondition, CopyOrigin, CopyStatus, LocationHolds } from "@/lib/db/schema";
+import { optionalId, optionalText } from "@/lib/optional-fields";
 
 export const BookIdSchema = z.object({ bookId: z.uuid() });
 
@@ -54,20 +55,6 @@ export const AddBookImageSchema = z.object({
 
 export const ImageRefSchema = z.object({ imageId: z.uuid(), bookId: z.uuid() });
 
-/** Empty text means "not set" and is stored as null, so an emptied field clears the column. */
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .nullish()
-    .transform((value) => value || null);
-
-const optionalId = z
-  .uuid()
-  .nullish()
-  .transform((value) => value ?? null);
-
 /** The title. Its code and counters are never typed in; the app issues them. */
 export const BookFieldsSchema = z.object({
   title: z.string().trim().min(1).max(300),
@@ -114,16 +101,6 @@ export const UpdateCopySchema = CopyFieldsSchema.extend({ copyId: z.uuid() });
 
 export const CopyIdSchema = z.object({ copyId: z.uuid() });
 
-export const CreateDonorSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-  motivation: optionalText(500),
-});
-export const UpdateDonorSchema = z.object({
-  id: z.uuid(),
-  name: z.string().trim().min(1).max(120),
-  motivation: optionalText(500),
-});
-
 const LocationFieldsSchema = z.object({
   cabinet: z.string().trim().min(1).max(60),
   shelf: z.coerce.number().int().min(0).max(99),
@@ -134,11 +111,6 @@ const LocationFieldsSchema = z.object({
 
 export const CreateLocationSchema = LocationFieldsSchema;
 export const UpdateLocationSchema = LocationFieldsSchema.extend({ id: z.uuid() });
-
-export const BorrowRequestSchema = z.object({
-  bookId: z.uuid(),
-  note: optionalText(500),
-});
 
 export type BookFields = z.output<typeof BookFieldsSchema>;
 export type CopyFields = z.output<typeof CopyFieldsSchema>;

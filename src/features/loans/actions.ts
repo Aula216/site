@@ -1,18 +1,25 @@
 "use server";
 
-import { staffAction } from "@/features/auth/protected-action";
+import { authenticatedAction, staffAction } from "@/features/auth/protected-action";
 import {
   ApproveRequestSchema,
+  BorrowRequestSchema,
   ReopenLoanSchema,
   RejectRequestSchema,
   ReturnLoanSchema,
 } from "./schemas";
 import {
   approveRequestService,
+  createBorrowRequestService,
   reopenLoanService,
   rejectRequestService,
   returnLoanService,
 } from "./service";
+
+export const createBorrowRequest = authenticatedAction(
+  BorrowRequestSchema,
+  async ({ bookId, note }, session) => createBorrowRequestService(bookId, session.user.id, note),
+);
 
 export const approveRequest = staffAction(
   ApproveRequestSchema,

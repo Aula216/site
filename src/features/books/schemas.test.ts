@@ -3,7 +3,6 @@ import { getFileUrl } from "@/lib/storage";
 import {
   AddBookImageSchema,
   BookFieldsSchema,
-  BorrowRequestSchema,
   CopyFieldsSchema,
   ImageUploadSchema,
   MAX_IMAGE_BYTES,
@@ -153,17 +152,6 @@ describe("CopyFieldsSchema", () => {
     for (const year of [999, 2101, 1990.5]) {
       expect(CopyFieldsSchema.safeParse({ ...valid, year }).success, String(year)).toBe(false);
     }
-  });
-});
-
-describe("BorrowRequestSchema", () => {
-  it("rejects a note over 500 characters and a book id that is not a uuid", () => {
-    expect(BorrowRequestSchema.safeParse({ bookId, note: "x".repeat(501) }).success).toBe(false);
-    expect(BorrowRequestSchema.safeParse({ bookId: "1" }).success).toBe(false);
-  });
-
-  it("treats a blank note as none", () => {
-    expect(BorrowRequestSchema.parse({ bookId, note: " " }).note).toBeNull();
   });
 });
 

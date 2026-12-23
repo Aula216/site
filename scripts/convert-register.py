@@ -3,8 +3,8 @@
 
     python3 -I scripts/convert-register.py "<register>.xlsx"
 
-Writes src/lib/db/seeds/catalogue.json (what `bun run db:seed` loads) and
-src/lib/db/seeds/catalogue.review.csv (every row dropped, repaired or worth a
+Writes src/seed/catalogue.json (what `bun run db:seed` loads) and
+src/seed/catalogue.review.csv (every row dropped, repaired or worth a
 second look, for the librarians). Standard library only.
 """
 
@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-SEEDS = Path(__file__).resolve().parent.parent / "src" / "lib" / "db" / "seeds"
+SEEDS = Path(__file__).resolve().parent.parent / "src" / "seed"
 NS = {
     "m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",

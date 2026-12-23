@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { requireStaffPage } from "@/features/auth/protected-action";
-import { DonorSettings } from "@/features/books/components/donor-settings";
+import { DonorSettings } from "@/features/donors/components/donor-settings";
 import { LocationSettings } from "@/features/books/components/location-settings";
-import { getFacetsService } from "@/features/books/service";
+import { getFacetsService } from "@/features/books/service/titles";
 import { UserRoles } from "@/features/users/components/user-roles";
 import { listUsers } from "@/features/users/repository";
 

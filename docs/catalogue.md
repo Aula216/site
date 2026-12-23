@@ -87,7 +87,7 @@ category.
 
 The register numbers subcategories but does not name them. The converter
 proposes names from the titles under each number; they are the `proposal` rows
-of [`catalogue.review.csv`](../src/lib/db/seeds/catalogue.review.csv), and the
+of [`catalogue.review.csv`](../src/seed/catalogue.review.csv), and the
 librarians confirm or rename them.
 
 ## Locations
@@ -181,7 +181,8 @@ favorite mark are computed inside the page query, never per row from the client.
   serve; a `LIKE` would not use them.
 - Filters are URL search parameters, so a filtered list can be shared.
 - The unlabelled and unplaced filters are for staff. For any other caller the
-  service ignores them ([`getBooksService`](../src/features/books/service.ts)).
+  service ignores them
+  ([`getBooksService`](../src/features/books/service/titles.ts)).
 - The availability and unplaced filters are semi-joins on `copies`
   (`book_id IN (SELECT book_id FROM copies WHERE …)`) that use
   `copies_location_idx` and `copies_book_number_unique`. A lendable copy is

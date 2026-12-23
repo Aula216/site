@@ -10,12 +10,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Page, PageTitle } from "@/components/ui/page";
 import { siteOpenGraph } from "@/config/site";
-import { getSession, isVerifiedStaff } from "@/features/auth/protected-action";
-import { getBookById } from "@/features/books/actions";
+import { getSession, getVerifiedUserId, isVerifiedStaff } from "@/features/auth/protected-action";
 import { coverTransition } from "@/features/books/cover-transition";
 import { locationLabel } from "@/features/books/labels";
-import { listRelatedBooks } from "@/features/books/repository";
+import { listRelatedBooks } from "@/features/books/repository/titles";
+import { getBookByIdService } from "@/features/books/service/titles";
 import { daysOverdue, formatDay } from "@/features/loans/format";
+import { getReaderRequest } from "@/features/loans/repository/reader";
 import { isErr } from "@/lib/result";
 import { cn } from "@/lib/utils";
 import { BackLink } from "./components/back-link";
@@ -53,7 +54,7 @@ interface BookPageProps {
 }
 
 /** The page and its metadata read the same book once. */
-const loadBook = cache(getBookById);
+const loadBook = cache(async (id: string) => getBookByIdService(id, await getVerifiedUserId()));
 
 export async function generateMetadata({ params }: BookPageProps): Promise<Metadata> {
   const book = await loadBook((await params).id);
@@ -72,19 +73,25 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 
 export default async function BookPage({ params }: BookPageProps) {
   const { id } = await params;
-  const { user } = await getSession();
-  const book = await loadBook(id);
+  const [{ user }, userId, book] = await Promise.all([
+    getSession(),
+    getVerifiedUserId(),
+    loadBook(id),
+  ]);
 
   if (isErr(book)) notFound();
   const detail = book.value;
 
-  const related = await listRelatedBooks(detail, SHELF);
+  const [related, request] = await Promise.all([
+    listRelatedBooks(detail, SHELF),
+    userId ? getReaderRequest(detail.id, userId) : null,
+  ]);
 
   const staff = isVerifiedStaff(user);
   const reader = !user ? "anonymous" : user.emailVerified ? "verified" : "unverified";
   const parent = detail.category.parent;
   // A reader who holds the last copy still needs to see that it is theirs.
-  const showBorrow = !staff && (detail.lendableCount > 0 || detail.request !== null);
+  const showBorrow = !staff && (detail.lendableCount > 0 || request !== null);
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
   const now = new Date();
   const where = whereOrWhen(detail, now);
@@ -149,12 +156,7 @@ export default async function BookPage({ params }: BookPageProps) {
                 )}
               </div>
               {showBorrow && (
-                <BorrowPanel
-                  bookId={detail.id}
-                  reader={reader}
-                  request={detail.request}
-                  now={now}
-                />
+                <BorrowPanel bookId={detail.id} reader={reader} request={request} now={now} />
               )}
               {staff && (
                 <Link

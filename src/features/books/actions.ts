@@ -5,19 +5,15 @@ import {
   authenticatedAction,
   staffAction,
   getSession,
-  getVerifiedUserId,
   isVerifiedStaff,
 } from "@/features/auth/protected-action";
 import {
   AddBookImageSchema,
   AddCopySchema,
   BookIdSchema,
-  BorrowRequestSchema,
   CopyIdSchema,
   CreateIntakeSchema,
-  CreateDonorSchema,
   CreateLocationSchema,
-  UpdateDonorSchema,
   ImageRefSchema,
   ImageUploadSchema,
   SearchSchema,
@@ -26,26 +22,21 @@ import {
   UpdateCopySchema,
   UpdateLocationSchema,
 } from "./schemas";
-import { setHeartRecord } from "./repository";
+import { setHeartRecord } from "./repository/titles";
+import { addCopyService, deleteCopyService, updateCopyService } from "./service/copies";
 import {
-  getBooksService,
-  getBookByIdService,
-  uploadBookImageService,
+  addBookImageService,
   deleteBookImageService,
   setCoverImageService,
-  addBookImageService,
-  deleteBookService,
-  updateBookService,
+  uploadBookImageService,
+} from "./service/images";
+import { createLocationService, updateLocationService } from "./service/locations";
+import {
   createIntakeBookService,
-  addCopyService,
-  updateCopyService,
-  deleteCopyService,
-  createDonorService,
-  createLocationService,
-  updateDonorService,
-  updateLocationService,
-  createBorrowRequestService,
-} from "./service";
+  deleteBookService,
+  getBooksService,
+  updateBookService,
+} from "./service/titles";
 import { Err, Ok } from "@/lib/result";
 import type { ActionResult } from "@/lib/action";
 import type { BookPage } from "./types";
@@ -62,23 +53,12 @@ export async function getBooks(
   return Ok(await getBooksService(parsed.data, user?.emailVerified ? user.id : null, staff));
 }
 
-export async function getBookById(id: string) {
-  const parsed = BookIdSchema.safeParse({ bookId: id });
-  if (!parsed.success) return Err("not_found");
-  return getBookByIdService(parsed.data.bookId, await getVerifiedUserId());
-}
-
 export const setHeart = authenticatedAction(
   SetHeartSchema,
   async ({ bookId, hearted }, session) => {
     await setHeartRecord(bookId, session.user.id, hearted);
     return { hearted };
   },
-);
-
-export const createBorrowRequest = authenticatedAction(
-  BorrowRequestSchema,
-  async ({ bookId, note }, session) => createBorrowRequestService(bookId, session.user.id, note),
 );
 
 export const uploadBookImage = staffAction(ImageUploadSchema, async (file) =>
@@ -121,16 +101,8 @@ export const deleteCopy = staffAction(CopyIdSchema, async ({ copyId }) =>
   deleteCopyService(copyId),
 );
 
-export const createDonor = staffAction(CreateDonorSchema, async ({ name, motivation }) =>
-  createDonorService(name, motivation),
-);
-
 export const createLocation = staffAction(CreateLocationSchema, async (data) =>
   createLocationService(data),
-);
-
-export const updateDonor = staffAction(UpdateDonorSchema, async ({ id, ...data }) =>
-  updateDonorService(id, data),
 );
 
 export const updateLocation = staffAction(UpdateLocationSchema, async ({ id, ...data }) =>

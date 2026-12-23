@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "./index";
 import * as schema from "./schema";
-import { runDemoSeed } from "./seeds/demo";
-import { createTestDatabase, type TestDatabase } from "./test-database";
-import { insertBook } from "./test-fixtures";
+import { runDemoSeed } from "@/seed/demo";
+import { createTestDatabase, type TestDatabase } from "@/testing/database";
+import { insertBook } from "@/testing/fixtures";
 
 let testDb: TestDatabase;
 
@@ -188,7 +188,7 @@ describe("demo seed", () => {
 describe("queries", () => {
   it("search books regardless of letter case and accents", async () => {
     await insertBook({ title: "Introducción a la Física", author: "Ñandú" });
-    const { listBooks } = await import("@/features/books/repository");
+    const { listBooks } = await import("@/features/books/repository/titles");
 
     expect((await listBooks({ search: "INTRODUCCION fisica" })).items.map((b) => b.title)).toEqual([
       "Introducción a la Física",
