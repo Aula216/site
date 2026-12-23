@@ -1,9 +1,8 @@
 import { encodeBase32LowerCaseNoPadding } from "@oslojs/encoding";
-import { cookies } from "next/headers";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, gt, ne } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { emailVerificationRequest as evTable, user as userTable } from "@/lib/db/schema";
-import { Ok, Err, isErr, type Result } from "@/lib/result";
+import { Ok, Err, type Result } from "@/lib/result";
 import { ExpiringTokenBucket } from "./rate-limit";
 import { generateOTP } from "./otp";
 import { sendVerificationEmail } from "./mailer";
@@ -54,67 +53,22 @@ export async function issueEmailVerification(
   return Ok(request);
 }
 
-async function getEmailVerificationRequest(
-  userId: string,
-  id: string,
-): Promise<Result<EmailVerificationRequest, "not_found">> {
-  const db = await getDb();
-  const rows = await db.select().from(evTable).where(eq(evTable.id, id)).limit(1);
-  if (rows.length === 0) return Err("not_found");
-  const r = rows[0];
-  if (r.userId !== userId) return Err("not_found");
-  return Ok({ id: r.id, userId: r.userId, email: r.email, code: r.code, expiresAt: r.expiresAt });
-}
-
-async function deleteUserEmailVerificationRequests(userId: string): Promise<void> {
-  const db = await getDb();
-  await db.delete(evTable).where(eq(evTable.userId, userId));
-}
-
+/** Takes any code sent to the account that is still valid, whichever browser it is typed in. */
 export async function verifyEmailCode(
   userId: string,
-  requestId: string,
   code: string,
-): Promise<Result<void, "not_found" | "expired" | "invalid_code">> {
-  const r = await getEmailVerificationRequest(userId, requestId);
-  if (isErr(r)) return Err("not_found");
-
-  if (Date.now() >= r.value.expiresAt.getTime()) {
-    await deleteUserEmailVerificationRequests(userId);
-    return Err("expired");
-  }
-
-  if (r.value.code !== code) return Err("invalid_code");
-
+): Promise<Result<void, "expired" | "invalid_code">> {
   const db = await getDb();
+  const valid = await db
+    .select({ code: evTable.code })
+    .from(evTable)
+    .where(and(eq(evTable.userId, userId), gt(evTable.expiresAt, new Date())));
+  if (valid.length === 0) return Err("expired");
+  if (!valid.some((request) => request.code === code)) return Err("invalid_code");
+
   await db.batch([
     db.delete(evTable).where(eq(evTable.userId, userId)),
     db.update(userTable).set({ emailVerified: true }).where(eq(userTable.id, userId)),
   ]);
   return Ok(undefined);
-}
-
-export async function setEmailVerificationCookie(
-  requestId: string,
-  expiresAt: Date,
-): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set("email_verification", requestId, {
-    httpOnly: true,
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    expires: expiresAt,
-  });
-}
-
-export async function deleteEmailVerificationCookie(): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set("email_verification", "", {
-    httpOnly: true,
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 0,
-  });
 }

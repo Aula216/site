@@ -1,15 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { getCurrentSession } from "@/features/auth/core/session";
 import {
   verifyEmailCode,
   issueEmailVerification,
   sendVerificationEmailBucket,
   verifyEmailCodeBucket,
-  setEmailVerificationCookie,
-  deleteEmailVerificationCookie,
 } from "@/features/auth/core/email-verification";
 import { Ok, Err, isErr, type Result } from "@/lib/result";
 
@@ -25,26 +22,20 @@ export async function verifyEmailAction(_prev: FormState, formData: FormData): P
   const { session, user } = await getCurrentSession();
   if (!session) return { error: "No has iniciado sesión." };
 
-  const requestId = (await cookies()).get("email_verification")?.value ?? null;
-  if (!requestId) return { error: "No hay verificación pendiente." };
-
   if (!(await verifyEmailCodeBucket.consume(user.id))) {
     return { error: "Demasiados intentos. Espera unos minutos." };
   }
 
-  const result = await verifyEmailCode(user.id, requestId, code);
+  const result = await verifyEmailCode(user.id, code);
   if (isErr(result)) {
     const messages = {
-      not_found: "La solicitud de verificación ha expirado.",
-      expired: "El código ha expirado. Solicita uno nuevo.",
+      expired: "El código ha expirado. Pide otro.",
       invalid_code: "Código incorrecto.",
     } as const satisfies Record<typeof result.error, string>;
-    if (result.error === "expired") await deleteEmailVerificationCookie();
     return { error: messages[result.error] };
   }
 
   await verifyEmailCodeBucket.reset(user.id);
-  await deleteEmailVerificationCookie();
   redirect("/");
 }
 
@@ -59,6 +50,5 @@ export async function resendVerificationEmailAction(): Promise<Result<void, stri
   const request = await issueEmailVerification(user.id, user.email);
   if (!request.ok) return Err("No pudimos enviar el correo. Inténtalo de nuevo más tarde.");
 
-  await setEmailVerificationCookie(request.value.id, request.value.expiresAt);
   return Ok(undefined);
 }

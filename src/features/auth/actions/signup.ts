@@ -11,7 +11,6 @@ import {
 } from "@/features/auth/core/session";
 import { parseEmail } from "@/features/auth/core/email";
 import { verifyPasswordStrength } from "@/features/auth/core/password";
-import { setEmailVerificationCookie } from "@/features/auth/core/email-verification";
 import { registerUser } from "@/features/auth/core/registration";
 import { RefillingTokenBucket } from "@/features/auth/core/rate-limit";
 import { getClientIp } from "@/features/auth/core/client-ip";
@@ -66,12 +65,11 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   if (!registered.ok) {
     return { error: "No pudimos enviar el correo de verificación. Inténtalo de nuevo más tarde." };
   }
-  const { user, request } = registered.value;
+  const { user } = registered.value;
 
   const token = generateSessionToken();
   const session = await createSession(token, user.id);
   await setSessionTokenCookie(token, session.expiresAt);
-  await setEmailVerificationCookie(request.id, request.expiresAt);
 
   redirect("/auth/verify-email");
 }

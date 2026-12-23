@@ -123,6 +123,33 @@ describe("issueEmailVerification", () => {
   });
 });
 
+describe("verifyEmailCode", () => {
+  it("takes a code only from its own account and only while it is valid", async () => {
+    const { registerUser } = await import("./registration");
+    const { verifyEmailCode } = await import("./email-verification");
+    const register = async (email: string) => {
+      const input = { email, name: "Reader", password: "correct horse" };
+      const registered = await registerUser(input, async () => {});
+      if (!registered.ok) throw new Error("setup failed");
+      return registered.value;
+    };
+    const mine = await register("mine@example.com");
+    const other = await register("other@example.com");
+    const { code } = mine.request;
+    const issued = Date.now();
+
+    if (other.request.code !== code) {
+      expect(await verifyEmailCode(other.user.id, code)).toMatchObject({ error: "invalid_code" });
+    }
+    vi.setSystemTime(issued + 11 * 60_000);
+    expect(await verifyEmailCode(mine.user.id, code)).toMatchObject({ error: "expired" });
+    vi.setSystemTime(issued);
+    expect(await verifyEmailCode(mine.user.id, code)).toMatchObject({ ok: true });
+    vi.useRealTimers();
+    expect(await count(`"user"`, "email_verified = 1 AND email", "mine@example.com")).toBe(1);
+  });
+});
+
 describe("issuePasswordReset", () => {
   async function registerForReset(email: string) {
     const { registerUser } = await import("./registration");
