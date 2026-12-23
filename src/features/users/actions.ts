@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { protectedAction, authenticatedAction } from "@/features/auth/protected-action";
 import { Role } from "@/lib/db/schema";
+import { searchPeople } from "./repository";
 import {
   setUserSuspendedService,
   updateUserProfileService,
@@ -21,6 +22,13 @@ const SuspensionSchema = z.object({ userId: UserIdSchema, suspended: z.boolean()
 const ProfileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
 });
+
+const PeopleSearchSchema = z.object({ query: z.string().trim().min(2).max(100) });
+
+/** Who a librarian may be lending to, by a piece of the name or address. */
+export const findPeople = protectedAction("loan.handle", PeopleSearchSchema, async ({ query }) =>
+  searchPeople(query),
+);
 
 export const updateUserProfile = authenticatedAction(ProfileUpdateSchema, async (data, session) => {
   return updateUserProfileService(session.user.id, data.name);

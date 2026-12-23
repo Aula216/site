@@ -48,10 +48,12 @@ export interface BookPage {
 export interface CopyView extends Copy {
   location: Pick<Location, "id" | "cabinet" | "shelf" | "bay"> | null;
   donor: Pick<Donor, "id" | "name"> | null;
-  /** The approved loan that holds this copy, if any. */
+  /** The open loan of this copy, if any. */
   loanId: string | null;
   /** When that loan is due back. */
   dueDate: Date | null;
+  /** Set aside for a reader who has not collected it yet. */
+  held: boolean;
 }
 
 export interface BookDetailed extends Book {

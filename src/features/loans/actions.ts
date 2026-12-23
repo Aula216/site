@@ -2,18 +2,21 @@
 
 import { protectedAction, publishingAction } from "@/features/auth/protected-action";
 import {
-  ApproveRequestSchema,
   BorrowRequestSchema,
-  ReopenLoanSchema,
-  RejectRequestSchema,
-  ReturnLoanSchema,
+  LendCopySchema,
+  LoanIdSchema,
+  ReceiveCopySchema,
+  RefuseRequestSchema,
+  SetAsideSchema,
 } from "./schemas";
 import {
-  approveRequestService,
   createBorrowRequestService,
+  lendCopyService,
+  receiveCopyService,
+  refuseRequestService,
   reopenLoanService,
-  rejectRequestService,
   returnLoanService,
+  setAsideService,
 } from "./service";
 
 export const createBorrowRequest = protectedAction(
@@ -22,24 +25,37 @@ export const createBorrowRequest = protectedAction(
   async ({ bookId, note }, session) => createBorrowRequestService(bookId, session.user.id, note),
 );
 
-export const approveRequest = publishingAction(
+export const setAside = publishingAction(
   "loan.handle",
-  ApproveRequestSchema,
-  async ({ requestId, copyId }, session) =>
-    approveRequestService(requestId, copyId, session.user.id),
+  SetAsideSchema,
+  async ({ requestId, copyId }, session) => setAsideService(requestId, copyId, session.user.id),
 );
 
-export const rejectRequest = publishingAction(
+export const refuseRequest = publishingAction(
   "loan.handle",
-  RejectRequestSchema,
+  RefuseRequestSchema,
   async ({ requestId, reason }, session) =>
-    rejectRequestService(requestId, reason, session.user.id),
+    refuseRequestService(requestId, reason, session.user.id),
 );
 
-export const returnLoan = publishingAction("loan.handle", ReturnLoanSchema, async ({ requestId }) =>
-  returnLoanService(requestId),
+export const lendCopy = publishingAction("loan.handle", LendCopySchema, async (input, session) =>
+  lendCopyService(input, session.user.id),
 );
 
-export const reopenLoan = publishingAction("loan.handle", ReopenLoanSchema, async ({ requestId }) =>
-  reopenLoanService(requestId),
+export const receiveCopy = publishingAction(
+  "loan.handle",
+  ReceiveCopySchema,
+  async ({ code }, session) => receiveCopyService(code, session.user.id),
+);
+
+export const returnLoan = publishingAction(
+  "loan.handle",
+  LoanIdSchema,
+  async ({ loanId }, session) => returnLoanService(loanId, session.user.id),
+);
+
+export const reopenLoan = publishingAction(
+  "loan.handle",
+  LoanIdSchema,
+  async ({ loanId }, session) => reopenLoanService(loanId, session.user.id),
 );

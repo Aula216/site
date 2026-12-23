@@ -19,6 +19,14 @@ let testDb: TestDatabase;
 
 beforeAll(async () => {
   testDb = await createTestDatabase();
+  const db = await getDb();
+  await db.insert(schema.user).values({
+    id: "admin",
+    email: "admin@x.test",
+    name: "Admin",
+    passwordHash: "h",
+    createdAt: new Date(),
+  });
 }, 120_000);
 
 afterAll(async () => {
@@ -186,7 +194,7 @@ describe("cover images", () => {
     const bookId = await newBook();
     const object = await addImage(bookId, true, 0);
 
-    await deleteBookService(bookId);
+    await deleteBookService(bookId, "admin");
 
     expect(await stored(object)).toBe(false);
     expect(await images(bookId)).toEqual([]);

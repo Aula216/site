@@ -85,6 +85,7 @@ export function CopiesEditor({ book, locations, donors: onFile }: CopiesEditorPr
                     {ORIGIN_LABELS[copy.origin]}
                     {copy.volume ? ` · tomo ${copy.volume}` : ""}
                     {copy.loanId ? " · prestado" : ""}
+                    {copy.held ? " · apartado" : ""}
                     {!copy.labelled ? " · sin etiqueta" : ""}
                   </span>
                 </div>
@@ -96,7 +97,7 @@ export function CopiesEditor({ book, locations, donors: onFile }: CopiesEditorPr
                     <ConfirmDelete
                       label="Eliminar"
                       title={`¿Eliminar ${copy.code}?`}
-                      description="Se borra el ejemplar y su historial de préstamos. No se puede deshacer."
+                      description="Se borra el ejemplar. No se puede deshacer."
                       onConfirm={() => remove(copy)}
                     />
                   </div>

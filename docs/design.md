@@ -2,10 +2,11 @@
 
 Every screen has one purpose and one primary action. The catalogue answers "is
 it available". The book page answers it for one title and offers the request.
-"Mis libros" shows what the reader has and what they saved. The loans desk
-decides pending requests and registers returns. Intake registers a book. The
-donors page thanks the people who gave books and shows how to give one. What
-serves none of these is not on the screen.
+"Mis libros" shows what the reader has and what they saved. "Hoy" lends and
+receives at the door and lists what the day asks for. The loans desk finds any
+book that is out. Intake registers a book. The donors page thanks the people who
+gave books and shows how to give one. What serves none of these is not on the
+screen.
 
 216 is a student-run physics library. Its readers look along a shelf on a phone
 between classes, and its volunteers register books at a desk. The interface is
@@ -220,9 +221,7 @@ Results dim 150ms after a search starts, so a fast answer never flickers.
   field goes through `Field`.
 - `Segmented`, a set of mutually exclusive filters on a sunken track. It is a
   fieldset of native radios, so it is one tab stop and the arrow keys move and
-  select. `SegmentedNav` is the same track made of links, for views that are
-  their own URL: the current one carries `aria-current="page"`, and each link is
-  a tab stop.
+  select.
 - `Disclosure`, a `details` whose summary is as tall as a control, with a
   chevron and an optional count, for detail few readers need. It opens in place
   and needs no script. Every folded section uses it: the book page, the profile,
@@ -268,9 +267,9 @@ small thumbnail it shows only the title's first letter.
 
 ## Patterns
 
-- State lives in the URL. Search, category, availability and the desk's list,
-  query and page are search parameters, so back, reload and a shared link return
-  to the same screen.
+- State lives in the URL. Search, category, availability and the desk's query
+  and page are search parameters, so back, reload and a shared link return to
+  the same screen.
 - Typing searches after a short pause. The previous results stay on screen,
   dimmed, until the new ones arrive. The first load of a page shows a skeleton
   in the shape of what is coming: a shelf of covers on the catalogue, the band,
@@ -290,8 +289,9 @@ small thumbnail it shows only the title's first letter.
   a return, whose row is already gone. A page that fails to load shows an
   `Empty` with _Reintentar_.
 - A request or loan shows its state as a badge with the sentence for the next
-  step under it: _Esperando respuesta_ (warning, clock), _Aprobado_ (success,
-  check), _No aprobado_ and a loan's days overdue (destructive, X or alert).
+  step under it: _Esperando respuesta_ (warning, clock), _Listo para recoger_
+  (success, check), _No aprobado_ and a loan's days overdue (destructive, X or
+  alert). A loan that is on time has no badge, only the day to return it.
 
 ## Catalogue
 
@@ -339,14 +339,18 @@ stands beside the list. On a phone it comes first.
 
 ## Admin
 
+Hoy is built for a phone in one hand and a book in the other. The card at the
+top does one of two things, _Prestar_ or _Recibir_, and the lists under it are
+the work of the day. On a desktop the lists stand beside the card. A list with
+nothing in it is left out, so an empty day is one short line.
+
 The loans desk is built for the keyboard; its shortcuts are in
-[borrowing](borrowing.md#loan-desk). Its two lists are a `SegmentedNav`, and a
-destructive badge beside it counts the overdue loans. Keyboard hints appear only
-where a keyboard exists. On a phone the five staff destinations sit on a second
-row under the logo, because they do not fit beside it. The logo row scrolls away
-and the destinations stay. Intake remembers the librarian's last category in the
-browser. After a book is saved, a card shows the spine code and puts focus on
-_Registrar otro_.
+[borrowing](borrowing.md#loan-desk). A destructive badge counts the overdue
+loans. Keyboard hints appear only where a keyboard exists. On a phone the five
+staff destinations sit on a second row under the logo, because they do not fit
+beside it. The logo row scrolls away and the destinations stay. Intake remembers
+the librarian's last category in the browser. After a book is saved, a card
+shows the spine code and puts focus on _Registrar otro_.
 
 ## Committed covers
 

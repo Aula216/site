@@ -17,7 +17,7 @@ import { locationLabel } from "@/features/books/labels";
 import { listRelatedBooks } from "@/features/books/repository/titles";
 import { getBookByIdService } from "@/features/books/service/titles";
 import { daysOverdue, formatDay } from "@/features/loans/format";
-import { getReaderRequest } from "@/features/loans/repository/reader";
+import { getReaderHold } from "@/features/loans/repository/reader";
 import { isErr } from "@/lib/result";
 import { cn } from "@/lib/utils";
 import { CatalogueLink } from "./components/catalogue-link";
@@ -34,7 +34,9 @@ const SHELF = 6;
 
 /** A due date that has passed promises nothing, so only dates still ahead say when it returns. */
 function whereOrWhen(book: BookDetailed, now: Date) {
-  const onShelf = book.copies.find((copy) => copy.status === "present" && !copy.loanId);
+  const onShelf = book.copies.find(
+    (copy) => copy.status === "present" && !copy.loanId && !copy.held,
+  );
   if (onShelf)
     return onShelf.location ? locationLabel(onShelf.location) : "Pregunta en el ambiente 216";
 
@@ -44,6 +46,7 @@ function whereOrWhen(book: BookDetailed, now: Date) {
     .sort((a, b) => a.getTime() - b.getTime())[0];
   if (back) return `Vuelve hacia el ${formatDay(back)}`;
   if (dates.length > 0) return "Prestado, sin fecha de vuelta";
+  if (book.copies.some((copy) => copy.held)) return "Apartado para otro lector";
   return book.copies.length > 0 ? "Ningún ejemplar está en circulación" : null;
 }
 
@@ -83,19 +86,20 @@ export default async function BookPage({ params }: BookPageProps) {
   if (isErr(book)) notFound();
   const detail = book.value;
 
-  const [related, request] = await Promise.all([
+  // oxlint-disable-next-line react/purity -- A server component renders once per request.
+  const now = new Date();
+  const [related, hold] = await Promise.all([
     listRelatedBooks(detail, SHELF),
-    userId ? getReaderRequest(detail.id, userId) : null,
+    userId ? getReaderHold(detail.id, userId, now) : null,
   ]);
 
   const staff = can(user, "catalogue.edit");
   const reader = !user ? "anonymous" : user.emailVerified ? "verified" : "unverified";
   const parent = detail.category.parent;
   // A reader who holds the last copy still needs to see that it is theirs.
-  const showBorrow = !staff && (detail.lendableCount > 0 || request !== null);
-  // oxlint-disable-next-line react/purity -- A server component renders once per request.
-  const now = new Date();
-  const where = whereOrWhen(detail, now);
+  const showBorrow = !staff && (detail.lendableCount > 0 || hold !== null);
+  // The panel already tells a reader who has the book, or has it set aside, what to do.
+  const where = hold && hold.status !== "waiting" ? null : whereOrWhen(detail, now);
 
   return (
     <article>
@@ -157,7 +161,7 @@ export default async function BookPage({ params }: BookPageProps) {
                 )}
               </div>
               {showBorrow && (
-                <BorrowPanel bookId={detail.id} reader={reader} request={request} now={now} />
+                <BorrowPanel bookId={detail.id} reader={reader} hold={hold} now={now} />
               )}
               {staff && (
                 <Link

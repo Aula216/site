@@ -6,6 +6,6 @@ import { HeaderClient } from "./header-client";
 export async function Header() {
   const { user } = await getCurrentSession();
   const staff = can(user, "loan.handle");
-  const pending = staff ? (await getDeskCounts()).pending : 0;
-  return <HeaderClient user={user} staff={staff} pending={pending} />;
+  const waiting = staff ? (await getDeskCounts()).waiting : 0;
+  return <HeaderClient user={user} staff={staff} waiting={waiting} />;
 }

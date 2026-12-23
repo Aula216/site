@@ -4,8 +4,10 @@ import {
   eq,
   getTableColumns,
   gte,
+  isNull,
   lt,
   ne,
+  not,
   or,
   sql,
   type AnyColumn,
@@ -13,6 +15,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb, type Database } from "@/lib/db";
+import { recordEvent } from "@/lib/db/events";
 import { outer } from "@/lib/db/qualified";
 import { books, categories, copies, userBookHearts } from "@/lib/db/schema";
 import { PAGE_SIZE, type BookFields, type BookFilters, type CopyFields } from "../schemas";
@@ -28,6 +31,8 @@ export const bookSummaryColumns = {
   imageUrl: books.imageUrl,
 };
 const bookIdRef = outer("books", "id");
+/** An archived title is on record only: no list, page or request reaches it. */
+const inCatalogue = isNull(books.archivedAt);
 
 const isHeartedBy = (userId: string | null | undefined) =>
   userId
@@ -55,7 +60,7 @@ function categoryRef(
 }
 
 function listConditions(filters: BookFilters) {
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [inCatalogue];
 
   if (filters.search) {
     if (looksLikeCode(filters.search)) {
@@ -88,8 +93,7 @@ function listConditions(filters: BookFilters) {
 }
 
 export function bookWhere(filters: BookFilters) {
-  const conditions = listConditions(filters);
-  return conditions.length > 0 ? and(...conditions) : undefined;
+  return and(...listConditions(filters));
 }
 
 /**
@@ -171,7 +175,10 @@ export async function listBooks(filters: BookFilters, userId?: string | null): P
 export async function listFavoriteBooks(userId: string): Promise<BookListItem[]> {
   const db = await getDb();
   const rows = await bookListQuery(db, {
-    where: sql`${bookIdRef} IN (SELECT "book_id" FROM "user_book_hearts" WHERE "user_id" = ${userId})`,
+    where: and(
+      inCatalogue,
+      sql`${bookIdRef} IN (SELECT "book_id" FROM "user_book_hearts" WHERE "user_id" = ${userId})`,
+    ),
     userId,
     limit: NO_LIMIT,
     offset: 0,
@@ -194,7 +201,7 @@ export async function listRelatedBooks(
       imageUrl: books.imageUrl,
     })
     .from(books)
-    .where(and(eq(books.categoryId, book.categoryId), ne(books.id, book.id)))
+    .where(and(eq(books.categoryId, book.categoryId), ne(books.id, book.id), inCatalogue))
     .orderBy(sql`${books.imageUrl} IS NULL`, sql`${books.code} < ${book.code}`, books.code)
     .limit(limit);
 }
@@ -213,7 +220,7 @@ export async function getBookById(id: string, userId?: string | null) {
     .from(books)
     .innerJoin(categories, eq(books.categoryId, categories.id))
     .leftJoin(parent, eq(categories.parentId, parent.id))
-    .where(eq(books.id, id))
+    .where(and(eq(books.id, id), inCatalogue))
     .limit(1);
   if (!row) return null;
   return {
@@ -282,7 +289,36 @@ export async function updateBookRecord(id: string, data: BookFields) {
   return rows.length > 0;
 }
 
-export async function deleteBookRecord(bookId: string) {
+const OPEN_REQUEST = `"requests"."status" = 'waiting'
+  OR ("requests"."status" = 'set_aside' AND "requests"."held_until" > unixepoch('subsec') * 1000)`;
+
+const isFree = sql.raw(`NOT EXISTS (
+    SELECT 1 FROM "loans" WHERE "loans"."book_id" = "books"."id" AND "loans"."outcome" IS NULL)
+  AND NOT EXISTS (
+    SELECT 1 FROM "requests" WHERE "requests"."book_id" = "books"."id" AND (${OPEN_REQUEST}))`);
+
+/**
+ * Takes a title out of the catalogue: a title that was never lent is deleted, one with loans is
+ * archived so the record of who had it survives. Returns null when nothing changed: the title is not
+ * in the catalogue, or a loan or a request on it is open.
+ */
+export async function removeBookRecord(bookId: string, actorId: string) {
   const db = await getDb();
-  await db.delete(books).where(eq(books.id, bookId));
+  const wasLent = sql`EXISTS (SELECT 1 FROM "loans" WHERE "loans"."book_id" = "books"."id")`;
+  const target = and(eq(books.id, bookId), inCatalogue, isFree);
+  const [archived, , deleted] = await db.batch([
+    db
+      .update(books)
+      .set({ archivedAt: new Date(), updatedAt: new Date() })
+      .where(and(target, wasLent))
+      .returning({ id: books.id }),
+    recordEvent(db, { actorId, kind: "book.archived", subjectId: bookId }),
+    db
+      .delete(books)
+      .where(and(target, not(wasLent)))
+      .returning({ id: books.id }),
+    recordEvent(db, { actorId, kind: "book.deleted", subjectId: bookId }),
+  ]);
+  if (archived.length > 0) return "archived";
+  return deleted.length > 0 ? "deleted" : null;
 }

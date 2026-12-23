@@ -79,7 +79,7 @@ describe("catalogue query plans", () => {
 
   it("derives availability from the active-loan index", async () => {
     const plan = (await plansOf({ availability: "available" })).join("\n");
-    expect(plan).toContain("borrow_requests USING COVERING INDEX borrow_requests_active_copy_idx");
+    expect(plan).toMatch(/loans USING (COVERING )?INDEX loans_open_copy_idx/);
   });
 
   it("scans copies only for the staff-only unlabelled filter", async () => {

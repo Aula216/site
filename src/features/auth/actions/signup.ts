@@ -56,7 +56,10 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     .where(eq(userTable.email, email))
     .limit(1);
   if (existing.length > 0) {
-    return { error: "Este correo ya está registrado." };
+    return {
+      error:
+        "Este correo ya está registrado. Si aún no tienes contraseña, créala en «¿Olvidaste tu contraseña?».",
+    };
   }
 
   const registered = await registerUser({ email, name: name.trim(), password });

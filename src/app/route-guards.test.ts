@@ -24,12 +24,20 @@ vi.mock("@/features/loans/service", async () => {
   const actual = await vi.importActual<typeof import("@/features/loans/service")>(
     "@/features/loans/service",
   );
+  const counts = { waiting: 0, held: 0, open: 0, overdue: 0 };
   return {
     ...actual,
-    getDeskService: async () => ({
-      view: "requests",
+    getDeskCounts: async () => counts,
+    getTodayService: async () => ({
+      counts,
+      waiting: [],
+      held: [],
+      dueToday: [],
+      now: new Date(),
+    }),
+    getLoanListService: async () => ({
       items: [],
-      counts: { pending: 0, active: 0, overdue: 0 },
+      counts,
       page: 1,
       pageCount: 1,
       total: 0,
@@ -41,7 +49,7 @@ vi.mock("@/features/loans/service", async () => {
 });
 vi.mock("@/features/loans/repository/reader", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/loans/repository/reader")>()),
-  listUserActivity: async () => [],
+  listReaderItems: async () => [],
 }));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),
@@ -104,11 +112,14 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/books/actions.ts#uploadBookImage": "staff",
   "features/donors/actions.ts#createDonor": "staff",
   "features/donors/actions.ts#updateDonor": "staff",
-  "features/loans/actions.ts#approveRequest": "staff",
   "features/loans/actions.ts#createBorrowRequest": "authenticated",
-  "features/loans/actions.ts#rejectRequest": "staff",
+  "features/loans/actions.ts#lendCopy": "staff",
+  "features/loans/actions.ts#receiveCopy": "staff",
+  "features/loans/actions.ts#refuseRequest": "staff",
   "features/loans/actions.ts#reopenLoan": "staff",
   "features/loans/actions.ts#returnLoan": "staff",
+  "features/loans/actions.ts#setAside": "staff",
+  "features/users/actions.ts#findPeople": "staff",
   "features/users/actions.ts#setUserSuspended": "admin",
   "features/users/actions.ts#updateUserProfile": "authenticated",
   "features/users/actions.ts#updateUserRole": "admin",
@@ -212,6 +223,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/auth/verify-email": "public",
   "/books/[id]": "public",
   "/donors": "public",
+  "/hoy": "staff",
   "/": "public",
   "/media/[...key]": "public",
   "/privacy": "public",

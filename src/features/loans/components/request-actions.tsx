@@ -7,10 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
+import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
 import { locationLabel } from "@/features/books/labels";
-import { approveRequest, rejectRequest } from "../actions";
-import { RejectionReasonSchema } from "../schemas";
+import { refuseRequest, setAside } from "../actions";
+import { formatDay } from "../format";
+import { RefusalReasonSchema } from "../schemas";
 import type { LendableCopy } from "../types";
 import { resumeDesk } from "./resume-desk";
 
@@ -36,47 +38,51 @@ export function RequestActions({
   copies: LendableCopy[];
 }) {
   const router = useRouter();
+  const root = useRef<HTMLDivElement>(null);
   const reasonInput = useRef<HTMLInputElement>(null);
-  const rejectButton = useRef<HTMLButtonElement>(null);
+  const refuseButton = useRef<HTMLButtonElement>(null);
   const [copyId, setCopyId] = useState(copies[0]?.id ?? "");
-  const [rejecting, setRejecting] = useState(false);
+  const [refusing, setRefusing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const chosen = copies.find((copy) => copy.id === copyId) ?? copies[0];
 
   useEffect(() => {
-    if (rejecting) reasonInput.current?.focus();
-  }, [rejecting]);
+    if (refusing) reasonInput.current?.focus();
+  }, [refusing]);
 
-  const closeReject = () => {
-    setRejecting(false);
+  const closeRefusal = () => {
+    setRefusing(false);
     setError(null);
-    requestAnimationFrame(() => rejectButton.current?.focus());
+    requestAnimationFrame(() => refuseButton.current?.focus());
   };
 
-  const finish = (result: Awaited<ReturnType<typeof approveRequest>>, done: string) => {
+  function finish<T>(result: ActionResult<T>, done: (value: T) => string) {
     if (isErr(result)) {
       setError(result.error.message);
     } else {
-      toast({ title: done, description: title });
-      resumeDesk();
+      toast({ title: done(result.value), description: title });
+      resumeDesk(root.current);
     }
     router.refresh();
     setBusy(false);
-  };
+  }
 
-  const approve = async () => {
+  const prepare = async () => {
     if (busy || !chosen) return;
     setBusy(true);
     setError(null);
-    finish(await approveRequest({ requestId, copyId: chosen.id }), `Aprobado: ${chosen.code}`);
+    finish(
+      await setAside({ requestId, copyId: chosen.id }),
+      ({ heldUntil }) => `${chosen.code} apartado hasta el ${formatDay(heldUntil)}`,
+    );
   };
 
-  const reject = async (event: FormEvent<HTMLFormElement>) => {
+  const refuse = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
-    const reason = RejectionReasonSchema.safeParse(new FormData(event.currentTarget).get("reason"));
+    const reason = RefusalReasonSchema.safeParse(new FormData(event.currentTarget).get("reason"));
     if (!reason.success) {
       setError(reason.error.issues[0].message);
       reasonInput.current?.focus();
@@ -84,42 +90,38 @@ export function RequestActions({
     }
     setBusy(true);
     setError(null);
-    finish(await rejectRequest({ requestId, reason: reason.data }), "Solicitud rechazada");
+    finish(await refuseRequest({ requestId, reason: reason.data }), () => "Solicitud rechazada");
   };
 
-  const message = error && (
-    <p role="alert" className="text-sm text-destructive">
-      {error}
-    </p>
-  );
-
-  if (rejecting) {
+  if (refusing) {
     return (
-      <form onSubmit={reject} className="grid gap-3 sm:w-80">
-        <Field label="Motivo" hint="Lo ve el lector." error={error ?? undefined}>
-          <Input
-            ref={reasonInput}
-            name="reason"
-            maxLength={300}
-            autoComplete="off"
-            aria-invalid={error !== null}
-            onKeyDown={(event) => event.key === "Escape" && closeReject()}
-          />
-        </Field>
-        <div className="flex gap-2">
-          <Button type="submit" variant="danger" disabled={busy} className="max-sm:flex-1">
-            Rechazar
-          </Button>
-          <Button type="button" variant="quiet" onClick={closeReject} className="max-sm:flex-1">
-            Cancelar
-          </Button>
-        </div>
-      </form>
+      <div ref={root} className="sm:w-80">
+        <form onSubmit={refuse} className="grid gap-3">
+          <Field label="Motivo" hint="Lo ve el lector." error={error ?? undefined}>
+            <Input
+              ref={reasonInput}
+              name="reason"
+              maxLength={300}
+              autoComplete="off"
+              aria-invalid={error !== null}
+              onKeyDown={(event) => event.key === "Escape" && closeRefusal()}
+            />
+          </Field>
+          <div className="flex gap-2">
+            <Button type="submit" variant="danger" disabled={busy} className="max-sm:flex-1">
+              Rechazar
+            </Button>
+            <Button type="button" variant="quiet" onClick={closeRefusal} className="max-sm:flex-1">
+              Cancelar
+            </Button>
+          </div>
+        </form>
+      </div>
     );
   }
 
   return (
-    <div className="grid gap-2 sm:w-80">
+    <div ref={root} className="grid gap-2 sm:w-80">
       {!chosen ? (
         <div className="grid justify-items-start gap-1.5">
           <Badge tone="warning">
@@ -143,28 +145,31 @@ export function RequestActions({
       ) : (
         <p className="text-sm text-muted-foreground">{copyOption(chosen)}</p>
       )}
-      {message}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <div className="flex gap-2">
         {chosen && (
           <Button
             type="button"
-            variant="primary"
             data-primary
             disabled={busy}
-            aria-label={`Aprobar ${title} para ${reader}`}
-            onClick={approve}
+            aria-label={`Apartar ${title} para ${reader}`}
+            onClick={prepare}
             className="max-sm:flex-1"
           >
-            Aprobar
+            Apartar
           </Button>
         )}
         <Button
-          ref={rejectButton}
+          ref={refuseButton}
           type="button"
           variant="quiet"
           disabled={busy}
           aria-label={`Rechazar ${title} de ${reader}`}
-          onClick={() => setRejecting(true)}
+          onClick={() => setRefusing(true)}
           className="max-sm:flex-1"
         >
           Rechazar

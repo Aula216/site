@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
-import { insertBook } from "@/testing/fixtures";
+import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import AboutPage from "@/app/about/page";
@@ -28,7 +28,9 @@ vi.mock("@/features/auth/core/session", () => ({
 }));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const dueDate = new Date(Date.now() + 7 * DAY_MS);
+const daysFromNow = (days: number) => new Date(Date.now() + days * DAY_MS);
+const dueDate = daysFromNow(7);
+const heldUntil = daysFromNow(2);
 
 let testDb: TestDatabase;
 
@@ -70,21 +72,22 @@ beforeAll(async () => {
   const refused = await insertBook({ title: "Negado", copies: 1 });
   const saved = await insertBook({ title: "Guardado", copies: 1 });
   await db.insert(schema.userBookHearts).values({ userId: "reader-1", bookId: saved.id });
-  await db.insert(schema.borrowRequests).values([
-    {
-      userId: "reader-1",
-      bookId: lent.id,
-      copyId: lent.copies[0].id,
-      status: "approved",
-      approvedDate: new Date(),
-      dueDate,
-    },
-    { userId: "reader-1", bookId: wanted.id, status: "pending" },
+  const held = await insertBook({ title: "Apartado", copies: 1 });
+  await insertLoan(lent.copies[0], "reader-1", { dueAt: dueDate });
+  await db.insert(schema.requests).values([
+    { userId: "reader-1", bookId: wanted.id },
     {
       userId: "reader-1",
       bookId: refused.id,
-      status: "rejected",
-      rejectionReason: "Solo se presta en sala",
+      status: "refused",
+      refusalReason: "Solo se presta en sala",
+    },
+    {
+      userId: "reader-1",
+      bookId: held.id,
+      copyId: held.copies[0].id,
+      status: "set_aside",
+      heldUntil,
     },
   ]);
 }, 120_000);
@@ -97,7 +100,7 @@ describe("about page", () => {
   it("states the titles, the copies and what is available now", async () => {
     const markup = await html(AboutPage());
 
-    expect(markup).toContain("8 títulos en 9 ejemplares");
+    expect(markup).toContain("9 títulos en 10 ejemplares");
     expect(markup).toContain("8 están disponibles hoy");
   });
 });
@@ -143,17 +146,8 @@ describe("book page for a reader", () => {
       createdAt: new Date(),
     });
     const book = await insertBook({ title: "Disputado", copies: 1 });
-    await db.insert(schema.borrowRequests).values([
-      {
-        userId: "reader-2",
-        bookId: book.id,
-        copyId: book.copies[0].id,
-        status: "approved",
-        approvedDate: new Date(),
-        dueDate,
-      },
-      { userId: "reader-1", bookId: book.id, status: "pending" },
-    ]);
+    await insertLoan(book.copies[0], "reader-2", { dueAt: dueDate });
+    await db.insert(schema.requests).values({ userId: "reader-1", bookId: book.id });
 
     const markup = await page(book.id);
 
@@ -162,48 +156,33 @@ describe("book page for a reader", () => {
   });
 
   it("says a loan is overdue instead of promising a return on a date that has passed", async () => {
-    const db = await getDb();
     const book = await insertBook({ title: "Atrasado", copies: 2 });
-    const late = new Date(Date.now() - 3.5 * 24 * 60 * 60 * 1000);
-    const ahead = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
-    await db.insert(schema.borrowRequests).values([
-      {
-        userId: "reader-1",
-        bookId: book.id,
-        copyId: book.copies[0].id,
-        status: "approved",
-        approvedDate: new Date(),
-        dueDate: late,
-      },
-      {
-        userId: "reader-2",
-        bookId: book.id,
-        copyId: book.copies[1].id,
-        status: "approved",
-        approvedDate: new Date(),
-        dueDate: ahead,
-      },
-    ]);
+    const late = daysFromNow(-3);
+    const ahead = daysFromNow(5);
+    await insertLoan(book.copies[0], "reader-1", { dueAt: late });
+    await insertLoan(book.copies[1], "reader-2", { dueAt: ahead });
 
     const markup = await page(book.id);
 
     expect(markup).toContain("Lo tienes prestado, vencido hace 3 días");
     expect(markup).toContain("Prestado, vencido hace 3 días");
-    expect(markup).toContain(`Vuelve hacia el ${formatDay(ahead)}`);
+    expect(markup).toContain(`Prestado hasta el ${formatDay(ahead)}`);
     expect(markup).not.toContain(`hasta el ${formatDay(late)}`);
   });
 
+  it("gives the earliest return that is still ahead, not one that has passed", async () => {
+    const book = await insertBook({ title: "Repartido", copies: 3 });
+    const [late, later, sooner] = [-3, 9, 5].map(daysFromNow);
+    await insertLoan(book.copies[0], "reader-2", { dueAt: late });
+    await insertLoan(book.copies[1], "reader-2", { dueAt: later });
+    await insertLoan(book.copies[2], "reader-2", { dueAt: sooner });
+
+    expect(await page(book.id)).toContain(`Vuelve hacia el ${formatDay(sooner)}`);
+  });
+
   it("gives no return date when every due date has passed", async () => {
-    const db = await getDb();
     const book = await insertBook({ title: "Olvidado", copies: 1 });
-    await db.insert(schema.borrowRequests).values({
-      userId: "reader-2",
-      bookId: book.id,
-      copyId: book.copies[0].id,
-      status: "approved",
-      approvedDate: new Date(),
-      dueDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    });
+    await insertLoan(book.copies[0], "reader-2", { dueAt: daysFromNow(-2) });
 
     const markup = await page(book.id);
 
@@ -235,7 +214,14 @@ describe("my books page", () => {
   it("tells the reader to return a lent book by its due date", async () => {
     const lent = row(await html(ProfilePage()), "Prestado");
 
-    expect(lent).toContain(`Devuélvelo antes del ${formatDay(dueDate)}`);
+    expect(lent).toContain(`Devuélvelo hasta el ${formatDay(dueDate)}`);
+  });
+
+  it("tells the reader where and until when to collect a copy set aside for them", async () => {
+    const held = row(await html(ProfilePage()), "Apartado");
+
+    expect(held).toContain("Listo para recoger");
+    expect(held).toContain(`ambiente 216 hasta el ${formatDay(heldUntil)}`);
   });
 
   it("reads a pending request as waiting and a rejected one with its reason", async () => {

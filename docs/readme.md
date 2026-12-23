@@ -10,8 +10,8 @@
    the first admin.
 5. [Accounts and roles](auth.md): sign-up, sessions, rate limits and what each
    role can do.
-6. [Borrowing](borrowing.md): the loan flow, the loan desk and the reader's "Mis
-   libros" page.
+6. [Borrowing](borrowing.md): requests and loans, the "Hoy" page, the loan desk
+   and the reader's "Mis libros" page.
 7. [Design](design.md): the interface tokens, primitives, patterns and covers.
 
 The code map is in [architecture](architecture.md). Setup and checks for

@@ -3,7 +3,7 @@
 import { Suspense, use, useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DESK_LIST_ID } from "../constants";
+import { LOAN_LIST_ID } from "../constants";
 import { DeskSearch } from "./desk-search";
 
 const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: navigation.repl
 const { PAUSE_MS } = vi.hoisted(() => ({ PAUSE_MS: 60_000 }));
 vi.mock("../constants", async (original) => ({
   ...(await original<typeof import("../constants")>()),
-  DESK_SEARCH_DELAY_MS: PAUSE_MS,
+  LOAN_SEARCH_DELAY_MS: PAUSE_MS,
 }));
 
 const approve = vi.fn();
@@ -42,8 +42,8 @@ function Desk({ page }: { page: Page }) {
   use(page.arrived);
   const reader = readers[page.query];
   return (
-    <DeskSearch view="requests" query={page.query}>
-      <ul id={DESK_LIST_ID}>
+    <DeskSearch query={page.query}>
+      <ul id={LOAN_LIST_ID}>
         <li>
           <button data-primary onClick={() => approve(reader)}>
             Aprobar {reader}

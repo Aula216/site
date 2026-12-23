@@ -5,10 +5,10 @@ import register from "./catalogue.json";
 import { committedCoverCodes } from "./covers";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { createIntakeBookService } from "@/features/books/service/titles";
-import { listActiveLoans, listPendingRequests } from "@/features/loans/repository/desk";
 import {
-  approveRequestService,
   createBorrowRequestService,
+  getLoanListService,
+  lendCopyService,
   returnLoanService,
 } from "@/features/loans/service";
 
@@ -16,8 +16,6 @@ import {
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 let testDb: TestDatabase;
-
-const everything = { limit: 100, offset: 0 };
 
 const count = async (table: string) =>
   (await testDb.query<{ n: number }>(`SELECT count(*) AS n FROM ${table}`))[0].n;
@@ -187,39 +185,28 @@ describe("the seed on an empty database", () => {
 });
 
 describe("a loan against a seeded copy", () => {
-  it("binds to the copy a librarian approves and frees it on return", async () => {
+  it("takes the copy named by its spine code and frees it on return", async () => {
     const users = await testDb.query<{ id: string; email: string }>("SELECT id, email FROM user");
     const id = (email: string) => users.find((u) => u.email === email)!.id;
     const [book] = await testDb.query<{ id: string }>(
       "SELECT id FROM books WHERE code = 'CAFG.1.05'",
     );
 
-    await createBorrowRequestService(book.id, id("student@unmsm.edu.pe"), null);
-    const [request] = await testDb.query<{ id: string }>(
-      "SELECT id FROM borrow_requests WHERE book_id = ?",
-      book.id,
-    );
-    const [pending] = await listPendingRequests(everything);
-    expect(pending.id).toBe(request.id);
-    await approveRequestService(
-      request.id,
-      pending.lendableCopies[0].id,
-      id("librarian@unmsm.edu.pe"),
+    const librarian = id("librarian@unmsm.edu.pe");
+    await lendCopyService(
+      { code: "CAFG.1.05.1", email: "student@unmsm.edu.pe", newName: null },
+      librarian,
     );
 
-    const loans = await listActiveLoans(everything);
-    expect(loans).toHaveLength(1);
-    expect(loans[0]).toMatchObject({
-      book: { code: "CAFG.1.05" },
-      copy: { code: "CAFG.1.05.1" },
-    });
+    const loans = (await getLoanListService(1)).items;
+    expect(loans).toMatchObject([{ book: { code: "CAFG.1.05" }, copy: { code: "CAFG.1.05.1" } }]);
 
     await expect(
       createBorrowRequestService(book.id, id("admin@unmsm.edu.pe"), null),
     ).rejects.toThrow("El libro no está disponible.");
 
-    await returnLoanService(request.id);
-    expect(await listActiveLoans(everything)).toEqual([]);
+    await returnLoanService(loans[0].id, librarian);
+    expect((await getLoanListService(1)).items).toEqual([]);
   });
 
   it("does not offer a missing copy for loan", async () => {

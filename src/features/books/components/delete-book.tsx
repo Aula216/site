@@ -21,7 +21,10 @@ export function DeleteBook({ book }: { book: Pick<Book, "id" | "code" | "title">
       setError(result.error.message);
       return;
     }
-    toast({ title: "Libro eliminado", description: book.title });
+    toast({
+      title: result.value === "archived" ? "Libro archivado" : "Libro eliminado",
+      description: book.title,
+    });
     router.push("/");
     router.refresh();
   };
@@ -29,12 +32,14 @@ export function DeleteBook({ book }: { book: Pick<Book, "id" | "code" | "title">
   return (
     <section aria-labelledby="eliminar" className="grid justify-items-start gap-2 border-t pt-6">
       <SectionTitle id="eliminar">Eliminar libro</SectionTitle>
-      <p className="text-muted-foreground">Borra el libro con sus ejemplares, fotos y préstamos.</p>
+      <p className="text-muted-foreground">
+        Sale del catálogo. Si alguna vez se prestó, queda archivado con su historial.
+      </p>
       <FormError message={error} />
       <ConfirmDelete
         label="Eliminar libro"
         title={`¿Eliminar ${book.code}?`}
-        description={`${book.title} se borra con todos sus ejemplares, fotos y préstamos. No se puede deshacer.`}
+        description={`${book.title} sale del catálogo con sus ejemplares y fotos. No se puede deshacer.`}
         onConfirm={remove}
       />
     </section>

@@ -6,30 +6,42 @@ export const BorrowRequestSchema = z.object({
   note: optionalText(500),
 });
 
-export const ApproveRequestSchema = z.object({ requestId: z.uuid(), copyId: z.uuid() });
+export const SetAsideSchema = z.object({ requestId: z.uuid(), copyId: z.uuid() });
 
-export const RejectionReasonSchema = z
+export const RefusalReasonSchema = z
   .string()
   .trim()
   .min(1, "El motivo no puede estar vacío")
   .max(300, "El motivo no puede pasar de 300 caracteres");
 
-export const RejectRequestSchema = z.object({
+export const RefuseRequestSchema = z.object({
   requestId: z.uuid(),
-  reason: RejectionReasonSchema,
+  reason: RefusalReasonSchema,
 });
 
-export const ReturnLoanSchema = z.object({ requestId: z.uuid() });
-export const ReopenLoanSchema = ReturnLoanSchema;
+/** The code on the spine, as a scanner or a person types it. Stored codes are upper case. */
+const CopyCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .min(1, "Escribe el código del ejemplar.")
+  .max(40, "Ese código es demasiado largo.");
 
-export const DESK_VIEWS = ["requests", "loans"] as const;
-export type DeskView = (typeof DESK_VIEWS)[number];
+export const LendCopySchema = z.object({
+  code: CopyCodeSchema,
+  email: z.string().trim().toLowerCase().pipe(z.email("Escribe un correo válido.").max(255)),
+  /** Only for someone without an account. */
+  newName: optionalText(100),
+});
 
-export const DESK_PAGE_SIZE = 25;
+export const ReceiveCopySchema = z.object({ code: CopyCodeSchema });
 
-/** The URL search parameters of the desk. A malformed value falls back to its default. */
-export const DeskQuerySchema = z.object({
-  view: z.enum(DESK_VIEWS).optional().catch(undefined),
+export const LoanIdSchema = z.object({ loanId: z.uuid() });
+
+export const LOANS_PAGE_SIZE = 25;
+
+/** The URL search parameters of the loan list. A malformed value falls back to its default. */
+export const LoanListQuerySchema = z.object({
   q: z.string().trim().max(100).catch(""),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
 });

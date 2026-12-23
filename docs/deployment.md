@@ -70,11 +70,12 @@ librarians uploaded, commit them and deploy:
 bun run cover --pull
 ```
 
-Then empty the catalogue and load it. Deleting a title also deletes its copies,
-images, loan history and favorites. Accounts stay.
+Then empty the catalogue and load it. This deletes every loan, past and open.
+Deleting a title also deletes its copies, images, requests and favorites.
+Accounts stay.
 
 ```bash
-bunx wrangler d1 execute DB --remote --command "DELETE FROM books; DELETE FROM locations; DELETE FROM donors; DELETE FROM categories WHERE parent_id IS NOT NULL; DELETE FROM categories"
+bunx wrangler d1 execute DB --remote --command "DELETE FROM loans; DELETE FROM books; DELETE FROM locations; DELETE FROM donors; DELETE FROM categories WHERE parent_id IS NOT NULL; DELETE FROM categories"
 bun run db:seed:production
 ```
 

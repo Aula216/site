@@ -139,7 +139,9 @@ unset. The accounts are created already email-verified.
 | `locations`                                            | Bays of cabinets, where copies stand.       |
 | `donors`                                               | Credit lines for the people who gave books. |
 | `user_book_hearts`                                     | Favorites.                                  |
-| `borrow_requests`                                      | Loan requests and their status.             |
+| `requests`                                             | Who asked for which title, and the answer.  |
+| `loans`                                                | Which copy each person took and brought.    |
+| `borrow_requests`                                      | The old loan table. Nothing reads it.       |
 | `rate_limit`                                           | Counters behind rate limits.                |
 | `events`                                               | Append-only log of who changed what.        |
 
@@ -147,9 +149,10 @@ The columns and the reasons for the catalogue tables are in
 [catalogue](catalogue.md).
 
 Unique indexes enforce rules that concurrent requests could otherwise break: one
-`pending` request per user and book (`borrow_requests_pending_idx`), one
-`approved` loan per copy (`borrow_requests_active_copy_idx`), one image row per
-stored object (`book_images_image_url_idx`) and one favorite per user and book
+open request per user and book (`requests_open_idx`), one set-aside request per
+copy (`requests_held_copy_idx`), one open loan per copy (`loans_open_copy_idx`),
+one loan per request (`loans_request_idx`), one image row per stored object
+(`book_images_image_url_idx`) and one favorite per user and book
 (`user_book_hearts_user_book_idx`). Code that writes these tables inserts and
 handles the conflict instead of checking first.
 
@@ -159,18 +162,20 @@ Plain indexes serve the reads that run on every page:
 lookups and the per-title copy reads, `copies_location_idx`, `copies_donor_idx`
 and `copies_status_idx` for the place, donor and collection availability reads,
 `copies_book_status_idx (book_id, status)` for the lendable copies of one title,
-`borrow_requests_user_idx (user_id, request_date)`, `borrow_requests_book_idx`
-and `borrow_requests_date_idx` for the loan lists and the activity report, and
+`requests_user_idx (user_id, requested_at)` and
+`loans_user_idx (user_id, lent_at)` for what a reader has, and
 `book_images_book_idx` and `user_book_hearts_book_idx` for the per-title images
 and favorite counts. A foreign key column without an index is a scan on every
-cascade delete, so each one that a screen or a delete reads has one.
+delete of its parent, so each one that a screen or a delete reads has one:
+`requests_book_idx`, `loans_book_idx` and `loans_copy_idx` are there for that.
 
-Two partial indexes serve the loan desk:
-`borrow_requests_queue_idx (request_date, id)` where `status = 'pending'` and
-`borrow_requests_due_idx (due_date, id)` where `status = 'approved'`. A query
-that binds the status, as the desk queries do, uses them.
+Two partial indexes serve the loan pages:
+`requests_queue_idx (requested_at, id)` where `status = 'waiting'` and
+`loans_due_idx (due_at, id)` where `outcome IS NULL`.
 
-The rule for `rejection_reason` is in [catalogue](catalogue.md#loans).
+A loan outlives what it points to. Its foreign keys to the reader, the copy and
+the title are `RESTRICT`, so nothing deletes a person or a title that has loans.
+The checks on both tables are in [catalogue](catalogue.md#loans).
 
 ## Reader collection counts
 
@@ -179,67 +184,40 @@ counts from `getLibraryCounts` in
 [`src/features/books/repository/counts.ts`](../src/features/books/repository/counts.ts).
 The query uses three scalar subqueries in one statement. Available copies are
 defined in [Architecture](architecture.md#shared-state). The status index
-narrows the copy read, and `borrow_requests_active_copy_idx` checks each
-candidate loan.
-
-On the seeded local database, `EXPLAIN QUERY PLAN` reports:
-
-| Read              | Plan                                                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| Titles            | `SCAN books USING COVERING INDEX books_category_idx`                                      |
-| Copies            | `SCAN copies USING COVERING INDEX copies_status_idx`                                      |
-| Available copies  | `SEARCH copies USING INDEX copies_status_idx (status=?)`                                  |
-| Active loan check | `SEARCH borrow_requests USING COVERING INDEX borrow_requests_active_copy_idx (copy_id=?)` |
+narrows the copy read, and `loans_open_copy_idx` and `requests_held_copy_idx`
+answer for each copy whether it is out or set aside. Archived titles and their
+copies are not counted.
 
 The donors page uses one grouped read that inner-joins `donors`, `copies` and
 `books`, so a donor without copies is not listed. It orders donors by their
 total copies and groups the returned rows in memory to show each donor's titles.
-A second read counts the approved and returned loans of copies that have a
-donor, which the page shows as how often donated books were borrowed. The
-profile page ("Mis libros") uses two authenticated reads. One joins each loan to
-its title and assigned copy, including its due date and, for a rejected request,
-the reason. The other lists the favorites with their availability.
+A second read counts the loans of copies that have a donor, which the page shows
+as how often donated books were borrowed. The profile page ("Mis libros") uses
+three authenticated reads: the reader's loans, their requests that did not
+become a loan, and the favorites with their availability.
 
 ## Loan desk queries
 
-The [loan desk](borrowing.md#loan-desk) runs two statements per page, whatever
-the page size, in
-[`features/loans/repository/desk.ts`](../src/features/loans/repository/desk.ts):
+[Hoy](borrowing.md#hoy) runs four statements and the
+[loan desk](borrowing.md#loan-desk) two, however many rows they show. They are
+in [`features/loans/repository/`](../src/features/loans/repository):
 
-- `getLoanCounts` returns the size of every view as three scalar subqueries:
-  pending requests, approved loans and overdue loans.
-- `listPendingRequests` or `listActiveLoans` returns one page of the chosen
-  view, `LIMIT 25 OFFSET (page - 1) * 25`. Each pending request carries the
-  lendable copies of its title as a JSON array built by a correlated subquery
-  over `copyIsLendable`, ordered by copy number, so no row triggers a further
+- `getLoanCounts` returns four counts in one statement: waiting requests, copies
+  set aside, open loans and overdue loans. The header uses it on every page of
+  staff.
+- `listWaitingRequests` and `listHeldRequests` return at most 50 rows each. A
+  waiting request carries the lendable copies of its title as a JSON array built
+  by a correlated subquery over `copyIsLendable`, so no row triggers a further
   query.
+- `listLoansDueBetween` returns the loans due today, and `listOpenLoans` one
+  page of 25 on the loan desk.
 
-A search (`?q=`) adds a third statement, `countLoanView`, because the count of a
-filtered view is not one of the three scalar counts. The search is a `LIKE` over
-the normalised title and author, the reader's name and email, and the copy code;
-the desk holds only the loans in progress, so it scans a small set.
+A search (`?q=`) adds `countOpenLoans`, because the count of a filtered list is
+not one of the four. The search is a `LIKE` over the normalised title and
+author, the reader's name and email, and the copy code. It reads only the open
+loans, a small set.
 
-`EXPLAIN QUERY PLAN` on a migrated database reports:
-
-| Statement       | Plan                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| Requests page   | `SCAN borrow_requests USING INDEX borrow_requests_queue_idx`                              |
-| per request row | `SEARCH books USING INDEX sqlite_autoindex_books_1 (id=?)`                                |
-|                 | `SEARCH user USING INDEX sqlite_autoindex_user_1 (id=?)`                                  |
-|                 | `USE TEMP B-TREE FOR json_group_array(ORDER BY)`                                          |
-|                 | `SEARCH copies USING INDEX copies_book_status_idx (book_id=? AND status=?)`               |
-|                 | `SEARCH borrow_requests USING COVERING INDEX borrow_requests_active_copy_idx (copy_id=?)` |
-|                 | `SEARCH locations USING INDEX sqlite_autoindex_locations_1 (id=?) LEFT-JOIN`              |
-| Loans page      | `SCAN borrow_requests USING INDEX borrow_requests_due_idx`                                |
-| per loan row    | `SEARCH books`, `SEARCH copies` and `SEARCH user`, each by primary key                    |
-| Pending count   | `SCAN borrow_requests USING COVERING INDEX borrow_requests_queue_idx`                     |
-| Approved count  | `SCAN borrow_requests USING COVERING INDEX borrow_requests_active_copy_idx`               |
-| Overdue count   | `SEARCH borrow_requests USING COVERING INDEX borrow_requests_due_idx (due_date<?)`        |
-
-Both partial indexes already hold the rows in display order, so neither page
-sorts its rows: `due_date` ascending puts overdue loans first, and the oldest
-request is first in the queue. The only temporary B-tree is the one SQLite
-builds for `json_group_array(... ORDER BY copies.number)`, which sorts the
-lendable copies of a single title. A test in
-[`desk.test.ts`](../src/features/loans/desk.test.ts) asserts these plans and the
-two-statement count.
+The waiting requests are read through `requests_queue_idx` and the loans through
+`loans_due_idx`, which hold the rows in the order they are shown, so neither
+list is sorted. Each count is answered from a partial index. The tests in
+[`desk.test.ts`](../src/features/loans/desk.test.ts) assert these plans.
