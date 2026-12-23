@@ -3,7 +3,7 @@
 - `bun run dev` applies migrations to the local D1 database in `.wrangler/state`
   and `bun run db:seed` writes demo data to it. Neither touches production. Only
   `bun run db:migrate:production`, `bun run db:seed:production`,
-  `bun run deploy` and `bun run admin:create --remote` write to it.
+  `bun run deploy` and `bun run account --remote` write to it.
 - `worker-configuration.d.ts` is generated, ignored by git and rewritten by
   `bun run typegen`, `bun run typecheck` and `bun run build`. Do not edit it or
   commit it.

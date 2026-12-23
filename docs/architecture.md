@@ -69,14 +69,14 @@ features know, as the book page does with a title and the reader's request.
 | `src/seed/sql.ts`                   | `bun run db:seed:sql`: the catalogue and cover seeds as `catalogue.sql` for production.                                   |
 | `scripts/convert-register.py`       | Writes `src/seed/catalogue.json` and `catalogue.review.csv` from the workbook. See [database](database.md#seeds).         |
 | `src/testing/`                      | For tests: `createTestDatabase()`, a temporary local D1 with every migration applied, and `insertBook()`.                 |
-| `scripts/create-admin.ts`           | `bun run admin:create`: creates or promotes an admin. The logic is in `auth/core/admin.ts`.                               |
+| `scripts/account.ts`                | `bun run account`: creates an account or changes its role. The logic is in `auth/core/account.ts`.                        |
 | `src/lib/db/index.ts`               | `getDb()`: Drizzle over the `DB` D1 binding.                                                                              |
 | `src/lib/db/qualified.ts`           | `outer()`: column references for correlated subqueries.                                                                   |
 | `src/lib/storage.ts`                | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                           |
 | `public/covers/`                    | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                              |
 | `scripts/cover.ts`                  | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                         |
 | `src/app/media/`                    | Route that serves R2 objects at `/media/<key>`.                                                                           |
-| `src/features/auth/core/mailer.ts`  | Verification and reset emails through the Resend HTTP API.                                                                |
+| `src/features/auth/core/mailer.ts`  | Verification and reset emails through the `EMAIL` binding.                                                                |
 | `src/lib/result.ts`                 | `Ok`/`Err` result type for fallible service calls.                                                                        |
 | `src/middleware.ts`                 | Session cookie refresh and the same-origin check on non-GET requests.                                                     |
 
@@ -90,8 +90,8 @@ features know, as the book page does with a title and the reader's request.
   [`src/lib/db/index.ts`](../src/lib/db/index.ts) and R2 only through
   [`src/lib/storage.ts`](../src/lib/storage.ts), whose objects are served at
   `/media`. `src/seed/run.ts` runs outside the Worker and reads `env.DB` through
-  `getPlatformProxy`. `scripts/create-admin.ts` and `scripts/cover.ts` run
-  outside it too and use `wrangler d1 execute`.
+  `getPlatformProxy`. `scripts/account.ts` and `scripts/cover.ts` run outside it
+  too and use `wrangler d1 execute`.
 - Stored image URLs are paths, never absolute URLs: `/media/<key>` for an upload
   in R2 and `/covers/<code>.webp` for a committed file. The bucket needs no
   public address.

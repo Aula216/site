@@ -1,19 +1,21 @@
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
-import { createAdmin } from "../src/features/auth/core/admin";
+import { saveAccount } from "../src/features/auth/core/account";
 import * as schema from "../src/lib/db/schema";
 
-const USAGE = `Usage: bun run admin:create --email <email> [--name <name>] [--remote]
+const USAGE = `Usage: bun run account --email <email> --role <role> [--name <name>] [--remote]
 
-Makes the account an admin. The password is read from stdin, or prompted for on a terminal.
-An existing account is promoted. A new one needs --name and a password.
+Creates a verified account, or changes the role of an existing one. The role is one of
+${schema.Role.join(", ")}. The password is read from stdin, or prompted for on a terminal.
+A new account needs --name and a password.
 Without --remote it writes to the local database. With --remote it writes to production.`;
 
 async function main() {
   const { values } = parseArgs({
     options: {
       email: { type: "string" },
+      role: { type: "string" },
       name: { type: "string" },
       remote: { type: "boolean", default: false },
       help: { type: "boolean", default: false },
@@ -21,17 +23,20 @@ async function main() {
   });
   if (values.help) return console.log(USAGE);
   if (!values.email) throw new Error(`--email is required.\n\n${USAGE}`);
+  const role = schema.Role.find((known) => known === values.role);
+  if (!role) throw new Error(`--role is missing or unknown.\n\n${USAGE}`);
 
   const password = await readPassword();
   const db = drizzle((sql, params) => execute(sql, params, values.remote), { schema });
-  const outcome = await createAdmin(db, {
+  const outcome = await saveAccount(db, {
     email: values.email,
+    role,
     name: values.name,
     password: password || undefined,
   });
   const where = values.remote ? "production" : "local";
   console.log(
-    `${values.email} is ${outcome === "created" ? "now" : "promoted to"} an admin in the ${where} database.`,
+    `${outcome === "created" ? "Created" : "Updated"} ${values.email} as ${role} in the ${where} database.`,
   );
 }
 
