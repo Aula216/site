@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, Check, Clock, X } from "lucide-react";
 import { BookCover } from "@/components/catalogue/book-cover";
+import { CoverRow } from "@/components/catalogue/cover-row";
 import { Badge } from "@/components/ui/badge";
 import { CardRow, rowLink } from "@/components/ui/card";
 import { daysOverdue, formatDay, overdueLabel } from "@/features/loans/format";
@@ -64,14 +65,9 @@ function Status({ request, now }: { request: BorrowRequest; now: Date }) {
 
 export function LoanRow({ request, now }: { request: BorrowRequest; now: Date }) {
   const book = request.book;
+  const Row = book ? CoverRow : CardRow;
   return (
-    <CardRow
-      className={
-        book
-          ? "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-5"
-          : undefined
-      }
-    >
+    <Row>
       {book && (
         <BookCover
           title={book.title}
@@ -98,6 +94,6 @@ export function LoanRow({ request, now }: { request: BorrowRequest; now: Date })
           <Status request={request} now={now} />
         </div>
       </div>
-    </CardRow>
+    </Row>
   );
 }

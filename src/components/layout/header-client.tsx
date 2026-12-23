@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { houseCloth } from "@/components/catalogue/cloth";
+import { Column } from "@/components/ui/column";
 import { signOutAction } from "@/features/auth/actions/session";
 import type { AuthUser } from "@/features/auth/core/session";
 import { cn } from "@/lib/utils";
@@ -24,23 +25,20 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
   const items = [
     ...(staff
       ? [
-          { href: "/admin/loans", label: "Préstamos", section: "/admin/loans", count: pending },
-          { href: "/admin/books/create", label: "Registrar", section: "/admin/books", count: 0 },
-          { href: "/admin/settings", label: "Ajustes", section: "/admin/settings", count: 0 },
+          { href: "/admin/loans", label: "Préstamos", count: pending },
+          { href: "/admin/books/create", label: "Registrar", count: 0 },
+          { href: "/admin/settings", label: "Ajustes", count: 0 },
         ]
       : []),
     // Staff reach their account here too, where the name is changed.
-    ...(user ? [{ href: "/profile", label: "Mis libros", section: "/profile", count: 0 }] : []),
+    ...(user ? [{ href: "/profile", label: "Mis libros", count: 0 }] : []),
   ];
 
   return (
     // The band of the page paints its own cloth over this one. A page without a band keeps it.
     <header className={cn(houseCloth, "text-cloth-ink [&_:focus-visible]:outline-cloth-ink")}>
-      <div
-        className={cn(
-          "relative z-20 mx-auto flex max-w-page items-center gap-x-1 px-4 pt-2 sm:px-6",
-          staff && "max-sm:flex-wrap",
-        )}
+      <Column
+        className={cn("relative z-20 flex items-center gap-x-1 pt-2", staff && "max-sm:flex-wrap")}
       >
         <Link
           href="/"
@@ -62,11 +60,11 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
               staff && "max-sm:order-last max-sm:-mx-2 max-sm:basis-full max-sm:overflow-x-auto",
             )}
           >
-            {items.map(({ href, label, section, count }) => (
+            {items.map(({ href, label, count }) => (
               <Link
                 key={href}
                 href={href}
-                aria-current={pathname.startsWith(section) ? "page" : undefined}
+                aria-current={pathname === href ? "page" : undefined}
                 className={link}
               >
                 {label}
@@ -92,7 +90,7 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
             Entrar
           </Link>
         )}
-      </div>
+      </Column>
     </header>
   );
 }

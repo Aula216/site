@@ -14,6 +14,10 @@ vi.mock("@/features/books/service/titles", async (importOriginal) => {
       donors: [],
       locations: [],
     }),
+    getBookByIdService: async () => ({
+      ok: true,
+      value: { id: "b", code: "FG01", title: "Mecánica", category: { code: "FG" } },
+    }),
   };
 });
 vi.mock("@/features/loans/service", async () => {

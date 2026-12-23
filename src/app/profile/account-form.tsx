@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { updateUserProfile } from "@/features/users/actions";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 
 export function AccountForm({ name, email }: { name: string; email: string }) {

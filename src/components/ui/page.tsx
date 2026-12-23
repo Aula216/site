@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Column } from "./column";
 
 const widths = {
   prose: "max-w-measure",
@@ -13,9 +14,9 @@ interface PageProps extends React.ComponentProps<"div"> {
 /** Every width starts at the same left edge, under the logo and the title. */
 export function Page({ width = "page", className, ...props }: PageProps) {
   return (
-    <div className="mx-auto w-full max-w-page px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-12">
+    <Column className="pt-6 pb-8 sm:pt-8 sm:pb-12">
       <div className={cn(widths[width], className)} {...props} />
-    </div>
+    </Column>
   );
 }
 

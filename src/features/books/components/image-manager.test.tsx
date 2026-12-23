@@ -26,7 +26,7 @@ vi.mock("../actions", () => ({
 vi.mock("@/lib/shrink-image", () => ({ shrinkImage: mocks.shrinkImage }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 vi.mock("next/image", () => ({ default: () => null }));
-vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 const bookId = "00000000-0000-4000-8000-000000000003";
 const image: BookImage = {

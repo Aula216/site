@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Column } from "@/components/ui/column";
 
 const link =
   "inline-flex min-h-control items-center rounded-sm transition-colors hover:text-foreground";
@@ -6,26 +7,28 @@ const link =
 export function Footer() {
   return (
     <footer className="mt-16 border-t">
-      <nav
-        aria-label="Información"
-        className="mx-auto flex max-w-page flex-wrap items-center gap-x-5 px-4 py-4 text-sm text-muted-foreground sm:gap-x-6 sm:px-6"
-      >
-        <span className="font-semibold text-foreground max-sm:basis-full max-sm:pt-2">
-          Biblioteca 216
-        </span>
-        <Link href="/about" className={link}>
-          Acerca de
-        </Link>
-        <Link href="/donors" className={link}>
-          Donantes
-        </Link>
-        <Link href="/privacy" className={link}>
-          Privacidad
-        </Link>
-        <Link href="/terms" className={link}>
-          Términos
-        </Link>
-      </nav>
+      <Column>
+        <nav
+          aria-label="Información"
+          className="flex flex-wrap items-center gap-x-5 py-4 text-sm text-muted-foreground sm:gap-x-6"
+        >
+          <span className="font-semibold text-foreground max-sm:basis-full max-sm:pt-2">
+            Biblioteca 216
+          </span>
+          <Link href="/about" className={link}>
+            Acerca de
+          </Link>
+          <Link href="/donors" className={link}>
+            Donantes
+          </Link>
+          <Link href="/privacy" className={link}>
+            Privacidad
+          </Link>
+          <Link href="/terms" className={link}>
+            Términos
+          </Link>
+        </nav>
+      </Column>
     </footer>
   );
 }

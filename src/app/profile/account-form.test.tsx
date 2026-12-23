@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/features/users/actions", () => ({ updateUserProfile: mocks.updateUserProfile }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
-vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 beforeEach(() => {
   mocks.updateUserProfile.mockReset();

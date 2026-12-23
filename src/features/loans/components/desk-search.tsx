@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
-import { Kbd } from "@/components/ui/kbd";
-import { LandingInput } from "@/components/ui/landing-input";
+import { SearchBox } from "@/components/ui/search-box";
 import { cn } from "@/lib/utils";
 import { DESK_LIST_ID, DESK_SEARCH_DELAY_MS, DESK_SEARCH_ID } from "../constants";
 import type { DeskView } from "../schemas";
@@ -68,18 +66,6 @@ export function DeskSearch({
     if (text === query) frame.current = requestAnimationFrame(actOnOnlyRow);
   }, [pending, query]);
 
-  useEffect(() => {
-    function focusOnSlash(event: KeyboardEvent) {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey) return;
-      if ((event.target as HTMLElement).closest("input, textarea, select, [contenteditable]"))
-        return;
-      event.preventDefault();
-      document.getElementById(DESK_SEARCH_ID)?.focus();
-    }
-    document.addEventListener("keydown", focusOnSlash);
-    return () => document.removeEventListener("keydown", focusOnSlash);
-  }, []);
-
   /** Starts the navigation to `next`; false when the URL already is, or is on its way to, that text. */
   function go(next: string) {
     const text = next.trim();
@@ -108,31 +94,27 @@ export function DeskSearch({
           else if (text === query) actOnOnlyRow();
         }}
       >
-        <div className="relative">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <LandingInput
-            id={DESK_SEARCH_ID}
-            type="search"
-            name="q"
-            aria-label="Buscar lector, título o código de ejemplar"
-            placeholder="Lector, título o código de ejemplar"
-            autoComplete="off"
-            enterKeyHint="go"
-            value={value}
-            className="h-11 rounded-md pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
-            onChange={(event) => {
-              const next = event.target.value;
-              setValue(next);
-              disarm();
-              clearTimeout(timer.current);
-              timer.current = setTimeout(() => go(next), DESK_SEARCH_DELAY_MS);
-            }}
-          />
-          {!value && <Kbd className="absolute right-3.5 top-1/2 -translate-y-1/2">/</Kbd>}
-        </div>
+        <SearchBox
+          id={DESK_SEARCH_ID}
+          name="q"
+          label="Buscar lector, título o código de ejemplar"
+          placeholder="Lector, título o código de ejemplar"
+          enterKeyHint="go"
+          landing
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            disarm();
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => go(next), DESK_SEARCH_DELAY_MS);
+          }}
+          onClear={() => {
+            setValue("");
+            disarm();
+            clearTimeout(timer.current);
+            go("");
+          }}
+        />
       </form>
 
       <div

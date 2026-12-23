@@ -1,115 +1,103 @@
 "use client";
 
-import * as React from "react";
-import * as ToastPrimitives from "@radix-ui/react-toast";
-import { cva, type VariantProps } from "class-variance-authority";
+import { useSyncExternalStore } from "react";
+import * as Radix from "@radix-ui/react-toast";
 import { X } from "lucide-react";
-
+import type { ActionError } from "@/lib/action";
 import { cn } from "@/lib/utils";
 
-const ToastProvider = ToastPrimitives.Provider;
+interface Message {
+  title: string;
+  description?: string;
+  tone?: "neutral" | "destructive";
+  /** Milliseconds on screen; five seconds when absent. */
+  duration?: number;
+  action?: {
+    label: string;
+    /** Tells a screen reader what the button does, since the toast may close before it is reached. */
+    description: string;
+    onPress: () => void;
+  };
+}
 
-const ToastViewport = React.forwardRef<
-  React.ElementRef<typeof ToastPrimitives.Viewport>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Viewport>
->(({ className, ...props }, ref) => (
-  <ToastPrimitives.Viewport
-    ref={ref}
-    className={cn(
-      "fixed inset-x-0 bottom-0 z-100 flex max-h-dvh flex-col gap-2 p-4 sm:left-auto sm:max-w-sm",
-      className,
-    )}
-    {...props}
-  />
-));
-ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
+interface Shown extends Message {
+  id: number;
+  open: boolean;
+}
 
-const toastVariants = cva(
-  "pointer-events-auto relative flex w-full items-center justify-between gap-4 rounded-md py-3 pl-4 pr-14 shadow-overlay data-[state=closed]:opacity-0 data-[state=closed]:transition-opacity data-[state=open]:animate-pop-in",
-  {
-    variants: {
-      variant: {
-        default: "bg-surface text-foreground",
-        destructive: "bg-destructive-soft text-destructive",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  },
-);
+/** One toast at a time: a newer one replaces it. A closed one stays here while it fades. */
+let shown: Shown | null = null;
+const listeners = new Set<() => void>();
 
-const Toast = React.forwardRef<
-  React.ElementRef<typeof ToastPrimitives.Root>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> & VariantProps<typeof toastVariants>
->(({ className, variant, ...props }, ref) => (
-  <ToastPrimitives.Root
-    ref={ref}
-    className={cn(toastVariants({ variant }), className)}
-    {...props}
-  />
-));
-Toast.displayName = ToastPrimitives.Root.displayName;
+function show(next: Shown) {
+  shown = next;
+  for (const listener of listeners) listener();
+}
 
-const ToastAction = React.forwardRef<
-  React.ElementRef<typeof ToastPrimitives.Action>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Action>
->(({ className, ...props }, ref) => (
-  <ToastPrimitives.Action
-    ref={ref}
-    className={cn(
-      "inline-flex h-control shrink-0 items-center rounded-md border border-input bg-surface px-3 text-sm font-semibold transition-colors hover:bg-sunken",
-      className,
-    )}
-    {...props}
-  />
-));
-ToastAction.displayName = ToastPrimitives.Action.displayName;
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
-const ToastClose = React.forwardRef<
-  React.ElementRef<typeof ToastPrimitives.Close>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>
->(({ className, ...props }, ref) => (
-  <ToastPrimitives.Close
-    ref={ref}
-    aria-label="Cerrar"
-    className={cn(
-      "absolute right-2 top-1/2 inline-flex size-control -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground",
-      className,
-    )}
-    {...props}
-  >
-    <X aria-hidden className="size-4" />
-  </ToastPrimitives.Close>
-));
-ToastClose.displayName = ToastPrimitives.Close.displayName;
+/** Confirms what happened. An error that belongs to a field or a row goes there instead. */
+export function toast(message: Message) {
+  show({ ...message, id: (shown?.id ?? 0) + 1, open: true });
+}
 
-const ToastTitle = React.forwardRef<
-  React.ElementRef<typeof ToastPrimitives.Title>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Title>
->(({ className, ...props }, ref) => (
-  <ToastPrimitives.Title ref={ref} className={cn("text-sm font-semibold", className)} {...props} />
-));
-ToastTitle.displayName = ToastPrimitives.Title.displayName;
+export function toastActionError(error: ActionError) {
+  toast({ title: "Error", description: error.message, tone: "destructive" });
+}
 
-const ToastDescription = React.forwardRef<
-  React.ElementRef<typeof ToastPrimitives.Description>,
-  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
->(({ className, ...props }, ref) => (
-  <ToastPrimitives.Description ref={ref} className={cn("text-sm", className)} {...props} />
-));
-ToastDescription.displayName = ToastPrimitives.Description.displayName;
+export function Toaster() {
+  const current = useSyncExternalStore(
+    subscribe,
+    () => shown,
+    () => null,
+  );
 
-type ToastProps = React.ComponentPropsWithoutRef<typeof Toast>;
-
-type ToastActionElement = React.ReactElement<typeof ToastAction>;
-
-export {
-  type ToastProps,
-  type ToastActionElement,
-  ToastProvider,
-  ToastViewport,
-  Toast,
-  ToastTitle,
-  ToastDescription,
-  ToastClose,
-  ToastAction,
-};
+  return (
+    <Radix.Provider label="Aviso">
+      {current && (
+        <Radix.Root
+          key={current.id}
+          open={current.open}
+          duration={current.duration}
+          onOpenChange={(open) => {
+            // A toast that closes late must not close the one that replaced it.
+            if (shown?.id === current.id) show({ ...current, open });
+          }}
+          className={cn(
+            "relative flex w-full items-center justify-between gap-4 rounded-md py-3 pl-4 pr-14 shadow-overlay data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in",
+            current.tone === "destructive"
+              ? "bg-destructive-soft text-destructive"
+              : "bg-surface text-foreground",
+          )}
+        >
+          <div className="grid gap-1 text-sm">
+            <Radix.Title className="font-semibold">{current.title}</Radix.Title>
+            {current.description && <Radix.Description>{current.description}</Radix.Description>}
+          </div>
+          {current.action && (
+            <Radix.Action
+              altText={current.action.description}
+              onClick={current.action.onPress}
+              className="inline-flex h-control shrink-0 items-center rounded-md border border-input bg-surface px-3 text-sm font-semibold transition-colors hover:bg-sunken"
+            >
+              {current.action.label}
+            </Radix.Action>
+          )}
+          <Radix.Close
+            aria-label="Cerrar"
+            className="absolute right-2 top-1/2 inline-flex size-control -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
+          >
+            <X aria-hidden className="size-4" />
+          </Radix.Close>
+        </Radix.Root>
+      )}
+      <Radix.Viewport
+        label="Avisos ({hotkey})"
+        className="fixed inset-x-0 bottom-0 z-100 flex max-h-dvh flex-col gap-2 p-4 sm:left-auto sm:max-w-sm"
+      />
+    </Radix.Provider>
+  );
+}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setHeart } from "@/features/books/actions";
-import { toastActionError } from "@/hooks/use-toast";
+import { toastActionError } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 
 /** Update the icon optimistically, then restore it if the server rejects the change. */

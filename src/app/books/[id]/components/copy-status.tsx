@@ -6,7 +6,7 @@ import { Select } from "@/components/ui/field";
 import { updateCopy } from "@/features/books/actions";
 import { STATUS_LABELS } from "@/features/books/labels";
 import type { CopyView } from "@/features/books/types";
-import { toast, toastActionError } from "@/hooks/use-toast";
+import { toast, toastActionError } from "@/components/ui/toast";
 import { CopyStatus } from "@/lib/db/schema";
 import { isErr } from "@/lib/result";
 

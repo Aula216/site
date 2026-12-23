@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
-import { ToastAction } from "@/components/ui/toast";
-import { toast, toastActionError } from "@/hooks/use-toast";
+import { toast, toastActionError } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { reopenLoan, returnLoan } from "../actions";
 import { resumeDesk } from "./resume-desk";
@@ -47,11 +46,11 @@ export function ReturnButton({
         title: "Devuelto",
         description: title,
         duration: UNDO_MS,
-        action: (
-          <ToastAction altText={`Deshacer la devolución de ${title}`} onClick={undo}>
-            Deshacer
-          </ToastAction>
-        ),
+        action: {
+          label: "Deshacer",
+          description: `Deshacer la devolución de ${title}`,
+          onPress: () => void undo(),
+        },
       });
       resumeDesk();
     }

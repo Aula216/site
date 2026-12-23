@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input, Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import type { Role } from "@/lib/db/schema";
 import { updateUserRole } from "../actions";

@@ -1,6 +1,7 @@
 import { PageHead } from "@/components/layout/page-head";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
+import { categoryAndCopies } from "@/features/books/components/intake-layout";
 
 export default function Loading() {
   return (
@@ -14,7 +15,7 @@ export default function Loading() {
             <Skeleton className="h-control rounded-sm" />
             <Skeleton className="h-control rounded-sm" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+          <div className={categoryAndCopies}>
             <Skeleton className="h-control rounded-sm" />
             <Skeleton className="h-control rounded-sm" />
           </div>
