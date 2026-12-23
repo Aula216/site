@@ -64,8 +64,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
     <Page>
       <BackLink />
 
-      <article className="mt-4 grid gap-6 sm:mt-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
-        <div className="w-32 sm:w-auto">
+      <article className="mt-4 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-6 sm:grid-rows-[auto_1fr] sm:mt-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-12">
+        <div className="sm:row-span-2">
           <BookGallery
             images={detail.images}
             title={detail.title}
@@ -74,27 +74,32 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           />
         </div>
 
-        <div className="min-w-0">
-          <header>
-            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-              {parent && (
-                <>
-                  <Link href={`/?category=${parent.code}`} className={crumb}>
-                    {parent.name}
-                  </Link>
-                  <ChevronRight aria-hidden className="size-4" />
-                </>
-              )}
-              <Link href={`/?category=${detail.category.code}`} className={crumb}>
-                {detail.category.name}
-              </Link>
-              {staff && <span className="ml-2 font-mono text-xs">{detail.code}</span>}
-            </p>
-            <PageTitle className="mt-2 text-balance hyphens-auto">{detail.title}</PageTitle>
-            {detail.author && <p className="mt-2 text-lg text-muted-foreground">{detail.author}</p>}
-          </header>
+        <header className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            {parent && (
+              // Beside the cover on a phone there is room for the closest category only.
+              <span className="inline-flex items-center gap-x-2 max-sm:hidden">
+                <Link href={`/?category=${parent.code}`} className={crumb}>
+                  {parent.name}
+                </Link>
+                <ChevronRight aria-hidden className="size-4" />
+              </span>
+            )}
+            <Link href={`/?category=${detail.category.code}`} className={crumb}>
+              {detail.category.name}
+            </Link>
+            {staff && <span className="font-mono sm:ml-2 text-xs">{detail.code}</span>}
+          </p>
+          <PageTitle className="mt-1 text-xl text-balance hyphens-auto sm:mt-2">
+            {detail.title}
+          </PageTitle>
+          {detail.author && (
+            <p className="mt-2 text-muted-foreground sm:text-lg">{detail.author}</p>
+          )}
+        </header>
 
-          <Card aria-label="Disponibilidad" role="region" className="mt-6 grid gap-4 p-4 sm:p-6">
+        <div className="min-w-0 max-sm:col-span-2">
+          <Card aria-label="Disponibilidad" role="region" className="grid gap-4 p-4 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="grid min-w-0 justify-items-start gap-2">
                 <Availability lendable={detail.lendableCount} total={detail.copies.length} />

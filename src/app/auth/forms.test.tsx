@@ -12,6 +12,9 @@ const actions = vi.hoisted(() => ({
   signUpAction: vi.fn<typeof SignUp.signUpAction>(),
 }));
 
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("next=/books/fisica-1"),
+}));
 vi.mock("@/features/auth/actions/signin", () => ({ signInAction: actions.signInAction }));
 vi.mock("@/features/auth/actions/signup", () => ({ signUpAction: actions.signUpAction }));
 
@@ -53,6 +56,7 @@ describe("sign in", () => {
     const sent = actions.signInAction.mock.calls[0]![1];
     expect(sent.get("email")).toBe("ana@unmsm.edu.pe");
     expect(sent.get("password")).toBe("secreta123");
+    expect(sent.get("next")).toBe("/books/fisica-1");
   });
 });
 

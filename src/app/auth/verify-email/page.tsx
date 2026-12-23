@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Field, Input } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
+import { LandingInput } from "@/components/ui/landing-input";
 import { Button } from "@/components/ui/button";
 import {
   resendVerificationEmailAction,
@@ -22,15 +23,13 @@ export default function VerifyEmailPage() {
       <form action={formAction} className="grid gap-4">
         <FormError message={state?.error} />
         <Field label="Código">
-          <Input
+          <LandingInput
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="[0-9]{6}"
             maxLength={6}
             required
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its first field starts it.
-            autoFocus
             className="font-mono tracking-widest"
           />
         </Field>

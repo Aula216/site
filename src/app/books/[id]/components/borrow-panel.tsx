@@ -32,7 +32,7 @@ export function BorrowPanel({ bookId, reader, request, now }: BorrowPanelProps) 
   if (reader === "anonymous") {
     return (
       <p>
-        <Link href="/auth/signin" className={inlineLink}>
+        <Link href={`/auth/signin?next=/books/${bookId}`} className={inlineLink}>
           Inicia sesión
         </Link>{" "}
         para solicitarlo.

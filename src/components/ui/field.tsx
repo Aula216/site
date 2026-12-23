@@ -21,23 +21,27 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<"tex
 );
 Textarea.displayName = "Textarea";
 
-const Select = React.forwardRef<HTMLSelectElement, React.ComponentProps<"select">>(
-  ({ className, children, ...props }, ref) => (
-    <div className="relative max-w-full">
-      <select
-        ref={ref}
-        className={cn(control, "h-field cursor-pointer appearance-none truncate pr-10", className)}
-        {...props}
-      >
-        {children}
-      </select>
-      <ChevronDown
-        aria-hidden
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-    </div>
-  ),
-);
+const Select = React.forwardRef<
+  HTMLSelectElement,
+  React.ComponentProps<"select"> & {
+    /** Places the control in its parent; `className` styles the control. */
+    wrapperClassName?: string;
+  }
+>(({ className, wrapperClassName, children, ...props }, ref) => (
+  <div className={cn("relative max-w-full", wrapperClassName)}>
+    <select
+      ref={ref}
+      className={cn(control, "h-field cursor-pointer appearance-none truncate pr-10", className)}
+      {...props}
+    >
+      {children}
+    </select>
+    <ChevronDown
+      aria-hidden
+      className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+    />
+  </div>
+));
 Select.displayName = "Select";
 
 interface FieldProps {

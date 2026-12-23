@@ -8,9 +8,11 @@ export function Footer() {
     <footer className="mt-16 border-t">
       <nav
         aria-label="Información"
-        className="mx-auto flex max-w-page flex-wrap items-center gap-x-6 px-4 py-4 text-sm text-muted-foreground sm:px-6"
+        className="mx-auto flex max-w-page flex-wrap items-center gap-x-5 px-4 py-4 text-sm text-muted-foreground sm:gap-x-6 sm:px-6"
       >
-        <span className="font-semibold text-foreground">Biblioteca 216</span>
+        <span className="font-semibold text-foreground max-sm:basis-full max-sm:pt-2">
+          Biblioteca 216
+        </span>
         <Link href="/about" className={link}>
           Acerca de
         </Link>

@@ -15,7 +15,7 @@ interface HeaderClientProps {
 }
 
 const link =
-  "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground sm:px-3 aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:decoration-accent aria-[current=page]:underline-offset-8";
+  "group inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground sm:px-3 aria-[current=page]:text-foreground";
 
 export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
   const pathname = usePathname() ?? "";
@@ -55,7 +55,13 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md",
+        // On a phone the logo row scrolls away and the row of destinations stays.
+        staff && "max-sm:-top-13",
+      )}
+    >
       <div
         className={cn(
           "mx-auto flex max-w-page items-center gap-1 px-4 py-2 sm:gap-4 sm:px-6",
@@ -84,7 +90,9 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
               aria-current={item.active ? "page" : undefined}
               className={cn(link, "hideOnPhone" in item && item.hideOnPhone && "max-sm:hidden")}
             >
-              {item.label}
+              <span className="decoration-accent decoration-2 underline-offset-8 group-aria-[current=page]:underline">
+                {item.label}
+              </span>
               {"count" in item && item.count !== undefined && item.count > 0 && (
                 <span className="rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground tabular-nums">
                   <span className="sr-only">, </span>

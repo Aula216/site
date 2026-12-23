@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/field";
 import { Kbd } from "@/components/ui/kbd";
+import { LandingInput } from "@/components/ui/landing-input";
 import { cn } from "@/lib/utils";
 import { DESK_LIST_ID, DESK_SEARCH_DELAY_MS, DESK_SEARCH_ID } from "../constants";
 import type { DeskView } from "../schemas";
@@ -113,15 +113,13 @@ export function DeskSearch({
             aria-hidden
             className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           />
-          <Input
+          <LandingInput
             id={DESK_SEARCH_ID}
             type="search"
             name="q"
             aria-label="Buscar lector, título o código de ejemplar"
             placeholder="Lector, título o código de ejemplar"
             autoComplete="off"
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its search starts it.
-            autoFocus
             enterKeyHint="go"
             value={value}
             className="h-11 rounded-md pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"

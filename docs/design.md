@@ -163,6 +163,12 @@ not change with it. The lettering reaches 5.35:1 on `cover-2`, 6.25:1 on
 - Focus is a two-pixel outline in `foreground`, two pixels outside every
   focusable element. A blue ring would vanish beside the blue button and the
   blue covers. A row's link draws it inside the row.
+- The first field of a page with one task has focus when the page opens
+  (`LandingInput`). On a touch screen it does not, because the keyboard would
+  cover the page. A field that a tap opens has focus everywhere.
+- A touch has no hover, so everything that can be pressed answers the press: a
+  button or a row changes its fill, and any other link fades to 70%. The grey
+  flash of the browser is off.
 
 ### Motion
 
@@ -215,7 +221,9 @@ flickers. `prefers-reduced-motion` turns every animation and transition off.
   headings in it.
 - `Kbd`, a keycap for a shortcut hint. It is hidden on touch screens.
 - `AlertDialog`, `Toast` and `Toaster`, over Radix.
-- `ImageDropzone`, the file chooser of the cover manager.
+- `LandingInput`, an `Input` for the first field of a page with one task.
+- `ImageDropzone`, the file chooser of the cover manager. It takes files of up
+  to 25 MB, since a photo is made smaller before it is sent.
 
 [`Availability`](../src/components/catalogue/availability.tsx) is the one place
 that words a title's state, as a badge: _Disponible_ or _2 de 3 disponibles_
@@ -293,9 +301,10 @@ The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). Its two lists are a `SegmentedNav`, and a
 destructive badge beside it counts the overdue loans. Keyboard hints appear only
 where a keyboard exists. On a phone the five staff destinations sit on a second
-row under the logo, because they do not fit beside it. Intake remembers the
-librarian's last category in the browser. After a book is saved, a card shows
-the spine code and puts focus on _Registrar otro_.
+row under the logo, because they do not fit beside it. The logo row scrolls away
+and the destinations stay. Intake remembers the librarian's last category in the
+browser. After a book is saved, a card shows the spine code and puts focus on
+_Registrar otro_.
 
 ## Imported covers
 

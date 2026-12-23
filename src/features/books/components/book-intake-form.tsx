@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
+import { LandingInput } from "@/components/ui/landing-input";
 import { isErr } from "@/lib/result";
 import { addCopy, createIntakeBook, getBooks } from "../actions";
 import { defaultLocation } from "../location";
@@ -204,9 +205,7 @@ export function BookIntakeForm({ facets }: BookIntakeFormProps) {
     <form onSubmit={submit} noValidate className="grid gap-4">
       <div className="grid gap-2">
         <Field label="Título" error={errors.title}>
-          <Input
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The page has one task, and its first field starts it.
-            autoFocus
+          <LandingInput
             value={fields.title}
             aria-invalid={Boolean(errors.title)}
             onChange={(event) => update({ title: event.target.value })}

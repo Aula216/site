@@ -6,14 +6,6 @@ import { CardRow, rowLink } from "@/components/ui/card";
 import { daysOverdue, formatDay, overdueLabel } from "@/features/loans/format";
 import type { BorrowRequest } from "@/features/users/types";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A rejection stays among the current requests for two weeks, so the reader reads the reason. */
-export function isCurrent(request: BorrowRequest, now: Date) {
-  if (request.status === "pending" || request.status === "approved") return true;
-  return request.status === "rejected" && now.getTime() - request.updatedAt.getTime() < 14 * DAY_MS;
-}
-
 function Status({ request, now }: { request: BorrowRequest; now: Date }) {
   if (request.status === "pending") {
     return (

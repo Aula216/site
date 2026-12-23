@@ -17,7 +17,7 @@ export function CardRow({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
       className={cn(
-        "relative px-4 py-4 transition-colors sm:px-6 has-[a[data-row-link]]:hover:bg-sunken",
+        "relative px-4 py-4 transition-colors sm:px-6 has-[a[data-row-link]]:hover:bg-sunken has-[a[data-row-link]:active]:bg-pressed",
         className,
       )}
       {...props}

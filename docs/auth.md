@@ -153,6 +153,10 @@ is logged and shown as a generic message.
 A role change is refused when the actor targets their own account. Suspending a
 person is a role change to `suspended`, undone by changing the role back.
 
+After a sign-in a person lands on the home page. The book page links to
+`/auth/signin?next=/books/<id>`, and that person lands on the book. `returnPath`
+accepts only the path of a book, so a link cannot send anyone to another site.
+
 The sign-in, sign-up, verification and reset actions in
 `src/features/auth/actions/` do not use the wrappers. They run before there is a
 role to check.

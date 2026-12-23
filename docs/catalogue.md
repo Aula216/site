@@ -230,7 +230,8 @@ the largest control on the page.
 - Typing searches after a short pause. Two controls sit under the field: the
   category (top-level categories group their subcategories) and _Todos_ or
   _Disponibles_. Staff get a third, to review copies without a label or a place,
-  with how many there are. Everything is in the URL.
+  with how many there are. On a phone the first two share a row. Everything is
+  in the URL.
 - A count of the matches sits above the list, with _Quitar filtros_ when any
   filter is on. Below it, when there is more than one page, the range
   (`51–100 de 120`) sits between _Anteriores_ and _Siguientes_.
@@ -247,7 +248,9 @@ question first: is it available.
 - Cover, title and author, with the category and its parent as links to the
   filtered list. The back link returns to the last search, filters and page of
   the catalogue in this browser tab, however the reader reached the book. The
-  catalogue stores that query in `sessionStorage` as `216:catalogue`.
+  catalogue stores that query in `sessionStorage` as `216:catalogue`. On a phone
+  the title sits beside a small cover, so the availability is on the first
+  screen, and only the closest category is shown.
 - In a card, the availability, then where to find it (the place of a copy on the
   shelf) or, when all copies are out, _Vuelve hacia el_ the earliest due date
   that is still ahead, or _Prestado, sin fecha de vuelta_ when every due date
@@ -255,10 +258,10 @@ question first: is it available.
   ejemplar está en circulación_. A copy past its date reads _vencido hace_ the
   days late, here and in the copies table. Then the one action: _Solicitar
   préstamo_, with a note behind _Añadir una nota_. A visitor is asked to sign in
-  and an unverified account to verify its email. After a request the action
-  becomes the state of the request. That state also shows when no copy is
-  lendable, so a reader who holds the last copy reads _Lo tienes prestado hasta_
-  the due date, or _vencido hace_ the days late.
+  and [comes back to the book](auth.md), and an unverified account to verify its
+  email. After a request the action becomes the state of the request. That state
+  also shows when no copy is lendable, so a reader who holds the last copy reads
+  _Lo tienes prestado hasta_ the due date, or _vencido hace_ the days late.
 - Readers with a verified account can save the title. Staff see _Editar libro_
   instead of the request.
 - The description follows. The copies sit in a closed _Ejemplares_ section: for
@@ -272,9 +275,9 @@ question first: is it available.
 the existing-title editor uses
 [`book-editor.tsx`](../src/features/books/components/book-editor.tsx).
 
-- Intake starts with the title, which has focus. Matching titles are listed with
-  _Agregar ejemplar_, which adds a default copy to that title, so a second copy
-  does not become a duplicate title.
+- Intake starts with the title, which has focus except on a touch screen.
+  Matching titles are listed with _Agregar ejemplar_, which adds a default copy
+  to that title, so a second copy does not become a duplicate title.
 - Intake asks for the title, author, ISBN, category and number of copies. The
   category chosen last is remembered in the browser. Codes and default copy
   data, including the category's default location when one is unambiguous, are
@@ -286,6 +289,9 @@ the existing-title editor uses
 - Edit changes the title fields, adds, edits and deletes copies, manages the
   cover and other images, and deletes the book after a confirmation. The codes
   and copy numbers are read-only.
+- The browser makes a photo at most 800px wide before it sends it
+  ([`shrink-image.ts`](../src/lib/shrink-image.ts)). A photo from a phone is
+  several megabytes, and a server action refuses a body over 1 MB.
 
 ### Settings
 

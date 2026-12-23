@@ -43,19 +43,19 @@ by `?page=`. A page past the last one shows the last page. With no `view`, the
 desk opens on the requests when any are pending and on the loans otherwise. When
 a loan is overdue, a badge beside the links says how many.
 
-The search field has focus when the desk opens. It narrows the current list by
-reader name or email, title or author, and the text is kept in `?q=`. On
-**Prestados** it also matches the code of the lent copy; a request has no copy
-yet.
+The search field has focus when the desk opens, except on a touch screen. It
+narrows the current list by reader name or email, title or author, and the text
+is kept in `?q=`. On **Prestados** it also matches the code of the lent copy; a
+request has no copy yet.
 
 - **Solicitudes** lists `pending` requests oldest first: title, reader, note,
-  the date requested and the decision. The decision names the copy to fetch, the
-  lowest-numbered lendable one with its code, volume and place. A choice appears
-  only when the title has more than one lendable copy. **Aprobar** is the main
-  button. **Rechazar** opens a field for the reason, which the reader sees;
-  Escape closes it, and an empty or refused reason is shown under that field. A
-  title with no lendable copy says _Sin ejemplares libres_ and offers only
-  **Rechazar**.
+  how many days ago it was requested and the decision. The decision names the
+  copy to fetch, the lowest-numbered lendable one with its code, volume and
+  place. A choice appears only when the title has more than one lendable copy.
+  **Aprobar** is the main button. **Rechazar** opens a field for the reason,
+  which the reader sees; Escape closes it, and an empty or refused reason is
+  shown under that field. A title with no lendable copy says _Sin ejemplares
+  libres_ and offers only **Rechazar**.
 - **Prestados** lists `approved` loans by due date, so the overdue ones come
   first. An overdue loan says how many days late it is in words, with the
   reader's email as a link. **Devolver** returns the loan at once and a toast
@@ -67,8 +67,8 @@ buttons of the list. Enter never acts on a list that is older than the text: it
 waits for the list of that text to arrive, and the list is not clickable until
 then. Typing again, a failed search or a different list cancels that Enter, so
 nothing is approved without a new one. After a decision, focus goes back to the
-search when it has text, so the next reader's name can be typed over it, and to
-the list otherwise.
+search when it has text, so the next reader's name can be typed over it. With no
+text, or on a touch screen, it goes to the list.
 
 Which copies are offered is decided by `copyIsLendable`, the predicate defined
 in [Architecture](architecture.md#shared-state); the desk does not repeat it.
