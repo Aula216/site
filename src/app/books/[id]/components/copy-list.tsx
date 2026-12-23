@@ -10,6 +10,7 @@ function stateOf(copy: CopyView, now: Date) {
     const text = copy.dueDate ? `Prestado${dueSuffix(copy.dueDate, now)}` : "Prestado";
     return { text, tone: "bg-warning" };
   }
+  if (copy.held) return { text: "Apartado", tone: "bg-warning" };
   return copy.status === "present"
     ? { text: "Disponible", tone: "bg-success" }
     : { text: STATUS_LABELS[copy.status], tone: "bg-muted-foreground" };

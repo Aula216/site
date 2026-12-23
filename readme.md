@@ -7,8 +7,7 @@ Faculty of Physical Sciences. It is a Next.js app on Cloudflare Workers with a
 D1 database and R2 image storage. The interface is in Spanish.
 
 Readers browse and search books, favorite them and request loans. Librarians
-approve or reject requests and manage the catalogue. Admins also manage user
-roles.
+lend and receive books and manage the catalogue. Admins also manage user roles.
 
 ## Get started
 
@@ -39,9 +38,10 @@ password `password123`. Demo accounts are listed in
   without a stored image receive a generated typographic cover.
 - Favorite books and request a loan with a note. "Mis libros" shows the
   requests, loans and favorites of a reader.
-- Work the loan desk as a librarian, mostly from the keyboard: approve a request
-  with the copy that goes out (14-day due date), reject it with a reason the
-  reader sees, mark a loan returned (with an undo), and see overdue loans first.
+- Lend and receive at the door as a librarian, from a phone, by the code on the
+  spine. A person without an account is registered with a name and an email.
+- Set aside the copy a reader asked for, or refuse the request with a reason
+  they see. Find any book that is out, the overdue ones first.
 - Register titles and their physical copies (each with a code for the spine, a
   place, a donor and a condition), edit them and upload cover images as a
   librarian.

@@ -3,8 +3,8 @@ import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
-import { listPendingRequests } from "@/features/loans/repository/desk";
-import { listUsers } from "./repository";
+import { listWaitingRequests } from "@/features/loans/repository/requests";
+import { listUsers, searchPeople } from "./repository";
 import {
   setUserSuspendedService,
   updateUserProfileService,
@@ -94,15 +94,23 @@ describe("what staff can read about users", () => {
     expect(users[0]).not.toHaveProperty("passwordHash");
   });
 
-  it("never includes a password hash in pending loan requests", async () => {
+  it("never includes a password hash in waiting requests", async () => {
     const db = await getDb();
     const book = await insertBook();
-    await db.insert(schema.borrowRequests).values({ bookId: book.id, userId: "reader" });
+    await db.insert(schema.requests).values({ bookId: book.id, userId: "reader" });
 
-    const pending = await listPendingRequests({ limit: 10, offset: 0 });
-    expect(pending).toHaveLength(1);
-    expect(pending[0].reader).toEqual({ name: "reader", email: "reader@x.test" });
-    expect(JSON.stringify(pending)).not.toContain("hash-of-");
+    const waiting = await listWaitingRequests(10);
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0].reader).toEqual({ name: "reader", email: "reader@x.test" });
+    expect(JSON.stringify(waiting)).not.toContain("hash-of-");
+  });
+
+  it("finds a person by part of the name or address, in any case, with nothing else", async () => {
+    const reader = { name: "reader", email: "reader@x.test" };
+
+    expect(await searchPeople("READ")).toEqual([reader]);
+    expect(await searchPeople("reader@x")).toEqual([reader]);
+    expect(await searchPeople("%")).toEqual([]);
   });
 
   it("never returns a password hash from a profile update", async () => {

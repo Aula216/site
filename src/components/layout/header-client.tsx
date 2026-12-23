@@ -13,19 +13,20 @@ interface HeaderClientProps {
   /** A librarian or admin with a verified email. */
   staff: boolean;
   /** Requests waiting for a librarian. Zero for readers. */
-  pending: number;
+  waiting: number;
 }
 
 const link =
   "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap decoration-2 underline-offset-8 hover:underline sm:px-3 aria-[current=page]:underline";
 
-export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
+export function HeaderClient({ user, staff, waiting }: HeaderClientProps) {
   const pathname = usePathname() ?? "";
 
   const items = [
     ...(staff
       ? [
-          { href: "/admin/loans", label: "Préstamos", count: pending },
+          { href: "/hoy", label: "Hoy", count: waiting },
+          { href: "/admin/loans", label: "Préstamos", count: 0 },
           { href: "/admin/books/create", label: "Registrar", count: 0 },
           { href: "/admin/settings", label: "Ajustes", count: 0 },
         ]
@@ -54,7 +55,7 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
         {items.length > 0 && (
           <nav
             aria-label="Principal"
-            // Staff have four destinations, which do not fit beside the logo on a phone.
+            // Staff have five destinations, which do not fit beside the logo on a phone.
             className={cn(
               "flex min-w-0 items-center",
               staff && "max-sm:order-last max-sm:-mx-2 max-sm:basis-full max-sm:overflow-x-auto",
@@ -69,10 +70,13 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
               >
                 {label}
                 {count > 0 && (
-                  <span className="rounded-full bg-cloth-label px-2 text-xs text-cloth-label-ink tabular-nums">
-                    <span className="sr-only">, </span>
-                    {count}
-                    <span className="sr-only"> pendientes</span>
+                  // The underline of the link does not reach into an inline block.
+                  <span>
+                    <span className="inline-block rounded-full bg-cloth-label px-2 text-xs text-cloth-label-ink tabular-nums">
+                      <span className="sr-only">, </span>
+                      {count}
+                      <span className="sr-only"> pendientes</span>
+                    </span>
                   </span>
                 )}
               </Link>

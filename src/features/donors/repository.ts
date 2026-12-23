@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
-import { books, borrowRequests, copies, donors } from "@/lib/db/schema";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { books, copies, donors, loans } from "@/lib/db/schema";
+import { desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { DonorOption } from "./types";
 
 export async function listDonorOptions(): Promise<DonorOption[]> {
@@ -55,6 +55,7 @@ export async function listDonorGifts() {
     .from(donors)
     .innerJoin(copies, eq(copies.donorId, donors.id))
     .innerJoin(books, eq(copies.bookId, books.id))
+    .where(isNull(books.archivedAt))
     .groupBy(donors.id, books.id)
     .orderBy(
       desc(sql`sum(count(${copies.id})) over (partition by ${donors.id})`),
@@ -99,13 +100,11 @@ export async function listDonorGifts() {
     donorsById.set(row.donorId, donor);
   }
 
-  const [loans] = await db
+  const [lent] = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
-    .from(borrowRequests)
-    .innerJoin(copies, eq(borrowRequests.copyId, copies.id))
-    .where(
-      and(isNotNull(copies.donorId), inArray(borrowRequests.status, ["approved", "returned"])),
-    );
+    .from(loans)
+    .innerJoin(copies, eq(loans.copyId, copies.id))
+    .where(isNotNull(copies.donorId));
 
   const donorGroups = [...donorsById.values()];
 
@@ -113,6 +112,6 @@ export async function listDonorGifts() {
     donors: donorGroups,
     totalCopies: donorGroups.reduce((total, donor) => total + donor.copyCount, 0),
     titleCount: new Set(donorRows.map((row) => row.bookId)).size,
-    loanCount: loans?.count ?? 0,
+    loanCount: lent.count,
   };
 }

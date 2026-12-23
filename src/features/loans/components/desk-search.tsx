@@ -4,27 +4,18 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchBox } from "@/components/ui/search-box";
 import { cn } from "@/lib/utils";
-import { DESK_LIST_ID, DESK_SEARCH_DELAY_MS, DESK_SEARCH_ID } from "../constants";
-import type { DeskView } from "../schemas";
+import { LOAN_LIST_ID, LOAN_SEARCH_DELAY_MS, LOAN_SEARCH_ID } from "../constants";
 
 /** Clicks the decision when the list has one enabled decision. */
 function actOnOnlyRow() {
-  const actions = document.querySelectorAll<HTMLButtonElement>(`#${DESK_LIST_ID} [data-primary]`);
+  const actions = document.querySelectorAll<HTMLButtonElement>(`#${LOAN_LIST_ID} [data-primary]`);
   if (actions.length === 1 && !actions[0].disabled) actions[0].click();
 }
 
 /**
  * Enter activates the row's main button when the search leaves one match.
  */
-export function DeskSearch({
-  view,
-  query,
-  children,
-}: {
-  view: DeskView;
-  query: string;
-  children: React.ReactNode;
-}) {
+export function DeskSearch({ query, children }: { query: string; children: React.ReactNode }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [value, setValue] = useState(query);
@@ -47,9 +38,6 @@ export function DeskSearch({
     [disarm],
   );
 
-  // Another list is not the one Enter was pressed on.
-  useEffect(disarm, [disarm, view]);
-
   // Follow URL changes from other links after the field's own navigation settles.
   useEffect(() => {
     if (pending || query === sent.current) return;
@@ -71,10 +59,9 @@ export function DeskSearch({
     const text = next.trim();
     if (text === sent.current) return false;
     sent.current = text;
-    const params = new URLSearchParams({ view });
-    if (text) params.set("q", text);
+    const search = text ? `?${new URLSearchParams({ q: text })}` : "";
     startTransition(() => {
-      router.replace(`/admin/loans?${params}`, { scroll: false });
+      router.replace(`/admin/loans${search}`, { scroll: false });
     });
     return true;
   }
@@ -95,7 +82,7 @@ export function DeskSearch({
         }}
       >
         <SearchBox
-          id={DESK_SEARCH_ID}
+          id={LOAN_SEARCH_ID}
           name="q"
           label="Buscar lector, título o código de ejemplar"
           placeholder="Lector, título o código de ejemplar"
@@ -106,7 +93,7 @@ export function DeskSearch({
             setValue(next);
             disarm();
             clearTimeout(timer.current);
-            timer.current = setTimeout(() => go(next), DESK_SEARCH_DELAY_MS);
+            timer.current = setTimeout(() => go(next), LOAN_SEARCH_DELAY_MS);
           }}
           onClear={() => {
             setValue("");

@@ -15,9 +15,9 @@ import { listBookImagesByBookId } from "../repository/images";
 import { listLocations } from "../repository/locations";
 import {
   createBookRecord,
-  deleteBookRecord,
   getBookById,
   listBooks,
+  removeBookRecord,
   updateBookRecord,
 } from "../repository/titles";
 import type { BookFields, BookFilters, CopyFields } from "../schemas";
@@ -57,18 +57,25 @@ export async function getFacetsService(): Promise<CatalogueFacets> {
   return { categories, donors, locations };
 }
 
-/** Deletes the title with its copies, images and loan history. */
-export async function deleteBookService(bookId: string) {
+/** Deletes the title with its copies and images, or archives it when it was ever lent. */
+export async function deleteBookService(bookId: string, actorId: string) {
   const images = await listBookImagesByBookId(bookId);
-  await Promise.all(
-    images.flatMap((img) => {
-      const key = getFileKey(img.imageUrl);
-      return key ? [deleteFile(key)] : [];
-    }),
-  );
-
-  await deleteBookRecord(bookId);
+  const outcome = await removeBookRecord(bookId, actorId);
+  if (!outcome) {
+    // The change was refused; the book is read only to say why.
+    if (!(await getBookById(bookId))) throw new UserError("Libro no encontrado.");
+    throw new UserError("El libro tiene préstamos o solicitudes abiertas. Ciérralos primero.");
+  }
+  if (outcome === "deleted") {
+    await Promise.all(
+      images.flatMap((img) => {
+        const key = getFileKey(img.imageUrl);
+        return key ? [deleteFile(key)] : [];
+      }),
+    );
+  }
   revalidatePath("/");
+  return outcome;
 }
 
 async function requireLeafCategory(categoryId: string) {

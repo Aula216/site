@@ -3,7 +3,6 @@ import {
   text,
   integer,
   check,
-  foreignKey,
   index,
   unique,
   uniqueIndex,
@@ -11,7 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
-import { timestampNow, uuidPrimaryKey } from "./columns";
+import { inList, timestampNow, uuidPrimaryKey } from "./columns";
 
 /** Keep each list in step with the check constraint of the same column below. */
 export const CopyOrigin = ["original", "copy"] as const;
@@ -25,9 +24,6 @@ export type CopyCondition = (typeof CopyCondition)[number];
 
 export const LocationHolds = ["primary", "extra"] as const;
 export type LocationHolds = (typeof LocationHolds)[number];
-
-const inList = (column: unknown, values: readonly string[]) =>
-  sql`${column} IN (${sql.raw(values.map((value) => `'${value}'`).join(", "))})`;
 
 /**
  * Two levels: a top-level category has no parent, a subcategory has one. Books live in leaf
@@ -75,6 +71,8 @@ export const books = sqliteTable(
     description: text("description"),
     imageUrl: text("image_url"),
     nextCopy: integer("next_copy").default(1).notNull(),
+    /** Set when the title left the catalogue; its loans stay on record. */
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
   },
@@ -174,70 +172,6 @@ export const userBookHearts = sqliteTable(
   (table) => [
     uniqueIndex("user_book_hearts_user_book_idx").on(table.userId, table.bookId),
     index("user_book_hearts_book_idx").on(table.bookId),
-  ],
-);
-
-/**
- * A reader requests a title; staff pick the copy when they approve, so `copyId` is null until
- * then. The composite foreign key keeps the copy a copy of the requested title.
- */
-export const borrowRequests = sqliteTable(
-  "borrow_requests",
-  {
-    id: uuidPrimaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    bookId: text("book_id")
-      .notNull()
-      .references(() => books.id, { onDelete: "cascade" }),
-    copyId: text("copy_id"),
-    requestDate: timestampNow("request_date"),
-    status: text("status").default("pending").notNull(),
-    librarianId: text("librarian_id").references(() => user.id, { onDelete: "set null" }),
-    approvedDate: integer("approved_date", { mode: "timestamp_ms" }),
-    dueDate: integer("due_date", { mode: "timestamp_ms" }),
-    returnDate: integer("return_date", { mode: "timestamp_ms" }),
-    notes: text("notes"),
-    rejectionReason: text("rejection_reason"),
-    createdAt: timestampNow("created_at"),
-    updatedAt: timestampNow("updated_at"),
-  },
-  (table) => [
-    index("borrow_requests_user_idx").on(table.userId, table.requestDate),
-    index("borrow_requests_queue_idx")
-      .on(table.requestDate, table.id)
-      .where(sql`${table.status} = 'pending'`),
-    index("borrow_requests_due_idx")
-      .on(table.dueDate, table.id)
-      .where(sql`${table.status} = 'approved'`),
-    index("borrow_requests_book_idx").on(table.bookId),
-    index("borrow_requests_date_idx").on(table.requestDate),
-    foreignKey({
-      columns: [table.bookId, table.copyId],
-      foreignColumns: [copies.bookId, copies.id],
-      name: "borrow_requests_copy_fk",
-    }),
-    check(
-      "borrow_requests_status_check",
-      sql`${table.status} IN ('pending', 'approved', 'rejected', 'returned')`,
-    ),
-    check(
-      "borrow_requests_rejection_check",
-      sql`${table.status} <> 'rejected' OR length(trim(coalesce(${table.rejectionReason}, ''))) > 0`,
-    ),
-    check(
-      "borrow_requests_copy_check",
-      sql`${table.status} NOT IN ('approved', 'returned') OR ${table.copyId} IS NOT NULL`,
-    ),
-    // A user has at most one pending request per book, however many arrive at once.
-    uniqueIndex("borrow_requests_pending_idx")
-      .on(table.bookId, table.userId)
-      .where(sql`${table.status} = 'pending'`),
-    // A copy is on at most one loan at a time, however many approvals arrive at once.
-    uniqueIndex("borrow_requests_active_copy_idx")
-      .on(table.copyId)
-      .where(sql`${table.status} = 'approved'`),
   ],
 );
 

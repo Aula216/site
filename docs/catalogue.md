@@ -9,11 +9,13 @@ of the first load. After that the app is the register.
 categories (parent_id) ──< books ──< copies >── locations
                              │          │
                              │          └── donors
-                             └──< borrow_requests >── copies
+                             ├──< requests >── copies
+                             └──< loans >── copies
 ```
 
 The tables are defined in
-[`src/lib/db/schema/library.ts`](../src/lib/db/schema/library.ts).
+[`src/lib/db/schema/library.ts`](../src/lib/db/schema/library.ts) and
+[`loans.ts`](../src/lib/db/schema/loans.ts).
 
 ## Books and copies
 
@@ -58,8 +60,11 @@ this?" is about a copy, "who likes this?" is about a title.
 - Binding words (`anillado`, `horizontal`, `empastado`) stay in `notes`; nothing
   filters on them.
 - Cover images stay in `book_images` and `books.image_url`, per title.
-- Deleting a book deletes its copies, loans, hearts and images. A copy that any
-  loan has named cannot be deleted; mark it `missing` instead.
+- Deleting a book that was never lent deletes its copies, requests, hearts and
+  images. A book with loans is archived instead (`books.archived_at`): it leaves
+  every list and page, and the record of who had it stays. A book that is out or
+  has an open request is not removed. A copy that a loan or a request has named
+  cannot be deleted; mark it `missing` instead.
 
 ## Codes
 
@@ -128,27 +133,24 @@ Three things are separate:
 
 ## Loans
 
-`borrow_requests` has `book_id` and `copy_id`. `copy_id` is null while the
-request is `pending` or `rejected` and set when it is approved. See
-[borrowing](borrowing.md) for the flow.
+A reader asks for a title (`requests.book_id`); a loan is of a copy
+(`loans.copy_id`). See [borrowing](borrowing.md) for the flow.
 
-- A reader asks for a title, not a copy.
-- The librarian who approves picks the copy on the
-  [loan desk](borrowing.md#loan-desk), defaulting to the lowest-numbered
-  lendable one.
-- A `rejected` row carries a `rejection_reason`, and the check
-  `borrow_requests_rejection_check` refuses a rejected row whose reason is null,
-  empty or only whitespace.
-- A check constraint rejects `approved` or `returned` rows without a `copy_id`.
+- The librarian who prepares a request picks the copy on
+  [Hoy](borrowing.md#hoy), defaulting to the lowest-numbered lendable one.
+- Checks hold each row to its state. A `set_aside` request has a copy and a last
+  day, a `refused` one a reason that is not blank, and an ended loan its
+  `outcome`, the day and the person who ended it.
 - A composite foreign key `(book_id, copy_id)` to `copies (book_id, id)` stops a
-  loan from naming a copy of another title.
-- Unique indexes allow one active loan per copy and one pending request per user
-  and title; see [database](database.md#tables).
+  request or a loan from naming a copy of another title.
+- Unique indexes allow one open loan per copy and one open request per user and
+  title; see [database](database.md#tables).
 
-A copy is **lendable** when `status = 'present'` and no approved loan has its
-`copy_id`. A title is **available** when it has at least one lendable copy, and
-a request is refused when the title has none. Marking a copy `maintenance` or
-`missing` while it is on loan does not end the loan; the return still works.
+A copy is **lendable** when `status = 'present'`, no open loan has it and it is
+set aside for nobody. A title is **available** when it has at least one lendable
+copy, and a request is refused when the title has none. Marking a copy
+`maintenance` or `missing` while it is on loan does not end the loan; the return
+still works.
 
 The register's loan remarks (`prestamo hasta diciembre 2023`, `devuelto`) name
 no borrower. They load as notes, not as loans.
@@ -186,14 +188,15 @@ favorite mark are computed inside the page query, never per row from the client.
 - The availability and unplaced filters are semi-joins on `copies`
   (`book_id IN (SELECT book_id FROM copies WHERE …)`) that use
   `copies_location_idx` and `copies_book_number_unique`. A lendable copy is
-  found through the partial index `borrow_requests_active_copy_idx`.
+  found through the partial indexes `loans_open_copy_idx` and
+  `requests_held_copy_idx`.
 - Two scans remain. A text search scans `books.search`, because `LIKE '%word%'`
   has a leading wildcard that no B-tree serves; at a few hundred titles that is
   a read of one narrow column. The staff-only _Sin etiqueta_ filter scans
   `copies` for `labelled = 0`, a small share of the rows, which an index would
   not make cheaper. The tests in
   [`query-plans.test.ts`](../src/features/books/query-plans.test.ts) fail if any
-  other filter starts scanning `copies`, `borrow_requests`, `user_book_hearts`
+  other filter starts scanning `copies`, `loans`, `requests`, `user_book_hearts`
   or `categories`.
 
 ## Entered by hand, derived
@@ -255,15 +258,17 @@ question first: is it available.
   screen, and only the closest category is shown.
 - The availability, then where to find it (the place of a copy on the shelf) or,
   when all copies are out, _Vuelve hacia el_ the earliest due date that is still
-  ahead, or _Prestado, sin fecha de vuelta_ when every due date has passed. When
-  every copy is missing or in maintenance it reads _Ningún ejemplar está en
-  circulación_. A copy past its date reads _vencido hace_ the days late, here
-  and in the copies table. Then the one action: _Solicitar préstamo_, with a
-  note behind _Añadir una nota_. A visitor is asked to sign in and
-  [comes back to the book](auth.md), and an unverified account to verify its
-  email. After a request the action becomes the state of the request. That state
-  also shows when no copy is lendable, so a reader who holds the last copy reads
-  _Lo tienes prestado hasta_ the due date, or _vencido hace_ the days late.
+  ahead, or _Prestado, sin fecha de vuelta_ when every due date has passed. With
+  no copy on loan it reads _Apartado para otro lector_, or _Ningún ejemplar está
+  en circulación_ when every copy is missing or in maintenance. A copy past its
+  date reads _vencido hace_ the days late, here and in the copies table. Then
+  the one action: _Solicitar préstamo_, with a note behind _Añadir una nota_. A
+  visitor is asked to sign in and [comes back to the book](auth.md), and an
+  unverified account to verify its email. After a request the action becomes the
+  state of the request. That state also shows when no copy is lendable, so a
+  reader who holds the last copy reads _Lo tienes prestado hasta_ the due date,
+  or _vencido hace_ the days late, and the line about when other copies return
+  is left out.
 - Readers with a verified account can save the title. Staff see _Editar libro_
   instead of the request.
 - The description follows. The copies sit in a closed _Ejemplares_ section: for
@@ -289,8 +294,8 @@ the existing-title editor uses
   the spine, with _Registrar otro_ as the focused primary action and a link to
   the editor for the place and photos.
 - Edit changes the title fields, adds, edits and deletes copies, manages the
-  cover and other images, and deletes the book after a confirmation. The codes
-  and copy numbers are read-only.
+  cover and other images, and deletes or archives the book after a confirmation.
+  The codes and copy numbers are read-only.
 - The browser makes a photo at most 800px wide before it sends it
   ([`shrink-image.ts`](../src/lib/shrink-image.ts)). A photo from a phone is
   several megabytes, and a server action refuses a body over 1 MB.

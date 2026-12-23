@@ -1,19 +1,35 @@
-import type { BookSummary, Copy } from "@/features/books/types";
-import type { borrowRequests } from "@/lib/db/schema";
+import type { BookSummary } from "@/features/books/types";
+import type { LoanOutcome, RequestStatus } from "@/lib/db/schema";
 
-type BorrowRequestRow = typeof borrowRequests.$inferSelect;
-
-/** A request in the reader's own history. */
-export interface BorrowRequest extends BorrowRequestRow {
-  book: BookSummary | null;
-  /** The copy a librarian assigned; null while the request is pending or rejected. */
-  copy: Pick<Copy, "id" | "code" | "volume"> | null;
+interface DeskBook {
+  id: string;
+  code: string;
+  title: string;
 }
 
-/** The reader's own open request for a title: waiting for a librarian, or on loan. */
-export interface ReaderRequest {
-  status: "pending" | "approved";
-  dueDate: Date | null;
+interface Reader {
+  name: string;
+  email: string;
+}
+
+/** What a reader has open on a title. */
+export type ReaderHold =
+  | { status: "on_loan"; dueAt: Date }
+  | { status: "set_aside"; heldUntil: Date }
+  | { status: "waiting" };
+
+/** A loan or a request in the reader's own list. A collected request shows as its loan. */
+export type ReaderItem = { id: string; date: Date; book: BookSummary } & (
+  | { status: "on_loan"; copyCode: string; dueAt: Date }
+  | { status: LoanOutcome; copyCode: string; endedAt: Date }
+  | { status: "set_aside"; copyCode: string; heldUntil: Date }
+  | { status: "refused"; reason: string }
+  | { status: Exclude<RequestStatus, "set_aside" | "refused" | "collected"> }
+);
+
+export interface ReaderActivity {
+  current: ReaderItem[];
+  past: ReaderItem[];
 }
 
 export interface LendableCopy {
@@ -24,36 +40,49 @@ export interface LendableCopy {
   location: { cabinet: string; shelf: number; bay: number } | null;
 }
 
-export interface PendingRequestRow {
+export interface WaitingRequest {
   id: string;
-  requestDate: Date;
+  requestedAt: Date;
   note: string | null;
-  book: { id: string; code: string; title: string; author: string | null };
-  reader: { name: string; email: string };
-  /** Copies of the title that can be lent now, lowest number first. */
+  book: DeskBook;
+  reader: Reader;
+  /** Copies of the title that can be set aside now, lowest number first. */
   lendableCopies: LendableCopy[];
 }
 
-export interface ActiveLoanRow {
+export interface HeldRequest {
   id: string;
-  approvedDate: Date | null;
-  dueDate: Date | null;
-  book: { id: string; code: string; title: string; author: string | null };
+  heldUntil: Date;
+  book: DeskBook;
+  copyCode: string;
+  reader: Reader;
+}
+
+export interface OpenLoan {
+  id: string;
+  dueAt: Date;
+  book: DeskBook;
   copy: { code: string; volume: string | null };
-  reader: { name: string; email: string };
+  reader: Reader;
 }
 
 export interface LoanCounts {
-  pending: number;
-  active: number;
+  waiting: number;
+  held: number;
+  open: number;
   overdue: number;
 }
 
-export type DeskPage =
-  | { view: "requests"; items: PendingRequestRow[] }
-  | { view: "loans"; items: ActiveLoanRow[] };
+export interface Today {
+  counts: LoanCounts;
+  waiting: WaitingRequest[];
+  held: HeldRequest[];
+  dueToday: OpenLoan[];
+  now: Date;
+}
 
-export type Desk = DeskPage & {
+export interface LoanList {
+  items: OpenLoan[];
   counts: LoanCounts;
   page: number;
   pageCount: number;
@@ -61,4 +90,13 @@ export type Desk = DeskPage & {
   pageSize: number;
   now: Date;
   query: string;
-};
+}
+
+/** What the desk says after a book comes back. */
+export interface Received {
+  loanId: string;
+  title: string;
+  reader: string;
+  /** Someone is waiting for this title, so the copy should be set aside, not shelved. */
+  wanted: boolean;
+}

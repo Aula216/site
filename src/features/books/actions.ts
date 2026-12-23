@@ -81,8 +81,10 @@ export const addBookImage = publishingAction("catalogue.edit", AddBookImageSchem
   addBookImageService(input),
 );
 
-export const deleteBook = publishingAction("catalogue.delete", BookIdSchema, async ({ bookId }) =>
-  deleteBookService(bookId),
+export const deleteBook = publishingAction(
+  "catalogue.delete",
+  BookIdSchema,
+  async ({ bookId }, session) => deleteBookService(bookId, session.user.id),
 );
 
 export const updateBook = publishingAction(

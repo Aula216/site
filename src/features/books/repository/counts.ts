@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { books, copies } from "@/lib/db/schema";
 import { copyIsLendable } from "../sql";
-import { sql } from "drizzle-orm";
+import { eq, isNull, sql } from "drizzle-orm";
 import type { LibraryCounts } from "../types";
 
 export async function getLibraryCounts(): Promise<LibraryCounts> {
@@ -12,13 +12,11 @@ export async function getLibraryCounts(): Promise<LibraryCounts> {
     availableNow: number;
   }>(sql`
     SELECT
-      (SELECT count(*) FROM ${books}) AS "titleCount",
-      (SELECT count(*) FROM ${copies}) AS "copyCount",
-      (
-        SELECT count(*)
-        FROM ${copies}
-        WHERE ${copyIsLendable}
-      ) AS "availableNow"
+      (SELECT count(*) FROM ${books} WHERE ${isNull(books.archivedAt)}) AS "titleCount",
+      count(*) AS "copyCount",
+      count(*) FILTER (WHERE ${copyIsLendable}) AS "availableNow"
+    FROM ${copies} INNER JOIN ${books} ON ${eq(books.id, copies.bookId)}
+    WHERE ${isNull(books.archivedAt)}
   `);
 
   return {

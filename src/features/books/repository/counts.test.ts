@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
-import { insertBook } from "@/testing/fixtures";
+import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { getLibraryCounts } from "./counts";
 import { listDonorGifts } from "@/features/donors/repository";
@@ -32,14 +32,7 @@ beforeAll(async () => {
     emailVerified: true,
     createdAt: new Date(),
   });
-  await db.insert(schema.borrowRequests).values({
-    userId: "reader-1",
-    bookId: first.id,
-    copyId: first.copies[0].id,
-    status: "approved",
-    approvedDate: new Date(),
-    dueDate: new Date("2026-10-23T00:00:00.000Z"),
-  });
+  await insertLoan(first.copies[0], "reader-1");
 }, 120_000);
 
 afterAll(async () => {

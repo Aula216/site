@@ -1,148 +1,211 @@
 import { revalidatePath } from "next/cache";
 import { getBookById } from "@/features/books/repository/titles";
 import { UserError } from "@/lib/action";
+import { endOfLimaDay } from "@/lib/lima";
+import { holdUntil, loanDueAt } from "./dates";
+import { formatDay } from "./format";
 import {
-  approvePendingRequest,
-  getBorrowRequestStatus,
+  copyCodeExists,
+  countOpenLoans,
+  getLendingState,
   getLoanCounts,
-  listActiveLoans,
-  countLoanView,
-  listPendingRequests,
-  rejectPendingRequest,
-  reopenReturnedLoan,
-  returnApprovedLoan,
-} from "./repository/desk";
-import { createBorrowRequestRecord } from "./repository/reader";
-import { DESK_PAGE_SIZE, type DeskView } from "./schemas";
-import type { Desk } from "./types";
+  getLoanSummary,
+  lendCopyRecord,
+  listLoansDueBetween,
+  listOpenLoans,
+  reopenLoanRecord,
+  returnLoanRecord,
+} from "./repository/loans";
+import { listReaderItems, readerHoldsLateBook } from "./repository/reader";
+import {
+  createRequestRecord,
+  getRequestStatus,
+  listHeldRequests,
+  listWaitingRequests,
+  refuseRequestRecord,
+  setRequestAside,
+} from "./repository/requests";
+import { LOANS_PAGE_SIZE } from "./schemas";
+import type { LoanList, ReaderActivity, ReaderItem, Received, Today } from "./types";
 
-const LOAN_DAYS = 14;
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** A list of the day longer than this is worked from the top; its count says how many there are. */
+const TODAY_LIMIT = 50;
 
 function revalidateLoanViews() {
   revalidatePath("/");
+  revalidatePath("/hoy");
   revalidatePath("/admin/loans");
 }
 
 export const getDeskCounts = (now = new Date()) => getLoanCounts(now);
 
-export async function getDeskService(
-  requestedView: DeskView | undefined,
+export async function getTodayService(now = new Date()): Promise<Today> {
+  const [counts, waiting, held, dueToday] = await Promise.all([
+    getLoanCounts(now),
+    listWaitingRequests(TODAY_LIMIT),
+    listHeldRequests(now, TODAY_LIMIT),
+    listLoansDueBetween(now, endOfLimaDay(now), TODAY_LIMIT),
+  ]);
+  return { counts, waiting, held, dueToday, now };
+}
+
+export async function getLoanListService(
   requestedPage: number,
   now = new Date(),
   query = "",
-) {
+): Promise<LoanList> {
   const counts = await getLoanCounts(now);
-  const view = requestedView ?? (counts.pending > 0 ? "requests" : "loans");
-  const normalizedQuery = query.trim();
-  let total: number;
-  if (normalizedQuery) {
-    total = await countLoanView(view, normalizedQuery);
-  } else {
-    total = view === "requests" ? counts.pending : counts.active;
-  }
-  const pageCount = Math.max(1, Math.ceil(total / DESK_PAGE_SIZE));
+  const text = query.trim();
+  const total = text ? await countOpenLoans(text) : counts.open;
+  const pageCount = Math.max(1, Math.ceil(total / LOANS_PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
-  const window = { limit: DESK_PAGE_SIZE, offset: (page - 1) * DESK_PAGE_SIZE };
+  const items = await listOpenLoans(
+    { limit: LOANS_PAGE_SIZE, offset: (page - 1) * LOANS_PAGE_SIZE },
+    text,
+  );
+  return { items, counts, page, pageCount, total, pageSize: LOANS_PAGE_SIZE, now, query: text };
+}
 
-  const shared = {
-    counts,
-    page,
-    pageCount,
-    total,
-    pageSize: DESK_PAGE_SIZE,
-    now,
-    query: normalizedQuery,
+const isCurrent = (item: ReaderItem) =>
+  item.status === "on_loan" || item.status === "set_aside" || item.status === "waiting";
+
+/** What needs the reader first: a book to give back, one to collect, then what they wait for. */
+const urgency = (item: ReaderItem) => {
+  if (item.status === "on_loan") return item.dueAt.getTime();
+  if (item.status === "set_aside") return item.heldUntil.getTime();
+  return Number.MAX_SAFE_INTEGER;
+};
+
+export async function getReaderActivityService(
+  userId: string,
+  now = new Date(),
+): Promise<ReaderActivity> {
+  const items = await listReaderItems(userId, now);
+  return {
+    current: items.filter(isCurrent).toSorted((a, b) => urgency(a) - urgency(b)),
+    past: items.filter((item) => !isCurrent(item)),
   };
-  return view === "requests"
-    ? ({
-        ...shared,
-        view,
-        items: await listPendingRequests(window, normalizedQuery),
-      } satisfies Desk)
-    : ({
-        ...shared,
-        view,
-        items: await listActiveLoans(window, normalizedQuery),
-      } satisfies Desk);
 }
 
 export async function createBorrowRequestService(
   bookId: string,
   userId: string,
   note: string | null,
+  now = new Date(),
 ) {
-  if (!(await createBorrowRequestRecord(bookId, userId, note))) {
-    // The insert refused; the book is read only to say why.
+  if (!(await createRequestRecord(bookId, userId, note, now))) {
+    // The insert refused; the book and the reader are read only to say why.
     const book = await getBookById(bookId);
     if (!book) throw new UserError("Libro no encontrado.");
+    if (await readerHoldsLateBook(userId, now)) {
+      throw new UserError("Tienes un libro vencido. Devuélvelo para pedir otro.");
+    }
     if (book.lendableCount === 0) throw new UserError("El libro no está disponible.");
-    throw new UserError("Ya tienes una solicitud pendiente para este libro.");
+    throw new UserError("Ya tienes una solicitud abierta para este libro.");
   }
 
   revalidatePath("/");
 }
 
+async function closedRequest(requestId: string, otherwise: string) {
+  const status = await getRequestStatus(requestId);
+  if (status === undefined) return new UserError("La solicitud no existe.");
+  if (status !== "waiting") return new UserError("La solicitud ya fue atendida.");
+  return new UserError(otherwise);
+}
+
 /** The librarian picks the copy. A copy that left the shelf or went to another reader is refused. */
-export async function approveRequestService(
+export async function setAsideService(
   requestId: string,
   copyId: string,
   librarianId: string,
   now = new Date(),
 ) {
-  const approved = await approvePendingRequest(requestId, copyId, {
-    librarianId,
-    approvedDate: now,
-    dueDate: new Date(now.getTime() + LOAN_DAYS * DAY_MS),
+  const heldUntil = holdUntil(now);
+  if (!(await setRequestAside(requestId, copyId, { by: librarianId, at: now, heldUntil }))) {
+    throw await closedRequest(requestId, "Ese ejemplar ya no está disponible. Elige otro.");
+  }
+  revalidateLoanViews();
+  return { heldUntil };
+}
+
+export async function refuseRequestService(requestId: string, reason: string, librarianId: string) {
+  if (!(await refuseRequestRecord(requestId, { by: librarianId, reason, at: new Date() }))) {
+    throw await closedRequest(requestId, "La solicitud ya fue atendida.");
+  }
+  revalidateLoanViews();
+}
+
+async function lendingRefusal(code: string, email: string, now: Date) {
+  const { copy, reader } = await getLendingState(code, email, now);
+  if (!copy) return "Ningún ejemplar tiene ese código.";
+  if (copy.archivedAt) return "Ese libro ya no está en el catálogo.";
+  if (copy.holder) return `Ese ejemplar figura prestado a ${copy.holder}. Recíbelo primero.`;
+  if (copy.status === "missing") return "Ese ejemplar figura como perdido. Cambia su estado antes.";
+  if (copy.status === "maintenance") return "Ese ejemplar está en reparación.";
+  if (copy.heldFor) return `Ese ejemplar está apartado para ${copy.heldFor}.`;
+  if (!reader) return "Nadie tiene cuenta con ese correo. Regístralo como persona nueva.";
+  if (reader.suspendedAt) return `La cuenta de ${reader.name} está suspendida.`;
+  if (reader.late) return `${reader.name} tiene un libro vencido. Primero debe devolverlo.`;
+  return "No se pudo prestar. Inténtalo otra vez.";
+}
+
+/** Hands a copy over at the door, to someone with an account or to a new person. */
+export async function lendCopyService(
+  input: { code: string; email: string; newName: string | null },
+  librarianId: string,
+  now = new Date(),
+) {
+  const dueAt = loanDueAt(now);
+  const loanId = await lendCopyRecord({
+    copyCode: input.code,
+    email: input.email,
+    newName: input.newName,
+    lentBy: librarianId,
+    lentAt: now,
+    dueAt,
   });
-  if (!approved) {
-    // The update changed nothing. Read the request only to choose the error.
-    const status = await getBorrowRequestStatus(requestId);
-    if (status === undefined) throw new UserError("La solicitud no existe.");
-    if (status !== "pending") throw new UserError("La solicitud ya fue resuelta.");
-    throw new UserError("Ese ejemplar ya no está disponible. Elige otro.");
-  }
+  if (!loanId) throw new UserError(await lendingRefusal(input.code, input.email, now));
 
   revalidateLoanViews();
+  const loan = (await getLoanSummary({ id: loanId }))!;
+  return { title: loan.title, reader: loan.reader, due: formatDay(dueAt) };
 }
 
-export async function rejectRequestService(requestId: string, reason: string, librarianId: string) {
-  if (
-    !(await rejectPendingRequest(requestId, {
-      librarianId,
-      reason,
-      decidedAt: new Date(),
-    }))
-  ) {
-    const status = await getBorrowRequestStatus(requestId);
-    throw new UserError(
-      status === undefined ? "La solicitud no existe." : "La solicitud ya fue resuelta.",
-    );
-  }
+export async function returnLoanService(
+  loanId: string,
+  librarianId: string,
+  now = new Date(),
+): Promise<Received> {
+  const returned = await returnLoanRecord(loanId, librarianId, now);
+  const loan = await getLoanSummary({ id: loanId });
+  if (!loan) throw new UserError("El préstamo no existe.");
+  if (!returned) throw new UserError("El préstamo ya estaba cerrado.");
 
   revalidateLoanViews();
+  return { loanId, title: loan.title, reader: loan.reader, wanted: loan.wanted };
 }
 
-export async function returnLoanService(requestId: string) {
-  if (!(await returnApprovedLoan(requestId))) {
-    const status = await getBorrowRequestStatus(requestId);
+/** Receives a book from the code on its spine, whoever brings it. */
+export async function receiveCopyService(code: string, librarianId: string, now = new Date()) {
+  const loan = await getLoanSummary({ openCopyCode: code });
+  if (!loan) {
     throw new UserError(
-      status === undefined
-        ? "El préstamo no existe."
-        : "El préstamo ya fue devuelto o no estaba vigente.",
+      (await copyCodeExists(code))
+        ? "Ese ejemplar no figura como prestado."
+        : "Ningún ejemplar tiene ese código.",
     );
   }
-
-  revalidateLoanViews();
+  return returnLoanService(loan.id, librarianId, now);
 }
 
 /** Undoes a return. It is refused when the copy has since gone to another reader. */
-export async function reopenLoanService(requestId: string) {
-  if (!(await reopenReturnedLoan(requestId))) {
-    const status = await getBorrowRequestStatus(requestId);
-    if (status === undefined) throw new UserError("El préstamo no existe.");
-    if (status !== "returned") throw new UserError("El préstamo no estaba devuelto.");
-    throw new UserError("No se pudo deshacer: el ejemplar ya salió con otro lector.");
+export async function reopenLoanService(loanId: string, librarianId: string) {
+  if (!(await reopenLoanRecord(loanId, librarianId))) {
+    const loan = await getLoanSummary({ id: loanId });
+    if (!loan) throw new UserError("El préstamo no existe.");
+    if (loan.outcome !== "returned") throw new UserError("El préstamo no estaba devuelto.");
+    throw new UserError("No se pudo deshacer: el ejemplar ya es de otro lector.");
   }
 
   revalidateLoanViews();

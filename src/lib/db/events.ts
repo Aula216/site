@@ -2,7 +2,18 @@ import { sql } from "drizzle-orm";
 import type { Database } from "@/lib/db";
 import { events } from "@/lib/db/schema";
 
-type EventKind = "person.role" | "person.suspended" | "person.restored";
+type EventKind =
+  | "person.role"
+  | "person.suspended"
+  | "person.restored"
+  | "person.registered"
+  | "book.archived"
+  | "book.deleted"
+  | "request.set_aside"
+  | "request.refused"
+  | "loan.lent"
+  | "loan.returned"
+  | "loan.reopened";
 
 /**
  * Logs the change made by the statement just before it in the same batch. `changes()` counts the rows

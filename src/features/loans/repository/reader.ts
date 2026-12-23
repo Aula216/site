@@ -1,91 +1,112 @@
-import { and, asc, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { books, borrowRequests, categories, copies } from "@/lib/db/schema";
+import { books, categories, copies, loans, requests } from "@/lib/db/schema";
 import { bookSummaryColumns } from "@/features/books/repository/titles";
-import { lendableCopyCount } from "@/features/books/sql";
-import type { ReaderRequest } from "../types";
+import type { ReaderHold, ReaderItem } from "../types";
+import { readerIsLate } from "./sql";
 
-/** The reader's open request for a title. When a pending one follows a loan, the loan comes first. */
-export async function getReaderRequest(
+const categoryColumns = { id: categories.id, code: categories.code, name: categories.name };
+
+/** Drizzle nests one level, so the category arrives beside its book. */
+const withCategory = <B, C, R>({ book, category, ...row }: { book: B; category: C } & R) => ({
+  ...row,
+  book: { ...book, category },
+});
+
+/** What the reader has open on a title. A loan in hand comes before a request for another copy. */
+export async function getReaderHold(
   bookId: string,
   userId: string,
-): Promise<ReaderRequest | null> {
+  now: Date,
+): Promise<ReaderHold | null> {
   const db = await getDb();
-  const [row] = await db
-    .select({ status: borrowRequests.status, dueDate: borrowRequests.dueDate })
-    .from(borrowRequests)
+  const [loan] = await db
+    .select({ dueAt: loans.dueAt })
+    .from(loans)
+    .where(and(eq(loans.userId, userId), eq(loans.bookId, bookId), isNull(loans.outcome)))
+    .orderBy(loans.dueAt)
+    .limit(1);
+  if (loan) return { status: "on_loan", dueAt: loan.dueAt };
+
+  const [request] = await db
+    .select({ status: requests.status, heldUntil: requests.heldUntil })
+    .from(requests)
     .where(
       and(
-        eq(borrowRequests.bookId, bookId),
-        eq(borrowRequests.userId, userId),
-        or(eq(borrowRequests.status, "pending"), eq(borrowRequests.status, "approved")),
+        eq(requests.userId, userId),
+        eq(requests.bookId, bookId),
+        sql`${requests.status} IN ('waiting', 'set_aside')`,
       ),
     )
-    .orderBy(asc(borrowRequests.requestDate))
     .limit(1);
-  return row ? { status: row.status as ReaderRequest["status"], dueDate: row.dueDate } : null;
+  if (request?.status === "waiting") return { status: "waiting" };
+  if (request?.heldUntil && request.heldUntil > now) {
+    return { status: "set_aside", heldUntil: request.heldUntil };
+  }
+  return null;
 }
 
-/**
- * Inserts a pending request in one statement that only matches a title with a lendable copy, and
- * returns whether it did. It does not insert when every copy is on loan, missing or in
- * maintenance, or when the user already has a pending request for the title, however many
- * requests arrive at once.
- */
-export async function createBorrowRequestRecord(
-  bookId: string,
-  userId: string,
-  note: string | null,
-) {
+export async function readerHoldsLateBook(userId: string, now: Date) {
   const db = await getDb();
-  const rows = await db.all(sql`
-    INSERT INTO ${borrowRequests} (${sql.identifier("id")}, ${sql.identifier("user_id")}, ${sql.identifier("book_id")}, ${sql.identifier("status")}, ${sql.identifier("notes")})
-    SELECT ${crypto.randomUUID()}, ${userId}, ${books.id}, 'pending', ${note}
-    FROM ${books} WHERE ${books.id} = ${bookId} AND ${lendableCopyCount(sql`"books"."id"`)} > 0
-    ON CONFLICT DO NOTHING
-    RETURNING ${sql.identifier("id")}`);
-  return rows.length > 0;
+  const row = await db.get<{ late: number }>(sql`SELECT ${readerIsLate(userId, now)} AS "late"`);
+  return row.late === 1;
 }
 
-/** Every request of the reader with its title and copy, the newest first. */
-export async function listUserActivity(userId: string) {
+/** The reader's loans, and their requests that did not become one, newest first. */
+export async function listReaderItems(userId: string, now: Date): Promise<ReaderItem[]> {
   const db = await getDb();
-  const rows = await db
-    .select({
-      id: borrowRequests.id,
-      userId: borrowRequests.userId,
-      bookId: borrowRequests.bookId,
-      copyId: borrowRequests.copyId,
-      status: borrowRequests.status,
-      requestDate: borrowRequests.requestDate,
-      approvedDate: borrowRequests.approvedDate,
-      dueDate: borrowRequests.dueDate,
-      returnDate: borrowRequests.returnDate,
-      notes: borrowRequests.notes,
-      rejectionReason: borrowRequests.rejectionReason,
-      librarianId: borrowRequests.librarianId,
-      createdAt: borrowRequests.createdAt,
-      updatedAt: borrowRequests.updatedAt,
-      book: bookSummaryColumns,
-      categoryId: categories.id,
-      categoryCode: categories.code,
-      categoryName: categories.name,
-      copy: { id: copies.id, code: copies.code, volume: copies.volume },
-    })
-    .from(borrowRequests)
-    .leftJoin(books, eq(borrowRequests.bookId, books.id))
-    .leftJoin(categories, eq(books.categoryId, categories.id))
-    .leftJoin(copies, eq(borrowRequests.copyId, copies.id))
-    .where(eq(borrowRequests.userId, userId))
-    .orderBy(desc(borrowRequests.requestDate));
+  const [loanRows, requestRows] = await Promise.all([
+    db
+      .select({
+        id: loans.id,
+        date: loans.lentAt,
+        outcome: loans.outcome,
+        dueAt: loans.dueAt,
+        endedAt: loans.endedAt,
+        copyCode: copies.code,
+        book: bookSummaryColumns,
+        category: categoryColumns,
+      })
+      .from(loans)
+      .innerJoin(books, eq(loans.bookId, books.id))
+      .innerJoin(categories, eq(books.categoryId, categories.id))
+      .innerJoin(copies, eq(loans.copyId, copies.id))
+      .where(eq(loans.userId, userId))
+      .orderBy(desc(loans.lentAt)),
+    db
+      .select({
+        id: requests.id,
+        date: requests.requestedAt,
+        status: requests.status,
+        heldUntil: requests.heldUntil,
+        reason: requests.refusalReason,
+        copyCode: copies.code,
+        book: bookSummaryColumns,
+        category: categoryColumns,
+      })
+      .from(requests)
+      .innerJoin(books, eq(requests.bookId, books.id))
+      .innerJoin(categories, eq(books.categoryId, categories.id))
+      .leftJoin(copies, eq(requests.copyId, copies.id))
+      .where(and(eq(requests.userId, userId), ne(requests.status, "collected")))
+      .orderBy(desc(requests.requestedAt)),
+  ]);
 
-  return rows.map(({ categoryId, categoryCode, categoryName, ...row }) => ({
-    ...row,
-    book: row.book
-      ? {
-          ...row.book,
-          category: { id: categoryId!, code: categoryCode!, name: categoryName! },
-        }
-      : null,
-  }));
+  const lent = loanRows
+    .map((row) => withCategory(row))
+    .map(({ outcome, dueAt, endedAt, ...row }): ReaderItem =>
+      outcome === null
+        ? { ...row, status: "on_loan", dueAt }
+        : { ...row, status: outcome, endedAt: endedAt! },
+    );
+  const asked = requestRows
+    .map((row) => withCategory(row))
+    .map(({ status, heldUntil, reason, copyCode, ...row }): ReaderItem => {
+      if (status === "refused") return { ...row, status, reason: reason! };
+      if (status === "waiting") return { ...row, status };
+      return heldUntil && heldUntil > now && status === "set_aside"
+        ? { ...row, status, heldUntil, copyCode: copyCode! }
+        : { ...row, status: "expired" };
+    });
+  return [...lent, ...asked].toSorted((a, b) => b.date.getTime() - a.date.getTime());
 }

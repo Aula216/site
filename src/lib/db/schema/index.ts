@@ -10,8 +10,8 @@ export {
   donors,
   copies,
   userBookHearts,
-  borrowRequests,
   bookImages,
 } from "./library";
+export { requests, loans, type RequestStatus, type LoanOutcome } from "./loans";
 export { events } from "./events";
 export { rateLimit } from "./rate-limit";

@@ -24,6 +24,19 @@ export async function listUsers() {
   return db.select(publicUserColumns).from(user).orderBy(desc(user.createdAt));
 }
 
+const PEOPLE_FOUND = 6;
+
+export async function searchPeople(query: string) {
+  const db = await getDb();
+  const text = query.toLowerCase();
+  return db
+    .select({ name: user.name, email: user.email })
+    .from(user)
+    .where(sql`instr(lower(${user.name}), ${text}) > 0 OR instr(${user.email}, ${text}) > 0`)
+    .orderBy(user.name)
+    .limit(PEOPLE_FOUND);
+}
+
 export async function userExists(userId: string) {
   const db = await getDb();
   const [row] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId)).limit(1);

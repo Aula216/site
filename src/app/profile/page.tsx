@@ -9,22 +9,20 @@ import { Page, SectionTitle } from "@/components/ui/page";
 import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { BookRow } from "@/features/books/components/book-row";
 import { listFavoriteBooks } from "@/features/books/repository/titles";
-import { listUserActivity } from "@/features/loans/repository/reader";
+import { getReaderActivityService } from "@/features/loans/service";
 import { AccountForm } from "./account-form";
-import { splitRequests } from "./current-requests";
-import { LoanRow } from "./loan-rows";
+import { ReaderRow } from "./loan-rows";
 
 export const metadata: Metadata = { title: "Mis libros" };
 
 export default async function ProfilePage() {
   const { user } = await requireVerifiedPage();
-  const [activity, saved] = await Promise.all([
-    listUserActivity(user.id),
-    listFavoriteBooks(user.id),
-  ]);
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
   const now = new Date();
-  const { current, past } = splitRequests(activity, now);
+  const [{ current, past }, saved] = await Promise.all([
+    getReaderActivityService(user.id, now),
+    listFavoriteBooks(user.id),
+  ]);
 
   return (
     <>
@@ -36,8 +34,8 @@ export default async function ProfilePage() {
           </SectionTitle>
           {current.length > 0 ? (
             <CardList>
-              {current.map((request) => (
-                <LoanRow key={request.id} request={request} now={now} />
+              {current.map((item) => (
+                <ReaderRow key={item.id} item={item} now={now} />
               ))}
             </CardList>
           ) : (
@@ -75,8 +73,8 @@ export default async function ProfilePage() {
         {past.length > 0 && (
           <Disclosure title="Anteriores" detail={past.length} className="mt-10">
             <CardList>
-              {past.map((request) => (
-                <LoanRow key={request.id} request={request} now={now} />
+              {past.map((item) => (
+                <ReaderRow key={item.id} item={item} now={now} />
               ))}
             </CardList>
           </Disclosure>

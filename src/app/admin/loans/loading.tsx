@@ -11,7 +11,7 @@ export default function Loading() {
       <Page aria-busy role="status">
         <span className="sr-only">Cargando los préstamos…</span>
         <div className="grid gap-4" aria-hidden>
-          <Skeleton className="h-control w-64 max-w-full rounded-md" />
+          <Skeleton className="h-6 w-40 max-w-full" />
           <Skeleton className="h-11 w-full rounded-md" />
           <CardList className="mt-2">
             {[0, 1, 2].map((row) => (
@@ -20,7 +20,7 @@ export default function Loading() {
                   <Skeleton className="h-5 w-3/5" />
                   <Skeleton className="h-4 w-2/5" />
                 </div>
-                <Skeleton className="h-control w-full rounded-sm sm:w-72" />
+                <Skeleton className="h-control w-full rounded-sm sm:w-24" />
               </DeskRow>
             ))}
           </CardList>

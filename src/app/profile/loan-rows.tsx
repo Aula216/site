@@ -3,97 +3,91 @@ import { AlertTriangle, Check, Clock, X } from "lucide-react";
 import { BookCover } from "@/components/catalogue/book-cover";
 import { CoverRow } from "@/components/catalogue/cover-row";
 import { Badge } from "@/components/ui/badge";
-import { CardRow, rowLink } from "@/components/ui/card";
+import { rowLink } from "@/components/ui/card";
 import { daysOverdue, formatDay, overdueLabel } from "@/features/loans/format";
-import type { BorrowRequest } from "@/features/loans/types";
+import type { ReaderItem } from "@/features/loans/types";
 
-function Status({ request, now }: { request: BorrowRequest; now: Date }) {
-  if (request.status === "pending") {
-    return (
-      <Badge tone="warning">
-        <Clock aria-hidden />
-        Esperando respuesta
-      </Badge>
-    );
-  }
-  if (request.status === "approved") {
-    const late = daysOverdue(request.dueDate, now);
-    if (late !== null) {
+function Detail({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm text-muted-foreground">{children}</p>;
+}
+
+function Status({ item, now }: { item: ReaderItem; now: Date }) {
+  switch (item.status) {
+    case "waiting":
+      return (
+        <Badge tone="warning">
+          <Clock aria-hidden />
+          Esperando respuesta
+        </Badge>
+      );
+    case "set_aside":
+      return (
+        <>
+          <Badge tone="success">
+            <Check aria-hidden />
+            Listo para recoger
+          </Badge>
+          <Detail>Recógelo en el ambiente 216 hasta el {formatDay(item.heldUntil)}</Detail>
+        </>
+      );
+    case "on_loan": {
+      const late = daysOverdue(item.dueAt, now);
+      if (late === null) return <Detail>Devuélvelo hasta el {formatDay(item.dueAt)}</Detail>;
       return (
         <>
           <Badge tone="destructive">
             <AlertTriangle aria-hidden />
             {overdueLabel(late)}
           </Badge>
-          <p className="text-sm text-muted-foreground">Devuélvelo en el ambiente 216.</p>
+          <Detail>Devuélvelo en el ambiente 216.</Detail>
         </>
       );
     }
-    return (
-      <>
-        <Badge tone="success">
-          <Check aria-hidden />
-          Aprobado
-        </Badge>
-        {request.dueDate && (
-          <p className="text-sm text-muted-foreground">
-            Devuélvelo antes del {formatDay(request.dueDate)}
-          </p>
-        )}
-      </>
-    );
+    case "refused":
+      return (
+        <>
+          <Badge tone="destructive">
+            <X aria-hidden />
+            No aprobado
+          </Badge>
+          <Detail>{item.reason}</Detail>
+        </>
+      );
+    case "expired":
+      return <Detail>No se recogió a tiempo</Detail>;
+    case "returned":
+      return <Detail>Devuelto el {formatDay(item.endedAt)}</Detail>;
+    case "lost":
+      return <Detail>Perdido, anotado el {formatDay(item.endedAt)}</Detail>;
+    case "written_off":
+      return <Detail>Cerrado el {formatDay(item.endedAt)}</Detail>;
   }
-  if (request.status === "rejected") {
-    return (
-      <>
-        <Badge tone="destructive">
-          <X aria-hidden />
-          No aprobado
-        </Badge>
-        {request.rejectionReason && (
-          <p className="text-sm text-muted-foreground">{request.rejectionReason}</p>
-        )}
-      </>
-    );
-  }
-  return (
-    <p className="text-sm text-muted-foreground">
-      Devuelto{request.returnDate ? ` el ${formatDay(request.returnDate)}` : ""}
-    </p>
-  );
 }
 
-export function LoanRow({ request, now }: { request: BorrowRequest; now: Date }) {
-  const book = request.book;
-  const Row = book ? CoverRow : CardRow;
+export function ReaderRow({ item, now }: { item: ReaderItem; now: Date }) {
+  const { book } = item;
   return (
-    <Row>
-      {book && (
-        <BookCover
-          title={book.title}
-          author={book.author}
-          categoryCode={book.category.code}
-          imageUrl={book.imageUrl}
-          size="thumb"
-          decorative
-          className="self-start"
-        />
-      )}
+    <CoverRow>
+      <BookCover
+        title={book.title}
+        author={book.author}
+        categoryCode={book.category.code}
+        imageUrl={book.imageUrl}
+        size="thumb"
+        decorative
+        className="self-start"
+      />
       <div className="min-w-0 self-center">
         <h3 className="text-base font-semibold text-pretty">
-          {book ? (
-            <Link href={`/books/${book.id}`} {...rowLink}>
-              {book.title}
-            </Link>
-          ) : (
-            "Libro retirado del catálogo"
-          )}
+          <Link href={`/books/${book.id}`} {...rowLink}>
+            {book.title}
+          </Link>
         </h3>
-        {book?.author && <p className="text-muted-foreground">{book.author}</p>}
+        {book.author && <p className="text-muted-foreground">{book.author}</p>}
         <div className="mt-2 grid justify-items-start gap-2">
-          <Status request={request} now={now} />
+          <Status item={item} now={now} />
         </div>
       </div>
-    </Row>
+    </CoverRow>
   );
 }

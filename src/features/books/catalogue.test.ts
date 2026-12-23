@@ -18,7 +18,7 @@ import {
   updateBookService,
 } from "./service/titles";
 import type { BookFilters, CopyFields } from "./schemas";
-import { approveRequestService, createBorrowRequestService } from "@/features/loans/service";
+import { insertLoan } from "@/testing/fixtures";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -423,28 +423,34 @@ describe("editing", () => {
 });
 
 describe("removing", () => {
-  it("deletes a copy nobody borrowed, and refuses one with loan history", async () => {
-    const category = await categoryId("FG.5");
-    const created = await createIntakeBookService(
-      { title: "Prestado", author: null, isbn: null, description: null, categoryId: category },
-      1,
-    );
-    await addCopyService(created.id, baseCopy);
-    const detail = await getBookByIdService(created.id);
-    if (!detail.ok) throw new Error("title missing");
-    const [first, second] = detail.value.copies;
-
+  beforeAll(async () => {
     await testDb.db
       .prepare(
         "INSERT INTO user (id, email, name, password_hash, created_at) VALUES ('reader', 'r@x.test', 'R', 'h', 0)",
       )
       .run();
-    await createBorrowRequestService(created.id, "reader", null);
-    const [request] = await testDb.query<{ id: string }>(
-      "SELECT id FROM borrow_requests WHERE book_id = ?",
-      created.id,
+  });
+
+  /** A new title with two copies. */
+  async function titleWithCopies(title: string) {
+    const category = await categoryId("FG.5");
+    const created = await createIntakeBookService(
+      { title, author: null, isbn: null, description: null, categoryId: category },
+      1,
     );
-    await approveRequestService(request.id, first.id, "reader");
+    await addCopyService(created.id, baseCopy);
+    const detail = await getBookByIdService(created.id);
+    if (!detail.ok) throw new Error("title missing");
+    return detail.value;
+  }
+
+  const rowsOf = (table: string, bookId: string) =>
+    testDb.query(`SELECT 1 FROM ${table} WHERE book_id = ?`, bookId);
+
+  it("deletes a copy nobody borrowed, and refuses one with loan history", async () => {
+    const created = await titleWithCopies("Prestado");
+    const [first, second] = created.copies;
+    await insertLoan(first, "reader");
 
     await expect(deleteCopyService(first.id)).rejects.toThrow("Márcalo como extraviado");
     await deleteCopyService(second.id);
@@ -453,18 +459,30 @@ describe("removing", () => {
     expect(rows).toEqual([{ code: first.code }]);
   });
 
-  it("deletes a title with its copies, loans and hearts", async () => {
-    const [book] = await testDb.query<{ id: string }>(
-      "SELECT book_id AS id FROM borrow_requests WHERE user_id = 'reader' LIMIT 1",
-    );
+  it("deletes a title nobody borrowed with its copies", async () => {
+    const book = await titleWithCopies("Repetido");
 
-    await deleteBookService(book.id);
+    expect(await deleteBookService(book.id, "reader")).toBe("deleted");
 
-    for (const table of ["copies", "borrow_requests", "book_images"]) {
-      expect(
-        await testDb.query(`SELECT 1 FROM ${table} WHERE book_id = ?`, book.id),
-        table,
-      ).toEqual([]);
-    }
+    expect(await rowsOf("copies", book.id)).toEqual([]);
+    expect((await getBookByIdService(book.id)).ok).toBe(false);
+  });
+
+  it("archives a title with loan history: out of the catalogue, its loans kept", async () => {
+    const book = await titleWithCopies("Retirado");
+    const loan = await insertLoan(book.copies[0], "reader");
+    await expect(deleteBookService(book.id, "reader")).rejects.toThrow("préstamos");
+
+    await testDb.db
+      .prepare(
+        "UPDATE loans SET outcome = 'returned', ended_at = 1, ended_by = 'reader' WHERE id = ?",
+      )
+      .bind(loan.id)
+      .run();
+    expect(await deleteBookService(book.id, "reader")).toBe("archived");
+
+    expect(await found({ search: "Retirado" })).toEqual([]);
+    expect(await rowsOf("loans", book.id)).toHaveLength(1);
+    expect(await rowsOf("copies", book.id)).toHaveLength(2);
   });
 });

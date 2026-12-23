@@ -1,19 +1,22 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
-import { insertBook } from "@/testing/fixtures";
+import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
-import type { Role } from "@/lib/db/schema";
-import { approveRequest, rejectRequest, reopenLoan, returnLoan } from "./actions";
-import { listUserActivity } from "./repository/reader";
-import { RejectionReasonSchema } from "./schemas";
-import { createBorrowRequestService } from "./service";
+import { lendCopy, receiveCopy, refuseRequest, reopenLoan, returnLoan, setAside } from "./actions";
+import { loanDueAt } from "./dates";
+import {
+  createBorrowRequestService,
+  getReaderActivityService,
+  lendCopyService,
+  setAsideService,
+} from "./service";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 // Session cookies need a Next.js request, so the session lookup is the only fake.
-const caller = vi.hoisted(() => ({ id: "lib", role: "librarian" as Role }));
+const caller = vi.hoisted(() => ({ id: "lib" }));
 
 vi.mock("@/features/auth/core/session", () => ({
   getCurrentSession: async () => ({
@@ -23,29 +26,24 @@ vi.mock("@/features/auth/core/session", () => ({
       email: `${caller.id}@x.test`,
       name: caller.id,
       emailVerified: true,
-      role: caller.role,
+      role: "librarian",
     },
   }),
 }));
 
-/** Starts `call` as the user. The action reads the session before its first await, so calls started back to back keep their own caller. */
-function as<T>(id: string, call: () => Promise<T>, role: Role = "librarian") {
+/** Starts `call` as the librarian. The action reads the session before its first await, so calls started back to back keep their own caller. */
+function as<T>(id: string, call: () => Promise<T>) {
   caller.id = id;
-  caller.role = role;
   return call();
 }
 
-const approve = (requestId: string, copyId: string, by = "lib") =>
-  as(by, () => approveRequest({ requestId, copyId }));
-const reject = (requestId: string, reason: string, by = "lib") =>
-  as(by, () => rejectRequest({ requestId, reason }));
-const giveBack = (requestId: string, by = "lib") => as(by, () => returnLoan({ requestId }));
-
+const DAY = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY);
 const failure = (message: string) => ({
   ok: false,
   error: { code: "failed", message: expect.stringContaining(message) },
 });
-const succeeded = { ok: true, value: undefined };
+const succeeded = { ok: true };
 
 let testDb: TestDatabase;
 
@@ -53,11 +51,12 @@ beforeAll(async () => {
   testDb = await createTestDatabase();
   const db = await getDb();
   await db.insert(schema.user).values(
-    ["ana", "ben", "lib", "lib2"].map((id) => ({
+    ["ana", "ben", "lib", "lib2", "sus"].map((id) => ({
       id,
       email: `${id}@x.test`,
-      name: id,
+      name: `Lector ${id}`,
       passwordHash: "h",
+      suspendedAt: id === "sus" ? new Date() : null,
       createdAt: new Date(),
     })),
   );
@@ -67,541 +66,363 @@ afterAll(async () => {
   await testDb?.drop();
 });
 
-type Status = "present" | "maintenance" | "missing";
+beforeEach(async () => {
+  caller.id = "lib";
+  await testDb.db.batch(
+    ["loans", "requests", "events"].map((table) => testDb.db.prepare(`DELETE FROM ${table}`)),
+  );
+});
 
-/** Defines a title with one copy per status, numbered in that order. */
-async function newBook(...statuses: Status[]) {
-  const book = await insertBook({
-    copies: (statuses.length ? statuses : ["present" as const]).map((status) => ({ status })),
-  });
-  return { bookId: book.id, copyIds: book.copies.map((copy) => copy.id) };
-}
-
-async function requestsFor(bookId: string) {
-  return testDb.query<{
+const requestsFor = (bookId: string) =>
+  testDb.query<{
     id: string;
+    user_id: string;
     status: string;
-    notes: string | null;
     copy_id: string | null;
-    librarian_id: string | null;
-    rejection_reason: string | null;
-  }>(
-    "SELECT id, status, notes, copy_id, librarian_id, rejection_reason FROM borrow_requests WHERE book_id = ? ORDER BY created_at, id",
-    bookId,
-  );
-}
+    note: string | null;
+    decided_by: string | null;
+    refusal_reason: string | null;
+  }>("SELECT * FROM requests WHERE book_id = ? ORDER BY requested_at, id", bookId);
 
-async function pendingRequest(bookId: string, userId = "ana") {
+const loansOf = (copyId: string) =>
+  testDb.query<{
+    id: string;
+    user_id: string;
+    request_id: string | null;
+    lent_by: string;
+    due_at: number;
+    outcome: string | null;
+    ended_by: string | null;
+  }>("SELECT * FROM loans WHERE copy_id = ? ORDER BY lent_at, id", copyId);
+
+const eventKinds = async () =>
+  (await testDb.query<{ kind: string }>("SELECT kind FROM events ORDER BY id")).map(
+    (event) => event.kind,
+  );
+
+async function ask(bookId: string, userId = "ana") {
   await createBorrowRequestService(bookId, userId, null);
-  const [request] = await testDb.query<{ id: string }>(
-    "SELECT id FROM borrow_requests WHERE book_id = ? AND user_id = ? AND status = 'pending'",
-    bookId,
-    userId,
-  );
-  return request.id;
+  return (await requestsFor(bookId)).find(
+    (request) => request.user_id === userId && request.status === "waiting",
+  )!.id;
 }
 
-async function activeLoansOn(copyId: string) {
-  return testDb.query(
-    "SELECT id FROM borrow_requests WHERE copy_id = ? AND status = 'approved'",
-    copyId,
-  );
-}
+const lendTo = (code: string, userId: string) => lendCopy({ code, email: `${userId}@x.test` });
 
-async function copyStatus(copyId: string) {
-  const [row] = await testDb.query<{ status: string }>(
-    "SELECT status FROM copies WHERE id = ?",
-    copyId,
-  );
-  return row.status;
-}
+describe("asking for a title", () => {
+  it("stores a waiting request with the note and no copy", async () => {
+    const book = await insertBook();
+    await createBorrowRequestService(book.id, "ana", "para clase");
 
-describe("requesting a loan", () => {
-  it("stores a pending request with the note and no copy yet", async () => {
-    const { bookId } = await newBook();
-    await createBorrowRequestService(bookId, "ana", "for class");
-
-    expect(await requestsFor(bookId)).toMatchObject([
-      { status: "pending", notes: "for class", copy_id: null },
+    expect(await requestsFor(book.id)).toMatchObject([
+      { status: "waiting", note: "para clase", copy_id: null },
     ]);
   });
 
-  it("refuses a second pending request from the same user, but not from another", async () => {
-    const { bookId } = await newBook();
-    await createBorrowRequestService(bookId, "ana", null);
-
-    await expect(createBorrowRequestService(bookId, "ana", null)).rejects.toThrow(
-      "Ya tienes una solicitud pendiente",
-    );
-    await createBorrowRequestService(bookId, "ben", null);
-    expect(await requestsFor(bookId)).toHaveLength(2);
-  });
-
-  it("accepts requests from several users while one copy can still be lent", async () => {
-    const { bookId } = await newBook("present", "present");
-    await Promise.all(["ana", "ben"].map((id) => createBorrowRequestService(bookId, id, null)));
-    expect(await requestsFor(bookId)).toHaveLength(2);
-  });
-
-  it("keeps one pending request when the same user asks many times at once", async () => {
-    const { bookId } = await newBook();
-
+  it("keeps one open request per reader and title, however many arrive at once", async () => {
+    const book = await insertBook();
     const results = await Promise.allSettled(
-      Array.from({ length: 5 }, () => createBorrowRequestService(bookId, "ana", null)),
+      Array.from({ length: 5 }, () => createBorrowRequestService(book.id, "ana", null)),
     );
 
-    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(await requestsFor(bookId)).toHaveLength(1);
-  });
-
-  it("stores nothing when many users ask at once for a title with no copy to lend", async () => {
-    const { bookId } = await newBook("maintenance", "missing");
-
-    const results = await Promise.allSettled(
-      ["ana", "ben", "lib"].flatMap((id) =>
-        Array.from({ length: 3 }, () => createBorrowRequestService(bookId, id, null)),
-      ),
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    await expect(createBorrowRequestService(book.id, "ana", null)).rejects.toThrow(
+      "Ya tienes una solicitud abierta",
     );
-
-    expect(results.every((r) => r.status === "rejected")).toBe(true);
-    expect(await requestsFor(bookId)).toHaveLength(0);
+    await createBorrowRequestService(book.id, "ben", null);
+    expect(await requestsFor(book.id)).toHaveLength(2);
   });
 
-  it("stores a request exactly for the callers that were told it was accepted, while the last copy is taken", async () => {
-    const { bookId, copyIds } = await newBook();
-    const taken = await pendingRequest(bookId, "lib");
+  it("refuses a title with nothing to lend, and one that does not exist", async () => {
+    const broken = await insertBook({ copies: [{ status: "maintenance" }, { status: "missing" }] });
+    const lent = await insertBook();
+    await insertLoan(lent.copies[0], "ben");
 
-    const [, ...results] = await Promise.allSettled([
-      approve(taken, copyIds[0]),
-      ...["ana", "ben"].flatMap((id) =>
-        Array.from({ length: 3 }, () => createBorrowRequestService(bookId, id, null)),
-      ),
-    ]);
-
-    const accepted = results.filter((r) => r.status === "fulfilled").length;
-    const pending = (await requestsFor(bookId)).filter((r) => r.status === "pending");
-    expect(pending).toHaveLength(accepted);
-    expect(accepted).toBeLessThanOrEqual(2);
-    expect(await activeLoansOn(copyIds[0])).toHaveLength(1);
-  });
-
-  it("lets a user ask again once the earlier request is decided", async () => {
-    const { bookId } = await newBook();
-    await reject(await pendingRequest(bookId), "No hoy");
-
-    await createBorrowRequestService(bookId, "ana", null);
-
-    expect((await requestsFor(bookId)).map((r) => r.status).sort()).toEqual([
-      "pending",
-      "rejected",
-    ]);
-  });
-
-  it.each([["maintenance"], ["missing"]] as const)(
-    "refuses a title whose only copy is %s",
-    async (status) => {
-      const { bookId } = await newBook(status);
-      await expect(createBorrowRequestService(bookId, "ana", null)).rejects.toThrow(
+    for (const book of [broken, lent]) {
+      await expect(createBorrowRequestService(book.id, "ana", null)).rejects.toThrow(
         "El libro no está disponible.",
       );
-      expect(await requestsFor(bookId)).toHaveLength(0);
-    },
-  );
-
-  it("refuses a title without copies", async () => {
-    const { id } = await insertBook({ copies: 0 });
-    await expect(createBorrowRequestService(id, "ana", null)).rejects.toThrow(
-      "El libro no está disponible.",
-    );
-  });
-
-  it("refuses a title whose only copy is on loan", async () => {
-    const { bookId, copyIds } = await newBook();
-    await approve(await pendingRequest(bookId), copyIds[0]);
-
-    await expect(createBorrowRequestService(bookId, "ben", null)).rejects.toThrow(
-      "El libro no está disponible.",
-    );
-  });
-
-  it("refuses a book that does not exist", async () => {
+    }
     await expect(createBorrowRequestService(crypto.randomUUID(), "ana", null)).rejects.toThrow(
       "Libro no encontrado.",
     );
   });
-});
 
-describe("approving a request", () => {
-  it("binds the chosen copy, due in 14 days, and records the librarian", async () => {
-    const { bookId, copyIds } = await newBook("present", "present");
-    const requestId = await pendingRequest(bookId);
+  it("refuses a reader with an overdue book until it is back", async () => {
+    const late = await insertBook();
+    const wanted = await insertBook();
+    const loan = await insertLoan(late.copies[0], "ana", { dueAt: daysAgo(1) });
 
-    expect(await approve(requestId, copyIds[1], "lib2")).toEqual(succeeded);
-
-    const [row] = await testDb.query<{
-      status: string;
-      librarian_id: string;
-      copy_id: string;
-      days: number;
-    }>(
-      "SELECT status, librarian_id, copy_id, round((due_date - approved_date) / 86400000.0) AS days FROM borrow_requests WHERE id = ?",
-      requestId,
+    await expect(createBorrowRequestService(wanted.id, "ana", null)).rejects.toThrow(
+      "Tienes un libro vencido",
     );
-    expect(row).toEqual({
-      status: "approved",
-      librarian_id: "lib2",
-      copy_id: copyIds[1],
-      days: 14,
-    });
-    expect(await activeLoansOn(copyIds[0])).toHaveLength(0);
-  });
-
-  it("lends two copies of one title to two readers", async () => {
-    const { bookId, copyIds } = await newBook("present", "present");
-    const first = await pendingRequest(bookId, "ana");
-    const second = await pendingRequest(bookId, "ben");
-
-    expect(await approve(first, copyIds[0])).toEqual(succeeded);
-    expect(await approve(second, copyIds[1])).toEqual(succeeded);
-
-    expect((await requestsFor(bookId)).map((r) => r.copy_id).sort()).toEqual([...copyIds].sort());
-  });
-
-  it("refuses a copy that belongs to another title", async () => {
-    const { bookId } = await newBook();
-    const other = await newBook();
-    const requestId = await pendingRequest(bookId);
-
-    expect(await approve(requestId, other.copyIds[0])).toEqual(failure("ya no está disponible"));
-
-    expect((await requestsFor(bookId))[0]).toMatchObject({ status: "pending", copy_id: null });
-    expect(await activeLoansOn(other.copyIds[0])).toHaveLength(0);
-  });
-
-  it.each([["maintenance"], ["missing"]] as const)(
-    "refuses a copy that is %s and leaves the request pending",
-    async (status) => {
-      const { bookId, copyIds } = await newBook("present", status);
-      const requestId = await pendingRequest(bookId);
-
-      expect(await approve(requestId, copyIds[1])).toEqual(failure("ya no está disponible"));
-
-      expect((await requestsFor(bookId))[0].status).toBe("pending");
-      expect(await copyStatus(copyIds[1])).toBe(status);
-    },
-  );
-
-  it("refuses a copy another reader already holds, and the request can take another copy", async () => {
-    const { bookId, copyIds } = await newBook("present", "present");
-    const first = await pendingRequest(bookId, "ana");
-    const second = await pendingRequest(bookId, "ben");
-    await approve(first, copyIds[0]);
-
-    expect(await approve(second, copyIds[0])).toEqual(failure("ya no está disponible"));
-    expect(await approve(second, copyIds[1])).toEqual(succeeded);
-  });
-
-  it("refuses a request that was already decided", async () => {
-    const { bookId, copyIds } = await newBook();
-    const requestId = await pendingRequest(bookId);
-    await reject(requestId, "No hoy");
-
-    expect(await approve(requestId, copyIds[0])).toEqual(failure("ya fue resuelta"));
-    expect(await activeLoansOn(copyIds[0])).toHaveLength(0);
-    expect((await requestsFor(bookId))[0].status).toBe("rejected");
-  });
-
-  it("refuses a request that does not exist", async () => {
-    const { copyIds } = await newBook();
-    expect(await approve(crypto.randomUUID(), copyIds[0])).toEqual(failure("no existe"));
-  });
-
-  it("lets only one of two librarians who pick the same copy for different requests win", async () => {
-    const { bookId, copyIds } = await newBook("present", "present");
-    const first = await pendingRequest(bookId, "ana");
-    const second = await pendingRequest(bookId, "ben");
-
-    const [byLib, byLib2] = await Promise.all([
-      approve(first, copyIds[0], "lib"),
-      approve(second, copyIds[0], "lib2"),
-    ]);
-
-    const outcomes = [byLib, byLib2];
-    expect(outcomes.filter((result) => result.ok)).toHaveLength(1);
-    expect(outcomes.filter((result) => !result.ok)).toEqual([failure("ya no está disponible")]);
-    expect(await activeLoansOn(copyIds[0])).toHaveLength(1);
-
-    const loser = byLib.ok ? second : first;
-    expect((await requestsFor(bookId)).find((r) => r.id === loser)?.status).toBe("pending");
-    expect(await approve(loser, copyIds[1])).toEqual(succeeded);
-    expect(await activeLoansOn(copyIds[1])).toHaveLength(1);
-  });
-
-  it("keeps one loan when two librarians approve the same request with different copies", async () => {
-    const { bookId, copyIds } = await newBook("present", "present");
-    const requestId = await pendingRequest(bookId);
-
-    const results = await Promise.all([
-      approve(requestId, copyIds[0], "lib"),
-      approve(requestId, copyIds[1], "lib2"),
-    ]);
-
-    expect(results.filter((result) => result.ok)).toHaveLength(1);
-    const held =
-      (await activeLoansOn(copyIds[0])).length + (await activeLoansOn(copyIds[1])).length;
-    expect(held).toBe(1);
-  });
-
-  it("ends in one decision when one librarian approves and another rejects the same request", async () => {
-    const { bookId, copyIds } = await newBook();
-    const requestId = await pendingRequest(bookId);
-
-    const results = await Promise.all([
-      approve(requestId, copyIds[0], "lib"),
-      reject(requestId, "No hoy", "lib2"),
-    ]);
-
-    expect(results.filter((result) => result.ok)).toHaveLength(1);
-    const [row] = await requestsFor(bookId);
-    if (row.status === "approved") {
-      expect(row).toMatchObject({ copy_id: copyIds[0], rejection_reason: null });
-    } else {
-      expect(row).toMatchObject({ status: "rejected", copy_id: null });
-      expect(await activeLoansOn(copyIds[0])).toHaveLength(0);
-    }
-  });
-
-  it("refuses a reader before it reads the input", async () => {
-    const { bookId, copyIds } = await newBook();
-    const requestId = await pendingRequest(bookId);
-
-    const result = await as("ana", () => approveRequest({ requestId, copyId: copyIds[0] }), "user");
-
-    expect(result).toMatchObject({ ok: false, error: { code: "forbidden" } });
-    expect((await requestsFor(bookId))[0].status).toBe("pending");
+    await returnLoan({ loanId: loan.id });
+    await createBorrowRequestService(wanted.id, "ana", null);
   });
 });
 
-describe("rejecting a request", () => {
-  it("stores the reason and the librarian, and leaves the copy free", async () => {
-    const { bookId, copyIds } = await newBook();
-    const requestId = await pendingRequest(bookId);
+describe("setting a copy aside", () => {
+  it("binds the chosen copy, records who did it and takes it out of what others can ask for", async () => {
+    const book = await insertBook();
+    const requestId = await ask(book.id);
 
-    expect(await reject(requestId, "  Solo se presta en sala  ", "lib2")).toEqual(succeeded);
+    expect(await setAside({ requestId, copyId: book.copies[0].id })).toMatchObject(succeeded);
 
-    expect((await requestsFor(bookId))[0]).toMatchObject({
-      status: "rejected",
-      librarian_id: "lib2",
-      rejection_reason: "Solo se presta en sala",
-      copy_id: null,
-    });
-    expect(await activeLoansOn(copyIds[0])).toHaveLength(0);
-    await createBorrowRequestService(bookId, "ben", null);
+    expect(await requestsFor(book.id)).toMatchObject([
+      { status: "set_aside", copy_id: book.copies[0].id, decided_by: "lib" },
+    ]);
+    await expect(createBorrowRequestService(book.id, "ben", null)).rejects.toThrow(
+      "El libro no está disponible.",
+    );
+    expect(await eventKinds()).toEqual(["request.set_aside"]);
   });
 
-  it("shows the reader the reason", async () => {
-    const { bookId } = await newBook();
-    await reject(await pendingRequest(bookId, "ben"), "Ya tienes tres libros");
-
-    const history = await listUserActivity("ben");
-    expect(history.find((entry) => entry.bookId === bookId)).toMatchObject({
-      status: "rejected",
-      rejectionReason: "Ya tienes tres libros",
+  it("refuses a copy of another title and one that cannot be lent, and leaves the request waiting", async () => {
+    const book = await insertBook({
+      copies: [{}, { status: "maintenance" }, { status: "missing" }, {}],
     });
+    const other = await insertBook();
+    await insertLoan(book.copies[3], "ben");
+    const requestId = await ask(book.id);
+
+    for (const copy of [other.copies[0], ...book.copies.slice(1)]) {
+      expect(await setAside({ requestId, copyId: copy.id })).toEqual(
+        failure("ya no está disponible"),
+      );
+    }
+    expect(await requestsFor(book.id)).toMatchObject([{ status: "waiting", copy_id: null }]);
+    expect(await eventKinds()).toEqual([]);
   });
 
-  it.each([[""], ["   "], ["x".repeat(301)]])("refuses the reason %j", async (reason) => {
-    const { bookId } = await newBook();
-    const requestId = await pendingRequest(bookId);
+  it("gives a copy to one of two librarians who pick it for different readers at once", async () => {
+    const book = await insertBook({ copies: 2 });
+    const [first, second] = [await ask(book.id, "ana"), await ask(book.id, "ben")];
+    const copyId = book.copies[0].id;
 
-    expect(await reject(requestId, reason)).toMatchObject({
+    const results = await Promise.all([
+      as("lib", () => setAside({ requestId: first, copyId })),
+      as("lib2", () => setAside({ requestId: second, copyId })),
+    ]);
+
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results).toContainEqual(failure("ya no está disponible"));
+  });
+
+  it("frees the copy once the reader did not come, and lets them ask again", async () => {
+    const book = await insertBook();
+    await setAsideService(await ask(book.id), book.copies[0].id, "lib", daysAgo(10));
+
+    await createBorrowRequestService(book.id, "ana", null);
+
+    expect((await requestsFor(book.id)).map(({ status }) => status).sort()).toEqual([
+      "expired",
+      "waiting",
+    ]);
+  });
+
+  it("frees the copy when the request is refused with a reason, which the reader sees", async () => {
+    const book = await insertBook({ title: "Rechazado" });
+    const requestId = await ask(book.id);
+    await setAside({ requestId, copyId: book.copies[0].id });
+
+    expect(await refuseRequest({ requestId, reason: "  " })).toMatchObject({
       ok: false,
       error: { code: "invalid" },
     });
-    expect((await requestsFor(bookId))[0].status).toBe("pending");
-  });
+    expect(await refuseRequest({ requestId, reason: " Solo en sala " })).toMatchObject(succeeded);
+    expect(await refuseRequest({ requestId, reason: "Otra vez" })).toEqual(
+      failure("ya fue atendida"),
+    );
 
-  it("trims the reason, and the form shows the schema's message for an empty one", () => {
-    expect(RejectionReasonSchema.parse("  No hoy  ")).toBe("No hoy");
-    const empty = RejectionReasonSchema.safeParse("   ");
-    expect(empty.success).toBe(false);
-    expect(empty.error?.issues[0].message).toBe("El motivo no puede estar vacío");
-  });
-
-  it("refuses to decide a request twice", async () => {
-    const { bookId } = await newBook();
-    const requestId = await pendingRequest(bookId);
-    await reject(requestId, "No hoy");
-
-    expect(await reject(requestId, "Otra vez")).toEqual(failure("ya fue resuelta"));
-    expect((await requestsFor(bookId))[0].rejection_reason).toBe("No hoy");
-  });
-
-  it("refuses a request that does not exist", async () => {
-    expect(await reject(crypto.randomUUID(), "No hoy")).toEqual(failure("no existe"));
-  });
-
-  it.each([[undefined], [""], ["   "]])(
-    "is refused by the database for a rejected row with the reason %j",
-    async (rejectionReason) => {
-      const { bookId } = await newBook();
-      const db = await getDb();
-      await expect(
-        db
-          .insert(schema.borrowRequests)
-          .values({ userId: "ana", bookId, status: "rejected", rejectionReason }),
-      ).rejects.toThrow();
-    },
-  );
-
-  it("is accepted by the database for a rejected row with a reason", async () => {
-    const { bookId } = await newBook();
-    const db = await getDb();
-    await db
-      .insert(schema.borrowRequests)
-      .values({ userId: "ana", bookId, status: "rejected", rejectionReason: "No hoy" });
-    expect((await requestsFor(bookId))[0].status).toBe("rejected");
+    expect((await getReaderActivityService("ana")).past).toMatchObject([
+      { status: "refused", reason: "Solo en sala", book: { title: "Rechazado" } },
+    ]);
+    await ask(book.id, "ben");
   });
 });
 
-async function approvedLoan(...statuses: Status[]) {
-  const { bookId, copyIds } = await newBook(...statuses);
-  const requestId = await pendingRequest(bookId);
-  await approve(requestId, copyIds[0]);
-  return { bookId, copyIds, requestId };
-}
+describe("lending at the door", () => {
+  it("lends the copy typed in lower case, due in 14 days, with no request before", async () => {
+    const book = await insertBook({ title: "Óptica" });
+    const [copy] = book.copies;
+    const now = new Date();
 
-describe("returning a loan", () => {
-  it("frees the copy and records the return date", async () => {
-    const { copyIds, requestId } = await approvedLoan();
-    const before = Date.now();
-
-    expect(await giveBack(requestId)).toEqual(succeeded);
-
-    expect(await activeLoansOn(copyIds[0])).toHaveLength(0);
-    const [row] = await testDb.query<{ status: string; return_date: number; copy_id: string }>(
-      "SELECT status, return_date, copy_id FROM borrow_requests WHERE id = ?",
-      requestId,
+    const result = await lendCopyService(
+      { code: copy.code, email: "ana@x.test", newName: null },
+      "lib2",
+      now,
     );
-    expect(row.status).toBe("returned");
-    expect(row.return_date).toBeGreaterThanOrEqual(before);
-    expect(row.copy_id).toBe(copyIds[0]);
+
+    expect(result).toMatchObject({ title: "Óptica", reader: "Lector ana" });
+    expect(await loansOf(copy.id)).toMatchObject([
+      { user_id: "ana", lent_by: "lib2", due_at: loanDueAt(now).getTime(), request_id: null },
+    ]);
+    const second = await insertBook();
+    expect(
+      await lendCopy({ code: ` ${second.copies[0].code.toLowerCase()} `, email: " BEN@x.test " }),
+    ).toMatchObject(succeeded);
   });
 
-  it("lets the next reader borrow the title again", async () => {
-    const { bookId, requestId } = await approvedLoan();
-    await giveBack(requestId);
+  it("hands a set-aside copy to its reader only, and closes the request with the loan", async () => {
+    const book = await insertBook();
+    const [copy] = book.copies;
+    const requestId = await ask(book.id);
+    await setAside({ requestId, copyId: copy.id });
 
-    await createBorrowRequestService(bookId, "ben", null);
-    expect((await requestsFor(bookId)).map((r) => r.status).sort()).toEqual([
-      "pending",
-      "returned",
+    expect(await lendTo(copy.code, "ben")).toEqual(failure("está apartado para Lector ana"));
+    expect(await lendTo(copy.code, "ana")).toMatchObject(succeeded);
+
+    expect(await requestsFor(book.id)).toMatchObject([{ status: "collected", copy_id: copy.id }]);
+    expect(await loansOf(copy.id)).toMatchObject([{ request_id: requestId }]);
+    const { current, past } = await getReaderActivityService("ana");
+    expect(current).toMatchObject([{ status: "on_loan", copyCode: copy.code }]);
+    expect(past).toEqual([]);
+  });
+
+  it("closes a request still waiting when its reader takes any copy of the title", async () => {
+    const book = await insertBook({ copies: 2 });
+    await ask(book.id);
+
+    await lendTo(book.copies[1].code, "ana");
+
+    expect(await requestsFor(book.id)).toMatchObject([
+      { status: "collected", copy_id: book.copies[1].id, decided_by: "lib" },
     ]);
   });
 
-  it("returns a loan once when two librarians press return together", async () => {
-    const { requestId } = await approvedLoan();
+  it("registers a person without an account and lends in the same step", async () => {
+    const book = await insertBook();
 
-    const results = await Promise.all([giveBack(requestId, "lib"), giveBack(requestId, "lib2")]);
+    expect(
+      await lendCopy({ code: book.copies[0].code, email: "nueva@x.test", newName: "Nueva" }),
+    ).toMatchObject({ ok: true, value: { reader: "Nueva" } });
+
+    const [person] = await testDb.query(
+      "SELECT name, role, password_hash, email_verified, suspended_at FROM user WHERE email = 'nueva@x.test'",
+    );
+    expect(person).toEqual({
+      name: "Nueva",
+      role: "user",
+      password_hash: "",
+      email_verified: 0,
+      suspended_at: null,
+    });
+    expect(await eventKinds()).toEqual(["person.registered", "loan.lent"]);
+  });
+
+  it("lends to the account when a new person's address already has one", async () => {
+    const book = await insertBook();
+
+    expect(
+      await lendCopy({ code: book.copies[0].code, email: "ana@x.test", newName: "Otro nombre" }),
+    ).toMatchObject({ ok: true, value: { reader: "Lector ana" } });
+    expect(await eventKinds()).toEqual(["loan.lent"]);
+  });
+
+  it("registers nobody when the copy cannot be lent", async () => {
+    const book = await insertBook({ copies: [{ status: "missing" }] });
+
+    expect(
+      await lendCopy({ code: book.copies[0].code, email: "nadie@x.test", newName: "Nadie" }),
+    ).toEqual(failure("figura como perdido"));
+    expect(await testDb.query("SELECT 1 FROM user WHERE email = 'nadie@x.test'")).toEqual([]);
+  });
+
+  it("says why it refuses, and lends nothing", async () => {
+    const book = await insertBook({ copies: [{}, { status: "maintenance" }, {}] });
+    const [free, broken, taken] = book.copies;
+    await insertLoan(taken, "ben", { dueAt: daysAgo(3) });
+
+    expect(await lendTo("NO.EXISTE", "ana")).toEqual(failure("Ningún ejemplar tiene ese código"));
+    expect(await lendTo(broken.code, "ana")).toEqual(failure("está en reparación"));
+    expect(await lendTo(taken.code, "ana")).toEqual(failure("figura prestado a Lector ben"));
+    expect(await lendTo(free.code, "nadie")).toEqual(failure("Nadie tiene cuenta con ese correo"));
+    expect(await lendTo(free.code, "sus")).toEqual(failure("Lector sus está suspendida"));
+    expect(await lendTo(free.code, "ben")).toEqual(failure("Lector ben tiene un libro vencido"));
+    expect(await loansOf(free.id)).toEqual([]);
+    expect(await eventKinds()).toEqual([]);
+  });
+
+  it("lends a copy once when two librarians lend it at the same moment", async () => {
+    const book = await insertBook();
+    const [copy] = book.copies;
+
+    const results = await Promise.all([
+      as("lib", () => lendTo(copy.code, "ana")),
+      as("lib2", () => lendTo(copy.code, "ben")),
+    ]);
 
     expect(results.filter((result) => result.ok)).toHaveLength(1);
-    expect(results.filter((result) => !result.ok)).toEqual([failure("ya fue devuelto")]);
+    expect(await loansOf(copy.id)).toHaveLength(1);
+    expect(await eventKinds()).toEqual(["loan.lent"]);
+  });
+});
+
+describe("receiving a book", () => {
+  it("closes the loan from the code on the spine and says whose it was", async () => {
+    const book = await insertBook({ title: "Vuelto" });
+    const [copy] = book.copies;
+    const loan = await insertLoan(copy, "ana");
+
+    expect(await receiveCopy({ code: copy.code.toLowerCase() })).toEqual({
+      ok: true,
+      value: { loanId: loan.id, title: "Vuelto", reader: "Lector ana", wanted: false },
+    });
+    expect(await loansOf(copy.id)).toMatchObject([{ outcome: "returned", ended_by: "lib" }]);
+    expect(await receiveCopy({ code: copy.code })).toEqual(failure("no figura como prestado"));
+    expect(await receiveCopy({ code: "NO.EXISTE" })).toEqual(failure("Ningún ejemplar"));
   });
 
-  it.each(["pending", "rejected"] as const)("refuses a request that is %s", async (decision) => {
-    const { bookId } = await newBook();
-    const requestId = await pendingRequest(bookId);
-    if (decision === "rejected") await reject(requestId, "No hoy");
+  it("says that somebody waits for the title", async () => {
+    const book = await insertBook({ copies: 2 });
+    await insertLoan(book.copies[0], "ana");
+    await ask(book.id, "ben");
 
-    expect(await giveBack(requestId)).toEqual(failure("ya fue devuelto o no estaba vigente"));
-    expect((await requestsFor(bookId))[0].status).toBe(decision);
-  });
-
-  it("refuses a loan that does not exist", async () => {
-    expect(await giveBack(crypto.randomUUID())).toEqual(failure("no existe"));
-  });
-
-  describe("undoing the return", () => {
-    const undo = (requestId: string, by = "lib") => as(by, () => reopenLoan({ requestId }));
-
-    it("puts the loan back on the same reader and copy, with its due date", async () => {
-      const { copyIds, requestId } = await approvedLoan();
-      const [before] = await testDb.query<{ due_date: number }>(
-        "SELECT due_date FROM borrow_requests WHERE id = ?",
-        requestId,
-      );
-      await giveBack(requestId);
-
-      expect(await undo(requestId)).toEqual(succeeded);
-
-      const [row] = await testDb.query<{
-        status: string;
-        return_date: number | null;
-        copy_id: string;
-        due_date: number;
-      }>(
-        "SELECT status, return_date, copy_id, due_date FROM borrow_requests WHERE id = ?",
-        requestId,
-      );
-      expect(row).toEqual({
-        status: "approved",
-        return_date: null,
-        copy_id: copyIds[0],
-        due_date: before.due_date,
-      });
-      expect(await activeLoansOn(copyIds[0])).toHaveLength(1);
-    });
-
-    it("is refused once the copy has gone to another reader", async () => {
-      const { bookId, copyIds, requestId } = await approvedLoan();
-      await giveBack(requestId);
-      const next = await pendingRequest(bookId, "ben");
-      await approve(next, copyIds[0]);
-
-      expect(await undo(requestId)).toEqual(failure("el ejemplar ya salió con otro lector"));
-
-      expect((await requestsFor(bookId)).find((r) => r.id === requestId)?.status).toBe("returned");
-      expect(await activeLoansOn(copyIds[0])).toHaveLength(1);
-    });
-
-    it("is refused for a loan that was never returned", async () => {
-      const { requestId } = await approvedLoan();
-
-      expect(await undo(requestId)).toEqual(failure("no estaba devuelto"));
-    });
-
-    it("says so when Undo is pressed twice", async () => {
-      const { requestId } = await approvedLoan();
-      await giveBack(requestId);
-      expect(await undo(requestId)).toEqual(succeeded);
-
-      expect(await undo(requestId)).toEqual(failure("no estaba devuelto"));
-    });
-
-    it("refuses a loan that does not exist", async () => {
-      expect(await undo(crypto.randomUUID())).toEqual(failure("no existe"));
-    });
-
-    it("is refused for a reader", async () => {
-      const { requestId } = await approvedLoan();
-      await giveBack(requestId);
-
-      expect(await as("ana", () => reopenLoan({ requestId }), "user")).toMatchObject({
-        ok: false,
-      });
+    expect(await receiveCopy({ code: book.copies[0].code })).toMatchObject({
+      value: { wanted: true },
     });
   });
 
-  it("leaves a copy in maintenance in maintenance", async () => {
-    const { bookId, copyIds, requestId } = await approvedLoan();
-    await testDb.db
-      .prepare("UPDATE copies SET status = 'maintenance' WHERE id = ?")
-      .bind(copyIds[0])
-      .run();
+  it("receives a loan once when two librarians press together", async () => {
+    const book = await insertBook();
+    const { id: loanId } = await insertLoan(book.copies[0], "ana");
 
-    expect(await giveBack(requestId)).toEqual(succeeded);
+    const results = await Promise.all([
+      as("lib", () => returnLoan({ loanId })),
+      as("lib2", () => returnLoan({ loanId })),
+    ]);
 
-    expect(await copyStatus(copyIds[0])).toBe("maintenance");
-    expect((await requestsFor(bookId))[0].status).toBe("returned");
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results).toContainEqual(failure("ya estaba cerrado"));
+  });
+
+  it("undoes a return with its due date, once", async () => {
+    const book = await insertBook();
+    const { id: loanId, dueAt } = await insertLoan(book.copies[0], "ana");
+    expect(await reopenLoan({ loanId })).toEqual(failure("no estaba devuelto"));
+    await returnLoan({ loanId });
+
+    expect(await reopenLoan({ loanId })).toMatchObject(succeeded);
+
+    expect(await loansOf(book.copies[0].id)).toMatchObject([
+      { outcome: null, ended_by: null, due_at: dueAt.getTime() },
+    ]);
+    expect(await reopenLoan({ loanId })).toEqual(failure("no estaba devuelto"));
+    expect(await reopenLoan({ loanId: crypto.randomUUID() })).toEqual(failure("no existe"));
+  });
+
+  it("refuses to undo once the copy went to another reader or waits for one", async () => {
+    const lent = await insertBook();
+    const held = await insertBook();
+    const first = await insertLoan(lent.copies[0], "ana");
+    const second = await insertLoan(held.copies[0], "ana");
+    await returnLoan({ loanId: first.id });
+    await returnLoan({ loanId: second.id });
+    await lendTo(lent.copies[0].code, "ben");
+    await setAside({ requestId: await ask(held.id, "ben"), copyId: held.copies[0].id });
+
+    for (const { id } of [first, second]) {
+      expect(await reopenLoan({ loanId: id })).toEqual(failure("ya es de otro lector"));
+    }
   });
 });

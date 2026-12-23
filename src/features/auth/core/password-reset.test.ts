@@ -109,6 +109,16 @@ describe("changing a password", () => {
     expect(await verifyPasswordHash(row.password_hash, "a brand new password")).toBe(true);
   });
 
+  it("verifies the address, since the code was read there", async () => {
+    await testDb.db.prepare("UPDATE user SET email_verified = 0 WHERE id = 'u1'").run();
+
+    await updateUserPassword("u1", "one more new password");
+
+    expect(await testDb.query("SELECT email_verified FROM user WHERE id = 'u1'")).toEqual([
+      { email_verified: 1 },
+    ]);
+  });
+
   it("ends the user's reset sessions, so a used code cannot be used again", async () => {
     const { token, code } = await issue();
     expect((await claimPasswordReset(token, code)).ok).toBe(true);

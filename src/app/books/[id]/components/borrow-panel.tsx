@@ -8,15 +8,15 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { createBorrowRequest } from "@/features/loans/actions";
 import { toastActionError } from "@/components/ui/toast";
-import { dueSuffix } from "@/features/loans/format";
+import { dueSuffix, formatDay } from "@/features/loans/format";
 import { isErr } from "@/lib/result";
-import type { ReaderRequest } from "@/features/loans/types";
+import type { ReaderHold } from "@/features/loans/types";
 
 interface BorrowPanelProps {
   bookId: string;
   /** Anonymous readers have no session. Unverified readers have not confirmed their email. */
   reader: "anonymous" | "unverified" | "verified";
-  request: ReaderRequest | null;
+  hold: ReaderHold | null;
   now: Date;
 }
 
@@ -28,7 +28,7 @@ const firstStep = buttonVariants({
   className: "justify-self-start max-sm:w-full",
 });
 
-export function BorrowPanel({ bookId, reader, request, now }: BorrowPanelProps) {
+export function BorrowPanel({ bookId, reader, hold, now }: BorrowPanelProps) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [noting, setNoting] = useState(false);
@@ -48,15 +48,17 @@ export function BorrowPanel({ bookId, reader, request, now }: BorrowPanelProps) 
       </Link>
     );
   }
-  if (request?.status === "approved") {
+  if (hold?.status === "on_loan" || hold?.status === "set_aside") {
     return (
       <p className="flex items-start gap-2 font-semibold">
         <Check aria-hidden className="mt-1 size-4 shrink-0 text-success" />
-        Lo tienes prestado{request.dueDate ? dueSuffix(request.dueDate, now) : ""}.
+        {hold.status === "on_loan"
+          ? `Lo tienes prestado${dueSuffix(hold.dueAt, now)}.`
+          : `Está apartado para ti. Recógelo en el ambiente 216 hasta el ${formatDay(hold.heldUntil)}.`}
       </p>
     );
   }
-  if (request?.status === "pending") {
+  if (hold?.status === "waiting") {
     return (
       <div className="flex items-start gap-2">
         <Clock aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />

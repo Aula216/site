@@ -150,13 +150,14 @@ export async function createUser(email: string, name: string, password: string):
 /**
  * Signs the user out everywhere, since whoever held the old password may hold a session, and ends
  * their reset sessions, so a used code cannot set another password. One batch, so none of the
- * three happens without the others.
+ * three happens without the others. The code came by email, so it also proves the address: someone
+ * registered at the desk gets their account this way.
  */
 export async function updateUserPassword(userId: string, password: string): Promise<void> {
   const db = await getDb();
   const passwordHash = await hashPassword(password);
   await db.batch([
-    db.update(userTable).set({ passwordHash }).where(eq(userTable.id, userId)),
+    db.update(userTable).set({ passwordHash, emailVerified: true }).where(eq(userTable.id, userId)),
     db.delete(sessionTable).where(eq(sessionTable.userId, userId)),
     db.delete(resetTable).where(eq(resetTable.userId, userId)),
   ]);

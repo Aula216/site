@@ -1,8 +1,8 @@
 import { asc, eq, getTableColumns, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { books, borrowRequests, copies, donors, locations } from "@/lib/db/schema";
+import { books, copies, donors, locations } from "@/lib/db/schema";
 import type { CopyFields } from "../schemas";
-import { activeLoanDue, activeLoanId } from "../sql";
+import { copyIsHeld, openLoanDue, openLoanId } from "../sql";
 import type { CopyReview, CopyView } from "../types";
 
 const copyViewSelect = () => ({
@@ -14,8 +14,9 @@ const copyViewSelect = () => ({
     bay: locations.bay,
   },
   donor: { id: donors.id, name: donors.name },
-  loanId: activeLoanId(sql`"copies"."id"`),
-  dueDate: activeLoanDue(sql`"copies"."id"`),
+  loanId: openLoanId(sql`"copies"."id"`),
+  dueDate: openLoanDue(sql`"copies"."id"`),
+  held: copyIsHeld(sql`"copies"."id"`),
 });
 
 type CopyRow = Omit<CopyView, "location" | "donor"> & {
@@ -88,15 +89,18 @@ export async function updateCopyRecord(copyId: string, copy: CopyFields) {
 }
 
 /**
- * Deletes a copy that no loan has ever named and returns its book id. A copy with loan history
- * stays, so the history keeps its copy, and the result is null.
+ * Deletes a copy that no loan or request has ever named and returns its book id. A copy with
+ * history stays, so the history keeps its copy, and the result is null.
  */
 export async function deleteCopyRecord(copyId: string) {
   const db = await getDb();
   const rows = await db.all<{ book_id: string }>(sql`
     DELETE FROM ${copies}
     WHERE ${copies.id} = ${copyId}
-      AND NOT EXISTS (SELECT 1 FROM ${borrowRequests} WHERE ${borrowRequests.copyId} = ${copyId})
+      AND NOT EXISTS (SELECT 1 FROM "loans" WHERE "loans"."copy_id" = ${copyId})
+      AND NOT EXISTS (
+        SELECT 1 FROM "requests"
+        WHERE "requests"."book_id" = "copies"."book_id" AND "requests"."copy_id" = ${copyId})
     RETURNING ${sql.identifier("book_id")}`);
   return rows[0]?.book_id ?? null;
 }

@@ -2,10 +2,17 @@
 
 import type { KeyboardEvent } from "react";
 import { CardList } from "@/components/ui/card";
-import { DESK_LIST_ID } from "../constants";
 
-/** Up and Down walk the main buttons of the rows, so a whole queue is cleared from the keyboard. */
-export function DeskList({ label, children }: { label: string; children: React.ReactNode }) {
+/** Up and Down walk the main buttons of the rows, so a whole list is cleared from the keyboard. */
+export function DeskList({
+  id,
+  label,
+  children,
+}: {
+  id?: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   function walk(event: KeyboardEvent<HTMLUListElement>) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const actions = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-primary]")];
@@ -20,7 +27,7 @@ export function DeskList({ label, children }: { label: string; children: React.R
 
   return (
     <CardList
-      id={DESK_LIST_ID}
+      id={id}
       tabIndex={-1}
       aria-label={label}
       onKeyDown={walk}

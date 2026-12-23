@@ -44,7 +44,11 @@ After the request, the same page asks for the emailed code and the new password.
 The email carries no link. The code only works together with the
 `password_reset_session` cookie of the browser that made the request. The new
 password must be 8 to 255 characters and pass the same breach check as at
-sign-up. Changing the password signs the account out of every session.
+sign-up. Changing the password signs the account out of every session and marks
+the email as verified, because the code reached it.
+
+A person registered [at the door](borrowing.md#hoy) has an account with no
+password, which no sign-in matches. This is how they take it over.
 
 A wrong code is refused the same way as an unknown or expired session. After 5
 wrong codes in 10 minutes for an account, even the right code is refused until
@@ -98,7 +102,7 @@ it ends, the next request starts a new window of 3 codes.
 | Role        | Can do                                                                   |
 | ----------- | ------------------------------------------------------------------------ |
 | `user`      | Browse, favorite, request loans, edit own name.                          |
-| `librarian` | Everything a user can, plus manage books and images, and approve loans.  |
+| `librarian` | Everything a user can, plus manage books and images, lend and receive.   |
 | `admin`     | Everything a librarian can, plus delete books, change roles and suspend. |
 
 Code asks for a permission and never for a role.
@@ -112,7 +116,7 @@ Permissions are enforced in server actions by three wrappers in
 the public pages after a success; every change to a book, an image, a location,
 a donor or a loan uses it. `authenticatedAction` asks only for a verified
 account that is not suspended. A wrapper checks the session and the permission
-before it validates the input. The pages under `/admin` call
+before it validates the input. `/hoy` and the pages under `/admin` call
 `requirePermissionPage` and send anyone without the permission to the home page.
 The people list on `/admin/settings` is read and rendered only for an admin.
 
@@ -149,7 +153,8 @@ The sign-in, sign-up, verification and reset actions in
 `src/features/auth/actions/` do not use the wrappers. They run before there is a
 role to check.
 
-Staff use the same home page as readers. Their header adds **Préstamos** (the
+Staff use the same home page as readers. Their header adds
+[**Hoy**](borrowing.md#hoy), **Préstamos** (the
 [loan desk](borrowing.md#loan-desk)), **Registrar** (intake) and **Ajustes**
 (`/admin/settings`). Every signed-in user, staff included, has **Mis libros**
 (`/profile`), where the account name is changed.

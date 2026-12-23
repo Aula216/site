@@ -80,6 +80,7 @@ const copy: CopyView = {
   donor: null,
   loanId: null,
   dueDate: null,
+  held: false,
 };
 
 const book: BookDetailed = {
@@ -94,6 +95,7 @@ const book: BookDetailed = {
   description: null,
   imageUrl: null,
   nextCopy: 2,
+  archivedAt: null,
   createdAt: new Date(),
   updatedAt: new Date(),
   category: { id: categoryId, code: "FG", name: "Física", parent: null },
