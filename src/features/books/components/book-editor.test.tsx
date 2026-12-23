@@ -116,7 +116,7 @@ afterEach(cleanup);
 describe("BookEditor", () => {
   it("shows a refused save above Guardar and keeps what was typed", async () => {
     mocks.updateBook.mockResolvedValue(refusal("Ya existe un libro con ese ISBN."));
-    render(<BookEditor facets={facets} book={book} />);
+    render(<BookEditor facets={facets} book={book} canDelete />);
 
     fireEvent.change(screen.getByLabelText("ISBN"), { target: { value: "9780750628969" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
@@ -130,7 +130,7 @@ describe("BookEditor", () => {
 
   it("shows a refused copy change inside the copy's form", async () => {
     mocks.updateCopy.mockResolvedValue(refusal("El ejemplar no existe."));
-    render(<BookEditor facets={facets} book={book} />);
+    render(<BookEditor facets={facets} book={book} canDelete />);
 
     fireEvent.click(screen.getByRole("button", { name: /^Editar/ }));
     fireEvent.click(screen.getByRole("button", { name: "Guardar ejemplar" }));
@@ -142,7 +142,7 @@ describe("BookEditor", () => {
 
   it("shows a refused donor in the copy's form and does not save the copy", async () => {
     mocks.createDonor.mockResolvedValue(refusal("Ya existe un donante con ese nombre."));
-    render(<BookEditor facets={facets} book={book} />);
+    render(<BookEditor facets={facets} book={book} canDelete />);
 
     fireEvent.click(screen.getByRole("button", { name: /^Editar/ }));
     fireEvent.change(screen.getByLabelText("Donante"), { target: { value: "Rosa" } });
@@ -154,7 +154,7 @@ describe("BookEditor", () => {
 
   it("shows a refused copy deletion under that copy", async () => {
     mocks.deleteCopy.mockResolvedValue(refusal("El ejemplar está prestado."));
-    render(<BookEditor facets={facets} book={book} />);
+    render(<BookEditor facets={facets} book={book} canDelete />);
 
     fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
     const dialog = await screen.findByRole("alertdialog");
@@ -169,7 +169,7 @@ describe("BookEditor", () => {
 
   it("shows a refused book deletion in the delete section and stays on the page", async () => {
     mocks.deleteBook.mockResolvedValue(refusal("El libro tiene préstamos abiertos."));
-    render(<BookEditor facets={facets} book={book} />);
+    render(<BookEditor facets={facets} book={book} canDelete />);
 
     fireEvent.click(screen.getByRole("button", { name: "Eliminar libro" }));
     const dialog = await screen.findByRole("alertdialog");

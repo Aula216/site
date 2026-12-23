@@ -1,11 +1,11 @@
 "use server";
 
 import { z } from "zod";
+import { can } from "@/features/auth/permissions";
 import {
   authenticatedAction,
-  staffAction,
   getSession,
-  isVerifiedStaff,
+  publishingAction,
 } from "@/features/auth/protected-action";
 import {
   AddBookImageSchema,
@@ -49,7 +49,7 @@ export async function getBooks(
     return Err({ code: "invalid", message: "Los filtros de búsqueda no son válidos." });
   }
   const { user } = await getSession();
-  const staff = isVerifiedStaff(user);
+  const staff = can(user, "catalogue.edit");
   return Ok(await getBooksService(parsed.data, user?.emailVerified ? user.id : null, staff));
 }
 
@@ -61,50 +61,66 @@ export const setHeart = authenticatedAction(
   },
 );
 
-export const uploadBookImage = staffAction(ImageUploadSchema, async (file) =>
+export const uploadBookImage = publishingAction("catalogue.edit", ImageUploadSchema, async (file) =>
   uploadBookImageService(file),
 );
 
-export const deleteBookImage = staffAction(ImageRefSchema, async ({ imageId, bookId }) =>
-  deleteBookImageService(imageId, bookId),
+export const deleteBookImage = publishingAction(
+  "catalogue.edit",
+  ImageRefSchema,
+  async ({ imageId, bookId }) => deleteBookImageService(imageId, bookId),
 );
 
-export const setCoverImage = staffAction(ImageRefSchema, async ({ imageId, bookId }) =>
-  setCoverImageService(imageId, bookId),
+export const setCoverImage = publishingAction(
+  "catalogue.edit",
+  ImageRefSchema,
+  async ({ imageId, bookId }) => setCoverImageService(imageId, bookId),
 );
 
-export const addBookImage = staffAction(AddBookImageSchema, async (input) =>
+export const addBookImage = publishingAction("catalogue.edit", AddBookImageSchema, async (input) =>
   addBookImageService(input),
 );
 
-export const deleteBook = staffAction(BookIdSchema, async ({ bookId }) =>
+export const deleteBook = publishingAction("catalogue.delete", BookIdSchema, async ({ bookId }) =>
   deleteBookService(bookId),
 );
 
-export const updateBook = staffAction(UpdateBookSchema, async ({ id, ...data }) =>
-  updateBookService(id, data),
+export const updateBook = publishingAction(
+  "catalogue.edit",
+  UpdateBookSchema,
+  async ({ id, ...data }) => updateBookService(id, data),
 );
 
-export const createIntakeBook = staffAction(CreateIntakeSchema, async ({ copies, ...data }) =>
-  createIntakeBookService(data, copies),
+export const createIntakeBook = publishingAction(
+  "catalogue.edit",
+  CreateIntakeSchema,
+  async ({ copies, ...data }) => createIntakeBookService(data, copies),
 );
 
-export const addCopy = staffAction(AddCopySchema, async ({ bookId, ...data }) =>
-  addCopyService(bookId, data),
+export const addCopy = publishingAction(
+  "catalogue.edit",
+  AddCopySchema,
+  async ({ bookId, ...data }) => addCopyService(bookId, data),
 );
 
-export const updateCopy = staffAction(UpdateCopySchema, async ({ copyId, ...data }) =>
-  updateCopyService(copyId, data),
+export const updateCopy = publishingAction(
+  "catalogue.edit",
+  UpdateCopySchema,
+  async ({ copyId, ...data }) => updateCopyService(copyId, data),
 );
 
-export const deleteCopy = staffAction(CopyIdSchema, async ({ copyId }) =>
+export const deleteCopy = publishingAction("catalogue.edit", CopyIdSchema, async ({ copyId }) =>
   deleteCopyService(copyId),
 );
 
-export const createLocation = staffAction(CreateLocationSchema, async (data) =>
-  createLocationService(data),
+export const createLocation = publishingAction(
+  "catalogue.edit",
+  CreateLocationSchema,
+  async (data) => createLocationService(data),
 );
 
-export const updateLocation = staffAction(UpdateLocationSchema, async ({ id, ...data }) =>
-  updateLocationService(id, data),
+export const updateLocation = publishingAction(
+  "catalogue.edit",
+  UpdateLocationSchema,
+  async ({ id, ...data }) => updateLocationService(id, data),
 );

@@ -1,11 +1,11 @@
 import { getCurrentSession } from "@/features/auth/core/session";
-import { isVerifiedStaff } from "@/features/auth/protected-action";
+import { can } from "@/features/auth/permissions";
 import { getDeskCounts } from "@/features/loans/service";
 import { HeaderClient } from "./header-client";
 
 export async function Header() {
   const { user } = await getCurrentSession();
-  const staff = isVerifiedStaff(user);
+  const staff = can(user, "loan.handle");
   const pending = staff ? (await getDeskCounts()).pending : 0;
   return <HeaderClient user={user} staff={staff} pending={pending} />;
 }

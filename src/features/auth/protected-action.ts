@@ -4,8 +4,8 @@ import { z } from "zod";
 import { UNEXPECTED_ERROR, UserError, type ActionResult } from "@/lib/action";
 import { purgePublicPages } from "@/lib/public-pages";
 import { Err, Ok } from "@/lib/result";
-import type { Role } from "@/lib/db/schema";
 import type { Session, AuthUser } from "@/features/auth/core/session";
+import { can, roleGrants, type Permission } from "./permissions";
 
 export type AuthSession = { session: Session; user: AuthUser };
 
@@ -18,9 +18,9 @@ export async function getVerifiedUserId() {
   return user?.emailVerified ? user.id : null;
 }
 
-export async function requireStaffPage(): Promise<AuthSession> {
+export async function requirePermissionPage(permission: Permission): Promise<AuthSession> {
   const { session, user } = await getCurrentSession();
-  if (!session || !isVerifiedStaff(user)) redirect("/");
+  if (!session || !can(user, permission)) redirect("/");
   return { session, user };
 }
 
@@ -31,20 +31,15 @@ export async function requireVerifiedPage(): Promise<AuthSession> {
   return { session, user };
 }
 
-export function isVerifiedStaff(user: AuthUser | null): user is AuthUser {
-  return (
-    user !== null && user.emailVerified && (user.role === "librarian" || user.role === "admin")
-  );
-}
-
 type Handler<TInput extends z.ZodTypeAny, TOutput> = (
   input: z.output<TInput>,
   session: AuthSession,
 ) => Promise<TOutput>;
 
-export function protectedAction<TInput extends z.ZodTypeAny, TOutput>(
+/** With `permission` null, any verified account that is not suspended may call the action. */
+function guardedAction<TInput extends z.ZodTypeAny, TOutput>(
+  permission: Permission | null,
   schema: TInput,
-  allowedRoles: Role[],
   handler: Handler<TInput, TOutput>,
 ) {
   return async (input: z.input<TInput>): Promise<ActionResult<TOutput>> => {
@@ -53,7 +48,13 @@ export function protectedAction<TInput extends z.ZodTypeAny, TOutput>(
     if (!session || !user) {
       return Err({ code: "unauthorized", message: "Inicia sesión para continuar." });
     }
-    if (user.role !== "admin" && !allowedRoles.includes(user.role)) {
+    if (user.suspended) {
+      return Err({
+        code: "forbidden",
+        message: "Tu cuenta está suspendida. Pregunta en el ambiente 216.",
+      });
+    }
+    if (permission !== null && !roleGrants(user.role, permission)) {
       return Err({ code: "forbidden", message: "No tienes permiso para hacer esto." });
     }
     if (!user.emailVerified) {
@@ -81,15 +82,24 @@ export function authenticatedAction<TInput extends z.ZodTypeAny, TOutput>(
   schema: TInput,
   handler: Handler<TInput, TOutput>,
 ) {
-  return protectedAction(schema, ["user", "librarian", "admin"], handler);
+  return guardedAction(null, schema, handler);
 }
 
-/** Staff change what every visitor sees, so each success also drops the cached public pages. */
-export function staffAction<TInput extends z.ZodTypeAny, TOutput>(
+export function protectedAction<TInput extends z.ZodTypeAny, TOutput>(
+  permission: Permission,
   schema: TInput,
   handler: Handler<TInput, TOutput>,
 ) {
-  return protectedAction(schema, ["librarian", "admin"], async (input, session) => {
+  return guardedAction(permission, schema, handler);
+}
+
+/** For a change every visitor can see: each success also drops the cached public pages. */
+export function publishingAction<TInput extends z.ZodTypeAny, TOutput>(
+  permission: Permission,
+  schema: TInput,
+  handler: Handler<TInput, TOutput>,
+) {
+  return guardedAction(permission, schema, async (input, session) => {
     const output = await handler(input, session);
     await purgePublicPages();
     return output;

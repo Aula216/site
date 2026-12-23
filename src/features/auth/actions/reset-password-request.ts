@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { RefillingTokenBucket } from "@/features/auth/core/rate-limit";
 import { getClientIp } from "@/features/auth/core/client-ip";
+import { parseEmail } from "@/features/auth/core/email";
 import { getDb } from "@/lib/db";
 import { user as userTable } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -21,10 +22,8 @@ export async function requestPasswordResetAction(
   formData: FormData,
 ): Promise<FormState> {
   const db = await getDb();
-  const email = formData.get("email");
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { error: "Correo electrónico inválido." };
-  }
+  const email = parseEmail(formData.get("email"));
+  if (!email) return { error: "Correo electrónico inválido." };
 
   if (!(await resetRequestIpBucket.consume(await getClientIp()))) {
     return { error: "Demasiados intentos. Intente más tarde." };

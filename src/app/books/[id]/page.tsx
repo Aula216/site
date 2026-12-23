@@ -10,7 +10,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Page, PageTitle } from "@/components/ui/page";
 import { siteOpenGraph } from "@/config/site";
-import { getSession, getVerifiedUserId, isVerifiedStaff } from "@/features/auth/protected-action";
+import { can } from "@/features/auth/permissions";
+import { getSession, getVerifiedUserId } from "@/features/auth/protected-action";
 import { coverTransition } from "@/features/books/cover-transition";
 import { locationLabel } from "@/features/books/labels";
 import { listRelatedBooks } from "@/features/books/repository/titles";
@@ -87,7 +88,7 @@ export default async function BookPage({ params }: BookPageProps) {
     userId ? getReaderRequest(detail.id, userId) : null,
   ]);
 
-  const staff = isVerifiedStaff(user);
+  const staff = can(user, "catalogue.edit");
   const reader = !user ? "anonymous" : user.emailVerified ? "verified" : "unverified";
   const parent = detail.category.parent;
   // A reader who holds the last copy still needs to see that it is theirs.

@@ -30,11 +30,11 @@ subject is a folder with a file for each: `books/repository/copies.ts`.
 | `types.ts`      | Types shared with components.                                    |
 | `components/`   | Client components that belong to the feature.                    |
 
-Role checks happen in actions through `protectedAction`, `staffAction` and
-`authenticatedAction`
+Permission checks happen in actions through `protectedAction`,
+`publishingAction` and `authenticatedAction`
 ([`protected-action.ts`](../src/features/auth/protected-action.ts)). A wrapped
-handler runs only after the session, the role and the Zod parse all pass. See
-[accounts and roles](auth.md#roles) for which action uses which wrapper.
+handler runs only after the session, the permission and the Zod parse all pass.
+See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `books`, `loans`, then
 `src/app`. `users` uses only `auth` and `src/lib`. A page joins what two
@@ -144,6 +144,11 @@ unique index `user_book_hearts_user_book_idx` allows one row per user and book.
 image writes in `features/books/repository/images.ts` change both in one batch,
 and `book_images_image_url_idx` keeps one image row per stored object.
 
+**Events** (`events`, written by `recordEvent` in `src/lib/db/events.ts`). An
+append-only log of who changed what. The insert follows the change in the same
+batch and adds a row only when that change touched one, so a refused change
+leaves no event.
+
 **Rate limits** (`rate_limit`, owned by `features/auth/core/rate-limit.ts`). A
 row is `(key, count, stamped_at, expires_at)`. Each limiter changes it with one
 upsert whose `WHERE` holds the allow condition, and every attempt first deletes
@@ -171,8 +176,8 @@ Four rules keep the cache correct:
 - The entry removes the cookies before it calls `PublicPages`, so a cached page
   never holds anything about a reader. `src/lib/public-pages.ts` lists the
   routes. Add a route there only when it looks the same to every visitor.
-- `staffAction` purges the cache after each success. A change that skips it,
-  such as a script that writes to D1, can stay hidden from the first visitor
+- `publishingAction` purges the cache after each success. A change that skips
+  it, such as a script that writes to D1, can stay hidden from the first visitor
   after five minutes, who gets the old page while the new one renders.
 - A page that failed while rendering is not kept. Neither is a book that does
   not exist, which gets status 404 here: its render has already started

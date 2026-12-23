@@ -49,7 +49,11 @@ vi.mock("@/features/users/repository", async (importOriginal) => ({
 }));
 
 // Session cookies need a Next.js request, so the session lookup is the only fake.
-const current = vi.hoisted(() => ({ role: null as Role | null, verified: true }));
+const current = vi.hoisted(() => ({
+  role: null as Role | null,
+  verified: true,
+  suspended: false,
+}));
 
 vi.mock("@/features/auth/core/session", () => ({
   getCurrentSession: async () =>
@@ -63,6 +67,7 @@ vi.mock("@/features/auth/core/session", () => ({
             name: "U",
             emailVerified: current.verified,
             role: current.role,
+            suspended: current.suspended,
           },
         },
 }));
@@ -71,7 +76,7 @@ vi.mock("@/features/auth/core/session", () => ({
  * Who may call each server action; every export of every `"use server"` file must be listed.
  * `public` needs no role, `own-session` checks its own session, `authenticated` is user,
  * librarian or admin, `staff` is librarian or admin, `admin` is admin only. Guarded policies also
- * need a verified email and refuse with an error value.
+ * need a verified email and an account that is not suspended, and refuse with an error value.
  */
 type ActionPolicy = "public" | "own-session" | "authenticated" | "staff" | "admin";
 
@@ -87,7 +92,7 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/books/actions.ts#addCopy": "staff",
   "features/books/actions.ts#createIntakeBook": "staff",
   "features/books/actions.ts#createLocation": "staff",
-  "features/books/actions.ts#deleteBook": "staff",
+  "features/books/actions.ts#deleteBook": "admin",
   "features/books/actions.ts#deleteBookImage": "staff",
   "features/books/actions.ts#deleteCopy": "staff",
   "features/books/actions.ts#getBooks": "public",
@@ -104,6 +109,7 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/loans/actions.ts#rejectRequest": "staff",
   "features/loans/actions.ts#reopenLoan": "staff",
   "features/loans/actions.ts#returnLoan": "staff",
+  "features/users/actions.ts#setUserSuspended": "admin",
   "features/users/actions.ts#updateUserProfile": "authenticated",
   "features/users/actions.ts#updateUserRole": "admin",
 };
@@ -134,19 +140,21 @@ const allowedRoles: Record<ActionPolicy, readonly Role[]> = {
 
 const IMPORT_TIMEOUT_MS = 30_000;
 
-const callers = [
+const callers: { label: string; role: Role | null; verified: boolean; suspended?: boolean }[] = [
   { label: "an anonymous caller", role: null, verified: true },
   { label: "a user", role: "user", verified: true },
   { label: "an unverified user", role: "user", verified: false },
-  { label: "a suspended user", role: "suspended", verified: true },
+  { label: "a suspended user", role: "user", verified: true, suspended: true },
   { label: "a librarian", role: "librarian", verified: true },
   { label: "an unverified librarian", role: "librarian", verified: false },
   { label: "an admin", role: "admin", verified: true },
   { label: "an unverified admin", role: "admin", verified: false },
-] as const;
+  { label: "a suspended admin", role: "admin", verified: true, suspended: true },
+];
 
 function expectedRefusal(caller: (typeof callers)[number], policy: keyof typeof allowedRoles) {
   if (caller.role === null) return "unauthorized";
+  if (caller.suspended) return "forbidden";
   if (!allowedRoles[policy].includes(caller.role)) return "forbidden";
   if (!caller.verified) return "unverified";
   return null;
@@ -168,6 +176,7 @@ describe("server action guards", () => {
       async () => {
         current.role = caller.role;
         current.verified = caller.verified;
+        current.suspended = caller.suspended ?? false;
         const found = await actions();
 
         for (const [key, policy] of guarded) {
@@ -235,19 +244,22 @@ describe("page guards", () => {
   const props = { params: Promise.resolve({ id: "6f1c1a52-8f0e-4f7e-9d4b-0b7f5a3c2e11" }) };
   const redirecting = routes.filter(([route]) => pagePolicies[route] !== "public");
 
-  for (const { label, role, verified } of callers) {
+  for (const { label, role, verified, suspended = false } of callers) {
     it(
       `sends ${label} where each guarded page says`,
       async () => {
         current.role = role;
         current.verified = verified;
+        current.suspended = suspended;
 
         for (const [route, path] of redirecting) {
           const page = (await routeLoaders[path]()).default!;
           const allowed =
             role !== null &&
             verified &&
-            (pagePolicies[route] === "staff" ? role === "librarian" || role === "admin" : true);
+            (pagePolicies[route] === "staff"
+              ? !suspended && (role === "librarian" || role === "admin")
+              : true);
 
           if (allowed) await expect(page(props), route).resolves.toBeDefined();
           else await expect(page(props), route).rejects.toMatchObject(redirectError);
@@ -262,6 +274,7 @@ describe("page guards", () => {
     async () => {
       const page = (await routeLoaders["/src/app/profile/page.tsx"]()).default!;
 
+      current.suspended = false;
       current.role = null;
       await expect(page(props)).rejects.toMatchObject({
         digest: expect.stringContaining("/auth/signin"),

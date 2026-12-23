@@ -29,13 +29,14 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const files = readdirSync(MIGRATIONS_DIR)
     .filter((file) => file.endsWith(".sql"))
     .sort();
-  for (const file of files) {
-    const statements = readFileSync(join(MIGRATIONS_DIR, file), "utf8")
+  const statements = files.flatMap((file) =>
+    readFileSync(join(MIGRATIONS_DIR, file), "utf8")
       .split(STATEMENT_BREAKPOINT)
       .map((statement) => statement.trim())
-      .filter(Boolean);
-    for (const statement of statements) await env.DB.prepare(statement).run();
-  }
+      .filter(Boolean),
+  );
+  // One batch crosses into workerd once, instead of once per statement.
+  await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
 
   (globalThis as Record<symbol, unknown>)[CONTEXT] = { env, cf: proxy.cf, ctx: proxy.ctx };
 

@@ -93,25 +93,28 @@ it ends, the next request starts a new window of 3 codes.
 
 ## Roles
 
-`user.role` is one of four values. Sign-up creates `user`.
+`user.role` is one of three values. Sign-up creates `user`.
 
-| Role        | Can do                                                                    |
-| ----------- | ------------------------------------------------------------------------- |
-| `user`      | Browse, favorite, request loans, edit own name.                           |
-| `librarian` | Everything a user can, plus manage books and images, and approve loans.   |
-| `admin`     | Everything a librarian can, plus change roles, which includes suspending. |
-| `suspended` | Sign in and browse. Every action that needs a role is refused.            |
+| Role        | Can do                                                                   |
+| ----------- | ------------------------------------------------------------------------ |
+| `user`      | Browse, favorite, request loans, edit own name.                          |
+| `librarian` | Everything a user can, plus manage books and images, and approve loans.  |
+| `admin`     | Everything a librarian can, plus delete books, change roles and suspend. |
 
-Roles are enforced in server actions by `protectedAction`, `staffAction` and
-`authenticatedAction` in
-[`protected-action.ts`](../src/features/auth/protected-action.ts). `staffAction`
-admits a librarian or admin, and every action that creates, edits or deletes a
-book, an image, a location, a donor or a loan decision uses it. An `admin`
-passes every role check. A wrapper checks the session and role before it
-validates the input. The `/admin/loans`, `/admin/books/create`,
-`/admin/books/[id]` and `/admin/settings` pages call `requireStaffPage` and send
-anyone who is not a verified librarian or admin to the home page. The roles list
-on `/admin/settings` is read and rendered only for an admin.
+Code asks for a permission and never for a role.
+[`permissions.ts`](../src/features/auth/permissions.ts) is the only file that
+says which role holds which permission. A person who is suspended or whose email
+is not verified holds none.
+
+Permissions are enforced in server actions by three wrappers in
+[`protected-action.ts`](../src/features/auth/protected-action.ts).
+`protectedAction` takes a permission. `publishingAction` does too, and purges
+the public pages after a success; every change to a book, an image, a location,
+a donor or a loan uses it. `authenticatedAction` asks only for a verified
+account that is not suspended. A wrapper checks the session and the permission
+before it validates the input. The pages under `/admin` call
+`requirePermissionPage` and send anyone without the permission to the home page.
+The people list on `/admin/settings` is read and rendered only for an admin.
 
 No role acts before its email is verified, because anyone can sign up with any
 address. The wrapper refuses an unverified caller with the `unverified` code.
@@ -129,8 +132,14 @@ message of a thrown error, so the wrapper returns a result: `Ok(value)`, or
 user should read, and the wrapper passes its Spanish message on. Any other error
 is logged and shown as a generic message.
 
-A role change is refused when the actor targets their own account. Suspending a
-person is a role change to `suspended`, undone by changing the role back.
+Nobody changes their own role or suspends themselves, and the last active admin
+cannot be demoted or suspended. A suspension is the date in `user.suspended_at`.
+The person keeps their role, can still sign in and browse, and gets the role
+back when the suspension is lifted. Every change of role or suspension writes a
+row in `events` with who did it.
+
+Emails are stored trimmed and in lower case, so `Ana@` and `ana@` are one
+account.
 
 After a sign-in a person lands on the home page. The book page links to
 `/auth/signin?next=/books/<id>`, and that person lands on the book. `returnPath`

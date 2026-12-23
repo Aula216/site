@@ -1,6 +1,6 @@
 "use server";
 
-import { authenticatedAction, staffAction } from "@/features/auth/protected-action";
+import { protectedAction, publishingAction } from "@/features/auth/protected-action";
 import {
   ApproveRequestSchema,
   BorrowRequestSchema,
@@ -16,27 +16,30 @@ import {
   returnLoanService,
 } from "./service";
 
-export const createBorrowRequest = authenticatedAction(
+export const createBorrowRequest = protectedAction(
+  "loan.request",
   BorrowRequestSchema,
   async ({ bookId, note }, session) => createBorrowRequestService(bookId, session.user.id, note),
 );
 
-export const approveRequest = staffAction(
+export const approveRequest = publishingAction(
+  "loan.handle",
   ApproveRequestSchema,
   async ({ requestId, copyId }, session) =>
     approveRequestService(requestId, copyId, session.user.id),
 );
 
-export const rejectRequest = staffAction(
+export const rejectRequest = publishingAction(
+  "loan.handle",
   RejectRequestSchema,
   async ({ requestId, reason }, session) =>
     rejectRequestService(requestId, reason, session.user.id),
 );
 
-export const returnLoan = staffAction(ReturnLoanSchema, async ({ requestId }) =>
+export const returnLoan = publishingAction("loan.handle", ReturnLoanSchema, async ({ requestId }) =>
   returnLoanService(requestId),
 );
 
-export const reopenLoan = staffAction(ReopenLoanSchema, async ({ requestId }) =>
+export const reopenLoan = publishingAction("loan.handle", ReopenLoanSchema, async ({ requestId }) =>
   reopenLoanService(requestId),
 );

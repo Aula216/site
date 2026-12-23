@@ -28,6 +28,7 @@ const user = {
   name: "Ana María",
   emailVerified: true,
   role: "user",
+  suspendedAt: null,
   createdAt: new Date(),
 } as const;
 
