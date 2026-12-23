@@ -75,6 +75,7 @@ export interface BookDetailed extends Book {
 /** What a cover on a shelf of suggestions shows. */
 export interface RelatedBook {
   id: string;
+  code: string;
   title: string;
   author: string | null;
   imageUrl: string | null;
@@ -82,6 +83,8 @@ export interface RelatedBook {
 
 /** A node of the category tree. */
 export interface CategoryNode extends Category {
+  /** Titles in it, with those of its subcategories. */
+  bookCount: number;
   children: CategoryNode[];
 }
 

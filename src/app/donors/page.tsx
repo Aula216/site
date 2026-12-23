@@ -1,3 +1,5 @@
+import { houseCloth } from "@/components/catalogue/cloth";
+import { Band } from "@/components/ui/band";
 import { Card } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { Page, PageTitle, SectionTitle } from "@/components/ui/page";
@@ -42,9 +44,9 @@ export default async function DonorsPage() {
   const share = copyCount > 0 ? Math.round((totalCopies / copyCount) * 100) : 0;
 
   return (
-    <Page width="prose" className="grid gap-12">
-      <header className="grid gap-4">
-        <PageTitle className="text-balance">Gracias por cada libro que llegó al 216</PageTitle>
+    <>
+      <Band cloth={houseCloth} className="grid gap-4 py-8 sm:py-12">
+        <PageTitle>Gracias por cada libro que llegó al 216</PageTitle>
         <p className="max-w-measure text-lg text-pretty">
           {lead({
             donorCount: donors.length,
@@ -54,35 +56,37 @@ export default async function DonorsPage() {
             share,
           })}
         </p>
-      </header>
+      </Band>
 
-      <Card className="grid gap-4 p-6">
-        <SectionTitle>Dona un libro</SectionTitle>
-        <ol className="grid gap-3">
-          {steps.map((step, index) => (
-            <li key={step} className="flex items-start gap-3">
-              <span
-                aria-hidden
-                className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent"
-              >
-                {index + 1}
-              </span>
-              <span className="text-pretty">{step}</span>
-            </li>
-          ))}
-        </ol>
-      </Card>
+      <Page className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Card className="grid gap-4 p-6 lg:order-last">
+          <SectionTitle>Dona un libro</SectionTitle>
+          <ol className="grid gap-3">
+            {steps.map((step, index) => (
+              <li key={step} className="flex items-start gap-3">
+                <span
+                  aria-hidden
+                  className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent"
+                >
+                  {index + 1}
+                </span>
+                <span className="text-pretty">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </Card>
 
-      <section aria-labelledby="donantes" className="grid gap-4">
-        <SectionTitle id="donantes">Quienes donaron</SectionTitle>
-        {donors.length === 0 ? (
-          <Empty title="Todavía no hay donaciones registradas">
-            Los nombres aparecen aquí cuando el equipo registra el primer libro donado.
-          </Empty>
-        ) : (
-          <DonorList donors={donors} />
-        )}
-      </section>
-    </Page>
+        <section aria-labelledby="donantes" className="grid gap-4">
+          <SectionTitle id="donantes">Quienes donaron</SectionTitle>
+          {donors.length === 0 ? (
+            <Empty title="Todavía no hay donaciones registradas">
+              Los nombres aparecen aquí cuando el equipo registra el primer libro donado.
+            </Empty>
+          ) : (
+            <DonorList donors={donors} />
+          )}
+        </section>
+      </Page>
+    </>
   );
 }

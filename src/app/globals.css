@@ -34,15 +34,25 @@
   --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);
   --color-destructive-soft: var(--destructive-soft);
-  --color-cover-1: var(--cover-1);
-  --color-cover-2: var(--cover-2);
-  --color-cover-3: var(--cover-3);
-  --color-cover-4: var(--cover-4);
-  --color-cover-ink: var(--cover-ink);
-  --color-cover-paper: var(--cover-paper);
   --color-photo-edge: var(--photo-edge);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  /* Bookcloth. It does not change with the theme, since a book is the same object in either. */
+  --color-cloth-navy: oklch(0.37 0.11 262);
+  --color-cloth-oxblood: oklch(0.37 0.11 20);
+  --color-cloth-forest: oklch(0.39 0.075 155);
+  --color-cloth-ochre: oklch(0.5 0.1 75);
+  --color-cloth-plum: oklch(0.37 0.09 330);
+  --color-cloth-teal: oklch(0.42 0.07 205);
+  --color-cloth-slate: oklch(0.42 0.02 255);
+  --color-cloth-olive: oklch(0.43 0.07 115);
+  --color-cloth-brick: oklch(0.47 0.13 38);
+  --color-cloth-indigo: oklch(0.45 0.15 280);
+  --color-cloth-ink: oklch(0.985 0.005 90);
+  --color-cloth-shade: oklch(0 0 0 / 0.25);
+  --color-cloth-label: oklch(0.97 0.012 90);
+  --color-cloth-label-ink: oklch(0.25 0.01 90);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --text-*: initial;
@@ -129,11 +139,11 @@
   --container-*: initial;
   --container-sm: 24rem;
   --container-measure: 40rem;
-  --container-page: 60rem;
+  --container-page: 76rem;
 }
 
 /*
- * Neutrals and the accent share one hue, so the page has one hue family. The scales keep the step
+ * The neutrals are almost grey, so the covers and the cloths bring the colour. The scales keep the step
  * numbers of Radix Colors (1 to 2 backgrounds, 3 to 5 element fills, 6 to 8 borders, 9 to 10 solid,
  * 11 to 12 text) and define only the steps a role reads. Step 8 of the neutrals is the edge of a
  * control and reaches 3:1.
@@ -142,14 +152,14 @@
   color-scheme: light dark;
   --hue: 255;
 
-  --neutral-1: oklch(0.985 0.003 var(--hue));
-  --neutral-2: oklch(0.972 0.005 var(--hue));
-  --neutral-3: oklch(0.955 0.007 var(--hue));
-  --neutral-5: oklch(0.925 0.01 var(--hue));
-  --neutral-6: oklch(0.905 0.012 var(--hue));
-  --neutral-8: oklch(0.64 0.02 var(--hue));
-  --neutral-11: oklch(0.44 0.022 var(--hue));
-  --neutral-12: oklch(0.22 0.022 var(--hue));
+  --neutral-1: oklch(0.97 0.002 var(--hue));
+  --neutral-2: oklch(0.995 0.001 var(--hue));
+  --neutral-3: oklch(0.935 0.003 var(--hue));
+  --neutral-5: oklch(0.9 0.004 var(--hue));
+  --neutral-6: oklch(0.88 0.004 var(--hue));
+  --neutral-8: oklch(0.62 0.008 var(--hue));
+  --neutral-11: oklch(0.44 0.008 var(--hue));
+  --neutral-12: oklch(0.2 0.005 var(--hue));
 
   --accent-3: oklch(0.945 0.025 var(--hue));
   --accent-5: oklch(0.9 0.043 var(--hue));
@@ -168,7 +178,7 @@
 
   --background: var(--neutral-1);
   --surface: var(--neutral-2);
-  --raised: var(--neutral-1);
+  --raised: var(--neutral-2);
   --sunken: var(--neutral-3);
   --pressed: var(--neutral-5);
   --foreground: var(--neutral-12);
@@ -187,31 +197,22 @@
   --shadow-color: oklch(0.3 0.04 var(--hue));
   --edge: oklch(0.3 0.04 var(--hue) / 0.1);
 
-  /* Generated covers are bookcloth in one hue: deep ink, bright ink, slate and pale ink. They do not
-     change with the theme, since a book is the same object in either. */
-  --cover-1: oklch(0.34 0.1 var(--hue));
-  --cover-2: oklch(0.52 0.165 var(--hue));
-  --cover-3: oklch(0.48 0.02 var(--hue));
-  --cover-4: oklch(0.86 0.045 var(--hue));
-  --cover-ink: oklch(0.25 0.05 var(--hue));
-  --cover-paper: oklch(0.985 0.01 var(--hue));
-
   /* Drawn inside a photo. It has no hue, since a tint reads as dirt against the print. */
   --photo-edge: oklch(0 0 0 / 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --neutral-1: oklch(0.165 0.008 var(--hue));
-    --neutral-2: oklch(0.19 0.01 var(--hue));
-    --neutral-3: oklch(0.22 0.012 var(--hue));
-    --neutral-5: oklch(0.27 0.015 var(--hue));
-    --neutral-6: oklch(0.31 0.016 var(--hue));
-    --neutral-8: oklch(0.56 0.02 var(--hue));
-    --neutral-11: oklch(0.79 0.018 var(--hue));
-    --neutral-12: oklch(0.95 0.008 var(--hue));
+    --neutral-1: oklch(0.2 0.003 var(--hue));
+    --neutral-2: oklch(0.24 0.004 var(--hue));
+    --neutral-3: oklch(0.27 0.004 var(--hue));
+    --neutral-5: oklch(0.33 0.005 var(--hue));
+    --neutral-6: oklch(0.34 0.005 var(--hue));
+    --neutral-8: oklch(0.58 0.008 var(--hue));
+    --neutral-11: oklch(0.79 0.006 var(--hue));
+    --neutral-12: oklch(0.95 0.003 var(--hue));
 
-    --accent-3: oklch(0.25 0.06 var(--hue));
+    --accent-3: oklch(0.3 0.07 var(--hue));
     --accent-5: oklch(0.33 0.1 var(--hue));
     --accent-9: oklch(0.54 0.17 var(--hue));
     --accent-10: oklch(0.48 0.15 var(--hue));
@@ -251,6 +252,8 @@
   }
 
   body {
+    /* A cover is narrow. Without this "Física 1" breaks as "Fí-sica 1". */
+    hyphenate-limit-chars: 11 4 4;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
@@ -309,7 +312,10 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     scroll-behavior: auto !important;
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

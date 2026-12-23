@@ -215,6 +215,7 @@ export async function listRelatedBooks(
   return db
     .select({
       id: books.id,
+      code: books.code,
       title: books.title,
       author: books.author,
       imageUrl: books.imageUrl,
@@ -409,7 +410,16 @@ export async function listLocations(): Promise<LocationOption[]> {
 
 export async function listCategoryTree(): Promise<CategoryNode[]> {
   const db = await getDb();
-  const rows = await db.select().from(categories).orderBy(categories.code);
+  const rows = await db
+    .select({
+      ...getTableColumns(categories),
+      bookCount:
+        sql<number>`(SELECT count(*) FROM "books" WHERE "books"."category_id" = ${outer("categories", "id")})`.mapWith(
+          Number,
+        ),
+    })
+    .from(categories)
+    .orderBy(categories.code);
 
   const nodes = new Map<string, CategoryNode>(
     rows.map((row) => [row.id, { ...row, children: [] }]),
@@ -417,8 +427,10 @@ export async function listCategoryTree(): Promise<CategoryNode[]> {
   const roots: CategoryNode[] = [];
   for (const node of nodes.values()) {
     const parent = node.parentId ? nodes.get(node.parentId) : undefined;
-    if (parent) parent.children.push(node);
-    else roots.push(node);
+    if (parent) {
+      parent.children.push(node);
+      parent.bookCount += node.bookCount;
+    } else roots.push(node);
   }
   return roots.sort((a, b) => a.name.localeCompare(b.name, "es"));
 }

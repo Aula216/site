@@ -1,47 +1,45 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-
-const cloths = [
-  "bg-cover-1 text-cover-paper",
-  "bg-cover-2 text-cover-paper",
-  "bg-cover-3 text-cover-paper",
-  "bg-cover-4 text-cover-ink",
-] as const;
-
-function clothFor(category: string) {
-  let hash = 0;
-  for (const character of category) {
-    hash = (hash * 31 + character.charCodeAt(0)) | 0;
-  }
-  return cloths[Math.abs(hash) % cloths.length];
-}
+import { clothFor } from "./cloth";
 
 // The shadow's hairline keeps a white or pale cover from melting into the page.
 const frame = "relative aspect-cover w-full overflow-hidden rounded-sm shadow-raised";
 
-// A darker band at the left edge reads as the spine of a cloth binding.
-const spine =
-  "before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-2 before:bg-cover-ink/20 before:content-['']";
+// The groove beside the spine of a cloth binding.
+const hinge =
+  "before:pointer-events-none before:absolute before:inset-y-0 before:left-2 before:w-1 before:bg-cloth-shade before:content-['']";
+
+const sizes = {
+  thumb: "64px",
+  shelf: "(max-width: 640px) 45vw, 200px",
+  page: "(max-width: 640px) 112px, 240px",
+} as const;
 
 interface BookCoverProps {
   title: string;
   author?: string | null;
-  category?: string;
+  categoryCode: string;
+  /** The spine code, printed on the label of a generated cover. */
+  code?: string;
   imageUrl?: string | null;
   priority?: boolean;
-  /** For a thumbnail beside the title: a generated cover is only its initial. */
-  compact?: boolean;
+  /** A generated `thumb` is only the initial of the title beside it. */
+  size?: keyof typeof sizes;
+  /** Set when the title is written beside the cover, so a screen reader hears it once. */
+  decorative?: boolean;
   className?: string;
 }
 
-/** A photo when the book has one, otherwise a cloth binding coloured by its category. */
+/** A photo when the book has one, otherwise a binding in the cloth of its subject. */
 export function BookCover({
   title,
   author,
-  category = "Biblioteca 216",
+  categoryCode,
+  code,
   imageUrl,
   priority = false,
-  compact = false,
+  size = "shelf",
+  decorative = false,
   className,
 }: BookCoverProps) {
   if (imageUrl) {
@@ -49,39 +47,50 @@ export function BookCover({
       <div className={cn(frame, "bg-sunken", className)}>
         <Image
           src={imageUrl}
-          alt={compact ? "" : `Portada de ${title}`}
+          alt={decorative ? "" : `Portada de ${title}`}
           width={480}
           height={720}
           priority={priority}
           loading={priority ? undefined : "lazy"}
-          sizes={compact ? "64px" : "(max-width: 640px) 160px, 224px"}
+          sizes={sizes[size]}
           className="size-full rounded-sm object-cover outline -outline-offset-1 outline-photo-edge"
         />
       </div>
     );
   }
 
-  if (compact) {
+  const cloth = cn(frame, hinge, "text-cloth-ink", clothFor(categoryCode), className);
+
+  if (size === "thumb") {
     return (
-      <div
-        aria-hidden
-        className={cn(frame, spine, clothFor(category), "grid place-items-center", className)}
-      >
-        <span className="pl-2 text-xl font-semibold">{title.match(/\p{L}|\d/u)?.[0]}</span>
+      <div aria-hidden className={cn(cloth, "grid place-items-center")}>
+        <span className="pl-3 text-xl font-semibold">{title.match(/\p{L}|\d/u)?.[0]}</span>
       </div>
     );
   }
 
   return (
     <div
-      role="img"
-      aria-label={`Portada generada de ${title}`}
-      className={cn(frame, spine, clothFor(category), className)}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "img", "aria-label": `Portada generada de ${title}` })}
+      className={cloth}
     >
-      <div className="absolute inset-0 flex flex-col gap-3 py-4 pr-3 pl-5">
-        <p className="line-clamp-6 text-base font-semibold hyphens-auto break-words">{title}</p>
-        <span className="h-px w-8 shrink-0 bg-current opacity-50" />
-        {author && <p className="mt-auto line-clamp-2 text-xs">{author}</p>}
+      <div className="absolute inset-0 flex flex-col items-start gap-2 py-4 pr-3 pl-6">
+        <p
+          className={cn(
+            "line-clamp-5 max-w-full text-lg leading-tight font-semibold font-stretch-condensed hyphens-auto break-words",
+            size === "page" && "max-sm:text-sm",
+          )}
+        >
+          {title}
+        </p>
+        {author && <p className="line-clamp-2 text-xs">{author}</p>}
+        {code && (
+          <span className="mt-auto rounded-sm bg-cloth-label px-2 py-1 font-mono text-xs text-cloth-label-ink">
+            {code}
+          </span>
+        )}
       </div>
     </div>
   );

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { CardList, CardRow } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BookFilters } from "../schemas";
-import { BookRow } from "./book-row";
+import { BookShelf, BookShelfSkeleton } from "./book-shelf";
 import type { BookPage } from "../types";
 
 function hrefFor(filters: BookFilters, page: number) {
@@ -80,14 +79,18 @@ export function BookList({ result, filters, staff }: BookListProps) {
         )}
       </div>
 
-      <CardList>
-        {items.map((book, index) => (
-          <BookRow key={book.id} book={book} staff={staff} priority={index < 4} />
-        ))}
-      </CardList>
+      <BookShelf
+        books={items.map((book) => ({
+          ...book,
+          categoryCode: book.category.code,
+          out: book.copyCount === 0 ? "empty" : book.lendableCount === 0 ? "lent" : undefined,
+        }))}
+        staff={staff}
+        priority={4}
+      />
 
       {pageCount > 1 && (
-        <nav aria-label="Páginas" className="mt-6 flex items-center justify-between gap-4">
+        <nav aria-label="Páginas" className="mt-12 flex items-center justify-between gap-4">
           {page > 1 ? (
             <Link
               href={hrefFor(filters, page - 1)}
@@ -121,29 +124,14 @@ export function BookList({ result, filters, staff }: BookListProps) {
   );
 }
 
-export function BookListSkeleton({ rows = 6 }: { rows?: number }) {
+export function BookListSkeleton() {
   return (
     <div role="status" aria-busy>
       <span className="sr-only">Cargando libros…</span>
       <div className="mb-2 flex min-h-control items-center">
         <Skeleton className="h-4 w-20" />
       </div>
-      <CardList aria-hidden>
-        {Array.from({ length: rows }, (_, index) => (
-          <CardRow
-            key={index}
-            className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:gap-x-5"
-          >
-            <Skeleton className="aspect-cover w-full" />
-            <div className="grid content-center gap-2">
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-4 w-2/5" />
-              <Skeleton className="h-3.5 w-1/4" />
-            </div>
-            <Skeleton className="hidden h-6 w-28 self-center rounded-full sm:block" />
-          </CardRow>
-        ))}
-      </CardList>
+      <BookShelfSkeleton />
     </div>
   );
 }

@@ -70,10 +70,13 @@ export function HeaderClient({ user, staff, pending }: HeaderClientProps) {
       >
         <Link
           href="/"
-          className="-ml-2 inline-flex min-h-control items-center rounded-md px-2 text-xl font-semibold leading-none"
+          className="-ml-2 inline-flex min-h-control items-center rounded-md px-2"
           aria-label="216, inicio"
         >
-          216
+          {/* The label a librarian sticks on a spine. */}
+          <span className="rounded-sm bg-foreground px-2 py-1 font-mono text-base leading-none font-semibold text-background">
+            216
+          </span>
         </Link>
         <nav
           aria-label="Principal"
