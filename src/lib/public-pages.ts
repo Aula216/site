@@ -22,12 +22,7 @@ export function isPublicRequest(request: Request) {
   return PUBLIC_PAGE.test(pathname) && !SESSION_COOKIE.test(request.headers.get("Cookie") ?? "");
 }
 
-/**
- * The entrypoint behind the page cache, named by the version of the code that calls it. While a
- * deploy spreads, the old code still answers some requests, and Cloudflare can keep that answer
- * under the new version. Its styles and scripts are gone by then. Props are part of the cache key,
- * so the new code never finds such a page.
- */
+/** The entrypoint behind the page cache, told which version of the code calls it. */
 export function publicPages(
   { exports }: Pick<ExecutionContext, "exports">,
   { VERSION }: Pick<CloudflareEnv, "VERSION">,

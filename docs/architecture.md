@@ -165,7 +165,7 @@ the catalogue, a book, the donors or an information page goes to the
 keeps those answers, so most visits run no render and read no database rows.
 Everything else, including every signed-in reader, goes straight to the app.
 
-Three rules keep the cache correct:
+Four rules keep the cache correct:
 
 - The entry removes the cookies before it calls `PublicPages`, so a cached page
   never holds anything about a reader. `src/lib/public-pages.ts` lists the
@@ -174,12 +174,13 @@ Three rules keep the cache correct:
   such as a script that writes to D1, can stay hidden from the first visitor
   after five minutes, who gets the old page while the new one renders.
 - A page that failed while rendering is not kept.
+- A page rendered by another version than the one that asked for it is not kept.
+  While a deploy spreads, new code can reach old code, and the stylesheet that
+  page names is gone soon after.
 
 `exports` in `wrangler.jsonc` turns the cache on for `PublicPages` only. Static
 files stay outside it, where they are free. Each deploy starts with an empty
-cache. `publicPages` also puts the version of the calling code in the cache key:
-without it, a page that the old code answered while a deploy spread stayed in
-the new cache, and its stylesheet no longer existed.
+cache.
 
 Tooling configuration at the root: `mise.toml` (tool versions), `package.json`
 (the scripts), `.oxfmtrc.json` (formatter, including Markdown), `.oxlintrc.json`
