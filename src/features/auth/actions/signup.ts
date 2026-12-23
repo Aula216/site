@@ -4,11 +4,8 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { user as userTable } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import {
-  generateSessionToken,
-  createSession,
-  setSessionTokenCookie,
-} from "@/features/auth/core/session";
+import { createSession, setSessionTokenCookie } from "@/features/auth/core/session";
+import { generateSessionToken } from "@/features/auth/core/session-token";
 import { parseEmail } from "@/features/auth/core/email";
 import { verifyPasswordStrength } from "@/features/auth/core/password";
 import { registerUser } from "@/features/auth/core/registration";

@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import {
   getUserFromEmail,
-  generateSessionToken,
   createSession,
   setSessionTokenCookie,
 } from "@/features/auth/core/session";
+import { generateSessionToken } from "@/features/auth/core/session-token";
 import { parseEmail } from "@/features/auth/core/email";
 import { verifyPasswordHash } from "@/features/auth/core/password";
 import { Throttler, RefillingTokenBucket } from "@/features/auth/core/rate-limit";

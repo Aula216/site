@@ -58,7 +58,7 @@ function sendCode({ to, code, subject, intro, ignore }: CodeEmail, options?: Mai
       to,
       subject,
       text: `${intro} ${code}. ${expiry}\n\n${ignore}`,
-      html: renderEmail("code", { title: subject, intro, code, expiry, ignore }),
+      html: renderEmail("code", "navy", { title: subject, intro, code, expiry, ignore }),
     },
     options,
   );

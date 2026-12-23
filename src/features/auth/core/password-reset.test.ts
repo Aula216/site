@@ -4,7 +4,8 @@ import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import * as schema from "@/lib/db/schema";
 import { verifyPasswordHash } from "./password";
 import { claimPasswordReset, issuePasswordReset, resetCodeBucket } from "./password-reset";
-import { createSession, generateSessionToken, updateUserPassword } from "./session";
+import { createSession, updateUserPassword } from "./session";
+import { generateSessionToken } from "./session-token";
 
 let testDb: TestDatabase;
 

@@ -1,11 +1,13 @@
 import { and, eq, isNull, lt, lte, sql } from "drizzle-orm";
+import { clothNameFor, coverInitial } from "@/components/catalogue/cloth";
 import { siteConfig } from "@/config/site";
 import type { Database } from "@/lib/db";
-import { books, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
+import { books, categories, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
 import { renderEmail } from "@/lib/emails/render";
 import { endOfDay, limaDay } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
 import { formatWeekday } from "@/features/calendar/format";
+import { daysOverdue, overdueLabel } from "@/features/loans/format";
 import { loanIsRenewable } from "@/features/loans/repository/sql";
 
 const DAYS_BEFORE = 2;
@@ -18,20 +20,24 @@ const OPENING_HOURS = { action: "Ver el horario de la sala", path: "/horario" };
 
 interface Reminder {
   kind: ReminderKind;
+  bookId: string;
   title: string;
+  author: string | null;
+  categoryCode: string;
+  imageUrl: string | null;
   reader: string;
   email: string;
   dueAt: Date;
   renewable: boolean;
 }
 
-export function reminderMessage(reminder: Reminder): Message {
-  const { title, dueAt } = reminder;
-  const due = formatWeekday(limaDay(dueAt)).replace(",", "");
+export function reminderMessage(reminder: Reminder, now: Date): Message {
+  const { title, author, dueAt } = reminder;
+  const day = formatWeekday(limaDay(dueAt)).replace(",", "");
   const { subject, message, hint, action, path } = {
     due_soon: {
-      subject: `Tu préstamo vence el ${due}`,
-      message: `«${title}» vence el ${due}. Puedes devolverlo hasta ese día en el ambiente 216.`,
+      subject: `Tu préstamo vence el ${day}`,
+      message: "Puedes devolverlo hasta ese día en el ambiente 216.",
       ...(reminder.renewable
         ? {
             hint: "Si lo necesitas más tiempo, renuévalo una vez desde Mis libros.",
@@ -42,24 +48,43 @@ export function reminderMessage(reminder: Reminder): Message {
     },
     overdue: {
       subject: "Tu préstamo está vencido",
-      message: `«${title}» venció el ${due}. Devuélvelo en el ambiente 216. Mientras lo tengas no podrás pedir otro libro.`,
+      message: "Devuélvelo en el ambiente 216. Mientras lo tengas no podrás pedir otro libro.",
       hint: "Si tienes algún problema para devolverlo, cuéntaselo a quien esté en la sala.",
       ...OPENING_HOURS,
     },
     overdue_week: {
       subject: "Todavía tienes un libro de la biblioteca",
-      message: `«${title}» venció el ${due} y aún no ha vuelto. Alguien del equipo se comunicará contigo.`,
+      message: "Devuélvelo en el ambiente 216. Alguien del equipo se comunicará contigo.",
       hint: "Si lo perdiste, avísanos en el ambiente 216 para cerrar el préstamo.",
       ...OPENING_HOURS,
     },
   }[reminder.kind];
   const greeting = `Hola, ${reminder.reader}:`;
+  const late = daysOverdue(dueAt, now);
+  const due = `${late === null ? "Vence" : "Venció"} el ${day}`;
   const url = `${siteConfig.url}${path}`;
+  const book = author ? `${title}, de ${author}` : title;
   return {
     to: reminder.email,
     subject,
-    text: [greeting, message, hint, `${action}: ${url}`, siteConfig.name].join("\n\n"),
-    html: renderEmail("notice", { title: subject, greeting, message, hint, action, url }),
+    text: [greeting, `${book}\n${due}`, message, hint, `${action}: ${url}`, siteConfig.name].join(
+      "\n\n",
+    ),
+    html: renderEmail("loan", clothNameFor(reminder.categoryCode), {
+      title: subject,
+      greeting,
+      book: title,
+      bookUrl: `${siteConfig.url}/books/${reminder.bookId}`,
+      photo: reminder.imageUrl && new URL(reminder.imageUrl, siteConfig.url).href,
+      initial: coverInitial(title),
+      author,
+      due,
+      late: late === null ? null : overdueLabel(late),
+      message,
+      hint,
+      action,
+      url,
+    }),
   };
 }
 
@@ -94,7 +119,11 @@ export async function sendReminders(
       loanId: reminders.loanId,
       kind: reminders.kind,
       dueAt: reminders.dueAt,
+      bookId: books.id,
       title: books.title,
+      author: books.author,
+      categoryCode: categories.code,
+      imageUrl: books.imageUrl,
       reader: user.name,
       email: user.email,
       renewable: loanIsRenewable(now).mapWith(Boolean),
@@ -102,6 +131,7 @@ export async function sendReminders(
     .from(reminders)
     .innerJoin(loans, and(eq(reminders.loanId, loans.id), eq(reminders.dueAt, loans.dueAt)))
     .innerJoin(books, eq(loans.bookId, books.id))
+    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(user, eq(loans.userId, user.id))
     .where(
       and(
@@ -119,7 +149,7 @@ export async function sendReminders(
     pending.map(async (reminder) => {
       let sentAt: Date | null = null;
       try {
-        await send(reminderMessage(reminder));
+        await send(reminderMessage(reminder, now));
         sentAt = now;
       } catch (error) {
         console.error(`Reminder ${reminder.kind} of loan ${reminder.loanId} was not sent:`, error);

@@ -5,25 +5,19 @@
     <mj-include path="./head.mjml" />
   </mj-head>
   <mj-body>
-    <mj-include path="./header.mjml" />
-    <mj-section mj-class="card" border-radius="0 0 8px 8px" padding="0 0 16px">
+    <mj-include path="./band.mjml" />
+    <mj-section full-width="full-width" background-color="#1d3c79" padding="0 0 36px">
       <mj-column>
-        <mj-text mj-class="title"
-          ><h1>{{ title }}</h1></mj-text
+        <mj-text color="#fbfaf6" padding="0 20px 12px">{{ intro }}</mj-text>
+        <mj-text padding="0 20px"
+          ><span class="code">{{ code }}</span></mj-text
         >
-        <mj-text>{{ intro }}</mj-text>
-        <mj-text
-          align="center"
-          container-background-color="#e8eaeb"
-          font-family="'Geist Mono', Menlo, Consolas, monospace"
-          font-size="32px"
-          letter-spacing="6px"
-          line-height="40px"
-          padding="16px 32px"
-          >{{ code }}</mj-text
-        >
-        <mj-text padding="16px 32px">{{ expiry }}</mj-text>
-        <mj-text mj-class="muted">{{ ignore }}</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="28px 0 16px">
+      <mj-column>
+        <mj-text>{{ expiry }}</mj-text>
+        <mj-text>{{ ignore }}</mj-text>
       </mj-column>
     </mj-section>
     <mj-include path="./footer.mjml" />

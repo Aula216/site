@@ -114,8 +114,21 @@ its name; give a password to change it too. Leave out `--remote` to do the same
 in the local database.
 
 A program that has to use the site, such as a coding agent, gets its own account
-this way, named as what it is and with the lowest role that does the job. It
-signs in at the same form as everyone. Suspend the account to cut its access.
+this way, named as what it is and with the lowest role that does the job.
+Suspend the account to cut its access. It signs in with one command:
+
+```bash
+bun run session --email agent@example.com --remote --out ~/.config/216/agent.json
+agent-browser --state ~/.config/216/agent.json open https://216.empirical.workers.dev
+```
+
+The file is the browser state with the session cookie, so a browser that loads
+it is already signed in. The command keeps the session in the file while it
+works, and starts one when it does not. The file is as good as a password: keep
+it out of the repository. Do not use this for another person's account.
+
+Without `--remote` it signs in to the local site, as any of the
+[demo accounts](database.md#seeds).
 
 ## Production database
 

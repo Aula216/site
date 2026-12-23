@@ -1,5 +1,3 @@
-import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from "@oslojs/encoding";
-import { sha256 } from "@oslojs/crypto/sha2";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { eq, sql } from "drizzle-orm";
@@ -10,6 +8,7 @@ import {
   user as userTable,
 } from "@/lib/db/schema";
 import { hashPassword } from "./password";
+import { SESSION_COOKIE, sessionExpiry, sessionId } from "./session-token";
 import type { Role } from "@/lib/db/schema";
 import { Ok, Err, type Result } from "@/lib/result";
 
@@ -41,23 +40,17 @@ export type SessionValidationResult =
   | { session: Session; user: AuthUser }
   | { session: null; user: null };
 
-export function generateSessionToken(): string {
-  const bytes = new Uint8Array(20);
-  crypto.getRandomValues(bytes);
-  return encodeBase32LowerCaseNoPadding(bytes);
-}
-
 export async function createSession(token: string, userId: string): Promise<Session> {
   const db = await getDb();
-  const id = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  const id = sessionId(token);
+  const expiresAt = sessionExpiry();
   await db.insert(sessionTable).values({ id, userId, expiresAt });
   return { id, userId, expiresAt };
 }
 
 async function validateSessionToken(token: string): Promise<SessionValidationResult> {
   const db = await getDb();
-  const id = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
+  const id = sessionId(token);
 
   const rows = await db
     .select({
@@ -83,7 +76,7 @@ async function validateSessionToken(token: string): Promise<SessionValidationRes
   }
 
   if (Date.now() >= sess.expiresAt.getTime() - 15 * 24 * 60 * 60 * 1000) {
-    sess.expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    sess.expiresAt = sessionExpiry();
     await db.update(sessionTable).set({ expiresAt: sess.expiresAt }).where(eq(sessionTable.id, id));
   }
 
@@ -92,19 +85,19 @@ async function validateSessionToken(token: string): Promise<SessionValidationRes
 
 export const getCurrentSession = cache(async (): Promise<SessionValidationResult> => {
   const cookieStore = await cookies();
-  const token = cookieStore.get("session")?.value ?? null;
+  const token = cookieStore.get(SESSION_COOKIE)?.value ?? null;
   if (token === null) return { session: null, user: null };
   return validateSessionToken(token);
 });
 
-export async function invalidateSession(sessionId: string): Promise<void> {
+export async function invalidateSession(id: string): Promise<void> {
   const db = await getDb();
-  await db.delete(sessionTable).where(eq(sessionTable.id, sessionId));
+  await db.delete(sessionTable).where(eq(sessionTable.id, id));
 }
 
 export async function setSessionTokenCookie(token: string, expiresAt: Date): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set("session", token, {
+  cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     path: "/",
     secure: process.env.NODE_ENV === "production",
@@ -115,7 +108,7 @@ export async function setSessionTokenCookie(token: string, expiresAt: Date): Pro
 
 export async function deleteSessionTokenCookie(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set("session", "", {
+  cookieStore.set(SESSION_COOKIE, "", {
     httpOnly: true,
     path: "/",
     secure: process.env.NODE_ENV === "production",

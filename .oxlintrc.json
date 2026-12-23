@@ -63,8 +63,8 @@
   },
   "overrides": [
     {
-      // The rule uses raw values because it matches those values directly.
-      "files": ["lint/**"],
+      // The rule matches raw values, and mail clients cannot read the tokens.
+      "files": ["lint/**", "src/lib/emails/cloth.ts"],
       "rules": {
         "design-tokens/no-raw-values": "off"
       }
