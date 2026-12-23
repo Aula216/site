@@ -70,7 +70,7 @@
         "no-await-in-loop": "off"
       }
     },
-    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, `recovery`, then `app`.
+    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, `recovery`, `reports`, `chat`, then `app`.
     // Tests may cross.
     {
       "files": ["src/lib/**", "src/components/ui/**", "src/components/catalogue/**"],
@@ -85,7 +85,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{books,calendar,chat,loans,recovery}/**"] }
+          { "patterns": ["@/app/**", "**/{books,calendar,chat,loans,recovery,reports}/**"] }
         ]
       }
     },
@@ -95,7 +95,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{books,chat,loans,recovery}/**"] }
+          { "patterns": ["@/app/**", "**/{books,chat,loans,recovery,reports}/**"] }
         ]
       }
     },
@@ -105,7 +105,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{chat,loans,recovery}/**"] }
+          { "patterns": ["@/app/**", "**/{chat,loans,recovery,reports}/**"] }
         ]
       }
     },
@@ -113,14 +113,24 @@
       "files": ["src/features/loans/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{chat,recovery}/**"] }]
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["@/app/**", "**/{chat,recovery,reports}/**"] }
+        ]
       }
     },
     {
       "files": ["src/features/recovery/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/chat/**"] }]
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{chat,reports}/**"] }]
+      }
+    },
+    {
+      "files": ["src/features/reports/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{chat,recovery}/**"] }]
       }
     },
     {

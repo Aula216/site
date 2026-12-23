@@ -16,6 +16,7 @@ const GRANTS = {
   "shift.plan": ["admin"],
   "catalogue.edit": ["librarian", "admin"],
   "catalogue.delete": ["admin"],
+  "report.read": ["admin"],
   "people.manage": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 

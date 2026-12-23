@@ -23,6 +23,8 @@ vi.mock("@/features/books/service/titles", async (importOriginal) => {
 vi.mock("@/features/calendar/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/calendar/repository")>()),
   getCalendarRows: async () => ({ slots: [], changes: [], closures: [] }),
+  getPastCalendarRows: async () => ({ slots: [], changes: [], closures: [] }),
+  listDepartures: async () => new Map(),
   listPresent: async () => [],
   listStaff: async () => [],
   listStays: async () => [],
@@ -66,6 +68,21 @@ vi.mock("@/features/recovery/repository", async (importOriginal) => ({
 vi.mock("@/features/chat/service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/chat/service")>()),
   getChatLink: async () => null,
+}));
+vi.mock("@/features/reports/service", () => ({
+  getReportFile: async () => "",
+  getReport: async () => ({
+    attendance: {
+      plannedMinutes: 0,
+      coveredMinutes: 0,
+      openMinutes: 0,
+      emptyShifts: 0,
+      people: [],
+    },
+    loans: { lent: 0, readers: 0, returned: 0, lost: 0, due: 0, late: 0, recovered: 0, pending: 0 },
+    requests: { asked: 0, refused: 0, expired: 0 },
+    wanted: [],
+  }),
 }));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),
@@ -243,10 +260,10 @@ describe("server action guards", () => {
 });
 
 /**
- * Who may open each page. Under `src/app/admin` only `staff` is acceptable. A `bot` route takes a
+ * Who may open each page. Under `src/app/admin` only `staff` and `admin` are acceptable. A `bot` route takes a
  * token and no session, and `chat.test.ts` proves that it does.
  */
-type PagePolicy = "public" | "signed-in" | "staff" | "bot";
+type PagePolicy = "public" | "signed-in" | "staff" | "admin" | "bot";
 
 const pagePolicies: Record<string, PagePolicy> = {
   "/about": "public",
@@ -254,6 +271,8 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/books/create": "staff",
   "/admin/loans": "staff",
   "/admin/recovery": "staff",
+  "/admin/reports": "admin",
+  "/admin/reports/csv": "admin",
   "/admin/settings": "staff",
   "/admin/shifts": "staff",
   "/api/bot/command": "bot",
@@ -275,7 +294,7 @@ const pagePolicies: Record<string, PagePolicy> = {
 
 const routeLoaders = import.meta.glob("/src/app/**/{page,route}.{ts,tsx,mdx}") as Record<
   string,
-  () => Promise<{ default?: (props: unknown) => Promise<unknown> }>
+  () => Promise<Partial<Record<"default" | "GET", (props: unknown) => Promise<unknown>>>>
 >;
 
 function routeOf(path: string) {
@@ -307,16 +326,18 @@ describe("page guards", () => {
         current.suspended = suspended;
 
         for (const [route, path] of redirecting) {
-          const page = (await routeLoaders[path]()).default!;
+          const { default: page, GET } = await routeLoaders[path]();
+          const open = () =>
+            page ? page(props) : GET!(new Request("https://site.test/?file=asistencia"));
+          const policy = pagePolicies[route];
           const allowed =
             role !== null &&
             verified &&
-            (pagePolicies[route] === "staff"
-              ? !suspended && (role === "librarian" || role === "admin")
-              : true);
+            (policy === "signed-in" ||
+              (!suspended && allowedRoles[policy as "staff" | "admin"].includes(role)));
 
-          if (allowed) await expect(page(props), route).resolves.toBeDefined();
-          else await expect(page(props), route).rejects.toMatchObject(redirectError);
+          if (allowed) await expect(open(), route).resolves.toBeDefined();
+          else await expect(open(), route).rejects.toMatchObject(redirectError);
         }
       },
       IMPORT_TIMEOUT_MS,

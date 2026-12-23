@@ -1,10 +1,11 @@
-import { and, asc, eq, gt, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNull, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import { rolesWith } from "@/features/auth/permissions";
 import { getDb, type Database } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
-import { attendance, closures, shiftChanges, user, weeklySlots } from "@/lib/db/schema";
+import { attendance, closures, events, shiftChanges, user, weeklySlots } from "@/lib/db/schema";
+import { outer } from "@/lib/db/qualified";
 import { inList } from "@/lib/db/schema/columns";
-import { endOfDay, limaMoment, weekdayOf } from "@/lib/lima";
+import { endOfDay, limaDay, limaMoment, weekdayOf } from "@/lib/lima";
 import type { CalendarRows, Closure, Hours, Person, Stay } from "./types";
 
 /** Who can have a shift. A person who stops being one leaves their shifts without anybody. */
@@ -12,8 +13,15 @@ const isStaff = sql`(${inList(user.role, rolesWith("shift.take"))} AND ${user.su
 
 const person = { id: user.id, name: user.name };
 
-/** Every row that says something about the days from `fromDay` to `untilDay`, both included. */
-export async function getCalendarRows(fromDay: number, untilDay: number): Promise<CalendarRows> {
+/**
+ * Every row that says something about the days from `fromDay` to `untilDay`, both included. A turn
+ * whose person is not among the `holders` has nobody.
+ */
+export async function getCalendarRows(
+  fromDay: number,
+  untilDay: number,
+  holders: SQL = isStaff,
+): Promise<CalendarRows> {
   const db = await getDb();
   // Not a batch: D1 returns the rows of one by column name, and a slot and its person both have `id`.
   const [slots, changes, closed] = await Promise.all([
@@ -28,7 +36,7 @@ export async function getCalendarRows(fromDay: number, untilDay: number): Promis
         person,
       })
       .from(weeklySlots)
-      .leftJoin(user, and(eq(user.id, weeklySlots.userId), isStaff))
+      .leftJoin(user, and(eq(user.id, weeklySlots.userId), holders))
       .where(
         and(
           lte(weeklySlots.fromDay, untilDay),
@@ -38,7 +46,7 @@ export async function getCalendarRows(fromDay: number, untilDay: number): Promis
     db
       .select({ slotId: shiftChanges.slotId, day: shiftChanges.day, person })
       .from(shiftChanges)
-      .leftJoin(user, and(eq(user.id, shiftChanges.userId), isStaff))
+      .leftJoin(user, and(eq(user.id, shiftChanges.userId), holders))
       .where(and(gte(shiftChanges.day, fromDay), lte(shiftChanges.day, untilDay))),
     db
       .select({
@@ -52,6 +60,35 @@ export async function getCalendarRows(fromDay: number, untilDay: number): Promis
       .orderBy(asc(closures.fromDay)),
   ]);
   return { slots, changes, closures: closed };
+}
+
+/** The same rows with the turns of people who are no longer staff, for a look at the past. */
+export const getPastCalendarRows = (fromDay: number, untilDay: number) =>
+  getCalendarRows(fromDay, untilDay, sql`1`);
+
+/** The day each person who had turns stopped being staff. */
+export async function listDepartures() {
+  const db = await getDb();
+  const roleChanged = db
+    .select({ at: sql`max(${events.at})` })
+    .from(events)
+    .where(and(eq(events.subjectId, outer("user", "id")), eq(events.kind, "person.role")));
+  const rows = await db
+    .select({
+      id: user.id,
+      at: sql<number>`coalesce(${user.suspendedAt}, (${roleChanged}), 0)`.mapWith(Number),
+    })
+    .from(user)
+    .where(
+      and(
+        sql`NOT ${isStaff}`,
+        or(
+          inArray(user.id, db.select({ id: weeklySlots.userId }).from(weeklySlots)),
+          inArray(user.id, db.select({ id: shiftChanges.userId }).from(shiftChanges)),
+        ),
+      ),
+    );
+  return new Map(rows.map(({ id, at }) => [id, limaDay(new Date(at))]));
 }
 
 export async function listStaff(): Promise<Person[]> {

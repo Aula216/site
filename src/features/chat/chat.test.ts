@@ -1,4 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST as confirm } from "@/app/api/bot/notices/route";
 import { POST as command } from "@/app/api/bot/command/route";
@@ -254,5 +255,29 @@ describe("notices", () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({ to: null, text: expect.stringContaining("Luego") });
     expect(found[0].text).not.toContain("Lector");
+  });
+
+  it("report last week on Monday, in private and only to admins", async () => {
+    const db = await getDb();
+    await db.update(schema.user).set({ role: "admin" }).where(eq(schema.user.id, "luis"));
+    await db.insert(schema.attendance).values({
+      userId: "ana",
+      arrivedAt: at(10, 0, MONDAY - 7),
+      leftAt: at(12, 0, MONDAY - 7),
+      expectedUntil: at(12, 0, MONDAY - 7),
+      ending: "marked",
+    });
+    const weekly = async () => (await notices()).filter(({ key }) => key.startsWith("week:"));
+    vi.setSystemTime(at(7, 59));
+    expect(await weekly()).toEqual([]);
+    vi.setSystemTime(at(8));
+    const [report, ...others] = await weekly();
+    expect(others).toEqual([]);
+    expect(report.to).toBe(phoneOf("luis"));
+    expect(report.text).toContain("Horario cumplido: 2 h de 4 h");
+    expect(report.text).toContain("Turnos sin nadie: 1");
+    await deliver(report.key);
+    expect(await weekly()).toEqual([]);
+    await db.update(schema.user).set({ role: "librarian" }).where(eq(schema.user.id, "luis"));
   });
 });

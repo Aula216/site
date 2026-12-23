@@ -37,10 +37,10 @@ handler runs only after the session, the permission and the Zod parse all pass.
 See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
-`recovery`, `chat`, then `src/app`. `users` uses only `auth` and `src/lib`. A
-page joins what two features know, as the book page does with a title and the
-reader's request. `.oxlintrc.json` refuses an import that runs the other way.
-Tests may cross.
+`recovery`, `reports`, `chat`, then `src/app`. `users` uses only `auth` and
+`src/lib`. A page joins what two features know, as the book page does with a
+title and the reader's request. `.oxlintrc.json` refuses an import that runs the
+other way. Tests may cross.
 
 ## Directory map
 
@@ -58,6 +58,8 @@ Tests may cross.
 | `src/app/admin/loans/`              | Staff page with every copy that is out.                                                                                    |
 | `src/features/recovery/`            | Overdue loans: contacts, decisions, missing copies, and the reminder emails. See [borrowing](borrowing.md#por-recuperar).  |
 | `src/app/admin/recovery/`           | Staff page with the overdue loans and the missing copies.                                                                  |
+| `src/features/reports/`             | What happened in a period, on a page and in CSV files. See [reports](reports.md).                                          |
+| `src/app/admin/reports/`            | Admin page with the report, and the route of its files.                                                                    |
 | `src/features/chat/`                | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
 | `src/app/api/bot/`                  | The two routes that the bot calls.                                                                                         |
 | `bot/`                              | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |

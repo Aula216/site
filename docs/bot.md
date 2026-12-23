@@ -41,13 +41,14 @@ receive it.
 
 ## Notices
 
-| Notice                    | To         | When                                              |
-| ------------------------- | ---------- | ------------------------------------------------- |
-| Who has tomorrow's shifts | Group      | From 19:00 to 22:00, when tomorrow has any.       |
-| Someone gave up a shift   | Group      | At once.                                          |
-| The room should be open   | Group      | 15 minutes after the hour, if nobody is there.    |
-| A reader asked for a book | Group      | While the room is open.                           |
-| Your shift starts soon    | In private | One hour before, to people with a linked account. |
+| Notice                    | To         | When                                                  |
+| ------------------------- | ---------- | ----------------------------------------------------- |
+| Who has tomorrow's shifts | Group      | From 19:00 to 22:00, when tomorrow has any.           |
+| Someone gave up a shift   | Group      | At once.                                              |
+| The room should be open   | Group      | 15 minutes after the hour, if nobody is there.        |
+| A reader asked for a book | Group      | While the room is open.                               |
+| Your shift starts soon    | In private | One hour before, to people with a linked account.     |
+| [Last week](reports.md)   | In private | On Monday from 8:00, to admins with a linked account. |
 
 The bot asks for them every 20 seconds. The site works out what is due at that
 moment ([`notices.ts`](../src/features/chat/notices.ts)) and stores only what

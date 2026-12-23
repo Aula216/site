@@ -10,8 +10,10 @@ import {
   endClosureRecord,
   endSlotRecord,
   getCalendarRows,
+  getPastCalendarRows,
   getStay,
   leaveRecord,
+  listDepartures,
   listPresent,
   listStaff,
   listStays,
@@ -63,6 +65,24 @@ export const getRoomSign = async (now: Date) => (await getSchedule(now)).sign;
 
 export const getDays = async (fromDay: number, untilDay: number) =>
   planDays(await getCalendarRows(fromDay, untilDay), fromDay, untilDay);
+
+/**
+ * The days as they were planned at the time: a person who left keeps the shifts from before they
+ * did, and has none after.
+ */
+export async function getPastDays(fromDay: number, untilDay: number) {
+  const [rows, departures] = await Promise.all([
+    getPastCalendarRows(fromDay, untilDay),
+    listDepartures(),
+  ]);
+  return planDays(rows, fromDay, untilDay).map((planned) => ({
+    ...planned,
+    shifts: planned.shifts.map((shift) => {
+      const left = shift.person ? departures.get(shift.person.id) : undefined;
+      return left !== undefined && left <= shift.day ? { ...shift, person: null } : shift;
+    }),
+  }));
+}
 
 /** The seven days from the Monday of the week that has `day`. */
 export const getWeek = (day: number) => getDays(mondayOf(day), mondayOf(day) + 6);
