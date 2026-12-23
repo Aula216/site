@@ -7,17 +7,23 @@
 
 ## Deploy
 
-Log in once with `bunx wrangler login`, then:
+A merge to `master` deploys by itself. Cloudflare Workers Builds is connected to
+this repository: it builds the Worker, applies pending migrations and uploads
+it. Every other branch is uploaded as a version that serves no visitors. The
+build and deploy commands are in the Cloudflare dashboard, in the settings of
+the Worker, under _Builds_.
+
+To deploy by hand, log in once with `bunx wrangler login`, then:
 
 ```bash
 bun run deploy
 ```
 
 It applies pending migrations to the production D1 database, builds the Worker
-into `.open-next/` and uploads it. Migrations run first, so a migration that
-fails stops the deploy before any new code is live. Write migrations that work
-with the previous version of the code as well, because the two run side by side
-for a moment.
+into `.open-next/` and uploads it. In both cases migrations run before the
+upload, so a migration that fails stops the deploy before any new code is live.
+Write migrations that work with the previous version of the code as well,
+because the two run side by side for a moment.
 
 `bun run build` builds without uploading. After it, `bun run preview` serves the
 built Worker locally, with local D1 and R2.
