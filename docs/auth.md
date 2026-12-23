@@ -10,8 +10,9 @@ provider.
    found in a breach is refused. If that API is unreachable the check passes.
 2. The account is created, a six-digit code valid for 10 minutes is stored, and
    the code is emailed.
-3. The user is signed in and sent to `/auth/verify-email` to enter the code. The
-   **Enviar otro código** button on that page sends a new code. See
+3. The user is signed in and sent to `/auth/verify-email` to enter the code. It
+   works in any browser where the account is signed in. The **Enviar otro
+   código** button on that page sends a new code. See
    [Rate limits](#rate-limits) for how many codes are issued.
 
 If the email cannot be sent, the account is deleted, the user is not signed in
