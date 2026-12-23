@@ -1,6 +1,6 @@
 # 216
 
-[![CodeQL](https://github.com/caefisica/216/actions/workflows/codeql.yml/badge.svg)](https://github.com/caefisica/216/actions/workflows/codeql.yml)
+[![CodeQL](https://github.com/Aula216/site/actions/workflows/codeql.yml/badge.svg)](https://github.com/Aula216/site/actions/workflows/codeql.yml)
 
 Library catalogue and loan tracker for the physics undergrad library at UNMSM's
 Faculty of Physical Sciences. It is a Next.js app on Cloudflare Workers with a
