@@ -40,7 +40,7 @@ function Nothing({ list }: { list: LoanList }) {
     <Empty
       title="No hay libros prestados"
       action={
-        <Link href="/hoy" className={buttonVariants({ variant: "secondary" })}>
+        <Link href="/admin/desk" className={buttonVariants({ variant: "secondary" })}>
           Prestar un libro
         </Link>
       }

@@ -1,0 +1,27 @@
+import MdxLayout from "../../../components/mdx-layout";
+import { LoanLength } from "../../../features/loans/components/loan-length";
+
+export const metadata = {
+  title: "Términos",
+  description: "Cómo funcionan los préstamos de la biblioteca",
+};
+
+## Préstamos
+
+- Pides un libro desde su página cuando hay un ejemplar disponible. El equipo aprueba el pedido y lo ves en Mis libros, listo para recoger en el ambiente 216.
+- <LoanLength /> Si pasa la fecha, el libro aparece como vencido en Mis libros.
+- Cuando devuelves el libro en el ambiente, el equipo lo registra y el ejemplar vuelve a estar disponible.
+
+## Tu cuenta
+
+- Usa tus datos reales para que el equipo pueda ubicarte.
+- Cuida los libros que te presten. Si se pierde o se daña uno, avisa al equipo.
+- El equipo puede suspender una cuenta que no cumpla estas reglas.
+
+## Cambios
+
+Si estas reglas cambian, esta página se actualiza. Cualquier duda, pregunta en el ambiente 216.
+
+export default function MDXPage({ children }) {
+  return <MdxLayout title="Términos">{children}</MdxLayout>;
+}

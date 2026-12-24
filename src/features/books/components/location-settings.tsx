@@ -1,27 +1,118 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
-import { Disclosure } from "@/components/ui/disclosure";
+import { Dialog } from "@/components/ui/dialog";
+import { Empty } from "@/components/ui/empty";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
-import { SectionTitle } from "@/components/ui/page";
-import { toast } from "@/components/ui/toast";
-import { isErr } from "@/lib/result";
+import { useChange } from "@/components/ui/use-change";
 import { createLocation, updateLocation } from "../actions";
 import { HOLDS_LABELS, locationLabel } from "../labels";
 import type { CatalogueFacets, LocationOption } from "../types";
 
-interface LocationForm {
-  cabinet: string;
-  shelf: string;
-  bay: string;
-  categoryId: string;
-  holds: "primary" | "extra";
+type Categories = CatalogueFacets["categories"];
+
+const categoryOptions = (categories: Categories) =>
+  categories.flatMap((category) =>
+    category.children.length > 0
+      ? [
+          { id: category.id, label: `${category.name} (todas)` },
+          ...category.children.map((child) => ({
+            id: child.id,
+            label: `${category.name} › ${child.name}`,
+          })),
+        ]
+      : [{ id: category.id, label: category.name }],
+  );
+
+interface LocationFormProps {
+  /** Null for a new one. */
+  location: LocationOption | null;
+  categories: Categories;
+  onSaved: () => void;
 }
 
-const blank: LocationForm = { cabinet: "", shelf: "1", bay: "1", categoryId: "", holds: "primary" };
+function LocationForm({ location, categories, onSaved }: LocationFormProps) {
+  const { busy, error, run } = useChange();
+  const [cabinet, setCabinet] = useState(location?.cabinet ?? "");
+  const [shelf, setShelf] = useState(String(location?.shelf ?? 1));
+  const [bay, setBay] = useState(String(location?.bay ?? 1));
+  const [categoryId, setCategoryId] = useState(location?.categoryId ?? "");
+  const [holds, setHolds] = useState(location?.holds ?? "primary");
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    const fields = {
+      cabinet,
+      shelf: Number(shelf),
+      bay: Number(bay),
+      categoryId: categoryId || null,
+      holds,
+    };
+    const saved = location
+      ? await run(() => updateLocation({ id: location.id, ...fields }), "Ubicación guardada")
+      : await run(() => createLocation(fields), "Ubicación agregada");
+    if (saved) onSaved();
+  };
+
+  return (
+    <form onSubmit={save} className="grid grid-cols-2 gap-4">
+      <Field label="Mueble">
+        <Input required value={cabinet} onChange={(event) => setCabinet(event.target.value)} />
+      </Field>
+      <Field label="Uso">
+        <Select
+          value={holds}
+          onChange={(event) => setHolds(event.target.value as LocationOption["holds"])}
+        >
+          {Object.entries(HOLDS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Estante">
+        <Input
+          type="number"
+          min="0"
+          required
+          value={shelf}
+          onChange={(event) => setShelf(event.target.value)}
+        />
+      </Field>
+      <Field label="Tramo">
+        <Input
+          type="number"
+          min="0"
+          required
+          value={bay}
+          onChange={(event) => setBay(event.target.value)}
+        />
+      </Field>
+      <Field
+        label="Categoría"
+        hint="Los ejemplares nuevos de esta categoría van aquí."
+        className="col-span-2"
+      >
+        <Select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+          <option value="">Sin categoría</option>
+          {categoryOptions(categories).map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <FormError message={error} className="col-span-2" />
+      <Button type="submit" variant="primary" disabled={busy} className="col-span-2">
+        Guardar
+      </Button>
+    </form>
+  );
+}
 
 /** The bays of the library. New copies are placed in the bay of their category. */
 export function LocationSettings({
@@ -29,178 +120,54 @@ export function LocationSettings({
   categories,
 }: {
   locations: LocationOption[];
-  categories: CatalogueFacets["categories"];
+  categories: Categories;
 }) {
-  const router = useRouter();
-  const [editing, setEditing] = useState<"new" | string | null>(null);
-  const [form, setForm] = useState(blank);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const categoryOptions = useMemo(
-    () =>
-      categories.flatMap((category) =>
-        category.children.length > 0
-          ? [
-              { id: category.id, label: `${category.name} (todas)` },
-              ...category.children.map((child) => ({
-                id: child.id,
-                label: `${category.name} › ${child.name}`,
-              })),
-            ]
-          : [{ id: category.id, label: category.name }],
-      ),
-    [categories],
-  );
-
-  const patch = (change: Partial<LocationForm>) =>
-    setForm((current) => ({ ...current, ...change }));
-
-  function edit(location: LocationOption) {
-    setError(null);
-    setEditing(location.id);
-    setForm({
-      cabinet: location.cabinet,
-      shelf: String(location.shelf),
-      bay: String(location.bay),
-      categoryId: location.categoryId ?? "",
-      holds: location.holds,
-    });
-  }
-
-  async function save(event: React.FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    setError(null);
-    const input = {
-      cabinet: form.cabinet,
-      shelf: Number(form.shelf),
-      bay: Number(form.bay),
-      categoryId: form.categoryId || null,
-      holds: form.holds,
-    };
-    const result =
-      editing && editing !== "new"
-        ? await updateLocation({ id: editing, ...input })
-        : await createLocation(input);
-    setSaving(false);
-    if (isErr(result)) {
-      setError(result.error.message);
-      return;
-    }
-    toast({ title: editing === "new" ? "Ubicación agregada" : "Ubicación guardada" });
-    setEditing(null);
-    router.refresh();
-  }
+  const [editing, setEditing] = useState<LocationOption | "new" | null>(null);
+  const close = () => setEditing(null);
 
   return (
-    <section aria-labelledby="ubicaciones" className="grid gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <SectionTitle id="ubicaciones">Ubicaciones ({locations.length})</SectionTitle>
-        {editing === null && (
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setError(null);
-              setForm(blank);
-              setEditing("new");
-            }}
-          >
-            Agregar ubicación
-          </Button>
-        )}
-      </div>
-
-      {editing !== null && (
-        <form onSubmit={save} className="grid gap-4 rounded-md bg-sunken p-4 sm:grid-cols-2">
-          <Field label="Mueble">
-            <Input
-              required
-              // oxlint-disable-next-line jsx-a11y/no-autofocus -- The click that opened the form focuses its first field.
-              autoFocus
-              value={form.cabinet}
-              onChange={(event) => patch({ cabinet: event.target.value })}
-            />
-          </Field>
-          <Field label="Uso">
-            <Select
-              value={form.holds}
-              onChange={(event) => patch({ holds: event.target.value as LocationForm["holds"] })}
-            >
-              {Object.entries(HOLDS_LABELS).map(([holds, label]) => (
-                <option key={holds} value={holds}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Estante">
-            <Input
-              type="number"
-              min="0"
-              required
-              value={form.shelf}
-              onChange={(event) => patch({ shelf: event.target.value })}
-            />
-          </Field>
-          <Field label="Tramo">
-            <Input
-              type="number"
-              min="0"
-              required
-              value={form.bay}
-              onChange={(event) => patch({ bay: event.target.value })}
-            />
-          </Field>
-          <Field label="Categoría" className="sm:col-span-2">
-            <Select
-              value={form.categoryId}
-              onChange={(event) => patch({ categoryId: event.target.value })}
-            >
-              <option value="">Sin categoría</option>
-              {categoryOptions.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <FormError message={error} className="sm:col-span-2" />
-          <div className="flex gap-2 sm:col-span-2">
-            <Button type="submit" variant="primary" disabled={saving}>
-              Guardar
-            </Button>
-            <Button type="button" variant="quiet" onClick={() => setEditing(null)}>
-              Cancelar
-            </Button>
-          </div>
-        </form>
-      )}
-
+    <StaffPage
+      title="Ubicaciones"
+      description="Los tramos de estante donde se guardan los libros."
+      action={
+        <Button variant="primary" onClick={() => setEditing("new")}>
+          Agregar ubicación
+        </Button>
+      }
+    >
       {locations.length === 0 ? (
-        <p className="text-muted-foreground">
-          Aún no hay ubicaciones. Agrega la primera para que los ejemplares nuevos tengan lugar.
-        </p>
+        <Empty title="Aún no hay ubicaciones">
+          Agrega la primera para que los ejemplares nuevos tengan lugar.
+        </Empty>
       ) : (
-        <Disclosure title="Ver todas">
-          <ul className="divide-y border-y">
-            {locations.map((location) => (
-              <li key={location.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <p>{locationLabel(location)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {HOLDS_LABELS[location.holds]}
-                    {location.categoryCode ? ` · ${location.categoryCode}` : ""}
-                  </p>
-                </div>
-                <Button variant="quiet" onClick={() => edit(location)}>
-                  Editar<span className="sr-only"> {locationLabel(location)}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
+        <ul className="divide-y border-y">
+          {locations.map((location) => (
+            <li key={location.id} className="flex items-center justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <p className="font-semibold">{locationLabel(location)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {HOLDS_LABELS[location.holds]}
+                  {location.categoryCode ? ` · ${location.categoryCode}` : ""}
+                </p>
+              </div>
+              <Button variant="quiet" onClick={() => setEditing(location)}>
+                Editar<span className="sr-only"> {locationLabel(location)}</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={close}
+        title={editing === "new" ? "Agregar ubicación" : "Editar ubicación"}
+      >
+        <LocationForm
+          location={editing === "new" ? null : editing}
+          categories={categories}
+          onSaved={close}
+        />
+      </Dialog>
+    </StaffPage>
   );
 }

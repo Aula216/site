@@ -5,15 +5,12 @@ import { HeaderClient } from "./header-client";
 
 export async function Header() {
   const { user } = await getCurrentSession();
-  const staff = can(user, "loan.handle");
-  const { waiting, overdue } = staff ? await getDeskCounts() : { waiting: 0, overdue: 0 };
+  const desk = can(user, "loan.handle") ? await getDeskCounts() : null;
+
   return (
     <HeaderClient
-      user={user}
-      staff={staff}
-      reports={can(user, "report.read")}
-      waiting={waiting}
-      overdue={overdue}
+      signedIn={user !== null}
+      pending={desk ? desk.waiting + desk.overdue : undefined}
     />
   );
 }

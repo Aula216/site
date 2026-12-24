@@ -141,6 +141,17 @@
   --spacing-control: 2.5rem;
   --spacing-field: 2.75rem;
 
+  /* The staff navigation: beside the page on a computer, under it on a phone. */
+  --spacing-sidebar: 15rem;
+  --spacing-tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+
+  /* The end of what touches the bottom of a phone, clear of its home indicator. */
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
+  --spacing-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
+
+  /* One hour of the week calendar. A shift of half an hour still fits a line of text. */
+  --spacing-hour: 3.5rem;
+
   --aspect-*: initial;
   --aspect-cover: 2 / 3;
 

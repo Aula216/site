@@ -25,15 +25,12 @@ export async function getAttendanceReport(period: Period, now: Date) {
   return compareAttendance(days, visits, now);
 }
 
-export async function getReport(period: Period, now: Date) {
-  const [attendance, loans, requests, wanted] = await Promise.all([
-    getAttendanceReport(period, now),
-    countLoans(period, now),
-    countRequests(period),
-    listWantedTitles(period, TITLES_SHOWN),
-  ]);
-  return { attendance, loans, requests, wanted };
+export async function getLoansReport(period: Period, now: Date) {
+  const [loans, requests] = await Promise.all([countLoans(period, now), countRequests(period)]);
+  return { loans, requests };
 }
+
+export const getWantedReport = (period: Period) => listWantedTitles(period, TITLES_SHOWN);
 
 const ENDINGS: Record<AttendanceEnd, string> = {
   marked: "Marcada",

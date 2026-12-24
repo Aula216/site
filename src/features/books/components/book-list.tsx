@@ -17,13 +17,7 @@ function hrefFor(filters: BookFilters, page: number) {
 }
 
 const isFiltered = (filters: BookFilters) =>
-  Boolean(
-    filters.search ||
-    filters.category ||
-    filters.availability ||
-    filters.unlabelled ||
-    filters.unplaced,
-  );
+  Boolean(filters.search || filters.category || filters.availability);
 
 function countLabel(total: number, filters: BookFilters) {
   if (!isFiltered(filters)) return total === 1 ? "1 libro" : `${total} libros`;
@@ -33,10 +27,9 @@ function countLabel(total: number, filters: BookFilters) {
 interface BookListProps {
   result: BookPage;
   filters: BookFilters;
-  staff: boolean;
 }
 
-export function BookList({ result, filters, staff }: BookListProps) {
+export function BookList({ result, filters }: BookListProps) {
   const { items, total, page, pageSize } = result;
   const filtered = isFiltered(filters);
 
@@ -85,7 +78,6 @@ export function BookList({ result, filters, staff }: BookListProps) {
           categoryCode: book.category.code,
           out: book.copyCount === 0 ? "empty" : book.lendableCount === 0 ? "lent" : undefined,
         }))}
-        staff={staff}
         priority={4}
       />
 

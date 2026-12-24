@@ -1,111 +1,93 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
-import { Disclosure } from "@/components/ui/disclosure";
+import { Dialog } from "@/components/ui/dialog";
+import { Empty } from "@/components/ui/empty";
 import { Field, Input } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
-import { SectionTitle } from "@/components/ui/page";
-import { toast } from "@/components/ui/toast";
-import { isErr } from "@/lib/result";
+import { useChange } from "@/components/ui/use-change";
 import { createDonor, updateDonor } from "../actions";
 import type { DonorOption } from "../types";
 
-/** Donors are credited on /donors. The message is theirs, shown next to their name. */
-export function DonorSettings({ donors }: { donors: DonorOption[] }) {
-  const router = useRouter();
-  const [editing, setEditing] = useState<"new" | string | null>(null);
-  const [name, setName] = useState("");
-  const [motivation, setMotivation] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+interface DonorFormProps {
+  /** Null for a new one. */
+  donor: DonorOption | null;
+  onSaved: () => void;
+}
 
-  function open(donor: DonorOption | null) {
-    setError(null);
-    setEditing(donor?.id ?? "new");
-    setName(donor?.name ?? "");
-    setMotivation(donor?.motivation ?? "");
-  }
+function DonorForm({ donor, onSaved }: DonorFormProps) {
+  const { busy, error, run } = useChange();
+  const [name, setName] = useState(donor?.name ?? "");
+  const [motivation, setMotivation] = useState(donor?.motivation ?? "");
 
-  async function save(event: React.FormEvent) {
+  const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim()) return;
-    setSaving(true);
-    setError(null);
-    const result =
-      editing && editing !== "new"
-        ? await updateDonor({ id: editing, name, motivation })
-        : await createDonor({ name, motivation });
-    setSaving(false);
-    if (isErr(result)) {
-      setError(result.error.message);
-      return;
-    }
-    toast({ title: editing === "new" ? "Donante agregado" : "Donante guardado" });
-    setEditing(null);
-    router.refresh();
-  }
+    const saved = donor
+      ? await run(() => updateDonor({ id: donor.id, name, motivation }), "Donante guardado")
+      : await run(() => createDonor({ name, motivation }), "Donante agregado");
+    if (saved) onSaved();
+  };
 
   return (
-    <section aria-labelledby="donantes" className="grid gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <SectionTitle id="donantes">Donantes ({donors.length})</SectionTitle>
-        {editing === null && (
-          <Button variant="secondary" onClick={() => open(null)}>
-            Agregar donante
-          </Button>
-        )}
-      </div>
+    <form onSubmit={save} className="grid gap-4">
+      <Field label="Nombre" hint="Aparece en el crédito.">
+        <Input required value={name} onChange={(event) => setName(event.target.value)} />
+      </Field>
+      <Field label="Mensaje" hint="Opcional. Aparece junto a su nombre.">
+        <Input value={motivation} onChange={(event) => setMotivation(event.target.value)} />
+      </Field>
+      <FormError message={error} />
+      <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
+        Guardar
+      </Button>
+    </form>
+  );
+}
 
-      {editing !== null && (
-        <form onSubmit={save} className="grid gap-4 rounded-md bg-sunken p-4">
-          <Field label="Nombre" hint="Aparece en el crédito.">
-            <Input
-              required
-              // oxlint-disable-next-line jsx-a11y/no-autofocus -- The click that opened the form focuses its first field.
-              autoFocus
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </Field>
-          <Field label="Mensaje" hint="Opcional.">
-            <Input value={motivation} onChange={(event) => setMotivation(event.target.value)} />
-          </Field>
-          <FormError message={error} />
-          <div className="flex gap-2">
-            <Button type="submit" variant="primary" disabled={saving || !name.trim()}>
-              Guardar
-            </Button>
-            <Button type="button" variant="quiet" onClick={() => setEditing(null)}>
-              Cancelar
-            </Button>
-          </div>
-        </form>
-      )}
+/** Donors are credited on /donors. The message is theirs, shown next to their name. */
+export function DonorSettings({ donors }: { donors: DonorOption[] }) {
+  const [editing, setEditing] = useState<DonorOption | "new" | null>(null);
+  const close = () => setEditing(null);
 
+  return (
+    <StaffPage
+      title="Donantes"
+      description="Aparecen en la página pública de donantes cuando un ejemplar lleva su nombre."
+      action={
+        <Button variant="primary" onClick={() => setEditing("new")}>
+          Agregar donante
+        </Button>
+      }
+    >
       {donors.length === 0 ? (
-        <p className="text-muted-foreground">Aún no hay donantes registrados.</p>
+        <Empty title="Aún no hay donantes" />
       ) : (
-        <Disclosure title="Ver todos">
-          <ul className="divide-y border-y">
-            {donors.map((donor) => (
-              <li key={donor.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{donor.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {donor.copyCount} {donor.copyCount === 1 ? "ejemplar" : "ejemplares"}
-                    {donor.motivation ? ` · ${donor.motivation}` : ""}
-                  </p>
-                </div>
-                <Button variant="quiet" onClick={() => open(donor)}>
-                  Editar<span className="sr-only"> {donor.name}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
+        <ul className="divide-y border-y">
+          {donors.map((donor) => (
+            <li key={donor.id} className="flex items-center justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{donor.name}</p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {donor.copyCount} {donor.copyCount === 1 ? "ejemplar" : "ejemplares"}
+                  {donor.motivation ? ` · ${donor.motivation}` : ""}
+                </p>
+              </div>
+              <Button variant="quiet" onClick={() => setEditing(donor)}>
+                Editar<span className="sr-only"> {donor.name}</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={close}
+        title={editing === "new" ? "Agregar donante" : "Editar donante"}
+      >
+        <DonorForm donor={editing === "new" ? null : editing} onSaved={close} />
+      </Dialog>
+    </StaffPage>
   );
 }

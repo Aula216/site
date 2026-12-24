@@ -11,27 +11,22 @@ import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { rememberCatalogue } from "../catalogue-memory";
 import type { BookFilters } from "../schemas";
-import type { CategoryNode, CopyReview } from "../types";
+import type { CategoryNode } from "../types";
 import { SubjectNav } from "./subject-nav";
-
-type Review = "" | "unlabelled" | "unplaced";
 
 interface CatalogueSearchProps {
   filters: BookFilters;
   categories: CategoryNode[];
-  /** Present only for staff: the copies that still need a label or a place. */
-  review?: CopyReview;
   /** Beside the title: whether the room is open. */
   sign?: React.ReactNode;
   children: React.ReactNode;
 }
 
-function toQuery(search: string, category: string, available: boolean, review: Review) {
+function toQuery(search: string, category: string, available: boolean) {
   const query = new URLSearchParams();
   if (search.trim()) query.set("search", search.trim());
   if (category) query.set("category", category);
   if (available) query.set("availability", "available");
-  if (review) query.set(review, "1");
   return query.toString();
 }
 
@@ -46,22 +41,14 @@ const AVAILABILITY = [
  * The URL is the state. Navigation preserves the list for the back button, shared links, and
  * reloads. The server renders the list as `children`.
  */
-export function CatalogueSearch({
-  filters,
-  categories,
-  review,
-  sign,
-  children,
-}: CatalogueSearchProps) {
+export function CatalogueSearch({ filters, categories, sign, children }: CatalogueSearchProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
-  const urlReview: Review = filters.unlabelled ? "unlabelled" : filters.unplaced ? "unplaced" : "";
   const urlQuery = toQuery(
     filters.search ?? "",
     filters.category ?? "",
     filters.availability === "available",
-    urlReview,
   );
   const location = useSearchParams().toString();
   useEffect(() => rememberCatalogue(location), [location]);
@@ -69,7 +56,6 @@ export function CatalogueSearch({
   const [search, setSearch] = useState(filters.search ?? "");
   const [category, setCategory] = useState(filters.category ?? "");
   const [available, setAvailable] = useState(filters.availability === "available");
-  const [reviewing, setReviewing] = useState<Review>(urlReview);
 
   // Keep local fields ahead of the URL while their own navigation is pending.
   useEffect(() => {
@@ -78,11 +64,10 @@ export function CatalogueSearch({
     setSearch(filters.search ?? "");
     setCategory(filters.category ?? "");
     setAvailable(filters.availability === "available");
-    setReviewing(urlReview);
-  }, [pending, urlQuery, filters.search, filters.category, filters.availability, urlReview]);
+  }, [pending, urlQuery, filters.search, filters.category, filters.availability]);
 
-  function go(next: { search: string; category: string; available: boolean; review: Review }) {
-    const query = toQuery(next.search, next.category, next.available, next.review);
+  function go(next: { search: string; category: string; available: boolean }) {
+    const query = toQuery(next.search, next.category, next.available);
     if (query === sent.current) return;
     sent.current = query;
     startTransition(() => {
@@ -96,7 +81,7 @@ export function CatalogueSearch({
   function choose(code: string) {
     clearTimeout(timer.current);
     setCategory(code);
-    go({ search, category: code, available, review: reviewing });
+    go({ search, category: code, available });
   }
 
   const subject = categories
@@ -122,7 +107,7 @@ export function CatalogueSearch({
           onSubmit={(event) => {
             event.preventDefault();
             clearTimeout(timer.current);
-            go({ search, category, available, review: reviewing });
+            go({ search, category, available });
           }}
         >
           <SearchBox
@@ -135,14 +120,14 @@ export function CatalogueSearch({
               setSearch(value);
               clearTimeout(timer.current);
               timer.current = setTimeout(
-                () => go({ search: value, category, available, review: reviewing }),
+                () => go({ search: value, category, available }),
                 SEARCH_DELAY_MS,
               );
             }}
             onClear={() => {
               clearTimeout(timer.current);
               setSearch("");
-              go({ search: "", category, available, review: reviewing });
+              go({ search: "", category, available });
             }}
           />
 
@@ -174,27 +159,9 @@ export function CatalogueSearch({
               options={AVAILABILITY}
               onChange={(value) => {
                 setAvailable(value === "available");
-                go({ search, category, available: value === "available", review: reviewing });
+                go({ search, category, available: value === "available" });
               }}
             />
-
-            {review && (
-              <Select
-                aria-label="Revisión de ejemplares"
-                value={reviewing}
-                className="w-full sm:w-auto"
-                wrapperClassName="max-sm:col-span-2"
-                onChange={(event) => {
-                  const value = event.target.value as Review;
-                  setReviewing(value);
-                  go({ search, category, available, review: value });
-                }}
-              >
-                <option value="">Todos los ejemplares</option>
-                <option value="unlabelled">Sin etiqueta ({review.unlabelled})</option>
-                <option value="unplaced">Sin ubicación ({review.unplaced})</option>
-              </Select>
-            )}
           </div>
         </form>
       </Band>
@@ -205,7 +172,7 @@ export function CatalogueSearch({
             categories={categories}
             current={category}
             hrefFor={(code) => {
-              const query = toQuery(search, code, available, reviewing);
+              const query = toQuery(search, code, available);
               return query ? `/?${query}` : "/";
             }}
             onChoose={choose}

@@ -28,8 +28,19 @@ const DAYS_PUBLISHED = 21;
 const VISIT_MINUTES = 120;
 const LAST_MINUTE = 23 * 60 + 59;
 
+const CALENDAR_PAGES = [
+  "/",
+  "/horario",
+  "/hoy",
+  "/profile",
+  "/admin/shifts",
+  "/admin/shifts/usual",
+  "/admin/closures",
+  "/admin/attendance",
+];
+
 function revalidateCalendar() {
-  for (const path of ["/", "/horario", "/hoy", "/profile", "/admin/shifts"]) revalidatePath(path);
+  for (const path of CALENDAR_PAGES) revalidatePath(path);
 }
 
 async function planAhead(now: Date) {
@@ -102,21 +113,17 @@ export async function getRoomDesk(userId: string, now = new Date()): Promise<Roo
   };
 }
 
-/** What an admin plans with: the usual week from today on, the closures ahead and the people. */
-export async function getPlanning(monday: number, now = new Date()) {
-  const today = limaDay(now);
-  const [rows, staff, stays] = await Promise.all([
-    getCalendarRows(today, today + 366),
-    listStaff(),
-    listStays(monday, monday + 6, now),
-  ]);
-  return {
-    slots: rows.slots.filter(({ untilDay }) => untilDay === null),
-    closures: rows.closures,
-    staff,
-    stays,
-  };
+const rowsAhead = (now: Date) => getCalendarRows(limaDay(now), limaDay(now) + 366);
+
+/** The usual week from today on, and the people its shifts can go to. */
+export async function getUsualWeek(now: Date) {
+  const [rows, staff] = await Promise.all([rowsAhead(now), listStaff()]);
+  return { slots: rows.slots.filter(({ untilDay }) => untilDay === null), staff };
 }
+
+export const listClosuresAhead = async (now: Date) => (await rowsAhead(now)).closures;
+
+export const getWeekStays = (monday: number, now: Date) => listStays(monday, monday + 6, now);
 
 export async function openRoomService(userId: string, until: number, now = new Date()) {
   const moment = limaMoment(limaDay(now), until);

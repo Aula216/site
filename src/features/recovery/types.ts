@@ -30,9 +30,3 @@ export interface MissingCopy {
   /** Who had it when its last loan was closed without the book. */
   lastReader: string | null;
 }
-
-export interface Recovery {
-  cases: RecoveryCase[];
-  missing: MissingCopy[];
-  now: Date;
-}

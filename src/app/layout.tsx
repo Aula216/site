@@ -3,8 +3,6 @@ import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { Figtree, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toast";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
@@ -49,13 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Saltar al contenido
         </a>
-        <div className="flex min-h-dvh flex-col">
-          <Header />
-          <main id="contenido" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-        </div>
+        {children}
         <Toaster />
       </body>
     </html>
