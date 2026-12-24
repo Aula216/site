@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
+import { SectionTitle } from "@/components/ui/page";
 import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { requestChatCode, unlinkChat } from "../actions";
@@ -39,8 +40,8 @@ export function ChatLink({ linked }: { linked: boolean }) {
   }
 
   return (
-    <div className="mt-6 grid max-w-sm gap-3">
-      <h3 className="text-sm font-semibold">WhatsApp</h3>
+    <section aria-labelledby="whatsapp" className="grid max-w-sm gap-3">
+      <SectionTitle id="whatsapp">WhatsApp</SectionTitle>
       {linked ? (
         <>
           <p className="text-muted-foreground">
@@ -82,6 +83,6 @@ export function ChatLink({ linked }: { linked: boolean }) {
         </>
       )}
       <FormError message={error} />
-    </div>
+    </section>
   );
 }

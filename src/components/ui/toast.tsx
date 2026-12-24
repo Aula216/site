@@ -96,7 +96,7 @@ export function Toaster() {
       )}
       <Radix.Viewport
         label="Avisos ({hotkey})"
-        className="fixed inset-x-0 bottom-0 z-100 flex max-h-dvh flex-col gap-2 p-4 sm:left-auto sm:max-w-sm"
+        className="fixed inset-x-0 bottom-0 z-100 flex max-h-dvh flex-col gap-2 p-4 sm:left-auto sm:max-w-sm [body:has([data-tab-bar])_&]:max-lg:bottom-tab-bar"
       />
     </Radix.Provider>
   );

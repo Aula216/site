@@ -9,20 +9,12 @@ import {
   extendLoanRecord,
   followLoanRecord,
   getLoanState,
-  listMissingCopies,
-  listOverdueCases,
   markFoundRecord,
 } from "./repository";
 import type { CloseLoanSchema, NoteContactSchema } from "./schemas";
-import type { Recovery } from "./types";
 
 /** A date further ahead is more likely a typing slip than a promise. */
 const DAYS_AHEAD = 90;
-
-export async function getRecoveryService(now = new Date()): Promise<Recovery> {
-  const [cases, missing] = await Promise.all([listOverdueCases(now), listMissingCopies()]);
-  return { cases, missing, now };
-}
 
 /** Read after a change was refused, to say why. */
 async function closedLoan(loanId: string, otherwise = "El préstamo ya estaba cerrado.") {

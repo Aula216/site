@@ -196,9 +196,9 @@ Motion confirms a response and never decorates, so nothing moves on its own
 except a skeleton. A cover pressed on a shelf travels to its place on the book
 page with a view transition, which shows that it is the same book. The loading
 screen of the book already draws that cover and title (`rememberPressed`), so
-the cover leaves at the press and not when the server answers. `src/app` has no
-`loading.tsx` of its own: that screen would replace the shelf before the cover
-could leave it. No other navigation moves: the page is replaced at once. A
+the cover leaves at the press and not when the server answers. `src/app/(site)`
+has no `loading.tsx` of its own: that screen would replace the shelf before the
+cover could leave it. No other navigation moves: the page is replaced at once. A
 transition on the whole page would slide it by the scroll distance, since the
 links in the footer are pressed at the bottom and the next page opens at the
 top. The curve starts fast and settles, which reads as a reply to a touch.
@@ -225,8 +225,9 @@ Results dim 150ms after a search starts, so a fast answer never flickers.
   select.
 - `Disclosure`, a `details` whose summary is as tall as a control, with a
   chevron and an optional count, for detail few readers need. It opens in place
-  and needs no script. Every folded section uses it: the book page, the profile,
-  the donor list, the copy form and the staff lists of donors and locations.
+  and needs no script. Every folded section uses it.
+- `Dialog`, a short task over the page it changes, with a title and a close
+  button. On a phone it rises from the bottom edge, near the thumb.
 - `Badge`, a soft-tinted pill in `neutral`, `accent`, `success`, `warning` or
   `destructive`, with an icon before the word.
 - `Card`, a raised surface; `CardList` and `CardRow`, a raised list with a rule
@@ -341,20 +342,31 @@ stands beside the list. On a phone it comes first.
 
 ## Admin
 
+The staff pages have a shell of their own
+([`src/components/staff/`](../src/components/staff)), apart from the readers'
+header and footer. Each page does one job, and its name is the same in the
+navigation and in its title.
+
+- From the `lg` breakpoint a cloth sidebar lists every page the role may open,
+  in four groups: _Mostrador_, _Sala_, _Catálogo_ and _Administración_.
+- Below it, a bar at the bottom holds the four pages used at the door and _Menú_
+  (`/admin`), an index of all the pages with what each is for.
+- `StaffPage` sets the title, one line of description and at most one main
+  action. Titles start at the same left edge on every page. Forms and short
+  lists keep the width of reading text, and tables and the week use all of it.
+- A form that adds or changes one thing opens in a `Dialog`, so the list stays
+  the page. On a phone the dialog rises from the bottom edge.
+
 Hoy is built for a phone in one hand and a book in the other. The card at the
-top says whether the room is open. The next one does one of two things,
-_Prestar_ or _Recibir_, and the lists under it are the work of the day. On a
-desktop the lists stand beside the card. A list with nothing in it is left out,
-so an empty day is one short line.
+top says whether the room is open, and the lists under it are the work of the
+day. On a desktop the lists stand beside the card. A list with nothing in it is
+left out, so an empty day is one short line.
 
 The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). A destructive badge counts the overdue
-loans. Keyboard hints appear only where a keyboard exists. Below the `lg`
-breakpoint the staff destinations sit under the logo, because they do not fit
-beside it. On a phone they wrap onto a second line, so none is hidden behind a
-sideways scroll. Intake remembers the librarian's last category in the browser.
-After a book is saved, a card shows the spine code and puts focus on _Registrar
-otro_.
+loans. Keyboard hints appear only where a keyboard exists. Intake remembers the
+librarian's last category in the browser. After a book is saved, a card shows
+the spine code and puts focus on _Registrar otro_.
 
 ## Emails
 

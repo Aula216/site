@@ -122,7 +122,8 @@ permission before it validates the input. The [bot](bot.md) has no session: it
 proves itself with a token, and each command asks for the permission of the
 person who wrote it, by the same rule. `/hoy` and the pages under `/admin` call
 `requirePermissionPage` and send anyone without the permission to the home page.
-The people list on `/admin/settings` is read and rendered only for an admin.
+Each page asks for the permission of its own job, so the people list on
+`/admin/people` opens only for an admin.
 
 No role acts before its email is verified, because anyone can sign up with any
 address. The wrapper refuses an unverified caller with the `unverified` code.
@@ -156,13 +157,15 @@ The sign-in, sign-up, verification and reset actions in
 `src/features/auth/actions/` do not use the wrappers. They run before there is a
 role to check.
 
-Staff use the same home page as readers. Their header adds
-[**Hoy**](borrowing.md#hoy), **Préstamos** (the
-[loan desk](borrowing.md#loan-desk)),
-[**Turnos**](calendar.md#who-changes-what), **Registrar** (intake) and
-**Ajustes** (`/admin/settings`), and for an admin [**Reportes**](reports.md).
-Every signed-in user, staff included, has **Mis libros** (`/profile`), where the
-account name is changed.
+Readers and staff have a site each. The readers' site adds two things for staff:
+in the header the link **Panel**, with the number of things that wait, and on
+the page of a book _Editar libro_ and the status of each copy. The panel is
+`/hoy` and everything under `/admin`. Its navigation lists the pages that the
+role may open ([`nav.ts`](../src/components/staff/nav.ts)).
+
+Every signed-in user, staff included, has **Mis libros** (`/profile`) and **Mi
+cuenta** (`/account`). There they change their name, the only field a person can
+edit, and sign out.
 
 ## Log of changes
 
@@ -173,6 +176,5 @@ through the [bot](bot.md).
 
 `/admin/changes`, **Registro de cambios**, shows the log to admins, the newest
 first, 50 rows to a page. It can be narrowed to one area or one person, and the
-filter is in the URL. It is linked from **Ajustes**. Nobody can edit or delete a
-row from the site. A new kind of event needs its sentence in
-[`kinds.ts`](../src/features/changes/kinds.ts).
+filter is in the URL. Nobody can edit or delete a row from the site. A new kind
+of event needs its sentence in [`kinds.ts`](../src/features/changes/kinds.ts).

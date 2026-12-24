@@ -14,12 +14,17 @@ vi.mock("@/features/books/service/titles", async (importOriginal) => {
       donors: [],
       locations: [],
     }),
+    getBooksService: async () => ({ items: [], total: 0, page: 1, pageSize: 60 }),
     getBookByIdService: async () => ({
       ok: true,
       value: { id: "b", code: "FG01", title: "Mecánica", category: { code: "FG" } },
     }),
   };
 });
+vi.mock("@/features/books/repository/copies", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/books/repository/copies")>()),
+  getCopyReview: async () => ({ unlabelled: 0, unplaced: 0 }),
+}));
 vi.mock("@/features/calendar/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/calendar/repository")>()),
   getCalendarRows: async () => ({ slots: [], changes: [], closures: [] }),
@@ -86,18 +91,18 @@ vi.mock("@/features/chat/service", async (importOriginal) => ({
 }));
 vi.mock("@/features/reports/service", () => ({
   getReportFile: async () => "",
-  getReport: async () => ({
-    attendance: {
-      plannedMinutes: 0,
-      coveredMinutes: 0,
-      openMinutes: 0,
-      emptyShifts: 0,
-      people: [],
-    },
+  getAttendanceReport: async () => ({
+    plannedMinutes: 0,
+    coveredMinutes: 0,
+    openMinutes: 0,
+    emptyShifts: 0,
+    people: [],
+  }),
+  getLoansReport: async () => ({
     loans: { lent: 0, readers: 0, returned: 0, lost: 0, due: 0, late: 0, recovered: 0, pending: 0 },
     requests: { asked: 0, refused: 0, expired: 0 },
-    wanted: [],
   }),
+  getWantedReport: async () => [],
 }));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),
@@ -283,15 +288,28 @@ type PagePolicy = "public" | "signed-in" | "staff" | "admin" | "bot";
 
 const pagePolicies: Record<string, PagePolicy> = {
   "/about": "public",
+  "/account": "signed-in",
+  "/admin": "staff",
+  "/admin/attendance": "admin",
+  "/admin/books": "staff",
   "/admin/books/[id]": "staff",
   "/admin/books/create": "staff",
   "/admin/changes": "admin",
+  "/admin/closures": "admin",
+  "/admin/desk": "staff",
+  "/admin/donors": "staff",
+  "/admin/loan-rules": "admin",
   "/admin/loans": "staff",
+  "/admin/locations": "staff",
+  "/admin/missing": "staff",
+  "/admin/people": "admin",
   "/admin/recovery": "staff",
   "/admin/reports": "admin",
+  "/admin/reports/attendance": "admin",
   "/admin/reports/csv": "admin",
-  "/admin/settings": "staff",
+  "/admin/reports/wanted": "admin",
   "/admin/shifts": "staff",
+  "/admin/shifts/usual": "admin",
   "/api/bot/command": "bot",
   "/api/bot/notices": "bot",
   "/auth/reset-password": "public",
@@ -317,6 +335,7 @@ const routeLoaders = import.meta.glob("/src/app/**/{page,route}.{ts,tsx,mdx}") a
 function routeOf(path: string) {
   const route = path
     .slice("/src/app".length)
+    .replace(/\/\(\w+\)/, "")
     .replace(/\/(page|route)\.\w+$/, "")
     .replace(/\/$/, "");
   return route === "" ? "/" : route;
@@ -364,7 +383,7 @@ describe("page guards", () => {
   it(
     "sends a signed-in page's visitor to sign in, or to verify the email",
     async () => {
-      const page = (await routeLoaders["/src/app/profile/page.tsx"]()).default!;
+      const page = (await routeLoaders["/src/app/(site)/profile/page.tsx"]()).default!;
 
       current.suspended = false;
       current.role = null;

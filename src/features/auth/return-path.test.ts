@@ -10,7 +10,7 @@ it("returns to the book that asked for the sign-in", () => {
 it.each([
   null,
   "",
-  "/admin/settings",
+  "/admin/locations",
   "//evil.example",
   "https://evil.example/books/1",
   "/books/../admin",

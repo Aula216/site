@@ -18,6 +18,9 @@ export const SearchSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).optional(),
 });
 
+/** The catalogue that readers see has no staff filters. */
+export const CatalogueQuerySchema = SearchSchema.omit({ unlabelled: true, unplaced: true });
+
 /** Fills the last row of the shelf at every width: 2, 3, 4 and 5 columns. */
 export const PAGE_SIZE = 60;
 

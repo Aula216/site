@@ -4,10 +4,14 @@
 over a period, and gives the rows behind it as files. Only the `report.read`
 [permission](auth.md#roles) opens it, because it names each librarian.
 
-The page starts on the current month and steps by months. **Elegir fechas** asks
-for any other period of up to 366 days, such as a term. The dates are in the
-URL, so a report can be bookmarked. Dates that cannot be shown give the current
-month.
+It is three pages behind tabs: **Préstamos** (`/admin/reports`), **Asistencia**
+(`/admin/reports/attendance`) and **Más pedidos** (`/admin/reports/wanted`). The
+period stays when the tab changes.
+
+Each page starts on the current month and steps by months. **Elegir fechas**
+asks for any other period of up to 366 days, such as a term. The dates are in
+the URL, so a report can be bookmarked. Dates that cannot be shown give the
+current month.
 
 ## The room
 

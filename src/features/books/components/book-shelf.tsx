@@ -23,7 +23,6 @@ interface BookShelfProps {
   layout?: keyof typeof columns;
   /** How many covers are likely above the fold. */
   priority?: number;
-  staff?: boolean;
   heading?: "h2" | "h3";
 }
 
@@ -32,7 +31,6 @@ export function BookShelf({
   books,
   layout = "catalogue",
   priority = 0,
-  staff = false,
   heading: Heading = "h2",
 }: BookShelfProps) {
   return (
@@ -71,7 +69,6 @@ export function BookShelf({
               {book.out === "lent" ? "No disponible" : "Sin ejemplares"}
             </p>
           )}
-          {staff && <p className="mt-1 font-mono text-xs text-muted-foreground">{book.code}</p>}
         </li>
       ))}
     </ul>

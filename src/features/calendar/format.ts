@@ -46,6 +46,22 @@ export const formatHours = ({ startsAt, endsAt }: { startsAt: number; endsAt: nu
 export const formatRange = (fromDay: number, untilDay: number) =>
   fromDay === untilDay ? formatDate(fromDay) : `${formatDate(fromDay)} al ${formatDate(untilDay)}`;
 
+const monthOf = (date: string) => date.split(" de ")[1];
+
+/** `4 al 10 de enero`, or with both months when the week has two. */
+export function formatWeek(monday: number) {
+  const [first, last] = [formatDate(monday), formatDate(monday + 6)];
+  return monthOf(first) === monthOf(last)
+    ? `${first.split(" ")[0]} al ${last}`
+    : `${first} al ${last}`;
+}
+
+/** `Lun 4`, over a column of a calendar. */
+export function formatDayShort(day: number) {
+  const [weekday, date] = formatWeekday(day).split(", ");
+  return `${capitalize(weekday.slice(0, 3))} ${date.split(" ")[0]}`;
+}
+
 /** When something happens, as a person says it: `hoy`, `mañana`, `el lunes`, `el 4 de enero`. */
 export function relativeDay(day: number, now: Date) {
   const days = day - limaDay(now);

@@ -38,10 +38,18 @@ import type { LoanList, ReaderActivity, ReaderItem, Received, Today } from "./ty
 /** A list of the day longer than this is worked from the top; its count says how many there are. */
 const TODAY_LIMIT = 50;
 
+const LOAN_PAGES = [
+  "/",
+  "/hoy",
+  "/profile",
+  "/admin/loans",
+  "/admin/recovery",
+  "/admin/missing",
+  "/admin/books",
+];
+
 export function revalidateLoanViews() {
-  for (const path of ["/", "/hoy", "/profile", "/admin/loans", "/admin/recovery"]) {
-    revalidatePath(path);
-  }
+  for (const path of LOAN_PAGES) revalidatePath(path);
 }
 
 export const getDeskCounts = (now = new Date()) => getLoanCounts(now);
@@ -243,5 +251,5 @@ export async function reopenLoanService(loanId: string, librarianId: string) {
 /** The rules for the books lent and set aside from now on. */
 export async function updateLoanRulesService(rules: LoanRules, actorId: string) {
   await updateLoanRulesRecord(rules, actorId);
-  for (const path of ["/about", "/terms", "/profile", "/admin/settings"]) revalidatePath(path);
+  for (const path of ["/about", "/terms", "/profile", "/admin/loan-rules"]) revalidatePath(path);
 }

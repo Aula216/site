@@ -10,7 +10,7 @@ import { listWaitingRequests } from "@/features/loans/repository/requests";
 import { getDeskCounts } from "@/features/loans/service";
 import { formatDuration } from "@/features/reports/format";
 import { periodQuery, type Period } from "@/features/reports/period";
-import { getReport } from "@/features/reports/service";
+import { getAttendanceReport, getLoansReport } from "@/features/reports/service";
 import { describeShift, firstName, joinWords, listHours, shiftCommand } from "./format";
 import { listAddresses, listAddressesWith, listSent } from "./repository";
 
@@ -144,8 +144,9 @@ async function weeklyNotices(now: Date): Promise<Notice[]> {
 }
 
 async function weeklyText(week: Period, now: Date) {
-  const [{ attendance, loans }, { overdue }] = await Promise.all([
-    getReport(week, now),
+  const [attendance, { loans }, { overdue }] = await Promise.all([
+    getAttendanceReport(week, now),
+    getLoansReport(week, now),
     getDeskCounts(),
   ]);
   const { plannedMinutes, coveredMinutes, openMinutes, emptyShifts } = attendance;

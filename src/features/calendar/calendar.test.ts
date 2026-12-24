@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
-import { limaDay, limaMoment, parseIsoDay } from "@/lib/lima";
+import { limaMoment, parseIsoDay } from "@/lib/lima";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import {
   addClosureService,
@@ -11,11 +11,12 @@ import {
   endClosureService,
   endSlotService,
   getOpenDays,
-  getPlanning,
   getRoomDesk,
   getSchedule,
   getWeek,
+  getWeekStays,
   leaveRoomService,
+  listClosuresAhead,
   offerShiftService,
   openRoomService,
   takeShiftService,
@@ -156,7 +157,7 @@ describe("closures", () => {
     expect((await getOpenDays(now))[0]).toBe(MONDAY + 14);
 
     const later = at(MONDAY + 7, 9);
-    const [begun] = (await getPlanning(MONDAY, later)).closures;
+    const [begun] = await listClosuresAhead(later);
     await endClosureService(begun.id, "jefa", later);
     expect((await getOpenDays(later))[0]).toBe(MONDAY + 7);
     expect((await getWeek(MONDAY))[0].closedFor).toBe("Exámenes");
@@ -166,9 +167,9 @@ describe("closures", () => {
       "jefa",
       later,
     );
-    const [ahead] = (await getPlanning(MONDAY, later)).closures;
+    const [ahead] = await listClosuresAhead(later);
     await endClosureService(ahead.id, "jefa", later);
-    expect((await getPlanning(MONDAY, later)).closures).toEqual([]);
+    expect(await listClosuresAhead(later)).toEqual([]);
     await expect(endClosureService(ahead.id, "jefa", later)).rejects.toThrow("ya terminó");
   });
 });
@@ -193,7 +194,7 @@ describe("the room", () => {
   it("counts a second press as a new hour, not a second arrival", async () => {
     await openRoomService("ana", 12 * 60, at(MONDAY, 10));
     await openRoomService("ana", 13 * 60, at(MONDAY, 11));
-    const { stays } = await getPlanning(MONDAY, at(MONDAY, 11));
+    const stays = await getWeekStays(MONDAY, at(MONDAY, 11));
     expect(stays).toMatchObject([
       { arrivedAt: at(MONDAY, 10), until: at(MONDAY, 13), ending: null },
     ]);
@@ -207,7 +208,7 @@ describe("the room", () => {
     await expect(leaveRoomService("ana", evening)).rejects.toThrow("ya estaba marcada");
 
     await openRoomService("ana", 20 * 60, evening);
-    const [first] = (await getPlanning(MONDAY, evening)).stays;
+    const [first] = await getWeekStays(MONDAY, evening);
     expect(first).toMatchObject({ until: at(MONDAY, 12), ending: "unmarked" });
 
     const correction = { stayId: first.id, arrived: 10 * 60, left: 11 * 60 };
@@ -215,7 +216,7 @@ describe("the room", () => {
     await expect(
       correctStayService({ ...correction, left: 23 * 60 }, "jefa", evening),
     ).rejects.toThrow("todavía no llega");
-    const { stays } = await getPlanning(limaDay(evening), evening);
+    const stays = await getWeekStays(MONDAY, evening);
     expect(stays).toMatchObject([
       { until: at(MONDAY, 11), ending: "corrected" },
       { until: at(MONDAY, 20), ending: null },

@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     mdxRs: true,
     optimizePackageImports: ["lucide-react"],
   },
+  redirects: async () => [
+    { source: "/admin/settings", destination: "/admin/locations", permanent: true },
+  ],
   typescript: {
     ignoreBuildErrors: true,
   },

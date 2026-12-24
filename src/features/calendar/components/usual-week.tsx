@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Empty } from "@/components/ui/empty";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { SectionTitle } from "@/components/ui/page";
+import { useChange } from "@/components/ui/use-change";
 import { addSlot, endSlot } from "../actions";
 import { capitalize, formatHours, WEEK_ORDER, WEEKDAYS } from "../format";
 import type { Person, WeeklySlot } from "../types";
-import { useChange } from "@/components/ui/use-change";
 
 function SlotRow({ slot }: { slot: WeeklySlot }) {
   const { busy, error, run } = useChange();
@@ -44,7 +47,7 @@ function AddSlotForm({ staff }: { staff: Person[] }) {
 
   const add = (event: FormEvent) => {
     event.preventDefault();
-    // The fields keep their values, since the next turn is often the same hours on another day.
+    // The form stays open with its values, since the next shift is often the same hours on another day.
     void run(
       () => addSlot({ weekday: Number(weekday), startsAt, endsAt, userId: userId || null }),
       "Turno agregado",
@@ -52,7 +55,7 @@ function AddSlotForm({ staff }: { staff: Person[] }) {
   };
 
   return (
-    <form onSubmit={add} className="grid gap-4 rounded-md bg-sunken p-4">
+    <form onSubmit={add} className="grid gap-4">
       <div className="grid grid-cols-2 gap-4">
         <Field label="Día">
           <Select value={weekday} onChange={(event) => setWeekday(event.target.value)}>
@@ -91,41 +94,61 @@ function AddSlotForm({ staff }: { staff: Person[] }) {
         </Field>
       </div>
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy} className="justify-self-start">
-        Agregar turno
+      <Button type="submit" variant="primary" disabled={busy}>
+        Agregar
       </Button>
     </form>
   );
 }
 
-/** The turns that repeat every week. */
-export function UsualWeek({ slots, staff }: { slots: WeeklySlot[]; staff: Person[] }) {
+function UsualDay({ weekday, slots }: { weekday: number; slots: WeeklySlot[] }) {
+  const id = `dia-${weekday}`;
   return (
-    <section aria-labelledby="semana-habitual" className="grid gap-4">
-      <div className="grid gap-1">
-        <SectionTitle id="semana-habitual">Semana habitual</SectionTitle>
-        <p className="text-sm text-muted-foreground">
-          Se repite cada semana. Un cambio vale desde hoy y no toca los días que ya pasaron.
-        </p>
-      </div>
-      {WEEK_ORDER.map((weekday) => {
-        const turns = slots
-          .filter((slot) => slot.weekday === weekday)
-          .toSorted((a, b) => a.startsAt - b.startsAt);
-        return (
-          turns.length > 0 && (
-            <div key={weekday}>
-              <h3 className="font-semibold">{capitalize(WEEKDAYS[weekday])}</h3>
-              <ul className="divide-y border-y">
-                {turns.map((slot) => (
-                  <SlotRow key={slot.id} slot={slot} />
-                ))}
-              </ul>
-            </div>
-          )
-        );
-      })}
-      <AddSlotForm staff={staff} />
+    <section aria-labelledby={id}>
+      <SectionTitle id={id} className="mb-2 text-base">
+        {capitalize(WEEKDAYS[weekday])}
+      </SectionTitle>
+      <ul className="divide-y border-y">
+        {slots.map((slot) => (
+          <SlotRow key={slot.id} slot={slot} />
+        ))}
+      </ul>
     </section>
+  );
+}
+
+const slotsOf = (weekday: number, slots: WeeklySlot[]) =>
+  slots.filter((slot) => slot.weekday === weekday).toSorted((a, b) => a.startsAt - b.startsAt);
+
+/** The shifts that repeat every week. */
+export function UsualWeek({ slots, staff }: { slots: WeeklySlot[]; staff: Person[] }) {
+  const [adding, setAdding] = useState(false);
+  const planned = WEEK_ORDER.map((weekday) => ({ weekday, slots: slotsOf(weekday, slots) }));
+
+  return (
+    <StaffPage
+      title="Turnos fijos"
+      description="Se repiten cada semana. Un cambio vale desde hoy y no toca los días que ya pasaron."
+      action={
+        <Button variant="primary" onClick={() => setAdding(true)}>
+          Agregar turno
+        </Button>
+      }
+      className="grid gap-6"
+    >
+      {slots.length === 0 && (
+        <Empty title="Todavía no hay turnos">
+          Con los turnos de la semana, los lectores ven cuándo abre la sala.
+        </Empty>
+      )}
+      {planned
+        .filter((day) => day.slots.length > 0)
+        .map((day) => (
+          <UsualDay key={day.weekday} {...day} />
+        ))}
+      <Dialog open={adding} onOpenChange={setAdding} title="Agregar turno">
+        <AddSlotForm staff={staff} />
+      </Dialog>
+    </StaffPage>
   );
 }

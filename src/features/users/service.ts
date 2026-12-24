@@ -5,7 +5,7 @@ import { setUserRole, setUserSuspended, updateUserName, userExists } from "./rep
 
 export async function updateUserProfileService(userId: string, name?: string) {
   const user = await updateUserName(userId, name);
-  revalidatePath("/profile");
+  revalidatePath("/account");
   return user;
 }
 

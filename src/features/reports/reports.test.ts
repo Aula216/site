@@ -7,7 +7,7 @@ import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import { toCsv } from "./csv";
 import { choosePeriod, monthOf, nextMonth, periodName, previousMonth } from "./period";
-import { getReport, getReportFile } from "./service";
+import { getAttendanceReport, getLoansReport, getReportFile, getWantedReport } from "./service";
 
 const day = (iso: string) => parseIsoDay(iso)!;
 /** A Monday. */
@@ -95,8 +95,7 @@ describe("attendance", () => {
     await addStay("ana", at(11), at(13));
     await addStay("jefa", at(12), at(13));
     await addStay("ben", at(15), at(16));
-    const { attendance } = await getReport(january, later);
-    expect(attendance).toEqual({
+    expect(await getAttendanceReport(january, later)).toEqual({
       plannedMinutes: 240,
       coveredMinutes: 120,
       openMinutes: 180,
@@ -112,8 +111,11 @@ describe("attendance", () => {
   it("does not count a shift that has not ended, nor a visit of seconds", async () => {
     await addSlot("ana", 10, 12);
     await addStay("jefa", at(9), new Date(at(9).getTime() + 20_000));
-    const { attendance } = await getReport(january, at(11));
-    expect(attendance).toMatchObject({ plannedMinutes: 0, openMinutes: 0, people: [] });
+    expect(await getAttendanceReport(january, at(11))).toMatchObject({
+      plannedMinutes: 0,
+      openMinutes: 0,
+      people: [],
+    });
   });
 
   it("keeps the shifts a person had before they left, and none after", async () => {
@@ -123,7 +125,7 @@ describe("attendance", () => {
       .update(schema.user)
       .set({ suspendedAt: at(12, 8) })
       .where(eq(schema.user.id, "ana"));
-    const { attendance } = await getReport(january, later);
+    const attendance = await getAttendanceReport(january, later);
     // The turn falls on the 4th, 11th, 18th and 25th, and Ana left on the 12th.
     expect(attendance.people).toMatchObject([{ person: { id: "ana" }, shifts: 2 }]);
     expect(attendance.emptyShifts).toBe(2);
@@ -137,7 +139,7 @@ describe("attendance", () => {
         .insert(schema.events)
         .values({ actorId: "jefa", kind: "person.role", subjectId: "ana", at: at(12, 15) }),
     ]);
-    expect((await getReport(january, later)).attendance.people).toMatchObject([{ shifts: 3 }]);
+    expect((await getAttendanceReport(january, later)).people).toMatchObject([{ shifts: 3 }]);
     await db.update(schema.user).set({ role: "librarian" }).where(eq(schema.user.id, "ana"));
   });
 });
@@ -169,7 +171,7 @@ describe("loans", () => {
       { userId: "ben", bookId, requestedAt: at(9, -30) },
     ]);
 
-    const report = await getReport(january, limaMoment(day("2027-02-15")));
+    const report = await getLoansReport(january, limaMoment(day("2027-02-15")));
     expect(report.loans).toEqual({
       lent: 4,
       readers: 2,
@@ -181,7 +183,7 @@ describe("loans", () => {
       pending: 1,
     });
     expect(report.requests).toEqual({ asked: 1, refused: 0, expired: 0 });
-    expect(report.wanted.map(({ title, times }) => [title, times])).toEqual([
+    expect((await getWantedReport(january)).map(({ title, times }) => [title, times])).toEqual([
       ["Óptica", 4],
       ["Álgebra", 1],
     ]);

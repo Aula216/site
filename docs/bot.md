@@ -12,10 +12,10 @@ bot.
 ## Linking an account
 
 A command works only for somebody whose WhatsApp is linked to an account that
-can take shifts. In "Mis libros", under _Cuenta_, a librarian presses **Vincular
-WhatsApp**, and sends the bot the message with the code that appears there. The
-code lasts 15 minutes and works once. An account has one WhatsApp, and a
-WhatsApp one account. **Desvincular** in the same place ends it.
+can take shifts. In "Mi cuenta" a librarian presses **Vincular WhatsApp**, and
+sends the bot the message with the code that appears there. The code lasts 15
+minutes and works once. An account has one WhatsApp, and a WhatsApp one account.
+**Desvincular** in the same place ends it.
 
 The site stores the address that WhatsApp gives for that person, which holds
 their number, and never shows it to anyone else.

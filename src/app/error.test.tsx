@@ -5,6 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import ErrorPage from "./error";
 import NotFound from "./not-found";
 
+// The shell reads the session, which needs a request.
+vi.mock("@/components/layout/site-shell", () => ({
+  SiteShell: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 afterEach(cleanup);
 
 describe("a page that fails or is missing", () => {

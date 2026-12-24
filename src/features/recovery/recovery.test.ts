@@ -8,7 +8,7 @@ import { insertBook, insertLoan } from "@/testing/fixtures";
 import { lendCopy, renewLoan } from "@/features/loans/actions";
 import { closeLoan, extendLoan, followLoan, markFound, noteContact } from "./actions";
 import { sendReminders } from "./reminders";
-import { getRecoveryService } from "./service";
+import { listMissingCopies, listOverdueCases } from "./repository";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -224,7 +224,7 @@ describe("recovering", () => {
       noteContact({ ...contact, note: "Viene el lunes", nextDay: isoDay(today + 2) }),
     );
 
-    const { cases } = await getRecoveryService();
+    const cases = await listOverdueCases(new Date());
     expect(cases.map(({ id }) => id)).toEqual([old.id, recent.id]);
     // The first to write keeps the case; a second contact does not take it away.
     expect(cases[0]).toMatchObject({
@@ -238,7 +238,7 @@ describe("recovering", () => {
     expect(cases[1]).toMatchObject({ follower: null, contacts: [], nextDay: null });
 
     expect(await as("coord", () => followLoan({ loanId: old.id }))).toMatchObject(succeeded);
-    expect((await getRecoveryService()).cases[0].follower?.id).toBe("coord");
+    expect((await listOverdueCases(new Date()))[0].follower?.id).toBe("coord");
   });
 
   it.each(["lost", "written_off"] as const)(
@@ -262,8 +262,8 @@ describe("recovering", () => {
       );
       expect(await eventKinds(loan.id)).toEqual([`loan.${outcome}`]);
 
-      const { cases, missing } = await getRecoveryService();
-      expect(cases).toEqual([]);
+      expect(await listOverdueCases(new Date())).toEqual([]);
+      const missing = await listMissingCopies();
       expect(missing.find(({ id }) => id === copies[0].id)).toMatchObject({ lastReader: "ana" });
 
       const found = () => as("lib", () => markFound({ copyId: copies[0].id }));

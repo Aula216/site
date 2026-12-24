@@ -146,13 +146,13 @@ const commands: Record<string, Command> = {
   },
 };
 
-const NOT_LINKED = `No sé quién eres todavía. En ${siteConfig.url}/profile, abre Cuenta y toca Vincular WhatsApp.`;
+const NOT_LINKED = `No sé quién eres todavía. En ${siteConfig.url}/account, toca Vincular WhatsApp.`;
 
 async function run(address: string, name: string, args: string, now: Date) {
   if (name === "vincular") {
     if (!(await linkService(address, args, now))) {
       throw new UserError(
-        `Ese código no sirve o ya venció. Pide otro en ${siteConfig.url}/profile`,
+        `Ese código no sirve o ya venció. Pide otro en ${siteConfig.url}/account`,
       );
     }
     return "Listo. Este WhatsApp quedó vinculado a tu cuenta. Escribe `!turnos` para ver los tuyos.";

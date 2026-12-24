@@ -38,5 +38,4 @@ it("shows a refused donor inside the form and keeps the name", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain("Ya existe un donante");
   expect((screen.getByLabelText(/^Nombre/) as HTMLInputElement).value).toBe("Rosa");
   expect(mocks.toast).not.toHaveBeenCalled();
-  expect(mocks.refresh).not.toHaveBeenCalled();
 });

@@ -44,58 +44,52 @@ features know, as the book page does with a title and the reader's request.
 
 ## Directory map
 
-| Path                                | Owns                                                                                                                       |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`                          | Routes. `page.tsx` is `/`: the catalogue, the same for everyone except two staff-only review filters.                      |
-| `src/app/books/[id]/`               | Book detail page with its own components.                                                                                  |
-| `src/app/profile/`                  | "Mis libros": the reader's current loans, favorites, past loans and account form.                                          |
-| `src/app/admin/books/`              | Staff pages to register and edit a book. They check the role and render `BookEditorLoader`.                                |
-| `src/app/admin/settings/`           | Staff page for locations and donors; for an admin, also the loan rules and user roles.                                     |
-| `src/app/auth/`                     | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
-| `src/app/about/`, `src/app/donors/` | Server-rendered reader information and donor pages; both query D1 at render. `privacy` and `terms` are MDX.                |
-| `src/features/loans/`               | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
-| `src/app/hoy/`                      | First staff page: lend and receive at the door, and what the day asks for.                                                 |
-| `src/app/admin/loans/`              | Staff page with every copy that is out.                                                                                    |
-| `src/features/recovery/`            | Overdue loans: contacts, decisions, missing copies, and the reminder emails. See [borrowing](borrowing.md#por-recuperar).  |
-| `src/app/admin/recovery/`           | Staff page with the overdue loans and the missing copies.                                                                  |
-| `src/features/reports/`             | What happened in a period, on a page and in CSV files. See [reports](reports.md).                                          |
-| `src/app/admin/reports/`            | Admin page with the report, and the route of its files.                                                                    |
-| `src/features/changes/`             | Reads the log of changes and puts each one in words. See [accounts and roles](auth.md#log-of-changes).                     |
-| `src/app/admin/changes/`            | Admin page with the log of changes.                                                                                        |
-| `src/features/chat/`                | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
-| `src/app/api/bot/`                  | The two routes that the bot calls.                                                                                         |
-| `bot/`                              | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
-| `src/features/calendar/`            | Shifts, closures, attendance and the open sign. See [calendar](calendar.md).                                               |
-| `src/app/admin/shifts/`             | Staff page with the shifts of a week; for an admin, also the usual week, closures and attendance.                          |
-| `src/app/horario/`                  | Public page with the opening hours of the next two weeks.                                                                  |
-| `src/features/auth/`                | Sessions, password hashing, one-time codes, rate limits. See [accounts and roles](auth.md).                                |
-| `src/features/books/`               | Titles, copies, locations, categories, images, search and filters, favorites, collection counts and the staff forms.       |
-| `src/features/books/search.ts`      | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |
-| `src/features/books/location.ts`    | The default location of a new copy. `copy-draft.ts` turns the copy form into action input.                                 |
-| `src/features/users/`               | Profile updates and role changes.                                                                                          |
-| `src/features/donors/`              | Donors, their settings form and the public list of donated copies.                                                         |
-| `src/components/catalogue/`         | Shared public catalogue presentation, including generated and stored book covers.                                          |
-| `src/components/ui/`                | The design system's primitives. [Design](design.md#primitives) lists them.                                                 |
-| `src/components/layout/`            | Header and footer.                                                                                                         |
-| `src/lib/db/schema/`                | Drizzle table definitions. See [database](database.md).                                                                    |
-| `migrations/`                       | SQL migrations for D1, generated by `drizzle-kit` and applied by `wrangler`.                                               |
-| `src/seed/run.ts`                   | `bun run db:seed`: demo accounts (`demo.ts`), catalogue (`catalogue.ts`) and covers (`covers.ts`).                         |
-| `src/seed/sql.ts`                   | `bun run db:seed:sql`: the catalogue and cover seeds as `catalogue.sql` for production.                                    |
-| `scripts/convert-register.py`       | Writes `src/seed/catalogue.json` and `catalogue.review.csv` from the workbook. See [database](database.md#seeds).          |
-| `src/testing/`                      | For tests: `createTestDatabase()`, a temporary local D1 with every migration applied, `insertBook()` and `insertLoan()`.   |
-| `src/lib/lima.ts`                   | Days in the time zone of the library.                                                                                      |
-| `scripts/account.ts`                | `bun run account`: creates an account or changes its role. The logic is in `auth/core/account.ts`.                         |
-| `src/lib/db/index.ts`               | `getDb()`: Drizzle over the `DB` D1 binding.                                                                               |
-| `src/lib/db/qualified.ts`           | `outer()`: column references for correlated subqueries.                                                                    |
-| `src/lib/mail.ts`                   | Sends an email as the library through the `EMAIL` binding.                                                                 |
-| `src/lib/emails/`                   | The MJML sources of the emails and `renderEmail()`. See [design](design.md#emails).                                        |
-| `src/lib/storage.ts`                | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                            |
-| `public/covers/`                    | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
-| `scripts/cover.ts`                  | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
-| `src/app/media/`                    | Route that serves R2 objects at `/media/<key>`.                                                                            |
-| `src/features/auth/core/mailer.ts`  | Verification and reset emails.                                                                                             |
-| `src/lib/result.ts`                 | `Ok`/`Err` result type for fallible service calls.                                                                         |
-| `src/middleware.ts`                 | Session cookie refresh and the same-origin check on non-GET requests.                                                      |
+| Path                               | Owns                                                                                                                       |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(site)/`                  | The readers' site: `/` is the catalogue. Its layout has the header and the footer.                                         |
+| `src/app/(site)/books/[id]/`       | Book detail page with its own components.                                                                                  |
+| `src/app/(site)/profile/`          | "Mis libros": the reader's current loans, favorites and past loans.                                                        |
+| `src/app/(site)/account/`          | "Mi cuenta": the name, the linked WhatsApp of staff, and signing out.                                                      |
+| `src/app/(site)/auth/`             | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
+| `src/app/(site)/` (the rest)       | `horario`, `about` and `donors` query D1 at render. `privacy` and `terms` are MDX.                                         |
+| `src/app/(staff)/`                 | The panel: `/hoy` and one page per job under `/admin`. Each page checks its permission.                                    |
+| `src/components/staff/`            | The shell of the panel: `nav.ts` lists its pages, and `StaffPage` frames each one. See [design](design.md#admin).          |
+| `src/features/loans/`              | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
+| `src/features/recovery/`           | Overdue loans: contacts, decisions, missing copies, and the reminder emails. See [borrowing](borrowing.md#por-recuperar).  |
+| `src/features/reports/`            | What happened in a period, on pages and in CSV files. See [reports](reports.md).                                           |
+| `src/features/changes/`            | Reads the log of changes and puts each one in words. See [accounts and roles](auth.md#log-of-changes).                     |
+| `src/features/chat/`               | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
+| `src/app/api/bot/`                 | The two routes that the bot calls.                                                                                         |
+| `bot/`                             | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
+| `src/features/calendar/`           | Shifts, closures, attendance and the open sign. See [calendar](calendar.md).                                               |
+| `src/features/auth/`               | Sessions, password hashing, one-time codes, rate limits. See [accounts and roles](auth.md).                                |
+| `src/features/books/`              | Titles, copies, locations, categories, images, search and filters, favorites, collection counts and the staff forms.       |
+| `src/features/books/search.ts`     | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |
+| `src/features/books/location.ts`   | The default location of a new copy. `copy-draft.ts` turns the copy form into action input.                                 |
+| `src/features/users/`              | Profile updates and role changes.                                                                                          |
+| `src/features/donors/`             | Donors, their settings form and the public list of donated copies.                                                         |
+| `src/components/catalogue/`        | Shared public catalogue presentation, including generated and stored book covers.                                          |
+| `src/components/ui/`               | The design system's primitives. [Design](design.md#primitives) lists them.                                                 |
+| `src/components/layout/`           | Header and footer.                                                                                                         |
+| `src/lib/db/schema/`               | Drizzle table definitions. See [database](database.md).                                                                    |
+| `migrations/`                      | SQL migrations for D1, generated by `drizzle-kit` and applied by `wrangler`.                                               |
+| `src/seed/run.ts`                  | `bun run db:seed`: demo accounts (`demo.ts`), catalogue (`catalogue.ts`) and covers (`covers.ts`).                         |
+| `src/seed/sql.ts`                  | `bun run db:seed:sql`: the catalogue and cover seeds as `catalogue.sql` for production.                                    |
+| `scripts/convert-register.py`      | Writes `src/seed/catalogue.json` and `catalogue.review.csv` from the workbook. See [database](database.md#seeds).          |
+| `src/testing/`                     | For tests: `createTestDatabase()`, a temporary local D1 with every migration applied, `insertBook()` and `insertLoan()`.   |
+| `src/lib/lima.ts`                  | Days in the time zone of the library.                                                                                      |
+| `scripts/account.ts`               | `bun run account`: creates an account or changes its role. The logic is in `auth/core/account.ts`.                         |
+| `src/lib/db/index.ts`              | `getDb()`: Drizzle over the `DB` D1 binding.                                                                               |
+| `src/lib/db/qualified.ts`          | `outer()`: column references for correlated subqueries.                                                                    |
+| `src/lib/mail.ts`                  | Sends an email as the library through the `EMAIL` binding.                                                                 |
+| `src/lib/emails/`                  | The MJML sources of the emails and `renderEmail()`. See [design](design.md#emails).                                        |
+| `src/lib/storage.ts`               | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                            |
+| `public/covers/`                   | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
+| `scripts/cover.ts`                 | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
+| `src/app/media/`                   | Route that serves R2 objects at `/media/<key>`.                                                                            |
+| `src/features/auth/core/mailer.ts` | Verification and reset emails.                                                                                             |
+| `src/lib/result.ts`                | `Ok`/`Err` result type for fallible service calls.                                                                         |
+| `src/middleware.ts`                | Session cookie refresh and the same-origin check on non-GET requests.                                                      |
 
 `@/` resolves to `src/` (`tsconfig.json`).
 

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/page";
 import { overdueCountLabel } from "../format";
 import type { Today } from "../types";
@@ -52,21 +51,14 @@ export function TodayLists({ today }: { today: Today }) {
         ))}
       </DaySection>
       {idle && <p className="text-muted-foreground">Nada pendiente por ahora.</p>}
-      {counts.open > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href="/admin/loans" className={buttonVariants({ variant: "secondary" })}>
-            Ver todos los préstamos
-          </Link>
-          {counts.overdue > 0 && (
-            <Link
-              href="/admin/recovery"
-              className="inline-flex min-h-control items-center gap-1.5 rounded-sm text-sm font-semibold text-destructive underline-offset-4 hover:underline"
-            >
-              <AlertTriangle aria-hidden className="size-4" />
-              {overdueCountLabel(counts.overdue)}
-            </Link>
-          )}
-        </div>
+      {counts.overdue > 0 && (
+        <Link
+          href="/admin/recovery"
+          className="inline-flex min-h-control items-center gap-1.5 justify-self-start rounded-sm text-sm font-semibold text-destructive underline-offset-4 hover:underline"
+        >
+          <AlertTriangle aria-hidden className="size-4" />
+          {overdueCountLabel(counts.overdue)}
+        </Link>
       )}
     </div>
   );
