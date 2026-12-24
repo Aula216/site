@@ -53,7 +53,7 @@ export function LoanRulesSettings({ rules }: { rules: LoanRules }) {
   }
 
   return (
-    <form onSubmit={save} className="grid gap-4">
+    <form onSubmit={save}>
       <CardList>
         <RuleRow
           label="Días de préstamo"
@@ -107,13 +107,15 @@ export function LoanRulesSettings({ rules }: { rules: LoanRules }) {
             />
           )}
         </RuleRow>
+        <CardRow className="grid gap-3">
+          <FormError message={error} />
+          <FormActions>
+            <Button type="submit" variant="primary" disabled={busy}>
+              Guardar
+            </Button>
+          </FormActions>
+        </CardRow>
       </CardList>
-      <FormError message={error} />
-      <FormActions>
-        <Button type="submit" variant="primary" disabled={busy}>
-          Guardar
-        </Button>
-      </FormActions>
     </form>
   );
 }
