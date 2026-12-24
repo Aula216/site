@@ -9,7 +9,6 @@ import { Empty } from "@/components/ui/empty";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
-import { ItemRow } from "@/components/ui/item-row";
 import { SectionTitle } from "@/components/ui/page";
 import { useChange } from "@/components/ui/use-change";
 import { cn } from "@/lib/utils";
@@ -18,6 +17,7 @@ import { capitalize, formatHours, WEEK_ORDER, WEEKDAYS } from "../format";
 import type { Person, WeeklySlot } from "../types";
 import { Timeline } from "./timeline";
 import { TurnBlock } from "./turn-block";
+import { TurnRow } from "./turn-row";
 
 const nameOf = ({ person }: WeeklySlot) => person?.name ?? "Libre";
 
@@ -132,11 +132,11 @@ function UsualList({ days, onChoose, className }: UsualDaysProps) {
             </SectionTitle>
             <CardList>
               {slots.map((slot) => (
-                <ItemRow
+                <TurnRow
                   key={slot.id}
-                  title={nameOf(slot)}
-                  fact={formatHours(slot)}
-                  onOpen={() => onChoose(slot)}
+                  name={slot.person && slot.person.name}
+                  hours={slot}
+                  onChoose={() => onChoose(slot)}
                 />
               ))}
             </CardList>
