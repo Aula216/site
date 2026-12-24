@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardList, CardRow } from "@/components/ui/card";
-import { Input, Select } from "@/components/ui/field";
+import { Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
+import { SearchBox } from "@/components/ui/search-box";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
@@ -47,12 +48,14 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
   return (
     <div className="grid gap-6">
       {users.length >= SEARCH_FROM && (
-        <Input
-          type="search"
-          aria-label="Buscar persona"
+        <SearchBox
+          name="person"
+          label="Buscar persona"
           placeholder="Nombre o correo"
+          enterKeyHint="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={setQuery}
+          onClear={() => setQuery("")}
         />
       )}
       {shown.length === 0 ? (
@@ -65,9 +68,9 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
             return (
               <CardRow
                 key={user.id}
-                className="grid gap-x-2 gap-y-3 sm:grid-cols-[1fr_10rem_auto] sm:items-center"
+                className="grid grid-cols-[1fr_6rem] items-center gap-x-2 gap-y-3 sm:grid-cols-[1fr_10rem_6rem]"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 max-sm:col-span-full">
                   <p className="flex items-center gap-2 font-semibold">
                     <span className="truncate">{user.name}</span>
                     {suspended && <Badge>Suspendida</Badge>}
@@ -108,7 +111,7 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
                   {suspended ? "Reactivar" : "Suspender"}
                 </Button>
                 {failure?.userId === user.id && (
-                  <FormError message={failure.message} className="sm:col-span-3" />
+                  <FormError message={failure.message} className="col-span-full" />
                 )}
               </CardRow>
             );

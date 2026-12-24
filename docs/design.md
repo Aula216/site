@@ -27,10 +27,12 @@ page knows where to look on the next.
   phones too. A page whose only action would be a link to another page has none,
   since the navigation already holds it.
 - The toolbar holds what changes the view: tabs first, then a search or the
-  arrows of a week or a month.
+  arrows of a week or a month. A search or a filter applies by itself, with no
+  button.
 - What a page lists is a `CardList` of rows. The name is at the left, its
-  details are under it, and its actions are bordered buttons at the right end.
-  Four actions become two rows of two on a phone.
+  details are under it, and its action is a bordered button at the right end. A
+  row with more actions keeps that one there and ends with the others, where
+  only the usual next step has a border.
 - A form that adds or changes one thing opens in a `Dialog`, so the list stays
   the page. A form that is the page sits in a `Card`.
 - The buttons of a form or a dialog are at the bottom right (`FormActions`), and
@@ -181,8 +183,8 @@ Results dim a moment after a search starts, so a fast answer never flickers.
 - `toast`, a function that confirms what happened, with at most one action such
   as an undo. One toast shows at a time and a newer one replaces it.
 - `LandingInput`, an `Input` for the first field of a page with one task.
-- `SearchBox`, the search field of the catalogue and of the desk: `/` puts the
-  cursor in it and a button clears it.
+- `SearchBox`, the search field of every page: `/` puts the cursor in it and a
+  button clears it. `UrlSearch` is the one that keeps its text in the URL.
 - `ImageDropzone`, the file chooser of the cover manager. It takes files of up
   to 25 MB, since a photo is made smaller before it is sent.
 

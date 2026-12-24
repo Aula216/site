@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 import { formatDayShort, formatMinute } from "../format";
 import { assignLanes } from "../lanes";
 import type { PlannedDay, Shift } from "../types";
-import { ShiftBlock, type ShiftProps } from "./shift-block";
+import { ShiftBlock } from "./shift-block";
+import type { ShiftProps } from "./shift-look";
 
 const HOUR = 60;
 
@@ -25,11 +26,9 @@ function DayColumn({
 
   return (
     <div className={cn("relative border-l", planned.closedFor && "bg-sunken")}>
-      {hours.map((hour) => (
-        <div key={hour} className="h-hour border-t" />
-      ))}
+      {!planned.closedFor && hours.map((hour) => <div key={hour} className="h-hour border-t" />)}
       {planned.closedFor ? (
-        <p className="absolute inset-x-0 top-0 p-2 text-sm text-pretty text-muted-foreground">
+        <p className="border-t p-2 text-sm text-pretty text-muted-foreground">
           Cerrado: {planned.closedFor}
         </p>
       ) : (
@@ -44,7 +43,10 @@ function DayColumn({
               width: share(1, lanes),
             }}
           >
-            <ShiftBlock shift={shift} {...rest} />
+            {/* The block's own fill is translucent, and the hour lines would cross its text. */}
+            <div className="size-full rounded-sm bg-surface">
+              <ShiftBlock shift={shift} {...rest} />
+            </div>
           </div>
         ))
       )}

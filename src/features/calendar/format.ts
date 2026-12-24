@@ -43,6 +43,12 @@ export const formatTime = (date: Date) => formatMinute(limaMinute(date));
 export const formatHours = ({ startsAt, endsAt }: { startsAt: number; endsAt: number }) =>
   `${formatMinute(startsAt)} a ${formatMinute(endsAt)}`;
 
+/** `9:30 - 12`, where the full form does not fit. */
+export const formatHoursShort = ({ startsAt, endsAt }: { startsAt: number; endsAt: number }) =>
+  [startsAt, endsAt]
+    .map((minute) => (minute % 60 === 0 ? String(minute / 60) : formatMinute(minute)))
+    .join(" - ");
+
 export const formatRange = (fromDay: number, untilDay: number) =>
   fromDay === untilDay ? formatDate(fromDay) : `${formatDate(fromDay)} al ${formatDate(untilDay)}`;
 

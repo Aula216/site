@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { CardList, CardRow, rowLink } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
-import { Input } from "@/components/ui/field";
 import { Pager } from "@/components/ui/pager";
 import { Tabs } from "@/components/ui/tabs";
+import { UrlSearch } from "@/components/ui/url-search";
 import type { BookFilters } from "../schemas";
 import type { BookListItem, BookPage, CopyReview } from "../types";
 
@@ -48,17 +48,14 @@ export function StaffBookFilters({
   return (
     <div className="grid gap-4">
       <Tabs label="Revisión" tabs={tabs} current={pageHref(filters, current, 1)} />
-      <form key={filters.search} role="search" className="flex gap-2">
-        <Input
-          type="search"
-          name="search"
-          aria-label="Buscar por título, autor o código"
-          placeholder="Título, autor o código"
-          defaultValue={filters.search}
-        />
-        {current && <input type="hidden" name={current} value="1" />}
-        <Button type="submit">Buscar</Button>
-      </form>
+      <UrlSearch
+        path={PATH}
+        name="search"
+        value={filters.search ?? ""}
+        keep={current && { [current]: "1" }}
+        label="Buscar por título, autor o código"
+        placeholder="Título, autor o código"
+      />
     </div>
   );
 }

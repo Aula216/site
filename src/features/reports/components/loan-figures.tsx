@@ -19,7 +19,7 @@ export function LoanFigures({ loans, requests }: LoanFiguresProps) {
           value: String(requests.asked),
           note:
             requests.refused + requests.expired > 0
-              ? `${requests.refused} rechazadas, ${requests.expired} sin recoger`
+              ? `${requests.refused} ${requests.refused === 1 ? "rechazada" : "rechazadas"}, ${requests.expired} sin recoger`
               : undefined,
         },
         {

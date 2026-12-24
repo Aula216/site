@@ -89,30 +89,38 @@ export function CaseRow({
 
   return (
     <CardRow className="grid gap-3">
-      <div>
-        <Link
-          href={`/books/${item.book.id}`}
-          className="relative rounded-sm text-base font-semibold text-pretty underline-offset-4 hover:underline"
-        >
-          {item.book.title}
-        </Link>
-        <p className="text-muted-foreground">
-          {item.reader.name} · <span className="font-mono text-xs">{item.copy.code}</span>
-          {item.copy.volume ? ` · vol. ${item.copy.volume}` : ""}
-        </p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Badge tone="destructive">
-            <AlertTriangle aria-hidden />
-            {overdueLabel(late)}
-          </Badge>
-          {late >= DECIDE_AFTER_DAYS && <Badge tone="warning">Falta decidir</Badge>}
-          <a
-            href={`mailto:${item.reader.email}`}
-            className="inline-flex items-center rounded-sm text-sm break-all underline underline-offset-4 pointer-coarse:min-h-control"
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <Link
+            href={`/books/${item.book.id}`}
+            className="relative rounded-sm text-base font-semibold text-pretty underline-offset-4 hover:underline"
           >
-            {item.reader.email}
-          </a>
+            {item.book.title}
+          </Link>
+          <p className="text-muted-foreground">
+            {item.reader.name} · <span className="font-mono text-xs">{item.copy.code}</span>
+            {item.copy.volume ? ` · vol. ${item.copy.volume}` : ""}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Badge tone="destructive">
+              <AlertTriangle aria-hidden />
+              {overdueLabel(late)}
+            </Badge>
+            {late >= DECIDE_AFTER_DAYS && <Badge tone="warning">Falta decidir</Badge>}
+            <a
+              href={`mailto:${item.reader.email}`}
+              className="inline-flex items-center rounded-sm text-sm break-all underline underline-offset-4 pointer-coarse:min-h-control"
+            >
+              {item.reader.email}
+            </a>
+          </div>
         </div>
+        <Button
+          disabled={busy}
+          onClick={() => run(() => returnLoan({ loanId: item.id }), "Libro recibido")}
+        >
+          Recibir{named}
+        </Button>
       </div>
 
       <div className="grid gap-2">
@@ -135,15 +143,15 @@ export function CaseRow({
       </div>
 
       <FormError message={error} />
-      {/* Four buttons do not fit one line of a phone, so there they pair up. */}
-      <FormActions className="max-sm:grid max-sm:grid-cols-2">
+      <FormActions>
         {canDecide && (
-          <Button disabled={busy} onClick={() => setOpen("decision")}>
+          <Button variant="quiet" disabled={busy} onClick={() => setOpen("decision")}>
             Decidir{named}
           </Button>
         )}
         {item.follower?.id !== userId && (
           <Button
+            variant="quiet"
             disabled={busy}
             onClick={() => run(() => followLoan({ loanId: item.id }), "El caso es tuyo")}
           >
@@ -151,13 +159,8 @@ export function CaseRow({
           </Button>
         )}
         <Button disabled={busy} onClick={() => setOpen("contact")}>
-          Anotar contacto{named}
-        </Button>
-        <Button
-          disabled={busy}
-          onClick={() => run(() => returnLoan({ loanId: item.id }), "Libro recibido")}
-        >
-          Recibir{named}
+          Anotar<span className="sr-only"> contacto</span>
+          {named}
         </Button>
       </FormActions>
       <Dialog
