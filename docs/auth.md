@@ -49,8 +49,9 @@ password must be 8 to 255 characters and pass the same breach check as at
 sign-up. Changing the password signs the account out of every session and marks
 the email as verified, because the code reached it.
 
-A person registered [at the door](borrowing.md#hoy) has an account with no
-password, which no sign-in matches. This is how they take it over.
+A person registered [at the door](borrowing.md#hoy), or added by an admin with
+an address, has an account with no password, which no sign-in matches. This is
+how they take it over.
 
 A wrong code is refused the same way as an unknown or expired session. After 5
 wrong codes in 10 minutes for an account, even the right code is refused until
@@ -166,6 +167,21 @@ role may open ([`nav.ts`](../src/components/staff/nav.ts)).
 Every signed-in user, staff included, has **Mis libros** (`/profile`) and **Mi
 cuenta** (`/account`). There they change their name, the only field a person can
 edit, and sign out.
+
+### Librarians without an account
+
+An admin adds a librarian in **Personas** with a name alone, so that the usual
+week can hold people who have not signed up. Such a person has turns and nothing
+else: they cannot sign in, borrow or get mail. The `email` column is unique and
+required, so it holds their own id until there is an address, and
+`publicUserColumns` in [`repository.ts`](../src/features/users/repository.ts)
+reads that as no address.
+
+Later the admin writes the address. If nobody uses it, the person takes the
+account over with a password reset. If it belongs to an account, that account
+gets the turns, the past changes and the role, and the added person is deleted.
+The two cannot be joined while their turns collide. Once somebody has a
+password, only they can change their name.
 
 ## Log of changes
 
