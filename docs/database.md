@@ -147,6 +147,7 @@ unset. The accounts are created already email-verified.
 | `follow_ups`                                           | Contacts with readers about overdue books.   |
 | `reminders`                                            | Emails about due dates, sent or to send.     |
 | `chat_accounts`, `chat_codes`                          | Linked WhatsApp accounts, and codes to link. |
+| `book_watches`                                         | Who the bot tells when a book is back.       |
 | `notices`                                              | What the [bot](bot.md) already said.         |
 | `rate_limit`                                           | Counters behind rate limits.                 |
 | `events`                                               | Append-only log of who changed what.         |
