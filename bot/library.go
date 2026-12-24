@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/risinghq/botkit/messaging"
@@ -35,6 +36,9 @@ type library struct {
 	prefix        string
 	log           *slog.Logger
 	pending       *pending
+	// asking is held for reading while the site answers. An answer can make a
+	// notice needless, so none is fetched before the site has settled it.
+	asking sync.RWMutex
 	// said holds the notices sent and not yet confirmed, so a site that fails
 	// between the two does not make the bot repeat itself.
 	said map[string]bool
@@ -80,7 +84,10 @@ func (l *library) answer(ctx context.Context, msg messaging.Message, chat *messa
 		text = option
 	}
 
+	l.asking.RLock()
 	answer, err := l.site.answer(ctx, message{From: msg.User, Place: l.placeOf(ctx, msg), Text: text})
+	l.asking.RUnlock()
+
 	if err != nil {
 		l.log.ErrorContext(ctx, "message failed", "error", err)
 
@@ -125,7 +132,10 @@ func (l *library) placeOf(ctx context.Context, msg messaging.Message) string {
 // tell delivers what the site has to say and confirms each notice. One that
 // fails does not hold back the others, and the site gives it again.
 func (l *library) tell(ctx context.Context, transport messaging.Transport, _ time.Time) error {
+	l.asking.Lock()
 	due, err := l.site.notices(ctx)
+	l.asking.Unlock()
+
 	if err != nil {
 		return err
 	}
