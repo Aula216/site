@@ -3,8 +3,8 @@
 import { useState } from "react";
 import type { Person, PlannedDay, Shift } from "../types";
 import { ShiftDialog } from "./shift-dialog";
-import { WeekGrid } from "./week-grid";
 import { WeekList } from "./week-list";
+import { WeekTimeline } from "./week-timeline";
 
 interface WeekProps {
   days: PlannedDay[];
@@ -22,7 +22,7 @@ export function Week({ days, today, selfId, staff }: WeekProps) {
   return (
     <>
       <WeekList {...shared} className="lg:hidden" />
-      <WeekGrid {...shared} className="max-lg:hidden" />
+      <WeekTimeline {...shared} className="max-lg:hidden" />
       {chosen && <ShiftDialog shift={chosen} staff={staff} onClose={() => setChosen(null)} />}
     </>
   );

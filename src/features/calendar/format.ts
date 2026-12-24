@@ -43,6 +43,12 @@ export const formatTime = (date: Date) => formatMinute(limaMinute(date));
 export const formatHours = ({ startsAt, endsAt }: { startsAt: number; endsAt: number }) =>
   `${formatMinute(startsAt)} a ${formatMinute(endsAt)}`;
 
+const list = new Intl.ListFormat("es", { type: "conjunction" });
+
+/** `08:00 a 12:45, 13:30 a 17:30 y 18:00 a 20:00` */
+export const formatOpenHours = (hours: { startsAt: number; endsAt: number }[]) =>
+  list.format(hours.map(formatHours));
+
 /** `9:30 - 12`, where the full form does not fit. */
 export const formatHoursShort = ({ startsAt, endsAt }: { startsAt: number; endsAt: number }) =>
   [startsAt, endsAt]
