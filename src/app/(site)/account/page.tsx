@@ -5,7 +5,6 @@ import { CardList } from "@/components/ui/card";
 import { ItemRow } from "@/components/ui/item-row";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { signOutAction } from "@/features/auth/actions/session";
-import { can } from "@/features/auth/permissions";
 import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { ChatLink } from "@/features/chat/components/chat-link";
 import { getChatLink } from "@/features/chat/service";
@@ -15,7 +14,7 @@ export const metadata: Metadata = { title: "Mi cuenta" };
 
 export default async function AccountPage() {
   const { user } = await requireVerifiedPage();
-  const chat = can(user, "shift.take") ? await getChatLink(user.id) : null;
+  const chat = await getChatLink(user.id);
 
   return (
     <>

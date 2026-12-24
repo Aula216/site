@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
-import { chatAccounts, chatCodes, notices, user } from "@/lib/db/schema";
+import { bookWatches, chatAccounts, chatCodes, notices, user } from "@/lib/db/schema";
 import { rolesWith, type Permission } from "@/features/auth/permissions";
 import { authUserColumns, type AuthUser } from "@/features/auth/core/session";
 
@@ -108,7 +108,16 @@ export async function listSent(keys: string[]) {
   return new Set(rows.map(({ key }) => key));
 }
 
+/** Records that the bot said it. A book somebody waited for is then no longer waited for. */
 export async function markSent(key: string) {
   const db = await getDb();
-  await db.insert(notices).values({ key }).onConflictDoNothing();
+  await db.batch([
+    db.insert(notices).values({ key }).onConflictDoNothing(),
+    db.delete(bookWatches).where(sql`'watch:' || ${bookWatches.id} = ${key}`),
+  ]);
+}
+
+export async function addWatch(userId: string, bookId: string) {
+  const db = await getDb();
+  await db.insert(bookWatches).values({ userId, bookId }).onConflictDoNothing();
 }

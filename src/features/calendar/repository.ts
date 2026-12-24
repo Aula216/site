@@ -295,12 +295,12 @@ const stayColumns = {
   ending: attendance.ending,
 };
 
-type StayRow = Omit<Stay, "until"> & { expectedUntil: Date; leftAt: Date | null };
+type StayRow = Omit<Stay, "until"> & { leftAt: Date | null };
 
-const toStay = ({ expectedUntil, leftAt, ...row }: StayRow, now: Date): Stay => ({
+const toStay = ({ leftAt, ...row }: StayRow, now: Date): Stay => ({
   ...row,
-  until: leftAt ?? expectedUntil,
-  ending: row.ending ?? (expectedUntil <= now ? "unmarked" : null),
+  until: leftAt ?? row.expectedUntil,
+  ending: row.ending ?? (row.expectedUntil <= now ? "unmarked" : null),
 });
 
 /** Everyone in the room, whoever stays longest first. */

@@ -59,6 +59,8 @@ export interface Stay {
   id: string;
   person: Person;
   arrivedAt: Date;
+  /** Until when they said they would stay. */
+  expectedUntil: Date;
   /** The departure, or the end of the shift when nobody marked it. */
   until: Date;
   /** Null while the person is in the room. */

@@ -173,6 +173,16 @@ export async function listBooks(filters: BookFilters, userId?: string | null): P
   return { items: rows.map(toListItem), total, page, pageSize: PAGE_SIZE };
 }
 
+/** Titles of the catalogue that match, without a page or a reader. */
+export async function listBooksWhere(where: SQL | undefined, limit: number) {
+  const rows = await bookListQuery(await getDb(), {
+    where: and(inCatalogue, where),
+    limit,
+    offset: 0,
+  });
+  return rows.map(toListItem);
+}
+
 export async function listFavoriteBooks(userId: string): Promise<BookListItem[]> {
   const db = await getDb();
   const rows = await bookListQuery(db, {

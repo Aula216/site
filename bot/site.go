@@ -28,28 +28,32 @@ func newSite(url, token string) *site {
 	return &site{url: strings.TrimRight(url, "/"), token: token, client: &http.Client{Timeout: siteTimeout}}
 }
 
-type command struct {
-	From    messaging.Address `json:"from"`
-	Command string            `json:"command"`
-	Args    string            `json:"args"`
+type message struct {
+	From  messaging.Address `json:"from"`
+	Place string            `json:"place"`
+	Text  string            `json:"text"`
 }
 
+// reply is what to say. An empty Text is silence.
 type reply struct {
 	OK   bool   `json:"ok"`
 	Text string `json:"text"`
+	// Options holds the message behind each number of a list in Text.
+	Options []string `json:"options"`
 }
 
-// notice is something to say. To is empty for the librarians' group.
+// notice is something to say. To is placeStaff, placePublic or the address of a
+// person.
 type notice struct {
-	Key  string            `json:"key"`
-	To   messaging.Address `json:"to"`
-	Text string            `json:"text"`
+	Key  string `json:"key"`
+	To   string `json:"to"`
+	Text string `json:"text"`
 }
 
-func (s *site) run(ctx context.Context, cmd command) (reply, error) {
+func (s *site) answer(ctx context.Context, msg message) (reply, error) {
 	var answer reply
 
-	err := s.call(ctx, http.MethodPost, "command", cmd, &answer)
+	err := s.call(ctx, http.MethodPost, "message", msg, &answer)
 
 	return answer, err
 }

@@ -1,4 +1,4 @@
-// Command bot carries messages between the librarians' WhatsApp and the site.
+// Command bot carries messages between WhatsApp and the library's site.
 // The site decides everything: who may do what, and what each text says.
 package main
 

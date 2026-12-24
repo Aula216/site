@@ -3,16 +3,15 @@ import { limaDay, limaMinute, limaMoment, weekdayOf } from "@/lib/lima";
 import { locationLabel } from "@/features/books/labels";
 import { formatHours, formatMinute, formatRange } from "@/features/calendar/format";
 import { openHours } from "@/features/calendar/plan";
-import { listStays } from "@/features/calendar/repository";
-import { getDays } from "@/features/calendar/service";
 import type { PlannedDay, Stay } from "@/features/calendar/types";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
 import { getDeskCounts } from "@/features/loans/service";
 import { formatDuration } from "@/features/reports/format";
 import { periodQuery, type Period } from "@/features/reports/period";
 import { getAttendanceReport, getLoansReport } from "@/features/reports/service";
-import { describeShift, firstName, joinWords, listHours, shiftCommand } from "./format";
-import { listAddresses, listAddressesWith, listSent } from "./repository";
+import { describeShift, firstName, joinWords, listHours, shiftCommand } from "../format";
+import { listAddresses, listAddressesWith, listSent } from "../repository";
+import type { Notice } from "./notice";
 
 /** The evening, when tomorrow's shifts are announced. */
 const EVENING = { from: 19 * 60, until: 22 * 60 };
@@ -20,17 +19,9 @@ const REMIND_BEFORE = 60;
 /** The room is late after the first, and past the second the notice helps nobody. */
 const LATE_AFTER = 15;
 const LATE_UNTIL = 75;
-const DAYS_AHEAD = 6;
 const REQUESTS_READ = 20;
 /** The hours of Monday in which the week that ended is reported. */
 const WEEKLY = { weekday: 1, from: 8 * 60, until: 20 * 60 };
-
-/** `to` is null for the librarians' group. */
-export interface Notice {
-  key: string;
-  to: string | null;
-  text: string;
-}
 
 function tomorrowNotice(tomorrow: PlannedDay, now: Date): Notice[] {
   const minute = limaMinute(now);
@@ -45,7 +36,7 @@ function tomorrowNotice(tomorrow: PlannedDay, now: Date): Notice[] {
       ? [`Falta ${listHours(free)}. Para tomarlo: ${shiftCommand("cubro", free[0], now)}`]
       : []),
   ];
-  return [{ key: `tomorrow:${tomorrow.day}`, to: null, text: lines.join("\n") }];
+  return [{ key: `tomorrow:${tomorrow.day}`, to: "staff", text: lines.join("\n") }];
 }
 
 /** Turns someone gave up. A turn that nobody has in the usual week is only in the evening notice. */
@@ -57,7 +48,7 @@ const offeredNotices = (days: PlannedDay[], now: Date): Notice[] =>
     )
     .map((shift) => ({
       key: `offered:${shift.slotId}:${shift.day}`,
-      to: null,
+      to: "staff",
       text: `Quedó libre un turno: ${describeShift(shift, now)}. Para tomarlo: ${shiftCommand("cubro", shift, now)}`,
     }));
 
@@ -74,7 +65,7 @@ function lateNotices(today: PlannedDay, stays: Stay[], now: Date): Notice[] {
     })
     .map(({ startsAt }) => ({
       key: `late:${today.day}:${startsAt}`,
-      to: null,
+      to: "staff",
       text: `La sala debía abrir a las ${formatMinute(startsAt)} y sigue cerrada. ¿Alguien puede ir? Al llegar, escribe \`!abrir\``,
     }));
 }
@@ -115,7 +106,7 @@ async function requestNotices(present: Stay[]): Promise<Notice[]> {
     .filter(({ requestedAt }) => requestedAt.getTime() >= opened)
     .map(({ id, book, lendableCopies: [copy] }) => ({
       key: `request:${id}`,
-      to: null,
+      to: "staff",
       text: [
         `Nueva solicitud: ${book.title}.`,
         ...(copy?.location ? [locationLabel(copy.location)] : []),
@@ -162,22 +153,20 @@ async function weeklyText(week: Period, now: Date) {
   ].join("\n");
 }
 
-/** What the bot should say now and has not said. Nothing is stored until it was said. */
-export async function listNotices(now = new Date()): Promise<Notice[]> {
-  const today = limaDay(now);
-  const [days, stays] = await Promise.all([
-    getDays(today, today + DAYS_AHEAD),
-    listStays(today, today, now),
-  ]);
+/** What the librarians and the admins should know now. `stays` are those of today. */
+export async function staffNotices(
+  days: PlannedDay[],
+  stays: Stay[],
+  now: Date,
+): Promise<Notice[]> {
   const present = stays.filter(({ ending }) => ending === null);
-  const due = [
-    ...tomorrowNotice(days[1], now),
-    ...offeredNotices(days, now),
-    ...lateNotices(days[0], stays, now),
-    ...(await shiftNotices(days[0], present, now)),
-    ...(await requestNotices(present)),
-    ...(await weeklyNotices(now)),
-  ];
-  const sent = await listSent(due.map(({ key }) => key));
-  return due.filter(({ key }) => !sent.has(key));
+  const found = await Promise.all([
+    tomorrowNotice(days[1], now),
+    offeredNotices(days, now),
+    lateNotices(days[0], stays, now),
+    shiftNotices(days[0], present, now),
+    requestNotices(present),
+    weeklyNotices(now),
+  ]);
+  return found.flat();
 }

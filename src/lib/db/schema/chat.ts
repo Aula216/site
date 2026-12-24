@@ -1,6 +1,7 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { user } from "./auth";
-import { timestampNow } from "./columns";
+import { timestampNow, uuidPrimaryKey } from "./columns";
+import { books } from "./library";
 
 /** The chat address of an account, one for each. The bot names the writer of a command by it. */
 export const chatAccounts = sqliteTable("chat_accounts", {
@@ -20,6 +21,22 @@ export const chatCodes = sqliteTable("chat_codes", {
   code: text("code").notNull().unique(),
   expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+/** A person waits to hear that a title can be lent. The row goes when the bot has told them. */
+export const bookWatches = sqliteTable(
+  "book_watches",
+  {
+    id: uuidPrimaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    createdAt: timestampNow("created_at"),
+  },
+  (table) => [uniqueIndex("book_watches_user_book_idx").on(table.userId, table.bookId)],
+);
 
 /** What the bot has delivered, by a key that names its subject. What is due is never stored. */
 export const notices = sqliteTable("notices", {
