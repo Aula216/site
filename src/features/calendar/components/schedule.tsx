@@ -2,7 +2,7 @@
 
 import { CardList, CardRow } from "@/components/ui/card";
 import { limaDay } from "@/lib/lima";
-import { capitalize, formatHours, formatWeekday } from "../format";
+import { capitalize, formatOpenHours, formatWeekday } from "../format";
 import type { Hours } from "../types";
 import { useNow } from "./use-now";
 
@@ -37,7 +37,7 @@ export function Schedule({ days, openUntil, rendered }: ScheduleProps) {
               {day === today && <span className="font-normal text-muted-foreground"> (hoy)</span>}
             </span>
             {hours.length > 0 ? (
-              <span className="tabular-nums">{hours.map(formatHours).join(" y ")}</span>
+              <span className="tabular-nums max-sm:basis-full">{formatOpenHours(hours)}</span>
             ) : (
               <span className="text-muted-foreground">{withoutHours(day, closedFor)}</span>
             )}

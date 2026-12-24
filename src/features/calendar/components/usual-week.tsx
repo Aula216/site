@@ -12,39 +12,39 @@ import { FormError } from "@/components/ui/form-error";
 import { ItemRow } from "@/components/ui/item-row";
 import { SectionTitle } from "@/components/ui/page";
 import { useChange } from "@/components/ui/use-change";
+import { cn } from "@/lib/utils";
 import { addSlot, endSlot } from "../actions";
 import { capitalize, formatHours, WEEK_ORDER, WEEKDAYS } from "../format";
 import type { Person, WeeklySlot } from "../types";
+import { Timeline } from "./timeline";
+import { TurnBlock } from "./turn-block";
 
-function SlotRow({ slot }: { slot: WeeklySlot }) {
+const nameOf = ({ person }: WeeklySlot) => person?.name ?? "Libre";
+
+function EndSlotDialog({ slot, onClose }: { slot: WeeklySlot; onClose: () => void }) {
   const { busy, error, run } = useChange();
-  const [open, setOpen] = useState(false);
-  const person = slot.person?.name ?? "Libre";
-  const hours = formatHours(slot);
+
+  const end = async () => {
+    if (await run(() => endSlot({ slotId: slot.id }), "Turno quitado desde hoy")) onClose();
+  };
 
   return (
-    <ItemRow title={person} fact={hours} onOpen={() => setOpen(true)}>
-      <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        title={`${capitalize(WEEKDAYS[slot.weekday])}, ${hours}`}
-        description={person}
-      >
-        <p className="mb-4 text-muted-foreground">
-          Al quitarlo, deja de repetirse desde hoy. Los días que ya pasaron no cambian.
-        </p>
-        <FormError message={error} />
-        <FormActions>
-          <Button
-            variant="primary"
-            disabled={busy}
-            onClick={() => run(() => endSlot({ slotId: slot.id }), "Turno quitado desde hoy")}
-          >
-            Quitar turno
-          </Button>
-        </FormActions>
-      </Dialog>
-    </ItemRow>
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={`${capitalize(WEEKDAYS[slot.weekday])}, ${formatHours(slot)}`}
+      description={nameOf(slot)}
+    >
+      <p className="mb-4 text-muted-foreground">
+        Al quitarlo, deja de repetirse desde hoy. Los días que ya pasaron no cambian.
+      </p>
+      <FormError message={error} />
+      <FormActions>
+        <Button variant="primary" disabled={busy} onClick={end}>
+          Quitar turno
+        </Button>
+      </FormActions>
+    </Dialog>
   );
 }
 
@@ -113,19 +113,60 @@ function AddSlotForm({ staff }: { staff: Person[] }) {
   );
 }
 
-function UsualDay({ weekday, slots }: { weekday: number; slots: WeeklySlot[] }) {
-  const id = `dia-${weekday}`;
+interface UsualDaysProps {
+  days: { weekday: number; slots: WeeklySlot[] }[];
+  onChoose: (slot: WeeklySlot) => void;
+  className: string;
+}
+
+/** The usual week on a phone: one day under the other, without the empty ones. */
+function UsualList({ days, onChoose, className }: UsualDaysProps) {
   return (
-    <section aria-labelledby={id}>
-      <SectionTitle id={id} className="mb-3">
-        {capitalize(WEEKDAYS[weekday])}
-      </SectionTitle>
-      <CardList>
-        {slots.map((slot) => (
-          <SlotRow key={slot.id} slot={slot} />
+    <div className={cn("grid gap-6", className)}>
+      {days
+        .filter(({ slots }) => slots.length > 0)
+        .map(({ weekday, slots }) => (
+          <section key={weekday} aria-labelledby={`dia-${weekday}`} className="grid gap-2">
+            <SectionTitle id={`dia-${weekday}`} className="text-base">
+              {capitalize(WEEKDAYS[weekday])}
+            </SectionTitle>
+            <CardList>
+              {slots.map((slot) => (
+                <ItemRow
+                  key={slot.id}
+                  title={nameOf(slot)}
+                  fact={formatHours(slot)}
+                  onOpen={() => onChoose(slot)}
+                />
+              ))}
+            </CardList>
+          </section>
         ))}
-      </CardList>
-    </section>
+    </div>
+  );
+}
+
+/** The usual week on a computer. */
+function UsualTimeline({ days, onChoose, className }: UsualDaysProps) {
+  return (
+    <Timeline
+      className={className}
+      days={days.map(({ weekday, slots }) => ({
+        key: weekday,
+        label: capitalize(WEEKDAYS[weekday].slice(0, 3)),
+        turns: slots,
+      }))}
+      keyOf={({ id }) => id}
+      renderTurn={(slot) => (
+        <TurnBlock
+          name={nameOf(slot)}
+          hours={slot}
+          day={WEEKDAYS[slot.weekday]}
+          tone={slot.person ? undefined : "free"}
+          onChoose={() => onChoose(slot)}
+        />
+      )}
+    />
   );
 }
 
@@ -135,7 +176,8 @@ const slotsOf = (weekday: number, slots: WeeklySlot[]) =>
 /** The shifts that repeat every week. */
 export function UsualWeek({ slots, staff }: { slots: WeeklySlot[]; staff: Person[] }) {
   const [adding, setAdding] = useState(false);
-  const planned = WEEK_ORDER.map((weekday) => ({ weekday, slots: slotsOf(weekday, slots) }));
+  const [chosen, setChosen] = useState<WeeklySlot | null>(null);
+  const days = WEEK_ORDER.map((weekday) => ({ weekday, slots: slotsOf(weekday, slots) }));
 
   return (
     <StaffPage
@@ -147,16 +189,17 @@ export function UsualWeek({ slots, staff }: { slots: WeeklySlot[]; staff: Person
         </Button>
       }
     >
-      {slots.length === 0 && (
+      {slots.length === 0 ? (
         <Empty title="Todavía no hay turnos">
           Con los turnos de la semana, los lectores ven cuándo abre la sala.
         </Empty>
+      ) : (
+        <>
+          <UsualList days={days} onChoose={setChosen} className="lg:hidden" />
+          <UsualTimeline days={days} onChoose={setChosen} className="max-lg:hidden" />
+        </>
       )}
-      {planned
-        .filter((day) => day.slots.length > 0)
-        .map((day) => (
-          <UsualDay key={day.weekday} {...day} />
-        ))}
+      {chosen && <EndSlotDialog slot={chosen} onClose={() => setChosen(null)} />}
       <Dialog open={adding} onOpenChange={setAdding} title="Agregar turno">
         <AddSlotForm staff={staff} />
       </Dialog>
