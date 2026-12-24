@@ -288,8 +288,8 @@ navigation and in its title.
   sees the areas where it may open a page.
 - From the `lg` breakpoint there are three levels, from left to right. The rail
   lists the areas. The panel lists the pages of the open one, and below them
-  what a page keeps in view: the room on _Hoy_, or the other late loans beside
-  the open one. The page comes last.
+  what a page keeps in view: the room on _Hoy_, your next shifts on _Turnos_, or
+  the other late loans beside the open one. The page comes last.
 - Below it, a bar at the bottom holds _Hoy_, _Préstamos_, _Turnos_, the button
   that lends or receives, and _Menú_ (`/admin`), an index of all the pages. The
   pages of the open area are tabs at the top.

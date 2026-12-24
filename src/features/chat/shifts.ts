@@ -1,7 +1,6 @@
 import { UserError } from "@/lib/action";
-import { limaDay, limaMinute } from "@/lib/lima";
 import { purgePublicPages } from "@/lib/public-pages";
-import { getDays, offerShiftService, takeShiftService } from "@/features/calendar/service";
+import { getShiftsAhead, offerShiftService, takeShiftService } from "@/features/calendar/service";
 import type { Shift } from "@/features/calendar/types";
 import { describeShift, shiftMessage } from "./format";
 import {
@@ -21,14 +20,7 @@ import { shiftsNamed } from "./shift-words";
 const DAYS_NAMED = 6;
 const NO_SHIFTS = "No tienes turnos en los próximos siete días.";
 
-async function upcomingShifts(now: Date) {
-  const today = limaDay(now);
-  const minute = limaMinute(now);
-  const days = await getDays(today, today + DAYS_NAMED);
-  return days
-    .flatMap(({ shifts }) => shifts)
-    .filter(({ day, endsAt }) => day > today || endsAt > minute);
-}
+const upcomingShifts = (now: Date) => getShiftsAhead(now, DAYS_NAMED);
 
 /** One choice for each hour: two people can be missing at the same one, and either turn does. */
 function shiftChoices(command: string, shifts: Shift[], now: Date): Choice[] {
