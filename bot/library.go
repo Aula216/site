@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"strings"
 	"time"
@@ -12,16 +11,30 @@ import (
 	"github.com/risinghq/botkit/module"
 )
 
-const askEvery = 20 * time.Second
+const (
+	askEvery = 20 * time.Second
+	refused  = "❌"
 
-const unreachable = "No pude hablar con la página de la biblioteca. Prueba otra vez en un momento."
+	unreachable = "No pude hablar con la página de la biblioteca. Prueba otra vez en un momento."
+)
 
-// library passes commands to the site and brings back what the site has to say.
+// The places that the site tells apart, which are also what a notice names
+// instead of an address.
+const (
+	placeDirect = "direct"
+	placeStaff  = "staff"
+	placePublic = "public"
+)
+
+// library passes messages to the site and brings back what the site has to say.
 type library struct {
 	site *site
-	// group is empty until the operator reads its address in the log.
-	group messaging.Address
-	log   *slog.Logger
+	// staff and public are empty until the operator reads their addresses in the
+	// log.
+	staff, public messaging.Address
+	prefix        string
+	log           *slog.Logger
+	pending       *pending
 	// said holds the notices sent and not yet confirmed, so a site that fails
 	// between the two does not make the bot repeat itself.
 	said map[string]bool
@@ -29,65 +42,84 @@ type library struct {
 
 func newLibrary(_ context.Context, host module.Host) (module.Module, error) {
 	lib := &library{
-		site:  newSite(host.Env.Required("LIBRARY_URL"), host.Env.Required("LIBRARY_TOKEN")),
-		group: messaging.Address(host.Env.String("LIBRARY_GROUP", "")),
-		log:   host.Log,
-		said:  map[string]bool{},
-	}
-
-	commands := []module.Command{
-		lib.command("abrir", "Marca que llegaste y abre la sala", "abrir [hora]", module.InBoth, "abrir", "abrir 14:00"),
-		lib.command("cerrar", "Marca que te vas", "cerrar", module.InBoth),
-		lib.command("turnos", "Tus turnos y los que están libres", "turnos", module.InBoth),
-		lib.command("cubro", "Toma un turno libre", "cubro [día] [hora]", module.InBoth, "cubro", "cubro jueves 14:00"),
-		lib.command("cambio", "Deja libre un turno tuyo", "cambio [día] [hora]", module.InBoth, "cambio jueves 14:00"),
-		lib.command("vincular", "Une este WhatsApp a tu cuenta de la biblioteca", "vincular CÓDIGO", module.InDirect),
+		site:    newSite(host.Env.Required("LIBRARY_URL"), host.Env.Required("LIBRARY_TOKEN")),
+		staff:   messaging.Address(host.Env.String("LIBRARY_GROUP", "")),
+		public:  messaging.Address(host.Env.String("LIBRARY_PUBLIC_GROUP", "")),
+		prefix:  host.Prefix,
+		log:     host.Log,
+		pending: newPending(),
+		said:    map[string]bool{},
 	}
 
 	return module.Module{
-		Commands: append(commands, spanishHelp(host.Prefix, commands)),
-		Jobs:     []module.Job{{Name: "notices", Every: askEvery, Run: lib.tell}},
+		Wants:     lib.wants,
+		OnMessage: lib.answer,
+		Jobs:      []module.Job{{Name: "notices", Every: askEvery, Run: lib.tell}},
 	}, nil
 }
 
-// spanishHelp lists the commands, since the help of the kit is in English.
-func spanishHelp(prefix string, commands []module.Command) module.Command {
-	var list strings.Builder
-
-	for _, cmd := range commands {
-		fmt.Fprintf(&list, "- `%s%s`: %s\n", prefix, cmd.Usage, cmd.Description)
+// wants takes what is written to the bot: anything in private, and in a group a
+// command, a mention, a reply or the number of a list. The people of the
+// account that the bot runs on write to others from it, so only a command or a
+// number of theirs counts.
+func (l *library) wants(msg messaging.Message) bool {
+	if strings.TrimSpace(msg.WithoutTag()) == "" {
+		return false
 	}
 
-	return module.Command{
-		Name: "ayuda", Description: "Esta lista", Usage: "ayuda", Place: module.InBoth,
-		Run: func(ctx context.Context, req module.Request) error {
-			return req.Reply(ctx, "%s", strings.TrimSpace(list.String()))
-		},
-	}
+	_, picks := l.pending.picked(askerOf(msg), msg.WithoutTag(), time.Now())
+
+	return picks || strings.HasPrefix(msg.Text, l.prefix) || !msg.FromMe && msg.ForBot()
 }
 
-func (l *library) command(name, description, usage string, place module.Place, examples ...string) module.Command {
-	return module.Command{
-		Name: name, Description: description, Usage: usage, Place: place, Examples: examples,
-		Run: func(ctx context.Context, req module.Request) error {
-			if l.group == "" {
-				l.log.InfoContext(ctx, "LIBRARY_GROUP is not set", "this chat", req.Message.Chat)
-			}
+func (l *library) answer(ctx context.Context, msg messaging.Message, chat *messaging.Chat) error {
+	who := askerOf(msg)
 
-			answer, err := l.site.run(ctx, command{From: req.Message.User, Command: name, Args: req.Args})
-			if err != nil {
-				l.log.ErrorContext(ctx, "command failed", "command", name, "error", err)
-
-				return messaging.Refuse(unreachable)
-			}
-
-			if !answer.OK {
-				return messaging.Refuse("%s", answer.Text)
-			}
-
-			return req.Reply(ctx, "%s", answer.Text)
-		},
+	text := msg.WithoutTag()
+	if option, ok := l.pending.picked(who, text, time.Now()); ok {
+		text = option
 	}
+
+	answer, err := l.site.answer(ctx, message{From: msg.User, Place: l.placeOf(ctx, msg), Text: text})
+	if err != nil {
+		l.log.ErrorContext(ctx, "message failed", "error", err)
+
+		answer = reply{Text: unreachable}
+	}
+
+	l.pending.offer(who, answer.Options, time.Now())
+
+	return say(ctx, chat, answer)
+}
+
+func say(ctx context.Context, chat *messaging.Chat, answer reply) error {
+	if answer.Text == "" {
+		return nil
+	}
+
+	err := chat.Send(ctx, answer.Text)
+	if err != nil || answer.OK {
+		return err
+	}
+
+	return chat.React(ctx, refused)
+}
+
+func askerOf(msg messaging.Message) asker { return asker{chat: msg.Chat, user: msg.User} }
+
+// placeOf tells the site who reads the answer. A group that is not the
+// librarians' is public, so nothing meant for them is said in it by mistake.
+func (l *library) placeOf(ctx context.Context, msg messaging.Message) string {
+	switch {
+	case !msg.Group:
+		return placeDirect
+	case msg.Chat == l.staff:
+		return placeStaff
+	case msg.Chat != l.public:
+		l.log.InfoContext(ctx, "a group without a setting", "this chat", msg.Chat)
+	}
+
+	return placePublic
 }
 
 // tell delivers what the site has to say and confirms each notice. One that
@@ -110,12 +142,19 @@ func (l *library) tell(ctx context.Context, transport messaging.Transport, _ tim
 	return errors.Join(failed...)
 }
 
-func (l *library) deliver(ctx context.Context, transport messaging.Transport, due notice) error {
-	to := due.To
-	if to == "" {
-		to = l.group
+func (l *library) addressOf(to string) messaging.Address {
+	switch to {
+	case placeStaff:
+		return l.staff
+	case placePublic:
+		return l.public
+	default:
+		return messaging.Address(to)
 	}
+}
 
+func (l *library) deliver(ctx context.Context, transport messaging.Transport, due notice) error {
+	to := l.addressOf(due.To)
 	if to == "" {
 		return nil
 	}

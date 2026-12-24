@@ -13,15 +13,19 @@ export const firstName = (name: string) => name.trim().split(/\s+/)[0];
 export const describeShift = (shift: Shift, now: Date) =>
   `${relativeDay(shift.day, now)}, ${formatHours(shift)}`;
 
-/** What to write to name a shift, such as `!cubro jueves 14:00`. */
-export function shiftCommand(
+/** What to write to name a shift: `!cubro jueves 14:00`. */
+export function shiftMessage(
   name: string,
   { day, startsAt }: Pick<Shift, "day" | "startsAt">,
   now: Date,
 ) {
   const days = day - limaDay(now);
   const word = days === 0 ? "hoy" : days === 1 ? "mañana" : DAY_WORDS[weekdayOf(day)];
-  return `\`!${name} ${word} ${formatMinute(startsAt)}\``;
+  return `!${name} ${word} ${formatMinute(startsAt)}`;
 }
+
+/** The same, marked as something to type. */
+export const shiftCommand = (...shift: Parameters<typeof shiftMessage>) =>
+  `\`${shiftMessage(...shift)}\``;
 
 export const listHours = (hours: Hours[]) => joinWords(hours.map(formatHours));

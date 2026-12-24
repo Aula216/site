@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { requestChatCode, unlinkChat } from "../actions";
 
-/** Links the WhatsApp of a librarian, so the bot knows who writes to it. */
+/** Links the WhatsApp of an account, so the bot knows who writes to it. */
 export function ChatLink({ linked }: { linked: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -44,10 +44,10 @@ export function ChatLink({ linked }: { linked: boolean }) {
       error={error}
       detail={
         linked
-          ? "Vinculado. Puedes abrir la sala y cambiar turnos desde el grupo."
+          ? "Vinculado. Ahí te avisamos de tus préstamos y pedidos."
           : code
             ? "Envía este mensaje al WhatsApp de la biblioteca. El código vale 15 minutos."
-            : "Vincúlalo para abrir la sala y cambiar turnos desde el grupo."
+            : "Vincúlalo para pedir y renovar libros por chat, y recibir ahí tus avisos."
       }
       action={
         linked ? (
