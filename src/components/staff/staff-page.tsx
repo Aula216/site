@@ -1,6 +1,7 @@
 import { BackLink } from "@/components/ui/back-link";
 import { Column } from "@/components/ui/column";
 import { AreaPanel } from "./area-panel";
+import { StaffHeading } from "./staff-heading";
 
 interface StaffPageProps {
   title: React.ReactNode;
@@ -42,7 +43,7 @@ export function StaffPage({
 
           <header>
             <div className="flex min-h-control items-center justify-between gap-4">
-              <h1 className="min-w-0 text-xl font-semibold">{title}</h1>
+              <StaffHeading>{title}</StaffHeading>
               {action && <div className="shrink-0">{action}</div>}
             </div>
             <p className="mt-1 text-pretty text-muted-foreground">{description}</p>
