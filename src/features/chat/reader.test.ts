@@ -68,6 +68,7 @@ describe("somebody without an account", () => {
     "libros del área de óptica",
     "!libro ótpica hecht",
     "!libro CATT1",
+    "!óptica de Hecht",
   ])("asks for a book as they would at the desk: %s", async (text) => {
     const { ok, text: answer } = await writeIn("public", "nadie", text);
     expect(ok).toBe(true);
