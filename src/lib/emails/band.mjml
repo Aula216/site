@@ -1,7 +1,7 @@
-<mj-section full-width="full-width" background-color="#1d3c79" padding="20px 0 24px">
+<mj-section padding="32px 0 0">
   <mj-column>
-    <mj-text css-class="brand" color="#fbfaf6" font-weight="600" padding="0 20px 28px">
-      <a href="{{site}}">Biblioteca&nbsp; <span class="label">216</span></a>
+    <mj-text css-class="brand" font-weight="600" padding="0 20px 32px">
+      <a href="{{site}}"><span class="label">216</span>&nbsp; Biblioteca</a>
     </mj-text>
     <mj-text mj-class="title"
       ><h1>{{ title }}</h1></mj-text
