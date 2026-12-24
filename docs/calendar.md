@@ -19,7 +19,7 @@ removing it and adding another, so the weeks that passed stay as they were. A
 turn that never applied is deleted.
 
 One person cannot have two turns that overlap. Different people can, and the
-week shows them side by side. A person without an account can have turns
+week shows one under the other. A person without an account can have turns
 ([Accounts](auth.md#librarians-without-an-account)).
 
 A shift whose person is suspended, or is no longer staff, is free.
@@ -34,11 +34,12 @@ they touch. A free shift does not open the room.
 | Librarian | Open and close the room, take a free shift, give up their own.           |
 | Admin     | Also give a shift to anyone, edit the usual week, add closures, correct. |
 
-**Turnos** (`/admin/shifts`) shows one week as a calendar, chosen by `?week=`.
-On a phone it is a list of days. A shift opens on a press. There a librarian
-presses **Tomar** or **No puedo**, and an admin chooses the person. When two
-press **Tomar**, the first one has the shift and the other reads that it is
-taken.
+**Turnos** (`/admin/shifts`) shows one week, chosen by `?week=`: a row for each
+day, with the hours across and each shift as long as it lasts. **Turnos fijos**
+draws the usual week the same way. On a phone it is a list of days. A shift
+opens on a press. There a librarian presses **Tomar** or **No puedo**, and an
+admin chooses the person. When two press **Tomar**, the first one has the shift
+and the other reads that it is taken.
 
 An admin has three more pages: **Turnos fijos** (`/admin/shifts/usual`) for the
 usual week, **Cierres** (`/admin/closures`) and **Asistencia**
