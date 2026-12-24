@@ -1,23 +1,13 @@
 import { expect, it } from "vitest";
 import { assignLanes } from "./lanes";
 
-const shift = (startsAt: number, endsAt: number) => ({ startsAt, endsAt });
-const lanesOf = (shifts: { startsAt: number; endsAt: number }[]) =>
-  assignLanes(shifts).map(({ lane, lanes }) => [lane, lanes]);
+const turn = (startsAt: number, endsAt: number) => ({ startsAt, endsAt });
 
-it("gives a shift the whole width when it touches no other", () => {
-  expect(lanesOf([shift(600, 720), shift(720, 840)])).toEqual([
-    [0, 1],
-    [0, 1],
-  ]);
+it("keeps in one lane the turns that only touch", () => {
+  expect(assignLanes([turn(600, 720), turn(720, 840)])).toEqual([0, 0]);
 });
 
-it("splits the width among the shifts of one overlapping run, and only those", () => {
-  const run = [shift(600, 720), shift(660, 780), shift(720, 840)];
-  expect(lanesOf([...run, shift(900, 960)])).toEqual([
-    [0, 2],
-    [1, 2],
-    [0, 2],
-    [0, 1],
-  ]);
+it("opens a lane for each turn at the same time, and uses it again once it is free", () => {
+  const morning = [turn(480, 750), turn(480, 765), turn(600, 720)];
+  expect(assignLanes([...morning, turn(750, 900), turn(760, 960)])).toEqual([0, 1, 2, 0, 2]);
 });
