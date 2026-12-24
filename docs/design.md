@@ -18,10 +18,10 @@ reader sees the books first, and a volunteer sees what is late or missing.
 Pages differ in what they say, not in where things are. A person who knows one
 page knows where to look on the next.
 
-- Every page has one column of content, with the title at the same height and the
-  same left edge. What helps beside it has a place of its own: the panel at the
-  left of a staff page, and the aside at the right of a reader page. Only the
-  catalogue and the book page are wider, because covers need the room.
+- Every page has one column of content, with the title at the same height and
+  the same left edge. What helps beside it has a place of its own: the panel at
+  the left of a staff page, and the aside at the right of a reader page. Only
+  the catalogue and the book page are wider, because covers need the room.
 - The order is fixed: title, one sentence that says what the page is for, the
   toolbar, the content.
 - The action of the page is a `primary` button at the right of the title, on
