@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
+import { CardList } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
+import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
 import { createDonor, updateDonor } from "../actions";
 import type { DonorOption } from "../types";
@@ -39,9 +42,11 @@ function DonorForm({ donor, onSaved }: DonorFormProps) {
         <Input value={motivation} onChange={(event) => setMotivation(event.target.value)} />
       </Field>
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
-        Guardar
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
+          Guardar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -64,22 +69,25 @@ export function DonorSettings({ donors }: { donors: DonorOption[] }) {
       {donors.length === 0 ? (
         <Empty title="Aún no hay donantes" />
       ) : (
-        <ul className="divide-y border-y">
+        <CardList>
           {donors.map((donor) => (
-            <li key={donor.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{donor.name}</p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {donor.copyCount} {donor.copyCount === 1 ? "ejemplar" : "ejemplares"}
-                  {donor.motivation ? ` · ${donor.motivation}` : ""}
-                </p>
-              </div>
-              <Button variant="quiet" onClick={() => setEditing(donor)}>
-                Editar<span className="sr-only"> {donor.name}</span>
-              </Button>
-            </li>
+            <ItemRow
+              key={donor.id}
+              title={donor.name}
+              detail={[
+                `${donor.copyCount} ${donor.copyCount === 1 ? "ejemplar" : "ejemplares"}`,
+                donor.motivation,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              action={
+                <Button onClick={() => setEditing(donor)}>
+                  Editar<span className="sr-only"> {donor.name}</span>
+                </Button>
+              }
+            />
           ))}
-        </ul>
+        </CardList>
       )}
       <Dialog
         open={editing !== null}

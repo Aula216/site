@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { SectionTitle } from "@/components/ui/page";
 import { leaveRoom, openRoom } from "../actions";
@@ -33,7 +34,7 @@ export function RoomCard({ desk }: { desk: RoomDesk }) {
   const alone = others.length === 0;
 
   return (
-    <Card className="grid gap-4 p-4 sm:p-6">
+    <Card className="grid gap-4 p-4">
       <div className="grid gap-1">
         <SectionTitle>
           {present.length > 0
@@ -52,7 +53,7 @@ export function RoomCard({ desk }: { desk: RoomDesk }) {
       </div>
 
       {shifts.length > 0 && (
-        <ul aria-label="Turnos de hoy" className="grid gap-1 border-t pt-3 text-sm">
+        <ul aria-label="Turnos de hoy" className="grid gap-1.5 border-t pt-4 text-sm">
           {shifts.map((shift) => (
             <li key={shift.slotId} className="flex justify-between gap-4">
               <span className="tabular-nums">{formatHours(shift)}</span>
@@ -67,8 +68,11 @@ export function RoomCard({ desk }: { desk: RoomDesk }) {
       )}
 
       {(!self || changing) && (
-        <form onSubmit={arrive} className="flex flex-wrap items-end gap-3">
-          <Field label="Me quedo hasta las" className="min-w-36 flex-1">
+        <form
+          onSubmit={arrive}
+          className="flex flex-wrap items-end justify-between gap-3 border-t pt-4"
+        >
+          <Field label="Me quedo hasta las" className="w-36">
             <Input
               type="time"
               required
@@ -76,19 +80,13 @@ export function RoomCard({ desk }: { desk: RoomDesk }) {
               onChange={(event) => setUntil(event.target.value)}
             />
           </Field>
-          <Button type="submit" variant="primary" disabled={busy} className="h-field">
+          <Button type="submit" disabled={busy}>
             {self ? "Guardar" : alone ? "Abrir la sala" : "Marcar mi llegada"}
           </Button>
         </form>
       )}
       {self && !changing && (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            disabled={busy}
-            onClick={() => run(() => leaveRoom({}), alone ? "Sala cerrada" : "Salida marcada")}
-          >
-            {alone ? "Cerrar la sala" : "Marcar mi salida"}
-          </Button>
+        <FormActions className="border-t pt-4">
           <Button
             variant="quiet"
             disabled={busy}
@@ -99,7 +97,13 @@ export function RoomCard({ desk }: { desk: RoomDesk }) {
           >
             Cambiar la hora
           </Button>
-        </div>
+          <Button
+            disabled={busy}
+            onClick={() => run(() => leaveRoom({}), alone ? "Sala cerrada" : "Salida marcada")}
+          >
+            {alone ? "Cerrar la sala" : "Marcar mi salida"}
+          </Button>
+        </FormActions>
       )}
       <FormError message={error} />
     </Card>

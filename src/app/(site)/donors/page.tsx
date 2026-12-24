@@ -57,15 +57,15 @@ export default async function DonorsPage() {
         })}
       </PageHead>
 
-      <Page className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Card className="grid gap-4 p-6 lg:order-last">
+      <Page className="grid grid-cols-1 gap-8">
+        <Card className="grid gap-4 p-4">
           <SectionTitle>Dona un libro</SectionTitle>
           <ol className="grid gap-3">
             {steps.map((step, index) => (
               <li key={step} className="flex items-start gap-3">
                 <span
                   aria-hidden
-                  className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent"
+                  className="grid size-6 shrink-0 place-items-center rounded-full bg-sunken text-sm font-semibold"
                 >
                   {index + 1}
                 </span>
@@ -75,7 +75,7 @@ export default async function DonorsPage() {
           </ol>
         </Card>
 
-        <section aria-labelledby="donantes" className="grid gap-4">
+        <section aria-labelledby="donantes" className="grid gap-3">
           <SectionTitle id="donantes">Quienes donaron</SectionTitle>
           {donors.length === 0 ? (
             <Empty title="Todavía no hay donaciones registradas">

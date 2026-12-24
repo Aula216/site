@@ -5,7 +5,7 @@ import { Page } from "@/components/ui/page";
 
 export default function BookNotFound() {
   return (
-    <Page width="prose">
+    <Page>
       <Empty
         as="h1"
         title="No encontramos este libro"

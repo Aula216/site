@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeftRight, CalendarDays, ClipboardList, Menu, Sun } from "lucide-react";
-import { houseCloth } from "@/components/catalogue/cloth";
 import { Logo } from "@/components/layout/logo";
-import { cn } from "@/lib/utils";
 import { currentHref } from "./nav";
 import { PendingCount } from "./pending-count";
 
@@ -23,12 +21,7 @@ const USUAL_WEEK = "/admin/shifts/usual";
 
 export function TopBar() {
   return (
-    <header
-      className={cn(
-        houseCloth,
-        "flex items-center justify-between px-4 py-1 text-cloth-ink sm:px-6 lg:hidden [&_:focus-visible]:outline-cloth-ink",
-      )}
-    >
+    <header className="flex items-center justify-between border-b px-4 py-1 sm:px-6 lg:hidden">
       <Logo href="/hoy" destination="hoy" />
       <Link
         href="/"
@@ -63,15 +56,12 @@ export function TabBar({ waiting }: { waiting: number }) {
             <Link
               href={href}
               aria-current={href === current ? "page" : undefined}
-              className="relative flex h-14 flex-col items-center justify-center gap-1 text-xs font-semibold text-muted-foreground transition-colors aria-[current]:text-accent"
+              className="relative flex h-14 flex-col items-center justify-center gap-1 text-xs font-semibold text-muted-foreground transition-colors aria-[current]:text-foreground"
             >
               <Icon aria-hidden className="size-5" />
               {label}
               {href === "/hoy" && (
-                <PendingCount
-                  count={waiting}
-                  className="absolute top-1 left-1/2 ml-2 bg-primary text-primary-foreground"
-                />
+                <PendingCount count={waiting} className="absolute top-1 left-1/2 ml-2" />
               )}
             </Link>
           </li>

@@ -13,9 +13,6 @@ const cloths = {
 
 export type ClothName = keyof typeof cloths;
 
-/** The band of a page about no subject. */
-export const houseCloth = cloths.navy;
-
 /** One cloth per subject, by category code. Neighbours in the list of subjects differ. */
 const subjects: Record<string, ClothName> = {
   AA: "indigo",

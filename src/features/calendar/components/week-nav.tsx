@@ -1,10 +1,6 @@
-import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { StepNav } from "@/components/ui/step-nav";
 import { isoDay } from "@/lib/lima";
 import { formatWeek } from "../format";
-
-const step = buttonVariants({ variant: "quiet", shape: "icon" });
 
 interface WeekNavProps {
   path: string;
@@ -15,28 +11,15 @@ interface WeekNavProps {
 
 /** The week on screen, the ones beside it, and the way back to this one. */
 export function WeekNav({ path, monday, thisWeek }: WeekNavProps) {
+  const weekOf = (day: number) => `${path}?week=${isoDay(day)}`;
+
   return (
-    <nav aria-label="Semanas" className="flex items-center gap-1 max-sm:w-full">
-      <span className="mr-auto font-semibold tabular-nums sm:mr-2">{formatWeek(monday)}</span>
-      {monday !== thisWeek && (
-        <Link href={path} className={buttonVariants({ variant: "quiet" })}>
-          Esta semana
-        </Link>
-      )}
-      <Link
-        href={`${path}?week=${isoDay(monday - 7)}`}
-        aria-label="Semana anterior"
-        className={step}
-      >
-        <ChevronLeft aria-hidden />
-      </Link>
-      <Link
-        href={`${path}?week=${isoDay(monday + 7)}`}
-        aria-label="Semana siguiente"
-        className={step}
-      >
-        <ChevronRight aria-hidden />
-      </Link>
-    </nav>
+    <StepNav
+      label="Semanas"
+      current={formatWeek(monday)}
+      previous={{ href: weekOf(monday - 7), label: "Semana anterior" }}
+      next={{ href: weekOf(monday + 7), label: "Semana siguiente" }}
+      today={monday === thisWeek ? undefined : { href: path, label: "Esta semana" }}
+    />
   );
 }

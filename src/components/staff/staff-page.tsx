@@ -1,50 +1,54 @@
 import { BackLink } from "@/components/ui/back-link";
-import { cn } from "@/lib/utils";
+import { Column } from "@/components/ui/column";
 
-const widths = {
-  /** A form or a list read from top to bottom. */
-  prose: "max-w-measure",
-  /** A calendar, a table or an editor that uses all the room there is. */
-  full: "",
-} as const;
-
-interface StaffPageProps extends Omit<React.ComponentProps<"div">, "title"> {
+interface StaffPageProps {
   title: React.ReactNode;
-  /** One sentence, when the title does not say what the page does. */
-  description?: React.ReactNode;
-  /** The one thing the page is opened for, at the end of the title. */
+  /** One sentence: what the page does. Required, so the content starts at one height. */
+  description: React.ReactNode;
+  /** The one thing the page is opened for, always at the end of the title. */
   action?: React.ReactNode;
   back?: { href: string; label: string };
-  width?: keyof typeof widths;
+  /** What narrows the page: its tabs, search, filters or the week it shows. */
+  toolbar?: React.ReactNode;
+  /** The page is still loading. Announced to a screen reader. */
+  loading?: string;
+  children: React.ReactNode;
 }
 
 /**
- * The frame of every staff page: what it is, its main action, then its one subject. Both widths
- * start at the same left edge, so the title stays in place from page to page.
+ * The frame of every staff page. It takes no width and no class, so the title, the action, the
+ * toolbar and the content sit in the same place on all of them.
  */
 export function StaffPage({
   title,
   description,
   action,
   back,
-  width = "prose",
-  className,
+  toolbar,
+  loading,
   children,
-  ...props
 }: StaffPageProps) {
   return (
-    <div className="mx-auto w-full max-w-page px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-10">
-      <div className={widths[width]}>
-        {back && <BackLink href={back.href}>{back.label}</BackLink>}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1 className="min-w-0 font-display text-2xl font-semibold">{title}</h1>
-          {action}
+    <Column width="column" className="pt-4 pb-12 lg:pt-12 lg:pb-16">
+      {back && <BackLink href={back.href}>{back.label}</BackLink>}
+
+      <header>
+        <div className="flex min-h-control items-center justify-between gap-4">
+          <h1 className="min-w-0 text-xl font-semibold">{title}</h1>
+          {action && <div className="shrink-0">{action}</div>}
         </div>
-        {description && <p className="mt-1 text-muted-foreground">{description}</p>}
-        <div className={cn("mt-6", className)} {...props}>
-          {children}
-        </div>
+        <p className="mt-1 text-pretty text-muted-foreground">{description}</p>
+      </header>
+
+      {toolbar && <div className="mt-6">{toolbar}</div>}
+
+      <div
+        className="mt-6 grid grid-cols-1 gap-8"
+        {...(loading && { role: "status", "aria-busy": true })}
+      >
+        {loading && <span className="sr-only">{loading}</span>}
+        {children}
       </div>
-    </div>
+    </Column>
   );
 }

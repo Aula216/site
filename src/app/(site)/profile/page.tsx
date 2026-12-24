@@ -31,7 +31,7 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHead title="Mis libros" />
-      <Page width="prose">
+      <Page>
         <section aria-labelledby="ahora">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6">
             <SectionTitle id="ahora">Ahora</SectionTitle>
@@ -48,7 +48,6 @@ export default async function ProfilePage() {
           ) : (
             <Empty
               title="No tienes libros pedidos"
-              className="py-4"
               action={
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
                   Buscar un libro
@@ -70,7 +69,7 @@ export default async function ProfilePage() {
               ))}
             </CardList>
           ) : (
-            <Empty title="Nada guardado" className="py-4">
+            <Empty title="Nada guardado">
               Guarda un libro desde su página para ver aquí si ya está disponible.
             </Empty>
           )}

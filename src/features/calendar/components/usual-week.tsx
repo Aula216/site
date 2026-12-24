@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
+import { CardList } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Field, Input, Select } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
+import { ItemRow } from "@/components/ui/item-row";
 import { SectionTitle } from "@/components/ui/page";
 import { useChange } from "@/components/ui/use-change";
 import { addSlot, endSlot } from "../actions";
@@ -17,24 +20,20 @@ function SlotRow({ slot }: { slot: WeeklySlot }) {
   const { busy, error, run } = useChange();
   const hours = formatHours(slot);
   return (
-    <li className="grid gap-2 py-2">
-      <div className="flex items-center gap-4">
-        <span className="tabular-nums">{hours}</span>
-        <span className="min-w-0 truncate text-muted-foreground">
-          {slot.person?.name ?? "Libre"}
-        </span>
+    <ItemRow
+      title={<span className="tabular-nums">{hours}</span>}
+      detail={slot.person?.name ?? "Libre"}
+      error={error}
+      action={
         <Button
-          variant="quiet"
-          className="ml-auto"
           disabled={busy}
           aria-label={`Quitar el turno del ${WEEKDAYS[slot.weekday]}, ${hours}, ${slot.person?.name ?? "libre"}`}
           onClick={() => run(() => endSlot({ slotId: slot.id }), "Turno quitado desde hoy")}
         >
           Quitar
         </Button>
-      </div>
-      <FormError message={error} />
-    </li>
+      }
+    />
   );
 }
 
@@ -94,9 +93,11 @@ function AddSlotForm({ staff }: { staff: Person[] }) {
         </Field>
       </div>
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy}>
-        Agregar
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy}>
+          Agregar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -105,14 +106,14 @@ function UsualDay({ weekday, slots }: { weekday: number; slots: WeeklySlot[] }) 
   const id = `dia-${weekday}`;
   return (
     <section aria-labelledby={id}>
-      <SectionTitle id={id} className="mb-2 text-base">
+      <SectionTitle id={id} className="mb-3">
         {capitalize(WEEKDAYS[weekday])}
       </SectionTitle>
-      <ul className="divide-y border-y">
+      <CardList>
         {slots.map((slot) => (
           <SlotRow key={slot.id} slot={slot} />
         ))}
-      </ul>
+      </CardList>
     </section>
   );
 }
@@ -134,7 +135,6 @@ export function UsualWeek({ slots, staff }: { slots: WeeklySlot[]; staff: Person
           Agregar turno
         </Button>
       }
-      className="grid gap-6"
     >
       {slots.length === 0 && (
         <Empty title="Todavía no hay turnos">

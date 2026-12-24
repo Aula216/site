@@ -6,11 +6,10 @@ export default function Loading() {
   return (
     <StaffPage
       title="Registrar libro"
+      description="Un título nuevo con sus ejemplares."
       back={{ href: "/admin/books", label: "Libros" }}
-      aria-busy
-      role="status"
+      loading="Cargando el formulario…"
     >
-      <span className="sr-only">Cargando el formulario…</span>
       <div className="grid gap-4" aria-hidden>
         <Skeleton className="h-control w-full rounded-sm" />
         <div className="grid gap-4 sm:grid-cols-2">

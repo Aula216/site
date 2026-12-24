@@ -1,16 +1,11 @@
 import { siteConfig, siteOpenGraph } from "@/config/site";
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import { Figtree, Geist_Mono, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toast";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: "600",
-  variable: "--font-newsreader",
-});
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
@@ -27,11 +22,14 @@ export const metadata: Metadata = {
   },
 };
 
-// The browser paints its bar before it reads the stylesheet, so it cannot use `--color-cloth-navy`.
-/* oxlint-disable design-tokens/no-raw-values -- This is the value of `--color-cloth-navy`. */
+// The browser paints its bar before it reads the stylesheet, so it cannot use `--background`.
+/* oxlint-disable design-tokens/no-raw-values -- These are the values of `--background`. */
 export const viewport: Viewport = {
   colorScheme: "light dark",
-  themeColor: "#1d3c79",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fdfdfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#141414" },
+  ],
   // The page shrinks above the keyboard, so a toast is never under it.
   interactiveWidget: "resizes-content",
 };
@@ -39,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${figtree.variable} ${newsreader.variable} ${geistMono.variable}`}>
+    <html lang="es" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         <a
           href="#contenido"

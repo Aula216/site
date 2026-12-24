@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { clothFor, houseCloth } from "@/components/catalogue/cloth";
-import { Band } from "@/components/ui/band";
+import { Column } from "@/components/ui/column";
 import { Select } from "@/components/ui/field";
 import { Page, PageTitle } from "@/components/ui/page";
 import { SearchBox } from "@/components/ui/search-box";
@@ -90,11 +89,8 @@ export function CatalogueSearch({ filters, categories, sign, children }: Catalog
 
   return (
     <>
-      <Band
-        cloth={subject ? clothFor(subject.code) : houseCloth}
-        className="pt-4 pb-6 sm:pt-8 sm:pb-10"
-      >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 sm:mb-6">
+      <Column className="pt-6 sm:pt-12">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6">
           <PageTitle className="min-w-0 hyphens-auto break-words">
             {subject?.name ?? "Catálogo"}
           </PageTitle>
@@ -103,7 +99,7 @@ export function CatalogueSearch({ filters, categories, sign, children }: Catalog
         <form
           role="search"
           aria-label="Catálogo"
-          className="grid grid-cols-[minmax(0,1fr)] gap-3 text-foreground lg:grid-cols-[minmax(0,1fr)_auto]"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-[minmax(0,1fr)_auto]"
           onSubmit={(event) => {
             event.preventDefault();
             clearTimeout(timer.current);
@@ -164,9 +160,12 @@ export function CatalogueSearch({ filters, categories, sign, children }: Catalog
             />
           </div>
         </form>
-      </Band>
+      </Column>
 
-      <Page className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <Page
+        width="page"
+        className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[14rem_minmax(0,1fr)]"
+      >
         <div className="max-lg:hidden">
           <SubjectNav
             categories={categories}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight } from "lucide-react";
 import { StaffPage } from "@/components/staff/staff-page";
 import { buttonVariants } from "@/components/ui/button";
 import { requirePermissionPage } from "@/features/auth/protected-action";
@@ -18,11 +17,9 @@ export default async function TodayPage() {
   return (
     <StaffPage
       title="Hoy"
-      width="full"
-      className="grid gap-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start"
+      description="La sala y lo que espera en el mostrador."
       action={
-        <Link href="/admin/desk" className={buttonVariants({ variant: "secondary" })}>
-          <ArrowLeftRight aria-hidden />
+        <Link href="/admin/desk" className={buttonVariants({ variant: "primary" })}>
           Prestar o recibir
         </Link>
       }

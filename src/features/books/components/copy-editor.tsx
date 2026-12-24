@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { toast } from "@/components/ui/toast";
 import { createDonor } from "@/features/donors/actions";
@@ -93,14 +94,11 @@ export function CopyEditor({
         donors={donors}
       />
       <FormError message={error} />
-      <div className="flex gap-2">
+      <FormActions>
         <Button variant="primary" onClick={save} disabled={saving}>
           {copyId ? "Guardar ejemplar" : "Registrar ejemplar"}
         </Button>
-        <Button variant="quiet" onClick={onClose}>
-          Cancelar
-        </Button>
-      </div>
+      </FormActions>
     </div>
   );
 }

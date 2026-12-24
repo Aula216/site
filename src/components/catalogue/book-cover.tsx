@@ -79,7 +79,7 @@ export function BookCover({
       <div className="absolute inset-0 flex flex-col items-start gap-2 py-4 pr-3 pl-6">
         <p
           className={cn(
-            "line-clamp-5 max-w-full font-display text-lg leading-tight font-semibold hyphens-auto break-words",
+            "line-clamp-5 max-w-full text-lg leading-tight font-semibold hyphens-auto break-words",
             size === "page" && "max-sm:text-sm",
           )}
         >

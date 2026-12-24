@@ -21,8 +21,7 @@ function DaySection({
   return (
     <section aria-labelledby={id}>
       <SectionTitle id={id} className="mb-3">
-        {title}{" "}
-        <span className="text-base font-normal text-muted-foreground tabular-nums">{count}</span>
+        {title} <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
       </SectionTitle>
       <DeskList label={title}>{children}</DeskList>
     </section>

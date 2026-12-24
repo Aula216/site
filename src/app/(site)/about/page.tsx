@@ -13,7 +13,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHead title="Biblioteca de Física" />
-      <Page width="prose" className="grid gap-4 text-pretty">
+      <Page className="grid max-w-measure gap-4 text-pretty">
         <p>
           La biblioteca del ambiente 216 presta libros de física a estudiantes y docentes de la
           Facultad de Ciencias Físicas. Tiene {titleCount} títulos en {copyCount} ejemplares, y{" "}
@@ -21,7 +21,7 @@ export default async function AboutPage() {
         </p>
         <p>
           Busca un libro en el{" "}
-          <Link href="/" className="text-accent underline underline-offset-4">
+          <Link href="/" className="underline underline-offset-4">
             catálogo
           </Link>
           . Si hay un ejemplar disponible, solicítalo con tu cuenta. Cuando el equipo lo aprueba, lo
@@ -29,7 +29,7 @@ export default async function AboutPage() {
         </p>
         <p>
           La colección crece con libros donados. Los nombres de quienes los dieron están en la{" "}
-          <Link href="/donors" className="text-accent underline underline-offset-4">
+          <Link href="/donors" className="underline underline-offset-4">
             lista de donantes
           </Link>
           .

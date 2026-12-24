@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
-import { Field, Select } from "@/components/ui/field";
+import { Select } from "@/components/ui/field";
 import { Pager } from "@/components/ui/pager";
 import { AREAS } from "../kinds";
 import type { ChangeLog as Log } from "../types";
@@ -9,36 +9,30 @@ import { ChangeList } from "./change-list";
 
 const PATH = "/admin/changes";
 
-function Filters({ log }: { log: Log }) {
+export function ChangeFilters({ log }: { log: Log }) {
   return (
     <form
       // A link that changes the filters renders the form again with the values it asks for.
       key={`${log.area} ${log.who}`}
-      className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      className="flex gap-2"
     >
-      <Field label="Qué">
-        <Select name="area" defaultValue={log.area ?? ""}>
-          <option value="">Todo</option>
-          {Object.entries(AREAS).map(([area, label]) => (
-            <option key={area} value={area}>
-              {label}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Quién">
-        <Select name="who" defaultValue={log.who ?? ""}>
-          <option value="">Todos</option>
-          {log.people.map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Button type="submit" variant="secondary" className="h-field">
-        Filtrar
-      </Button>
+      <Select name="area" aria-label="Qué" defaultValue={log.area ?? ""}>
+        <option value="">Todos los cambios</option>
+        {Object.entries(AREAS).map(([area, label]) => (
+          <option key={area} value={area}>
+            {label}
+          </option>
+        ))}
+      </Select>
+      <Select name="who" aria-label="Quién" defaultValue={log.who ?? ""}>
+        <option value="">Todas las personas</option>
+        {log.people.map((person) => (
+          <option key={person.id} value={person.id}>
+            {person.name}
+          </option>
+        ))}
+      </Select>
+      <Button type="submit">Filtrar</Button>
     </form>
   );
 }
@@ -59,21 +53,19 @@ export function ChangeLog({ log }: { log: Log }) {
     </Link>
   );
   const narrowed = log.area !== null || log.who !== null || log.page > 1;
+  if (log.changes.length === 0) {
+    return (
+      <Empty title="No hay cambios" action={narrowed ? all : undefined}>
+        {narrowed
+          ? "Nada en el registro coincide con esos filtros."
+          : "Lo que el equipo cambie en el sitio aparecerá aquí."}
+      </Empty>
+    );
+  }
   return (
-    <div className="grid gap-8">
-      <Filters log={log} />
-      {log.changes.length === 0 ? (
-        <Empty title="No hay cambios" action={narrowed ? all : undefined}>
-          {narrowed
-            ? "Nada en el registro coincide con esos filtros."
-            : "Lo que el equipo cambie en el sitio aparecerá aquí."}
-        </Empty>
-      ) : (
-        <div>
-          <ChangeList changes={log.changes} />
-          <Pager {...log} href={(page) => pageHref(log, page)} />
-        </div>
-      )}
+    <div>
+      <ChangeList changes={log.changes} />
+      <Pager {...log} href={(page) => pageHref(log, page)} />
     </div>
   );
 }

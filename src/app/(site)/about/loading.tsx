@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <>
       <PageHead title="Biblioteca de Física" />
-      <Page width="prose" aria-busy role="status">
+      <Page aria-busy role="status">
         <span className="sr-only">Cargando…</span>
         <div className="grid gap-4" aria-hidden>
           <Skeleton className="h-4 w-full" />

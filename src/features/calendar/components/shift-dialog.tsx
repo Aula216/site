@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Select } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { useChange } from "@/components/ui/use-change";
 import { assignShift, offerShift, takeShift } from "../actions";
@@ -40,9 +41,11 @@ function AssignForm({ shift, staff, onClose }: Required<ShiftDialogProps>) {
         </Select>
       </Field>
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy}>
-        Guardar
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy}>
+          Guardar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -67,9 +70,11 @@ function OwnChoice({ shift, onClose }: ShiftDialogProps) {
           : "Nadie tiene este turno."}
       </p>
       <FormError message={error} />
-      <Button variant={person ? "secondary" : "primary"} disabled={busy} onClick={change}>
-        {person ? "No puedo ir" : "Tomar el turno"}
-      </Button>
+      <FormActions>
+        <Button variant={person ? "secondary" : "primary"} disabled={busy} onClick={change}>
+          {person ? "No puedo ir" : "Tomar el turno"}
+        </Button>
+      </FormActions>
     </div>
   );
 }

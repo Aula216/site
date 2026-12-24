@@ -1,6 +1,17 @@
 import { cn } from "@/lib/utils";
 
-/** The column every page shares, so the header, the band, the text and the footer line up. */
-export function Column({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mx-auto w-full max-w-page px-4 sm:px-6", className)} {...props} />;
+const widths = {
+  /** What is read from top to bottom: a form, a list, a week. */
+  column: "max-w-column",
+  /** The header, the footer and a wall of covers. */
+  page: "max-w-page",
+} as const;
+
+interface ColumnProps extends React.ComponentProps<"div"> {
+  width?: keyof typeof widths;
+}
+
+/** The centred column of a page. There are two widths, so pages line up with each other. */
+export function Column({ width = "page", className, ...props }: ColumnProps) {
+  return <div className={cn("mx-auto w-full px-4 sm:px-6", widths[width], className)} {...props} />;
 }

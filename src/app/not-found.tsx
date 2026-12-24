@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Página no encontrada" };
 export default function NotFound() {
   return (
     <SiteShell>
-      <Page width="prose">
+      <Page>
         <Empty
           as="h1"
           title="Esta página no existe"

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleUser } from "lucide-react";
-import { houseCloth } from "@/components/catalogue/cloth";
 import { PendingCount } from "@/components/staff/pending-count";
 import { Column } from "@/components/ui/column";
 import { cn } from "@/lib/utils";
@@ -16,7 +15,7 @@ interface HeaderClientProps {
 }
 
 const link =
-  "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap decoration-2 underline-offset-8 hover:underline sm:px-3 aria-[current=page]:underline";
+  "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground sm:px-3 aria-[current=page]:text-foreground";
 
 export function HeaderClient({ signedIn, pending }: HeaderClientProps) {
   const pathname = usePathname() ?? "";
@@ -26,18 +25,14 @@ export function HeaderClient({ signedIn, pending }: HeaderClientProps) {
   });
 
   return (
-    // The band of the page paints its own cloth over this one. A page without a band keeps it.
-    <header className={cn(houseCloth, "text-cloth-ink [&_:focus-visible]:outline-cloth-ink")}>
-      <Column className="relative z-20 flex items-center gap-x-1 pt-2">
+    <header className="border-b">
+      <Column className="flex items-center gap-x-1 py-2">
         <Logo href="/" destination="catálogo" className="mr-auto" />
         <nav aria-label="Principal" className="-mr-2 flex items-center sm:-mr-3">
           {pending !== undefined && (
             <Link {...to("/hoy")} className={link}>
               Panel
-              {/* The underline of the link does not reach into an inline block. */}
-              <span className="empty:hidden">
-                <PendingCount count={pending} />
-              </span>
+              <PendingCount count={pending} />
             </Link>
           )}
           {/* The footer has it too, so a phone gives the room to what only the header has. */}

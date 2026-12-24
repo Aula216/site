@@ -1,3 +1,4 @@
+import { CardList, CardRow } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/disclosure";
 import { IntentLink } from "@/components/ui/intent-link";
 import type { listDonorGifts } from "../repository";
@@ -9,9 +10,9 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 /** Every donor name stays visible. A row opens to the donor's words and books. */
 export function DonorList({ donors }: { donors: Donor[] }) {
   return (
-    <ul className="divide-y border-y">
+    <CardList>
       {donors.map((donor) => (
-        <li key={donor.id} className="py-1">
+        <CardRow key={donor.id} className="py-1">
           <Disclosure
             row
             title={donor.name}
@@ -35,8 +36,8 @@ export function DonorList({ donors }: { donors: Donor[] }) {
               ))}
             </ul>
           </Disclosure>
-        </li>
+        </CardRow>
       ))}
-    </ul>
+    </CardList>
   );
 }

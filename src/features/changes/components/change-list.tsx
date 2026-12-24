@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CardList, CardRow } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/page";
 import { capitalize, formatTime, formatWeekday } from "@/features/calendar/format";
 import { limaDay } from "@/lib/lima";
@@ -42,7 +43,7 @@ function Values({ values }: { values: ChangedValue[] }) {
 function Row({ change }: { change: Change }) {
   const { subject } = change;
   return (
-    <li className="grid grid-cols-[3.5rem_1fr] py-3">
+    <CardRow className="grid grid-cols-[4.5rem_1fr]">
       <time dateTime={change.at.toISOString()} className="text-muted-foreground tabular-nums">
         {formatTime(change.at)}
       </time>
@@ -51,7 +52,7 @@ function Row({ change }: { change: Change }) {
           <span className="font-semibold">{change.who}</span> {change.did}
           {subject && " "}
           {subject?.href ? (
-            <Link href={subject.href} className="text-accent underline underline-offset-4">
+            <Link href={subject.href} className="underline underline-offset-4">
               {subject.label}
             </Link>
           ) : (
@@ -60,7 +61,7 @@ function Row({ change }: { change: Change }) {
         </p>
         {change.values.length > 0 && <Values values={change.values} />}
       </div>
-    </li>
+    </CardRow>
   );
 }
 
@@ -69,15 +70,15 @@ export function ChangeList({ changes }: { changes: Change[] }) {
   return (
     <div className="grid gap-8">
       {byDay(changes).map(([day, ofDay]) => (
-        <section key={day} aria-labelledby={`dia-${day}`} className="grid gap-2">
+        <section key={day} aria-labelledby={`dia-${day}`} className="grid gap-3">
           <SectionTitle id={`dia-${day}`}>
             {capitalize(formatWeekday(day))} de {yearOf(ofDay[0].at)}
           </SectionTitle>
-          <ul className="divide-y border-y">
+          <CardList>
             {ofDay.map((change) => (
               <Row key={change.id} change={change} />
             ))}
-          </ul>
+          </CardList>
         </section>
       ))}
     </div>

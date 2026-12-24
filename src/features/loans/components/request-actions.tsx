@@ -6,6 +6,7 @@ import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
@@ -107,14 +108,14 @@ export function RequestActions({
               onKeyDown={(event) => event.key === "Escape" && closeRefusal()}
             />
           </Field>
-          <div className="flex gap-2">
-            <Button type="submit" variant="danger" disabled={busy} className="max-sm:flex-1">
-              Rechazar
-            </Button>
-            <Button type="button" variant="quiet" onClick={closeRefusal} className="max-sm:flex-1">
+          <FormActions>
+            <Button type="button" variant="quiet" onClick={closeRefusal}>
               Cancelar
             </Button>
-          </div>
+            <Button type="submit" variant="danger" disabled={busy}>
+              Rechazar
+            </Button>
+          </FormActions>
         </form>
       </div>
     );
@@ -150,19 +151,7 @@ export function RequestActions({
           {error}
         </p>
       )}
-      <div className="flex gap-2">
-        {chosen && (
-          <Button
-            type="button"
-            data-primary
-            disabled={busy}
-            aria-label={`Apartar ${title} para ${reader}`}
-            onClick={prepare}
-            className="max-sm:flex-1"
-          >
-            Apartar
-          </Button>
-        )}
+      <FormActions>
         <Button
           ref={refuseButton}
           type="button"
@@ -170,11 +159,21 @@ export function RequestActions({
           disabled={busy}
           aria-label={`Rechazar ${title} de ${reader}`}
           onClick={() => setRefusing(true)}
-          className="max-sm:flex-1"
         >
           Rechazar
         </Button>
-      </div>
+        {chosen && (
+          <Button
+            type="button"
+            data-primary
+            disabled={busy}
+            aria-label={`Apartar ${title} para ${reader}`}
+            onClick={prepare}
+          >
+            Apartar
+          </Button>
+        )}
+      </FormActions>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StaffPage } from "@/components/staff/staff-page";
 import { buttonVariants } from "@/components/ui/button";
 import { requirePermissionPage } from "@/features/auth/protected-action";
-import { StaffBookList } from "@/features/books/components/staff-book-list";
+import { StaffBookFilters, StaffBookList } from "@/features/books/components/staff-book-list";
 import { getCopyReview } from "@/features/books/repository/copies";
 import { SearchSchema } from "@/features/books/schemas";
 import { getBooksService } from "@/features/books/service/titles";
@@ -26,15 +26,15 @@ export default async function BooksPage({
   return (
     <StaffPage
       title="Libros"
-      width="full"
-      className="grid gap-6"
+      description="Los títulos del catálogo y lo que le falta a cada uno."
       action={
         <Link href="/admin/books/create" className={buttonVariants({ variant: "primary" })}>
           Registrar libro
         </Link>
       }
+      toolbar={<StaffBookFilters filters={filters} review={review} />}
     >
-      <StaffBookList result={result} filters={filters} review={review} />
+      <StaffBookList result={result} filters={filters} />
     </StaffPage>
   );
 }
