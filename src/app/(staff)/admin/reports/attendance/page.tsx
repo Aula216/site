@@ -19,7 +19,13 @@ export default async function AttendanceReportPage({
   const report = await getAttendanceReport(period, now);
 
   return (
-    <ReportFrame path="/admin/reports/attendance" period={period} file="asistencia">
+    <ReportFrame
+      title="Asistencia"
+      description="Los turnos planeados frente a quienes vinieron."
+      path="/admin/reports/attendance"
+      period={period}
+      file="asistencia"
+    >
       <AttendanceFigures report={report} />
     </ReportFrame>
   );

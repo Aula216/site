@@ -8,6 +8,15 @@ interface LogoProps {
   className?: string;
 }
 
+/** The label a librarian sticks on a spine. */
+export function LogoMark() {
+  return (
+    <span className="rounded-sm bg-primary px-1.5 py-1 font-mono text-xs leading-none font-semibold text-primary-foreground">
+      216
+    </span>
+  );
+}
+
 export function Logo({ href, destination, className }: LogoProps) {
   return (
     <Link
@@ -18,10 +27,7 @@ export function Logo({ href, destination, className }: LogoProps) {
         className,
       )}
     >
-      {/* The label a librarian sticks on a spine. */}
-      <span className="rounded-sm bg-primary px-1.5 py-1 font-mono text-xs leading-none text-primary-foreground">
-        216
-      </span>
+      <LogoMark />
       Biblioteca
     </Link>
   );

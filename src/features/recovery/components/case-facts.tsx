@@ -28,7 +28,7 @@ export function CaseFacts({ item, now, selfId, canDecide }: CaseFactsProps) {
 
   return (
     <aside aria-label="Datos del caso" className="grid content-start gap-5">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-1">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <Fact label="Lector">
           {reader.name}
           <a

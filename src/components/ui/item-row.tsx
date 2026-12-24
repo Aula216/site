@@ -49,7 +49,12 @@ export function ItemRow({ title, detail, fact, onOpen, action, error, children }
           {fact && <p className="text-sm text-muted-foreground tabular-nums">{fact}</p>}
         </div>
         {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
-        {onOpen && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+        {onOpen ? (
+          <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        ) : (
+          // Keeps the facts in one column when a row of the list does not open.
+          fact && !action && <span aria-hidden className="size-4 shrink-0" />
+        )}
       </div>
       <FormError message={error} />
       {children}

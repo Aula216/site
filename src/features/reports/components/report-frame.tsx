@@ -2,33 +2,20 @@ import { Download } from "lucide-react";
 import { StaffPage } from "@/components/staff/staff-page";
 import { buttonVariants } from "@/components/ui/button";
 import { StepNav } from "@/components/ui/step-nav";
-import { Tabs } from "@/components/ui/tabs";
 import { capitalize } from "@/features/calendar/format";
 import { isoDay } from "@/lib/lima";
 import { nextMonth, periodName, periodQuery, previousMonth, type Period } from "../period";
 import type { ReportFile } from "../schemas";
 import { PeriodDialog } from "./period-dialog";
 
-const REPORTS = [
-  { path: "/admin/reports", label: "Préstamos" },
-  { path: "/admin/reports/attendance", label: "Asistencia" },
-  { path: "/admin/reports/wanted", label: "Más pedidos" },
-] as const;
-
 interface ReportFrameProps {
-  path: (typeof REPORTS)[number]["path"];
+  title: string;
+  description: string;
+  path: "/admin/reports" | "/admin/reports/attendance" | "/admin/reports/wanted";
   period: Period;
   /** The rows behind the figures, for a spreadsheet. */
   file?: ReportFile;
   children: React.ReactNode;
-}
-
-function ReportTabs({ path, query }: { path: string; query: string }) {
-  const tabs = REPORTS.map((report) => ({
-    href: `${report.path}?${query}`,
-    label: report.label,
-  }));
-  return <Tabs label="Reportes" tabs={tabs} current={`${path}?${query}`} />;
 }
 
 function PeriodPicker({ path, period, query }: { path: string; period: Period; query: string }) {
@@ -48,14 +35,21 @@ function PeriodPicker({ path, period, query }: { path: string; period: Period; q
   );
 }
 
-/** What the reports share: the way between them, and the dates they are about. */
-export function ReportFrame({ path, period, file, children }: ReportFrameProps) {
+/** What the reports share: the dates they are about, and their file. */
+export function ReportFrame({
+  title,
+  description,
+  path,
+  period,
+  file,
+  children,
+}: ReportFrameProps) {
   const query = periodQuery(period);
 
   return (
     <StaffPage
-      title="Reportes"
-      description="Préstamos, asistencia y pedidos en las fechas que elijas."
+      title={title}
+      description={description}
       action={
         file && (
           // A plain link, since the router cannot follow one to a file.
@@ -68,12 +62,7 @@ export function ReportFrame({ path, period, file, children }: ReportFrameProps) 
           </a>
         )
       }
-      toolbar={
-        <div className="grid gap-4">
-          <ReportTabs path={path} query={query} />
-          <PeriodPicker path={path} period={period} query={query} />
-        </div>
-      }
+      toolbar={<PeriodPicker path={path} period={period} query={query} />}
     >
       {children}
     </StaffPage>

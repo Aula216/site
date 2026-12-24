@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { SectionTitle } from "@/components/ui/page";
 import { overdueCountLabel } from "../format";
-import type { Today } from "../types";
+import type { Today, WaitingRequest } from "../types";
 import { DeskList } from "./desk-list";
 import { HeldRow, LoanRow, WaitingRow } from "./desk-rows";
 
@@ -28,6 +28,12 @@ function DaySection({
   );
 }
 
+/** The requests for one book together, so whoever goes to the shelf sees all its readers at once. */
+const byBook = (requests: WaitingRequest[]) =>
+  [...Map.groupBy(requests, ({ book }) => book.id).values()].flatMap((sameBook) =>
+    sameBook.map((request, index) => ({ request, repeated: index > 0 })),
+  );
+
 /** What the day asks for. A list with nothing in it is not shown. */
 export function TodayLists({ today }: { today: Today }) {
   const { counts, waiting, held, dueToday, now } = today;
@@ -35,8 +41,8 @@ export function TodayLists({ today }: { today: Today }) {
   return (
     <div className="grid min-w-0 content-start gap-8">
       <DaySection id="por-preparar" title="Por preparar" count={counts.waiting}>
-        {waiting.map((request) => (
-          <WaitingRow key={request.id} request={request} now={now} />
+        {byBook(waiting).map(({ request, repeated }) => (
+          <WaitingRow key={request.id} request={request} repeated={repeated} now={now} />
         ))}
       </DaySection>
       <DaySection id="para-recoger" title="Para recoger" count={counts.held}>

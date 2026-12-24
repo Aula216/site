@@ -20,7 +20,13 @@ export default async function LoansReportPage({
   const { loans, requests, movement } = await getLoansReport(period, now);
 
   return (
-    <ReportFrame path="/admin/reports" period={period} file="prestamos">
+    <ReportFrame
+      title="Préstamos"
+      description="Cuánto se prestó, se devolvió y se pidió."
+      path="/admin/reports"
+      period={period}
+      file="prestamos"
+    >
       <MovementChart movement={movement} />
       <LoanFigures loans={loans} requests={requests} />
     </ReportFrame>

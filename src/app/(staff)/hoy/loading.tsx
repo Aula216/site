@@ -4,11 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <StaffPage
-      title="Hoy"
-      description="La sala y lo que espera en el mostrador."
-      loading="Cargando el día…"
-    >
+    <StaffPage title="Hoy" description="Lo que espera en el mostrador." loading="Cargando el día…">
       <Skeleton className="h-40 w-full rounded-lg" />
       <LoadingRows rows={3} />
     </StaffPage>

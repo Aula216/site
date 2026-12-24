@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/layout/page-head";
+import { ReaderPage } from "@/components/layout/reader-page";
 import { Empty } from "@/components/ui/empty";
-import { Page } from "@/components/ui/page";
-import { OpenSign } from "@/features/calendar/components/open-sign";
 import { Schedule } from "@/features/calendar/components/schedule";
 import { getSchedule } from "@/features/calendar/service";
+import { VisitAside } from "../visit-aside";
 
 export const metadata: Metadata = {
   title: "Horario",
@@ -17,20 +16,18 @@ export default async function SchedulePage() {
   const { sign, days } = await getSchedule(now);
 
   return (
-    <>
-      <PageHead title="Horario">
-        <p>Ambiente 216, Facultad de Ciencias Físicas.</p>
-        <OpenSign sign={sign} rendered={now.getTime()} className="text-base" />
-      </PageHead>
-      <Page>
-        {sign.openings.length > 0 ? (
-          <Schedule days={days} openUntil={sign.openUntil} rendered={now.getTime()} />
-        ) : (
-          <Empty title="Todavía no hay un horario publicado">
-            Los turnos de las próximas semanas aparecerán aquí.
-          </Empty>
-        )}
-      </Page>
-    </>
+    <ReaderPage
+      title="Horario"
+      description="Cuándo abre la sala en las próximas dos semanas."
+      aside={<VisitAside />}
+    >
+      {sign.openings.length > 0 ? (
+        <Schedule days={days} openUntil={sign.openUntil} rendered={now.getTime()} />
+      ) : (
+        <Empty title="Todavía no hay un horario publicado">
+          Los turnos de las próximas semanas aparecerán aquí.
+        </Empty>
+      )}
+    </ReaderPage>
   );
 }

@@ -44,6 +44,8 @@ export function CopyCode({ code, volume }: { code: string; volume?: string | nul
 
 interface DeskRowProps {
   book: DeskBook;
+  /** The row above is for the same book, so its cover and title are not shown again. */
+  repeated?: boolean;
   detail: React.ReactNode;
   /** The date of the row. It has its own column, and goes under the detail on a phone. */
   when?: React.ReactNode;
@@ -53,7 +55,7 @@ interface DeskRowProps {
 }
 
 /** A row of the desk: the cover, the book and its reader, the date, and what to do with it. */
-export function DeskRow({ book, detail, when, children, className }: DeskRowProps) {
+export function DeskRow({ book, repeated, detail, when, children, className }: DeskRowProps) {
   return (
     <CardRow
       className={cn(
@@ -63,10 +65,10 @@ export function DeskRow({ book, detail, when, children, className }: DeskRowProp
         className,
       )}
     >
-      <RowCover book={book} />
+      {repeated ? <span /> : <RowCover book={book} />}
       <div className="grid min-w-0 sm:contents">
         <div className="min-w-0">
-          <p>
+          <p className={cn(repeated && "sr-only")}>
             <Link
               href={`/books/${book.id}`}
               className="relative line-clamp-2 rounded-sm font-semibold underline-offset-4 hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:inset-x-0"

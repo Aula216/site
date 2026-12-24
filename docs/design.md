@@ -18,9 +18,10 @@ reader sees the books first, and a volunteer sees what is late or missing.
 Pages differ in what they say, not in where things are. A person who knows one
 page knows where to look on the next.
 
-- Every page is one centred column (`max-w-column`), with the title at the same
-  height and the same left edge. Only the catalogue and the book page are wider
-  (`width="page"`), because covers need the room.
+- Every page has one column of content, with the title at the same height and
+  the same left edge. What helps beside it has a place of its own: the panel at
+  the left of a staff page, and the aside at the right of a reader page. Only
+  the catalogue and the book page are wider, because covers need the room.
 - The order is fixed: title, one sentence that says what the page is for, the
   toolbar, the content.
 - The action of the page is a `primary` button at the right of the title, on
@@ -44,8 +45,8 @@ page knows where to look on the next.
 - An empty list leaves a sentence in its place.
 
 [`StaffPage`](../src/components/staff/staff-page.tsx) and
-[`Page`](../src/components/ui/page.tsx) set this frame. A page does not place
-its own title, action or toolbar.
+[`ReaderPage`](../src/components/layout/reader-page.tsx) set this frame. A page
+does not place its own title, action or toolbar.
 
 ## Tokens
 
@@ -257,16 +258,16 @@ it.
 
 A reader lands on the donors page from the footer or from the about page, and a
 person who might give a book lands there to see whether giving is worth it. The
-page therefore does three things in order, and the list of names is the last and
-calmest of them.
+page does three things.
 
-1. It thanks. The title is a sentence, and the lead says how many people gave
-   how many copies of how many titles, what share of the collection that is and,
-   once a donated copy has been lent, how many times they were borrowed. Every
-   number is counted from the database and appears once.
-2. It shows how to give: a card with three steps. Donors hold a name and an
-   optional line and no contact data, so the steps are to bring the books to the
-   ambiente 216, have the team register them, and be added to the list.
+1. It thanks. The lead says how many people gave how many copies of how many
+   titles, what share of the collection that is and, once a donated copy has
+   been lent, how many times they were borrowed. Every number is counted from
+   the database and appears once.
+2. It shows how to give: three steps in the aside, or after the list on a phone.
+   Donors hold a name and an optional line and no contact data, so the steps are
+   to bring the books to the ambiente 216, have the team register them, and be
+   added to the list.
 3. It lists the donors, most copies first. Each donor is one row with the name,
    and a count. A row is a `Disclosure` that opens in place to their line, if
    they left one, and the titles they gave, each a link to its book page. All
@@ -283,18 +284,20 @@ header and footer. Each page does one job, and its name is the same in the
 navigation and in its title.
 
 - [`nav.ts`](../src/components/staff/nav.ts) groups the pages into six areas:
-  _Hoy_, _Préstamos_, _Turnos_, _Catálogo_, _Reportes_ and _Administración_. A
-  role sees the areas where it may open a page.
-- From the `lg` breakpoint a sidebar lists the areas, and the open one shows its
-  pages. The page is a panel beside it.
+  _Hoy_, _Préstamos_, _Turnos_, _Catálogo_, _Reportes_ and _Gestión_. A role
+  sees the areas where it may open a page.
+- From the `lg` breakpoint there are three levels, from left to right. The rail
+  lists the areas. The panel lists the pages of the open one, and below them
+  what a page keeps in view: the room on _Hoy_, or the other late loans beside
+  the open one. The page comes last.
 - Below it, a bar at the bottom holds _Hoy_, _Préstamos_, _Turnos_, the button
   that lends or receives, and _Menú_ (`/admin`), an index of all the pages. The
   pages of the open area are tabs at the top.
 
-Hoy is built for a phone in one hand and a book in the other. The line under the
-title says whether the room is open, and the button beside it changes that. Then
-come the search of the desk and the work of the day. A list with nothing in it
-is left out, so an empty day is short.
+Hoy is built for a phone in one hand and a book in the other. The room comes
+first: whether it is open, and the button that changes that. Then come the
+search of the desk and the work of the day. A list with nothing in it is left
+out, so an empty day is short.
 
 The [desk search](borrowing.md#prestar-y-recibir) is the main tool of the staff,
 so it is the largest thing on Hoy and one key away on every other page. It asks

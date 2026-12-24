@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/layout/page-head";
-import { Card } from "@/components/ui/card";
+import { ReaderPage } from "@/components/layout/reader-page";
 import { Empty } from "@/components/ui/empty";
-import { Page, SectionTitle } from "@/components/ui/page";
+import { SectionTitle } from "@/components/ui/page";
 import { DonorList } from "@/features/donors/components/donor-list";
 import { listDonorGifts } from "@/features/donors/repository";
 import { getLibraryCounts } from "@/features/books/repository/counts";
@@ -46,46 +45,37 @@ export default async function DonorsPage() {
   const share = copyCount > 0 ? Math.round((totalCopies / copyCount) * 100) : 0;
 
   return (
+    <ReaderPage
+      title="Donantes"
+      description={lead({
+        donorCount: donors.length,
+        copyCount: totalCopies,
+        titleCount,
+        loanCount,
+        share,
+      })}
+      aside={<HowToDonate />}
+    >
+      {donors.length === 0 ? (
+        <Empty title="Todavía no hay donaciones registradas">
+          Los nombres aparecen aquí cuando el equipo registra el primer libro donado.
+        </Empty>
+      ) : (
+        <DonorList donors={donors} />
+      )}
+    </ReaderPage>
+  );
+}
+
+function HowToDonate() {
+  return (
     <>
-      <PageHead title="Gracias por cada libro que llegó al 216">
-        {lead({
-          donorCount: donors.length,
-          copyCount: totalCopies,
-          titleCount,
-          loanCount,
-          share,
-        })}
-      </PageHead>
-
-      <Page className="grid grid-cols-1 gap-8">
-        <Card className="grid gap-4 p-4">
-          <SectionTitle>Dona un libro</SectionTitle>
-          <ol className="grid gap-3">
-            {steps.map((step, index) => (
-              <li key={step} className="flex items-start gap-3">
-                <span
-                  aria-hidden
-                  className="grid size-6 shrink-0 place-items-center rounded-full bg-sunken text-sm font-semibold"
-                >
-                  {index + 1}
-                </span>
-                <span className="text-pretty">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </Card>
-
-        <section aria-labelledby="donantes" className="grid gap-3">
-          <SectionTitle id="donantes">Quienes donaron</SectionTitle>
-          {donors.length === 0 ? (
-            <Empty title="Todavía no hay donaciones registradas">
-              Los nombres aparecen aquí cuando el equipo registra el primer libro donado.
-            </Empty>
-          ) : (
-            <DonorList donors={donors} />
-          )}
-        </section>
-      </Page>
+      <SectionTitle className="text-foreground">Dona un libro</SectionTitle>
+      <ol className="grid list-decimal gap-2 pl-5">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
     </>
   );
 }

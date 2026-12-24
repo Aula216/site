@@ -1,5 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
 import { prerender } from "react-dom/static.edge";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
@@ -35,8 +34,10 @@ const heldUntil = daysFromNow(2);
 
 let testDb: TestDatabase;
 
-async function html(page: Promise<ReactElement | ReactNode>) {
-  return renderToStaticMarkup((await page) as ReactElement);
+/** The pages hold async components, which only the streaming renderer waits for. */
+async function html(page: Promise<ReactNode>) {
+  const { prelude } = await prerender(await page);
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 }
 
 /** The text of each list item that mentions a title, so one row is judged on its own. */
@@ -99,9 +100,7 @@ afterAll(async () => {
 
 describe("about page", () => {
   it("states the titles, the copies and what is available now", async () => {
-    // The page holds an async component, which only the streaming renderer waits for.
-    const { prelude } = await prerender(await AboutPage());
-    const markup = (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+    const markup = await html(AboutPage());
 
     expect(markup).toContain("9 títulos en 10 ejemplares");
     expect(markup).toContain("8 están disponibles hoy");

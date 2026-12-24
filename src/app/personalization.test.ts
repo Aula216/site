@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static.edge";
 import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook } from "@/testing/fixtures";
@@ -90,7 +91,9 @@ async function bookMarkup() {
 }
 
 async function savedSection() {
-  const markup = renderToStaticMarkup((await ProfilePage()) as ReactElement);
+  // The page holds an async aside, which only the streaming renderer waits for.
+  const { prelude } = await prerender(await ProfilePage());
+  const markup = await new Response(prelude).text();
   return markup.split('aria-labelledby="guardados"')[1]?.split("</section>")[0] ?? "";
 }
 
