@@ -76,7 +76,7 @@ export function LoanRulesSettings({ rules }: { rules: LoanRules }) {
           hint={
             sameDay
               ? "Con 0 días no hay renovación."
-              : "Si el lector puede quedarse el libro más tiempo."
+              : "Si el lector puede quedarse el libro los mismos días otra vez."
           }
         >
           {(ids) => (
@@ -86,7 +86,7 @@ export function LoanRulesSettings({ rules }: { rules: LoanRules }) {
               value={renewable && !sameDay ? "once" : "never"}
               onChange={(event) => setRenewable(event.target.value === "once")}
             >
-              <option value="once">Una vez, por los mismos días</option>
+              <option value="once">Una vez</option>
               <option value="never">Sin renovación</option>
             </Select>
           )}

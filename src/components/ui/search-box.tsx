@@ -56,7 +56,7 @@ export function SearchBox({
         aria-label={label}
         autoComplete="off"
         value={value}
-        className="pl-9 pr-11[&::-webkit-search-cancel-button]:hidden"
+        className="pl-9 pr-11 [&::-webkit-search-cancel-button]:hidden"
         onChange={(event) => onChange(event.target.value)}
         {...props}
       />

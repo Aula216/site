@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { StaffPage } from "@/components/staff/staff-page";
 import { requirePermissionPage } from "@/features/auth/protected-action";
-import { ChangeFilters, ChangeLog } from "@/features/changes/components/change-log";
+import { ChangeFilters } from "@/features/changes/components/change-filters";
+import { ChangeLog } from "@/features/changes/components/change-log";
 import { ChangesQuerySchema } from "@/features/changes/schemas";
 import { getChanges } from "@/features/changes/service";
 
@@ -19,7 +20,7 @@ export default async function ChangesPage({
     <StaffPage
       title="Registro de cambios"
       description="Quién cambió qué en el sitio, y cuándo."
-      toolbar={<ChangeFilters log={log} />}
+      toolbar={<ChangeFilters area={log.area} who={log.who} people={log.people} />}
     >
       <ChangeLog log={log} />
     </StaffPage>
