@@ -5,7 +5,10 @@ import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
 import { listUsers, searchPeople } from "./repository";
+import { addSlotService } from "@/features/calendar/service";
 import {
+  addLibrarianService,
+  editPersonService,
   setUserSuspendedService,
   updateUserProfileService,
   updateUserRoleService,
@@ -13,6 +16,8 @@ import {
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+
+const monday = { weekday: 1, startsAt: 600, endsAt: 720 };
 
 let testDb: TestDatabase;
 
@@ -86,10 +91,69 @@ describe("changing roles", () => {
   });
 });
 
+describe("a librarian added by name", () => {
+  const byName = async (name: string) => (await listUsers()).find((one) => one.name === name)!;
+  const turnsOf = (userId: string) =>
+    testDb.query("SELECT starts_at FROM weekly_slots WHERE user_id = ?", userId);
+
+  it("has turns before an account, and nobody can lend to them or see their id as an address", async () => {
+    await addLibrarianService("admin", { name: "Nora", email: null });
+    const nora = await byName("Nora");
+    await addSlotService({ ...monday, userId: nora.id }, "admin");
+
+    expect(nora).toMatchObject({ email: null, claimed: false, role: "librarian" });
+    expect(await turnsOf(nora.id)).toHaveLength(1);
+    expect(await searchPeople("Nora")).toEqual([]);
+  });
+
+  it("takes an address nobody uses, and then only a correction", async () => {
+    const nora = await byName("Nora");
+    await editPersonService("admin", { userId: nora.id, name: "Nora Paz", email: "nora@x.test" });
+    expect(await byName("Nora Paz")).toMatchObject({ id: nora.id, email: "nora@x.test" });
+
+    const reader = { userId: nora.id, name: "Nora Paz", email: "reader@x.test" };
+    await expect(editPersonService("admin", reader)).rejects.toThrow("es de otra cuenta");
+    await expect(
+      addLibrarianService("admin", { name: "Otra", email: "reader@x.test" }),
+    ).rejects.toThrow("ya tiene cuenta");
+  });
+
+  it("gives the turns and the role to the account that has the address", async () => {
+    const db = await getDb();
+    await db.insert(schema.user).values({
+      id: "omar",
+      email: "omar@x.test",
+      name: "Omar Rojas",
+      passwordHash: "hash-of-omar",
+      createdAt: new Date(),
+    });
+    await addLibrarianService("admin", { name: "Omar", email: null });
+    const added = await byName("Omar");
+    await addSlotService({ ...monday, userId: added.id }, "admin");
+    await editPersonService("admin", { userId: added.id, name: "Omar", email: "omar@x.test" });
+
+    expect(await roleOf("omar")).toBe("librarian");
+    expect(await turnsOf("omar")).toHaveLength(1);
+    expect(await byName("Omar")).toBeUndefined();
+    expect(
+      await testDb.query(
+        "SELECT 1 FROM events WHERE subject_id = ? OR detail LIKE ?",
+        added.id,
+        `%${added.id}%`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves the data of someone who has an account to them", async () => {
+    await expect(
+      editPersonService("admin", { userId: "omar", name: "X", email: null }),
+    ).rejects.toThrow("ya usa su cuenta");
+  });
+});
+
 describe("what staff can read about users", () => {
   it("never includes a password hash in the user list", async () => {
     const users = await listUsers();
-    expect(users).toHaveLength(2);
     expect(JSON.stringify(users)).not.toContain("hash-of-");
     expect(users[0]).not.toHaveProperty("passwordHash");
   });

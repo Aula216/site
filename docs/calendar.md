@@ -18,6 +18,10 @@ A turn is never edited. Removing one ends it yesterday, and changing one is
 removing it and adding another, so the weeks that passed stay as they were. A
 turn that never applied is deleted.
 
+One person cannot have two turns that overlap. Different people can, and the
+week shows them side by side. A person without an account can have turns
+([Accounts](auth.md#librarians-without-an-account)).
+
 A shift whose person is suspended, or is no longer staff, is free.
 
 The **opening hours** of a day are the shifts that somebody has, joined where

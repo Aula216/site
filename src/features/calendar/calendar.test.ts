@@ -135,11 +135,13 @@ describe("shifts", () => {
     await expect(endSlotService(slotId, "jefa", now)).rejects.toThrow("ya no está");
   });
 
-  it("leaves nothing of a turn removed on the day it was added, and refuses a repeated one", async () => {
+  it("leaves nothing of a turn removed on the day it was added, and refuses hours the person has", async () => {
     const { slotId } = await mondayShift("ana");
     await expect(addSlotService({ ...morning, userId: "ana" }, "jefa", now)).rejects.toThrow(
-      "ya tiene ese turno",
+      "ya tiene un turno a esas horas",
     );
+    const later = { ...morning, startsAt: 660, endsAt: 780, userId: "ana" };
+    await expect(addSlotService(later, "jefa", now)).rejects.toThrow("ya tiene un turno");
     await endSlotService(slotId, "jefa", now);
     expect(await (await getDb()).select().from(schema.weeklySlots)).toEqual([]);
     expect(await kinds()).toEqual(["week.added", "week.ended"]);

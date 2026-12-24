@@ -5,7 +5,8 @@ export type Role = (typeof Role)[number];
 
 /**
  * A person. `email` is lowercase, so one address is one account. `passwordHash` is empty for someone
- * the library registered at the door: no password matches it until they set one by email.
+ * the library registered: no password matches it until they set one by email. A librarian added by
+ * name alone has their `id` as `email`. It has no "@", so nothing can sign in, lend or write to it.
  */
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),

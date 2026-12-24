@@ -195,7 +195,7 @@ export async function addSlotService(
   if (slot.startsAt >= slot.endsAt)
     throw new UserError("El turno debe terminar después de empezar.");
   if (!(await addSlotRecord({ ...slot, fromDay: limaDay(now) }, adminId))) {
-    throw new UserError("Esa persona ya tiene ese turno, o ya no es bibliotecaria.");
+    throw new UserError("Esa persona ya tiene un turno a esas horas, o ya no es bibliotecaria.");
   }
   revalidateCalendar();
 }

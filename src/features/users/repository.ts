@@ -5,10 +5,15 @@ import { holdsName, holdsText } from "@/lib/db/text";
 import { recordEdit, recordEvent } from "@/lib/db/events";
 import { user, type Role } from "@/lib/db/schema";
 
+const hasAddress = sql`instr(${user.email}, '@') > 0`;
+
 /** Every `user` column except the password hash. Select this, never the whole table, for data that reaches the browser. */
 const publicUserColumns = {
   id: user.id,
-  email: user.email,
+  /** Null for a person added by name alone. */
+  email: sql<string | null>`CASE WHEN ${hasAddress} THEN ${user.email} END`,
+  /** Whether they have set a password, so the account is theirs. */
+  claimed: sql<boolean>`${user.passwordHash} <> ''`.mapWith(Boolean),
   name: user.name,
   emailVerified: user.emailVerified,
   role: user.role,
@@ -19,7 +24,8 @@ const publicUserColumns = {
 /** Holds unless the row is the last admin who can sign in, however many changes arrive at once. */
 const anotherAdminRemains = sql`("user"."role" <> 'admin' OR "user"."suspended_at" IS NOT NULL OR EXISTS (
   SELECT 1 FROM "user" AS "other"
-  WHERE "other"."role" = 'admin' AND "other"."suspended_at" IS NULL AND "other"."id" <> "user"."id"))`;
+  WHERE "other"."role" = 'admin' AND "other"."suspended_at" IS NULL
+    AND "other"."password_hash" <> '' AND "other"."id" <> "user"."id"))`;
 
 export async function listUsers() {
   const db = await getDb();
@@ -34,7 +40,7 @@ export async function searchPeople(query: string) {
   return db
     .select({ name: user.name, email: user.email })
     .from(user)
-    .where(or(holdsName(user.name, text), holdsText(user.email, text)))
+    .where(and(hasAddress, or(holdsName(user.name, text), holdsText(user.email, text))))
     .orderBy(user.name)
     .limit(PEOPLE_FOUND);
 }

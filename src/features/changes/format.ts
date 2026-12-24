@@ -61,6 +61,11 @@ const FIELDS: Record<string, { label: string; read: Read }> = {
   labelled: { label: "Rotulado", read: yesNo },
   notes: { label: "Notas", read: plain },
   name: { label: "Nombre", read: plain },
+  email: {
+    label: "Correo",
+    // Whoever has no address yet keeps their id in its place.
+    read: (value) => (String(value).includes("@") ? String(value) : "Sin correo"),
+  },
   motivation: { label: "Mensaje", read: plain },
   role: { label: "Rol", read: oneOf(ROLE_LABELS) },
   loanDays: { label: "Días de préstamo", read: days },

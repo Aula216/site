@@ -24,6 +24,7 @@ const person = (id: string, name: string): User => ({
   id,
   name,
   email: `${id}@unmsm.edu.pe`,
+  claimed: true,
   emailVerified: true,
   role: "user",
   suspendedAt: null,

@@ -216,6 +216,8 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/recovery/actions.ts#followLoan": "staff",
   "features/recovery/actions.ts#markFound": "staff",
   "features/recovery/actions.ts#noteContact": "staff",
+  "features/users/actions.ts#addLibrarian": "admin",
+  "features/users/actions.ts#editPerson": "admin",
   "features/users/actions.ts#findPeople": "staff",
   "features/users/actions.ts#setUserSuspended": "admin",
   "features/users/actions.ts#updateUserProfile": "authenticated",
