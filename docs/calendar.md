@@ -30,11 +30,15 @@ they touch. A free shift does not open the room.
 | Librarian | Open and close the room, take a free shift, give up their own.           |
 | Admin     | Also give a shift to anyone, edit the usual week, add closures, correct. |
 
-`/admin/shifts`, **Turnos** in the header, shows one week, chosen by `?week=`. A
-librarian presses **Tomar** or **No puedo**. When two press **Tomar**, the first
-one has the shift and the other reads that it is taken. An admin chooses the
-person of each shift, and has the attendance of the week, the usual week and the
-closures below it.
+**Turnos** (`/admin/shifts`) shows one week as a calendar, chosen by `?week=`.
+On a phone it is a list of days. A shift opens on a press. There a librarian
+presses **Tomar** or **No puedo**, and an admin chooses the person. When two
+press **Tomar**, the first one has the shift and the other reads that it is
+taken.
+
+An admin has three more pages: **Turnos fijos** (`/admin/shifts/usual`) for the
+usual week, **Cierres** (`/admin/closures`) and **Asistencia**
+(`/admin/attendance`), where the stays of a week are corrected.
 
 Librarians can do the same from WhatsApp, through the [bot](bot.md).
 

@@ -158,12 +158,13 @@ no borrower. They load as notes, not as loans.
 ## Search and filters
 
 The list searches by title, author and copy code, and filters by category (a
-top-level category includes its subcategories) and availability. Staff also get
-_Sin etiqueta_ (`labelled = false`) and _Sin ubicación_ (a copy with no
-location). The list is ordered by title and comes in pages of 60 (`page=` in the
-URL; a page past the end shows the last one). One query reads the page and a
-second counts the matches; availability, the copy count and the reader's
-favorite mark are computed inside the page query, never per row from the client.
+top-level category includes its subcategories) and availability. The
+[staff list](#staff-lists) uses the same query, with _Sin etiqueta_
+(`labelled = false`) and _Sin ubicación_ (a copy with no location). The list is
+ordered by title and comes in pages of 60 (`page=` in the URL; a page past the
+end shows the last one). One query reads the page and a second counts the
+matches; availability, the copy count and the reader's favorite mark are
+computed inside the page query, never per row from the client.
 
 - Titles are ordered by `books.title_key`, the normalised title without the
   quotes or `¿` it opens with, then by code. The order is word by word on that
@@ -230,13 +231,12 @@ the largest control on the page.
 
 - One cover per title on a shelf, with the title and author under it. Only a
   title that cannot be borrowed is marked: _No disponible_ or _Sin ejemplares_.
-  Staff also see the code. The cover and its text link to the title.
+  The cover and its text link to the title.
 - Typing searches after a short pause. Two more controls narrow the shelf: the
   category and _Todos_ or _Disponibles_. From 1024px the categories are a list
   beside the shelf, each with its number of titles, and the open one shows its
-  subcategories. On a narrower screen they are a select. Staff get a third, to
-  review copies without a label or a place, with how many there are. On a phone
-  the first two share a row. Everything is in the URL.
+  subcategories. On a narrower screen they are a select, and on a phone the two
+  share a row. Everything is in the URL.
 - A count of the matches sits above the list, with _Quitar filtros_ when any
   filter is on. Below it, when there is more than one page, the range
   (`61–120 de 180`) sits between _Anteriores_ and _Siguientes_.
@@ -247,8 +247,8 @@ the largest control on the page.
 
 ### Detail
 
-`/books/<id>` ([`page.tsx`](../src/app/books/[id]/page.tsx)) answers one
-question first: is it available.
+`/books/<id>` ([`page.tsx`](<../src/app/(site)/books/[id]/page.tsx>)) answers
+one question first: is it available.
 
 - Cover, title and author, with the category and its parent as links to the
   filtered list. The back link returns to the last search, filters and page of
@@ -269,8 +269,8 @@ question first: is it available.
   reader who holds the last copy reads _Lo tienes prestado hasta_ the due date,
   or _vencido hace_ the days late, and the line about when other copies return
   is left out.
-- Readers with a verified account can save the title. Staff see _Editar libro_
-  instead of the request.
+- Anyone with a verified account can save the title. Staff also see _Editar
+  libro_, which opens its editor in the panel.
 - The description follows. The copies sit in a closed _Ejemplares_ section: for
   a reader, the state, the place and the edition of each; for staff, open by
   default, with the donor and a select to change the status.
@@ -300,9 +300,12 @@ the existing-title editor uses
   ([`shrink-image.ts`](../src/lib/shrink-image.ts)). A photo from a phone is
   several megabytes, and a server action refuses a body over 1 MB.
 
-### Settings
+### Staff lists
 
-`/admin/settings` is staff-only. Its long lists are closed until opened. It
-lists the locations (cabinet, shelf, bay, category), where a location is added
-or edited, and the donors, where a donor and their motivation line are added or
-edited. For an admin it also lists the people with a role select each.
+- **Libros** (`/admin/books`) finds a title by its name, author or code and
+  opens its editor. _Sin etiqueta_ and _Sin ubicación_ keep the titles with a
+  copy that still needs a label or a place.
+- **Ubicaciones** (`/admin/locations`) lists the places (cabinet, shelf, bay,
+  category), where one is added or edited.
+- **Donantes** (`/admin/donors`) lists the donors, where one and their
+  motivation line are added or edited.

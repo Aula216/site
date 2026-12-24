@@ -41,7 +41,8 @@ and the indexes behind them are in [Architecture](architecture.md#shared-state).
 
 ## Loan rules
 
-An admin sets three rules in **Ajustes**, kept in the one row of `loan_rules`:
+An admin sets three rules in **Reglas de préstamo** (`/admin/loan-rules`), kept
+in the one row of `loan_rules`:
 
 | Rule                   | Values      | At first |
 | ---------------------- | ----------- | -------- |
@@ -56,13 +57,21 @@ included. The [calendar](calendar.md#loan-dates) has the exact dates.
 
 ## Hoy
 
-`/hoy` is the first page of staff, made for a phone at the door. The header
-shows how many requests wait. It has three parts.
+`/hoy` is the first page of staff. The navigation shows beside it how many
+requests wait. A card [opens and closes the room](calendar.md#attendance) and
+shows who is there and the shifts left today. The lists show what the day asks
+for, and an empty one is not shown:
 
-The first card [opens and closes the room](calendar.md#attendance) and shows who
-is there and the shifts left today.
+- **Por preparar**: waiting requests, oldest first, with the copy to fetch (the
+  lowest-numbered lendable one, with its code, volume and place). A choice
+  appears only when the title has more than one lendable copy. A title with none
+  says _Sin ejemplares libres_ and offers only **Rechazar**.
+- **Para recoger**: copies set aside, the first to be freed on top.
+- **Vencen hoy**: loans due today.
 
-The second lends and receives with the book in hand:
+## Prestar y recibir
+
+`/admin/desk` lends and receives with the book in hand:
 
 - **Prestar** takes the code on the spine and the person, found by name or
   email. **Persona nueva** registers someone with a name and an email. That
@@ -71,15 +80,6 @@ The second lends and receives with the book in hand:
   refused. An open request of that person for the title is closed by the loan.
 - **Recibir** takes the code only. When another reader waits for the title, the
   confirmation says so.
-
-The lists show what the day asks for, and an empty one is not shown:
-
-- **Por preparar**: waiting requests, oldest first, with the copy to fetch (the
-  lowest-numbered lendable one, with its code, volume and place). A choice
-  appears only when the title has more than one lendable copy. A title with none
-  says _Sin ejemplares libres_ and offers only **Rechazar**.
-- **Para recoger**: copies set aside, the first to be freed on top.
-- **Vencen hoy**: loans due today.
 
 ## Renewing
 
@@ -113,7 +113,7 @@ the librarians.
 
 `/admin/recovery` lists every overdue loan, the oldest first. Each one shows the
 days late, the email of the reader, who has the case, the last contact and the
-day to write again. The overdue counts on Hoy and in the header lead here.
+day to write again. The overdue counts on Hoy and in the navigation lead here.
 
 - **Anotar contacto** saves how the librarian reached the reader, what they
   answered and, optionally, the day to write again. The first person to write
@@ -125,17 +125,17 @@ day to write again. The overdue counts on Hoy and in the header lead here.
   the copy `missing` and lets the reader borrow again. After 30 days late the
   case says _Falta decidir_.
 
-**Ejemplares perdidos** lists the missing copies with their place and the last
-person who had them. **Apareció** makes one `present` again.
+**Perdidos** (`/admin/missing`) lists the missing copies with their place and
+the last person who had them. **Apareció** makes one `present` again.
 
 ## Loan desk
 
-`/admin/loans`, **Préstamos** in the header, lists every copy that is out by due
-date, so the overdue ones come first. An overdue loan says how many days late it
-is in words, with the reader's email as a link. The page shows 25 rows, chosen
-by `?page=`; a page past the last one shows the last page. The search, kept in
-`?q=`, matches the reader's name or email, the title or author, and the copy
-code. It has focus when the page opens, except on a touch screen.
+**Préstamos** (`/admin/loans`) lists every copy that is out by due date, so the
+overdue ones come first. An overdue loan says how many days late it is in words,
+with the reader's email as a link. The page shows 25 rows, chosen by `?page=`; a
+page past the last one shows the last page. The search, kept in `?q=`, matches
+the reader's name or email, the title or author, and the copy code. It has focus
+when the page opens, except on a touch screen.
 
 Keyboard: `/` focuses the search, Enter in the search receives the book when
 exactly one row matches, and `↑` and `↓` move between the main buttons of a
@@ -170,6 +170,6 @@ heart is on the title page. The saved titles are listed under **Guardados** on
 last day), the books on loan with the day to return them or the days overdue,
 and a request that was refused in the last 14 days with its reason.
 **Guardados** lists the favorites. **Anteriores** (ended loans, and requests
-that were refused earlier or not collected) and **Cuenta** (the name, the only
-field a reader can edit) are closed until opened. A list with nothing in it says
-so and offers one next step.
+that were refused earlier or not collected) is closed until opened. A list with
+nothing in it says so and offers one next step. The account itself is on
+[**Mi cuenta**](auth.md#roles).
