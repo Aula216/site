@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import ChangesPage from "@/app/admin/changes/page";
+import ChangesPage from "@/app/(staff)/admin/changes/page";
 import {
   addCopyService,
   deleteCopyService,

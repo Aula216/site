@@ -10,8 +10,9 @@ import { endOfLimaDay } from "@/lib/lima";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
-import LoansPage from "@/app/admin/loans/page";
-import TodayPage from "@/app/hoy/page";
+import DeskPage from "@/app/(staff)/admin/desk/page";
+import LoansPage from "@/app/(staff)/admin/loans/page";
+import TodayPage from "@/app/(staff)/hoy/page";
 import { loanCountsStatement, openLoansQuery } from "./repository/loans";
 import { waitingRequestsQuery } from "./repository/requests";
 import { LOANS_PAGE_SIZE } from "./schemas";
@@ -347,7 +348,7 @@ describe("working the lists", () => {
 
   it("lends at the door to a person found by name", async () => {
     const book = await insertBook({ title: "En mano" });
-    await showToday();
+    render(await DeskPage());
 
     fireEvent.change(screen.getByLabelText(/Código del ejemplar/), {
       target: { value: book.copies[0].code },

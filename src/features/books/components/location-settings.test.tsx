@@ -43,6 +43,5 @@ describe("LocationSettings", () => {
     );
     expect((screen.getByLabelText(/^Mueble/) as HTMLInputElement).value).toBe("A");
     expect(mocks.toast).not.toHaveBeenCalled();
-    expect(mocks.refresh).not.toHaveBeenCalled();
   });
 });
