@@ -17,6 +17,7 @@ import { getChanges } from "./service";
 import type { Change } from "./types";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: () => {} }) }));
 
 // Session cookies need a Next.js request, so the session lookup is the only fake.
 vi.mock("@/features/auth/core/session", () => ({
