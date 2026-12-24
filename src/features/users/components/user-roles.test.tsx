@@ -36,20 +36,27 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+/** Opens the row of a person and gives the queries of the window it shows. */
+function openPerson(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
+  return within(screen.getByRole("dialog", { name }));
+}
+
 describe("UserRoles", () => {
-  it("shows a refused role change in that person's row only", async () => {
+  it("keeps the window open with the reason when a role change is refused", async () => {
     mocks.updateUserRole.mockResolvedValue({
       ok: false,
       error: { code: "forbidden", message: "No puedes cambiar ese rol." },
     });
     render(<UserRoles users={users} selfId="root" />);
 
-    fireEvent.change(screen.getByLabelText("Rol de Beto"), { target: { value: "librarian" } });
+    const dialog = openPerson("Beto");
+    fireEvent.change(dialog.getByLabelText("Rol"), { target: { value: "librarian" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Guardar" }));
 
-    await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
-    const row = screen.getByText("Beto").closest("li")!;
-    expect(within(row).getByRole("alert").textContent).toContain("No puedes cambiar ese rol.");
-    expect(within(screen.getByText("Ana").closest("li")!).queryByRole("alert")).toBeNull();
+    const alert = await dialog.findByRole("alert");
+    expect(alert.textContent).toContain("No puedes cambiar ese rol.");
+    expect(mocks.updateUserRole).toHaveBeenCalledWith({ userId: "beto", newRole: "librarian" });
     expect(mocks.toast).not.toHaveBeenCalled();
   });
 
@@ -58,10 +65,9 @@ describe("UserRoles", () => {
     const beto: User = { ...users[1], role: "librarian", suspendedAt: new Date() };
     render(<UserRoles users={[users[0], beto]} selfId="root" />);
 
-    expect((screen.getByLabelText("Rol de Beto") as unknown as HTMLSelectElement).value).toBe(
-      "librarian",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Reactivar a Beto" }));
+    const dialog = openPerson("Beto");
+    expect((dialog.getByLabelText("Rol") as unknown as HTMLSelectElement).value).toBe("librarian");
+    fireEvent.click(dialog.getByRole("button", { name: "Reactivar cuenta" }));
 
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
     expect(mocks.setUserSuspended).toHaveBeenCalledWith({ userId: "beto", suspended: false });

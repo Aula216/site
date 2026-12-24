@@ -16,7 +16,10 @@ vi.mock("../actions", () => ({
   createDonor: mocks.createDonor,
   updateDonor: mocks.updateDonor,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: mocks.refresh }),
+}));
 vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 beforeEach(() => {

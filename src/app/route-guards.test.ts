@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Role } from "@/lib/db/schema";
 
+/** The id every `[id]` page is opened with. */
+const PAGE_ID = "6f1c1a52-8f0e-4f7e-9d4b-0b7f5a3c2e11";
+
 vi.mock("@/features/books/repository/titles", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/books/repository/titles")>()),
   listFavoriteBooks: async () => [],
@@ -82,21 +85,28 @@ vi.mock("@/features/loans/repository/reader", async (importOriginal) => ({
 }));
 vi.mock("@/features/recovery/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/recovery/repository")>()),
-  listOverdueCases: async () => [],
-  getOverdueCase: async () => ({
-    id: "l",
-    dueAt: new Date(0),
-    lentAt: new Date(0),
-    lentBy: "Lib",
-    renewedAt: null,
-    book: { id: "b", code: "B", title: "Libro", author: null, imageUrl: null, categoryCode: "FI" },
-    copy: { code: "B.1", volume: null },
-    reader: { id: "r", name: "Lector", email: "r@example.com", phone: null },
-    follower: null,
-    nextDay: null,
-    contacts: [],
-    emailedAt: [],
-  }),
+  listOverdueCases: async () => [
+    {
+      id: PAGE_ID,
+      dueAt: new Date(0),
+      lentAt: new Date(0),
+      lentBy: "Lib",
+      book: {
+        id: "b",
+        code: "B",
+        title: "Libro",
+        author: null,
+        imageUrl: null,
+        categoryCode: "FI",
+      },
+      copy: { code: "B.1", volume: null },
+      reader: { name: "Lector", email: "r@example.com" },
+      follower: null,
+      nextDay: null,
+      contacts: [],
+      emailedAt: [],
+    },
+  ],
   listMissingCopies: async () => [],
 }));
 vi.mock("@/features/chat/service", async (importOriginal) => ({
@@ -365,7 +375,7 @@ describe("page guards", () => {
   const routes = Object.keys(routeLoaders).map((path) => [routeOf(path), path] as const);
 
   const redirectError = { digest: expect.stringContaining("NEXT_REDIRECT") };
-  const props = { params: Promise.resolve({ id: "6f1c1a52-8f0e-4f7e-9d4b-0b7f5a3c2e11" }) };
+  const props = { params: Promise.resolve({ id: PAGE_ID }) };
   const redirecting = routes.filter(([route]) => !["public", "bot"].includes(pagePolicies[route]));
 
   for (const { label, role, verified, suspended = false } of callers) {

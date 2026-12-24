@@ -16,7 +16,10 @@ vi.mock("../actions", () => ({
   createLocation: mocks.createLocation,
   updateLocation: mocks.updateLocation,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: mocks.refresh }),
+}));
 vi.mock("@/components/ui/toast", () => ({ toast: mocks.toast }));
 
 const refusal = (message: string) => ({

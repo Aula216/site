@@ -21,7 +21,8 @@ import { LoanDesk } from "./components/loan-desk";
 import { searchDeskCopies } from "./repository/desk";
 
 // Client components read the router, which needs a mounted Next.js app.
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ refresh: () => {}, replace: () => {} }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
