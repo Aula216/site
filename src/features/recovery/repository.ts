@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { deskBookColumns } from "@/features/loans/repository/columns";
 import { getDb } from "@/lib/db";
@@ -20,11 +20,11 @@ import type { MissingCopy, RecoveryCase } from "./types";
 const isOpen = isNull(loans.outcome);
 
 /** Overdue loans, the oldest first, with their contacts and the emails about their due date. */
-async function readCases(now: Date, only?: SQL): Promise<RecoveryCase[]> {
+export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
   const db = await getDb();
   const follower = alias(user, "follower");
   const lender = alias(user, "lender");
-  const overdue = and(isOpen, lt(loans.dueAt, now), only);
+  const overdue = and(isOpen, lt(loans.dueAt, now));
   const overdueIds = db.select({ id: loans.id }).from(loans).where(overdue);
 
   const [rows, contacts, emails] = await Promise.all([
@@ -81,14 +81,6 @@ async function readCases(now: Date, only?: SQL): Promise<RecoveryCase[]> {
       emailedAt: (emailsOf.get(row.id) ?? []).map(({ sentAt }) => sentAt!),
     };
   });
-}
-
-export const listOverdueCases = (now: Date) => readCases(now);
-
-/** One case, or nothing once its book came back or its date moved. */
-export async function getOverdueCase(loanId: string, now: Date) {
-  const [found] = await readCases(now, eq(loans.id, loanId));
-  return found as RecoveryCase | undefined;
 }
 
 export async function listMissingCopies(): Promise<MissingCopy[]> {

@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowLeftRight, CalendarDays, ClipboardList, Menu, Sun } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
-import type { Role } from "@/lib/db/schema";
 import { useOpenDesk } from "./desk-dialog";
-import { findCurrent, navFor, type DeskPending } from "./nav";
 import { PendingCount } from "./pending-count";
+import { usePageHref, useStaffNav } from "./staff-nav";
 
 const tab =
   "relative flex h-14 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-muted-foreground transition-colors active:bg-pressed aria-[current]:text-foreground";
@@ -34,12 +32,15 @@ export function TopBar() {
   );
 }
 
-/** The pages beside the open one, which a computer lists in its sidebar. */
-export function AreaPages({ role, pending }: { role: Role; pending: DeskPending }) {
-  const pathname = usePathname() ?? "";
-  const current = findCurrent(navFor(role), pathname);
+/** The pages beside the open one, which a computer lists in the panel of the area. */
+export function AreaPages() {
+  const nav = useStaffNav();
+  const hrefOf = usePageHref();
+  if (!nav?.current) return null;
+
+  const { current, pathname, pending } = nav;
   // A page inside another, such as one book, has a link back in this place.
-  if (!current || current.area.pages.length === 1 || current.page.href !== pathname) return null;
+  if (current.area.pages.length === 1 || current.page.href !== pathname) return null;
 
   return (
     <nav
@@ -50,7 +51,7 @@ export function AreaPages({ role, pending }: { role: Role; pending: DeskPending 
         {current.area.pages.map((page) => (
           <li key={page.href} className="shrink-0">
             <Link
-              href={page.href}
+              href={hrefOf(page)}
               aria-current={page.href === pathname ? "page" : undefined}
               className="flex min-h-control items-center gap-1.5 border-b-2 border-transparent px-2 text-sm font-semibold text-muted-foreground transition-colors aria-[current]:border-foreground aria-[current]:text-foreground"
             >
@@ -64,10 +65,11 @@ export function AreaPages({ role, pending }: { role: Role; pending: DeskPending 
   );
 }
 
-export function TabBar({ role, waiting }: { role: Role; waiting: number }) {
-  const pathname = usePathname() ?? "";
+export function TabBar() {
+  const nav = useStaffNav();
   const openDesk = useOpenDesk();
-  const openArea = findCurrent(navFor(role), pathname)?.area.label ?? "";
+  if (!nav) return null;
+  const openArea = nav.current?.area.label ?? "";
 
   const areaTab = ({ area, href, icon: Icon }: (typeof BEFORE_DESK)[number]) => (
     <li key={area}>
@@ -75,7 +77,7 @@ export function TabBar({ role, waiting }: { role: Role; waiting: number }) {
         <Icon aria-hidden className="size-5" />
         {area}
         {area === "Hoy" && (
-          <PendingCount count={waiting} className="absolute top-1 left-1/2 ml-3" />
+          <PendingCount count={nav.pending.waiting} className="absolute top-1 left-1/2 ml-3" />
         )}
       </Link>
     </li>

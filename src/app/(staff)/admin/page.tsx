@@ -13,7 +13,7 @@ interface Entry {
   label: string;
 }
 
-/** Outside the panel. A computer has them at the foot of the sidebar. */
+/** Outside the panel. A computer has them at the foot of the rail. */
 const LIBRARY: Entry[] = [
   { href: "/", label: "Ver el catálogo" },
   { href: "/account", label: "Mi cuenta" },
@@ -49,7 +49,11 @@ export default async function MenuPage() {
   return (
     <StaffPage title="Menú" description="Todas las páginas del panel.">
       {navFor(user.role).map(({ label, pages }) => (
-        <Group key={label} label={label} entries={pages} />
+        <Group
+          key={label}
+          label={label}
+          entries={pages.length === 1 ? [{ href: pages[0].href, label }] : pages}
+        />
       ))}
       <Group label="Biblioteca" entries={LIBRARY} />
     </StaffPage>

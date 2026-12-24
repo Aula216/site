@@ -18,7 +18,12 @@ export default async function WantedReportPage({
   const titles = await getWantedReport(period);
 
   return (
-    <ReportFrame path="/admin/reports/wanted" period={period}>
+    <ReportFrame
+      title="Más pedidos"
+      description="Los títulos que más se pidieron, para saber de cuáles faltan ejemplares."
+      path="/admin/reports/wanted"
+      period={period}
+    >
       <WantedTitles titles={titles} />
     </ReportFrame>
   );

@@ -18,22 +18,33 @@ import type { Person, WeeklySlot } from "../types";
 
 function SlotRow({ slot }: { slot: WeeklySlot }) {
   const { busy, error, run } = useChange();
+  const [open, setOpen] = useState(false);
+  const person = slot.person?.name ?? "Libre";
   const hours = formatHours(slot);
+
   return (
-    <ItemRow
-      title={slot.person?.name ?? "Libre"}
-      fact={hours}
-      error={error}
-      action={
-        <Button
-          disabled={busy}
-          aria-label={`Quitar el turno del ${WEEKDAYS[slot.weekday]}, ${hours}, ${slot.person?.name ?? "libre"}`}
-          onClick={() => run(() => endSlot({ slotId: slot.id }), "Turno quitado desde hoy")}
-        >
-          Quitar
-        </Button>
-      }
-    />
+    <ItemRow title={person} fact={hours} onOpen={() => setOpen(true)}>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`${capitalize(WEEKDAYS[slot.weekday])}, ${hours}`}
+        description={person}
+      >
+        <p className="mb-4 text-muted-foreground">
+          Al quitarlo, deja de repetirse desde hoy. Los días que ya pasaron no cambian.
+        </p>
+        <FormError message={error} />
+        <FormActions>
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() => run(() => endSlot({ slotId: slot.id }), "Turno quitado desde hoy")}
+          >
+            Quitar turno
+          </Button>
+        </FormActions>
+      </Dialog>
+    </ItemRow>
   );
 }
 

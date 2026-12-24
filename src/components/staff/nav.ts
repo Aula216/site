@@ -16,11 +16,13 @@ export interface DeskPending {
   overdue: number;
 }
 
-interface NavPage {
+export interface NavPage {
   href: string;
   label: string;
   permission: Permission;
   pending?: keyof DeskPending;
+  /** Search parameters that the pages of the area share, so a move between them keeps them. */
+  keeps?: string[];
 }
 
 export interface NavArea {
@@ -30,9 +32,12 @@ export interface NavArea {
   pages: NavPage[];
 }
 
+/** The dates of a report. */
+const PERIOD = ["from", "until"];
+
 /**
- * The staff pages by area of work. An area shows its pages only while one of them is open, so the
- * navigation stays short and says where a page belongs.
+ * The staff pages by area of work. The rail lists the areas and the panel beside it the pages of
+ * the open one, so the navigation stays short and says where a page belongs.
  */
 const AREAS: NavArea[] = [
   {
@@ -76,10 +81,24 @@ const AREAS: NavArea[] = [
   {
     label: "Reportes",
     icon: BarChart3,
-    pages: [{ href: "/admin/reports", label: "Reportes", permission: "report.read" }],
+    pages: [
+      { href: "/admin/reports", label: "Préstamos", permission: "report.read", keeps: PERIOD },
+      {
+        href: "/admin/reports/attendance",
+        label: "Asistencia",
+        permission: "report.read",
+        keeps: PERIOD,
+      },
+      {
+        href: "/admin/reports/wanted",
+        label: "Más pedidos",
+        permission: "report.read",
+        keeps: PERIOD,
+      },
+    ],
   },
   {
-    label: "Administración",
+    label: "Gestión",
     icon: Settings2,
     pages: [
       { href: "/admin/people", label: "Personas", permission: "people.manage" },

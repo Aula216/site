@@ -5,10 +5,18 @@ import { CopyCode, DeskRow } from "./desk-row";
 import { RequestActions } from "./request-actions";
 import { HandOverButton, ReturnButton } from "./row-button";
 
-export function WaitingRow({ request, now }: { request: WaitingRequest; now: Date }) {
+interface WaitingRowProps {
+  request: WaitingRequest;
+  /** The row above is for the same book. */
+  repeated: boolean;
+  now: Date;
+}
+
+export function WaitingRow({ request, repeated, now }: WaitingRowProps) {
   return (
     <DeskRow
       book={request.book}
+      repeated={repeated}
       detail={
         <>
           <span>

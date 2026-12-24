@@ -143,8 +143,9 @@
   --spacing-control: 2rem;
   --spacing-field: 2rem;
 
-  /* The staff navigation: beside the page on a computer, under it on a phone. */
-  --spacing-sidebar: 15rem;
+  /* The staff navigation: areas and their pages beside the content, or a bar under it on a phone. */
+  --spacing-rail: 5.25rem;
+  --spacing-area: 15rem;
   --spacing-tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
 
   /* The end of what touches the bottom of a phone, clear of its home indicator. */
@@ -164,7 +165,7 @@
   /* The one column of every page that is not a wall of covers. */
   --container-column: 48rem;
   /* The one column of every staff page. A row holds its name, its dates and its action in a line. */
-  --container-panel: 60rem;
+  --container-panel: 52rem;
   --container-page: 72rem;
 }
 

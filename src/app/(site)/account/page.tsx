@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/layout/page-head";
+import { ReaderPage } from "@/components/layout/reader-page";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
 import { ItemRow } from "@/components/ui/item-row";
-import { Page, SectionTitle } from "@/components/ui/page";
+import { SectionTitle } from "@/components/ui/page";
 import { signOutAction } from "@/features/auth/actions/session";
 import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { ChatLink } from "@/features/chat/components/chat-link";
 import { getChatLink } from "@/features/chat/service";
+import { VisitAside } from "../visit-aside";
 import { AccountForm } from "./account-form";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
@@ -17,26 +18,23 @@ export default async function AccountPage() {
   const chat = await getChatLink(user.id);
 
   return (
-    <>
-      <PageHead title="Mi cuenta" />
-      <Page className="grid gap-8">
-        <section aria-labelledby="datos" className="grid gap-4">
-          <SectionTitle id="datos">Tus datos</SectionTitle>
-          <AccountForm name={user.name} email={user.email} />
-        </section>
-        <CardList>
-          {chat && <ChatLink linked={chat.linked} />}
-          <ItemRow
-            title="Sesión"
-            detail="Sal si usas un equipo compartido."
-            action={
-              <form action={signOutAction}>
-                <Button type="submit">Salir de la cuenta</Button>
-              </form>
-            }
-          />
-        </CardList>
-      </Page>
-    </>
+    <ReaderPage title="Mi cuenta" aside={<VisitAside />}>
+      <section aria-labelledby="datos" className="grid gap-4">
+        <SectionTitle id="datos">Tus datos</SectionTitle>
+        <AccountForm name={user.name} email={user.email} />
+      </section>
+      <CardList>
+        {chat && <ChatLink linked={chat.linked} />}
+        <ItemRow
+          title="Sesión"
+          detail="Sal si usas un equipo compartido."
+          action={
+            <form action={signOutAction}>
+              <Button type="submit">Salir de la cuenta</Button>
+            </form>
+          }
+        />
+      </CardList>
+    </ReaderPage>
   );
 }

@@ -1,5 +1,4 @@
-import { PageHead } from "@/components/layout/page-head";
-import { Page } from "@/components/ui/page";
+import { ReaderPage } from "@/components/layout/reader-page";
 
 export default function MdxLayout({
   title,
@@ -9,9 +8,8 @@ export default function MdxLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <PageHead title={title} />
-      <Page className="grid max-w-measure gap-3 [&>h2:first-child]:mt-0">{children}</Page>
-    </>
+    <ReaderPage title={title}>
+      <div className="grid max-w-measure gap-3 [&>h2:first-child]:mt-0">{children}</div>
+    </ReaderPage>
   );
 }

@@ -17,7 +17,9 @@ function eventTitle(event: CaseEvent) {
     case "contact":
       return `${event.contact.author} ${CONTACTED[event.contact.channel]}`;
     case "email":
-      return "El sitio le escribió por correo";
+      return event.count === 1
+        ? "El sitio le escribió por correo"
+        : `El sitio le escribió ${event.count} correos`;
     case "due":
       return "Venció el préstamo";
     case "lent":
