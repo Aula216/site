@@ -1,33 +1,31 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sendAccountNotice } from "@/features/auth/core/mailer";
+import { refuseNewPassword } from "@/features/auth/core/new-password";
 import { claimPasswordReset, deletePasswordResetCookie } from "@/features/auth/core/password-reset";
-import { updateUserPassword } from "@/features/auth/core/session";
-import { verifyPasswordStrength } from "@/features/auth/core/password";
+import { startSession, updateUserPassword } from "@/features/auth/core/session";
 import { isErr } from "@/lib/result";
 
 type FormState = { error: string } | null;
 
+/** Signs the person in, since the code from their email and a new password prove who they are. */
 export async function resetPasswordAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const code = formData.get("code");
   const password = formData.get("password");
-  const confirm = formData.get("confirm");
 
-  if (typeof code !== "string" || typeof password !== "string" || typeof confirm !== "string") {
-    return { error: "Datos inválidos." };
+  if (typeof code !== "string" || typeof password !== "string") {
+    return { error: "Completa los dos campos." };
   }
-  if (!/^\d{6}$/.test(code.trim())) return { error: "El código debe tener 6 dígitos." };
-  if (password !== confirm) return { error: "Las contraseñas no coinciden." };
-  if (password.length < 8 || password.length > 255) {
-    return { error: "La contraseña debe tener entre 8 y 255 caracteres." };
-  }
+  if (!/^\d{6}$/.test(code.trim())) return { error: "El código tiene 6 dígitos." };
 
   const token = (await cookies()).get("password_reset_session")?.value;
-  if (!token) return { error: "No hay un restablecimiento pendiente. Solicita un código nuevo." };
+  if (!token) return { error: "El código ya venció. Pide otro." };
 
   const claim = await claimPasswordReset(token, code.trim());
   if (isErr(claim)) {
@@ -35,16 +33,17 @@ export async function resetPasswordAction(
       error:
         claim.error === "too_many"
           ? "Demasiados intentos. Espera unos minutos."
-          : "El código es incorrecto o ha expirado.",
+          : "Ese no es el código, o ya venció.",
     };
   }
 
-  // Check the password against the breach database before changing it.
-  const strong = await verifyPasswordStrength(password);
-  if (!strong)
-    return { error: "Esta contraseña ha sido comprometida en brechas de datos. Elige otra." };
+  const refused = await refuseNewPassword(password);
+  if (refused) return { error: refused };
 
-  await updateUserPassword(claim.value.id, password);
+  const { id, email } = claim.value;
+  await updateUserPassword(id, password);
   await deletePasswordResetCookie();
-  redirect("/auth/signin");
+  await startSession(id);
+  after(() => sendAccountNotice(email, { kind: "password" }));
+  redirect("/");
 }

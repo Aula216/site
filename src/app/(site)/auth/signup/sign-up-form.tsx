@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Field, Input } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { LandingInput } from "@/components/ui/landing-input";
+import { PasswordField } from "@/components/ui/password-field";
 import { signUpAction } from "@/features/auth/actions/signup";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
 
@@ -40,15 +41,13 @@ export function SignUpForm() {
             onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
-        <Field label="Contraseña" hint="Mínimo 8 caracteres.">
-          <Input
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            autoComplete="new-password"
-          />
-        </Field>
+        <PasswordField
+          label="Contraseña"
+          hint="Mínimo 8 caracteres."
+          name="password"
+          minLength={8}
+          autoComplete="new-password"
+        />
         <SubmitButton idle="Crear cuenta" busy="Creando…" />
       </form>
       <Link href="/auth/signin" className={authLink}>

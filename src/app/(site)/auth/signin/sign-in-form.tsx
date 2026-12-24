@@ -3,10 +3,12 @@
 import { Suspense, useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Field, Input } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { LandingInput } from "@/components/ui/landing-input";
+import { PasswordField } from "@/components/ui/password-field";
 import { signInAction } from "@/features/auth/actions/signin";
+import { PasskeySignIn } from "@/features/auth/components/passkey-sign-in";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
 
 /** Reads the URL behind its own Suspense boundary, so the rest of the page stays static. */
@@ -31,16 +33,15 @@ export function SignInForm() {
             name="email"
             type="email"
             required
-            autoComplete="email"
+            autoComplete="username webauthn"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
-        <Field label="Contraseña">
-          <Input name="password" type="password" required autoComplete="current-password" />
-        </Field>
+        <PasswordField label="Contraseña" name="password" autoComplete="current-password" />
         <SubmitButton idle="Entrar" busy="Entrando…" />
       </form>
+      <PasskeySignIn />
       <div className="flex flex-wrap gap-x-4">
         <Link href="/auth/signup" className={authLink}>
           Crear cuenta

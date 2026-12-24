@@ -1,4 +1,12 @@
-export { user, session, emailVerificationRequest, passwordResetSession, Role } from "./auth";
+export {
+  user,
+  session,
+  emailVerificationRequest,
+  passwordResetSession,
+  passkeys,
+  passkeyChallenges,
+  Role,
+} from "./auth";
 export {
   CopyOrigin,
   CopyStatus,

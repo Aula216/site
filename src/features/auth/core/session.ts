@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { eq, sql } from "drizzle-orm";
+import { and, count, eq, gt, ne, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   passwordResetSession as resetTable,
@@ -8,7 +8,7 @@ import {
   user as userTable,
 } from "@/lib/db/schema";
 import { hashPassword } from "./password";
-import { SESSION_COOKIE, sessionExpiry, sessionId } from "./session-token";
+import { generateSessionToken, SESSION_COOKIE, sessionExpiry, sessionId } from "./session-token";
 import type { Role } from "@/lib/db/schema";
 import { Ok, Err, type Result } from "@/lib/result";
 
@@ -46,6 +46,13 @@ export async function createSession(token: string, userId: string): Promise<Sess
   const expiresAt = sessionExpiry();
   await db.insert(sessionTable).values({ id, userId, expiresAt });
   return { id, userId, expiresAt };
+}
+
+/** Signs the person in on this browser. */
+export async function startSession(userId: string): Promise<void> {
+  const token = generateSessionToken();
+  const session = await createSession(token, userId);
+  await setSessionTokenCookie(token, session.expiresAt);
 }
 
 async function validateSessionToken(token: string): Promise<SessionValidationResult> {
@@ -95,7 +102,24 @@ export async function invalidateSession(id: string): Promise<void> {
   await db.delete(sessionTable).where(eq(sessionTable.id, id));
 }
 
-export async function setSessionTokenCookie(token: string, expiresAt: Date): Promise<void> {
+const othersOf = (session: Session) =>
+  and(eq(sessionTable.userId, session.userId), ne(sessionTable.id, session.id));
+
+export async function countOtherSessions(session: Session): Promise<number> {
+  const db = await getDb();
+  const [row] = await db
+    .select({ open: count() })
+    .from(sessionTable)
+    .where(and(othersOf(session), gt(sessionTable.expiresAt, new Date())));
+  return row?.open ?? 0;
+}
+
+export async function invalidateOtherSessions(session: Session): Promise<void> {
+  const db = await getDb();
+  await db.delete(sessionTable).where(othersOf(session));
+}
+
+async function setSessionTokenCookie(token: string, expiresAt: Date): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -143,15 +167,20 @@ export async function createUser(email: string, name: string, password: string):
 /**
  * Signs the user out everywhere, since whoever held the old password may hold a session, and ends
  * their reset sessions, so a used code cannot set another password. One batch, so none of the
- * three happens without the others. The code came by email, so it also proves the address: someone
- * registered at the desk gets their account this way.
+ * three happens without the others. `kept` is the session that made the change from inside the
+ * account, and it stays. A person without one typed a code from their email, which also proves the
+ * address: someone registered at the desk gets their account this way.
  */
-export async function updateUserPassword(userId: string, password: string): Promise<void> {
+export async function updateUserPassword(
+  userId: string,
+  password: string,
+  kept?: Session,
+): Promise<void> {
   const db = await getDb();
   const passwordHash = await hashPassword(password);
   await db.batch([
     db.update(userTable).set({ passwordHash, emailVerified: true }).where(eq(userTable.id, userId)),
-    db.delete(sessionTable).where(eq(sessionTable.userId, userId)),
+    db.delete(sessionTable).where(kept ? othersOf(kept) : eq(sessionTable.userId, userId)),
     db.delete(resetTable).where(eq(resetTable.userId, userId)),
   ]);
 }

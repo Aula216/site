@@ -1,54 +1,42 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getCurrentSession } from "@/features/auth/core/session";
 import {
-  verifyEmailCode,
-  issueEmailVerification,
-  sendVerificationEmailBucket,
-  verifyEmailCodeBucket,
+  askForEmail,
+  enterEmailCode,
+  lastEmailAsked,
 } from "@/features/auth/core/email-verification";
-import { Ok, Err, isErr, type Result } from "@/lib/result";
+import { getCurrentSession } from "@/features/auth/core/session";
+import { UserError } from "@/lib/action";
+import { Err, Ok, type Result } from "@/lib/result";
 
 type FormState = { error: string } | null;
 
+const SIGNED_OUT = "Tu sesión terminó. Inicia sesión otra vez.";
+
 export async function verifyEmailAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = formData.get("code");
-  if (typeof raw !== "string" || !/^\d{6}$/.test(raw.trim())) {
-    return { error: "Código inválido." };
-  }
-  const code = raw.trim();
+  const { user } = await getCurrentSession();
+  if (!user) return { error: SIGNED_OUT };
 
-  const { session, user } = await getCurrentSession();
-  if (!session) return { error: "No has iniciado sesión." };
-
-  if (!(await verifyEmailCodeBucket.consume(user.id))) {
-    return { error: "Demasiados intentos. Espera unos minutos." };
-  }
-
-  const result = await verifyEmailCode(user.id, code);
-  if (isErr(result)) {
-    const messages = {
-      expired: "El código ha expirado. Pide otro.",
-      invalid_code: "Código incorrecto.",
-    } as const satisfies Record<typeof result.error, string>;
-    return { error: messages[result.error] };
-  }
-
-  await verifyEmailCodeBucket.reset(user.id);
+  const code = formData.get("code");
+  const refused = await enterEmailCode(user.id, typeof code === "string" ? code : "");
+  if (refused) return { error: refused };
   redirect("/");
 }
 
-export async function resendVerificationEmailAction(): Promise<Result<void, string>> {
+/**
+ * Sends another code. With `typed`, to that address, for a person who made a mistake when they
+ * signed up. A verified account changes its address in Mi cuenta, where the password is asked.
+ */
+export async function sendVerificationCodeAction(typed?: string): Promise<Result<string, string>> {
   const { user } = await getCurrentSession();
-  if (!user) return Err("No has iniciado sesión.");
+  if (!user) return Err(SIGNED_OUT);
+  if (user.emailVerified) return Err("Tu correo ya está confirmado.");
 
-  if (!(await sendVerificationEmailBucket.consume(user.id))) {
-    return Err("Demasiados envíos. Espera unos minutos.");
+  try {
+    return Ok(await askForEmail(user, typed ?? (await lastEmailAsked(user.id)) ?? user.email));
+  } catch (error) {
+    if (error instanceof UserError) return Err(error.message);
+    throw error;
   }
-
-  const request = await issueEmailVerification(user.id, user.email);
-  if (!request.ok) return Err("No pudimos enviar el correo. Inténtalo de nuevo más tarde.");
-
-  return Ok(undefined);
 }

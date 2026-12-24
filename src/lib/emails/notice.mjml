@@ -1,0 +1,30 @@
+<mjml lang="es">
+  <mj-head>
+    <mj-title>{{ title }}</mj-title>
+    <mj-preview>{{ message }}</mj-preview>
+    <mj-include path="./head.mjml" />
+  </mj-head>
+  <mj-body>
+    <mj-include path="./band.mjml" />
+    <mj-section padding="0 0 32px">
+      <mj-column>
+        <mj-text>{{ message }}</mj-text>
+        <mj-text>{{ hint }}</mj-text>
+        <mj-button
+          align="left"
+          background-color="#171717"
+          border-radius="8px"
+          color="#ffffff"
+          font-size="15px"
+          font-weight="600"
+          href="{{url}}"
+          inner-padding="8px 16px"
+          line-height="24px"
+          padding="8px 20px 0"
+          >{{ action }}</mj-button
+        >
+      </mj-column>
+    </mj-section>
+    <mj-include path="./footer.mjml" />
+  </mj-body>
+</mjml>
