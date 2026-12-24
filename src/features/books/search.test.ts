@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bookSearchText, codeRange, looksLikeCode, normalizeSearch, titleKey } from "./search";
+import { normalizeSearch } from "@/lib/search-text";
+import { bookSearchText, codeRange, looksLikeCode, titleKey } from "./search";
 
 describe("normalizeSearch", () => {
   it("lowercases, drops accents and collapses spacing", () => {

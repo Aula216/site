@@ -83,6 +83,20 @@ vi.mock("@/features/loans/repository/reader", async (importOriginal) => ({
 vi.mock("@/features/recovery/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/recovery/repository")>()),
   listOverdueCases: async () => [],
+  getOverdueCase: async () => ({
+    id: "l",
+    dueAt: new Date(0),
+    lentAt: new Date(0),
+    lentBy: "Lib",
+    renewedAt: null,
+    book: { id: "b", code: "B", title: "Libro", author: null, imageUrl: null, categoryCode: "FI" },
+    copy: { code: "B.1", volume: null },
+    reader: { id: "r", name: "Lector", email: "r@example.com", phone: null },
+    follower: null,
+    nextDay: null,
+    contacts: [],
+    emailedAt: [],
+  }),
   listMissingCopies: async () => [],
 }));
 vi.mock("@/features/chat/service", async (importOriginal) => ({
@@ -101,6 +115,7 @@ vi.mock("@/features/reports/service", () => ({
   getLoansReport: async () => ({
     loans: { lent: 0, readers: 0, returned: 0, lost: 0, due: 0, late: 0, recovered: 0, pending: 0 },
     requests: { asked: 0, refused: 0, expired: 0 },
+    movement: [],
   }),
   getWantedReport: async () => [],
 }));
@@ -179,11 +194,11 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/donors/actions.ts#updateDonor": "staff",
   "features/loans/actions.ts#createBorrowRequest": "authenticated",
   "features/loans/actions.ts#lendCopy": "staff",
-  "features/loans/actions.ts#receiveCopy": "staff",
   "features/loans/actions.ts#refuseRequest": "staff",
   "features/loans/actions.ts#renewLoan": "authenticated",
   "features/loans/actions.ts#reopenLoan": "staff",
   "features/loans/actions.ts#returnLoan": "staff",
+  "features/loans/actions.ts#searchDesk": "staff",
   "features/loans/actions.ts#setAside": "staff",
   "features/loans/actions.ts#updateLoanRules": "admin",
   "features/recovery/actions.ts#closeLoan": "admin",
@@ -296,7 +311,6 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/books/create": "staff",
   "/admin/changes": "admin",
   "/admin/closures": "admin",
-  "/admin/desk": "staff",
   "/admin/donors": "staff",
   "/admin/loan-rules": "admin",
   "/admin/loans": "staff",
@@ -304,6 +318,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/missing": "staff",
   "/admin/people": "admin",
   "/admin/recovery": "staff",
+  "/admin/recovery/[id]": "staff",
   "/admin/reports": "admin",
   "/admin/reports/attendance": "admin",
   "/admin/reports/csv": "admin",

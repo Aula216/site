@@ -134,7 +134,7 @@ describe("BookEditor", () => {
     mocks.updateCopy.mockResolvedValue(refusal("El ejemplar no existe."));
     render(<BookEditor facets={facets} book={book} canDelete />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Editar/ }));
+    fireEvent.click(screen.getByRole("button", { name: copy.code }));
     fireEvent.click(screen.getByRole("button", { name: "Guardar ejemplar" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain("El ejemplar no existe.");
@@ -146,7 +146,7 @@ describe("BookEditor", () => {
     mocks.createDonor.mockResolvedValue(refusal("Ya existe un donante con ese nombre."));
     render(<BookEditor facets={facets} book={book} canDelete />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Editar/ }));
+    fireEvent.click(screen.getByRole("button", { name: copy.code }));
     fireEvent.change(screen.getByLabelText("Donante"), { target: { value: "Rosa" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar ejemplar" }));
 
@@ -154,10 +154,11 @@ describe("BookEditor", () => {
     expect(mocks.updateCopy).not.toHaveBeenCalled();
   });
 
-  it("shows a refused copy deletion under that copy", async () => {
+  it("shows a refused copy deletion inside the copy's form", async () => {
     mocks.deleteCopy.mockResolvedValue(refusal("El ejemplar está prestado."));
     render(<BookEditor facets={facets} book={book} canDelete />);
 
+    fireEvent.click(screen.getByRole("button", { name: copy.code }));
     fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
     const dialog = await screen.findByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Eliminar" }));
