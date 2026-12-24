@@ -225,8 +225,13 @@ Four rules keep the cache correct:
   not exist, which gets status 404 here: its render has already started
   with 200.
 - A page rendered by another version than the one that asked for it is not kept.
-  While a deploy spreads, new code can reach old code, and the stylesheet that
-  page names is gone soon after.
+  While a deploy spreads, new code can reach old code, and the scripts that page
+  names are gone soon after.
+
+Each page carries its styles inside (`inlineCss` in `next.config.ts`). For some
+seconds after a deploy, a page can come from one version and its files from the
+other, which does not have them. A stylesheet in a file of its own would then be
+missing, and the page would show without any style.
 
 `exports` in `wrangler.jsonc` turns the cache on for `PublicPages` only. Static
 files stay outside it, where they are free. Each deploy starts with an empty

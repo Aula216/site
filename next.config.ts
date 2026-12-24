@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   pageExtensions: ["mdx", "ts", "tsx"],
   experimental: {
+    // While a deploy spreads, a page and its stylesheet can come from two versions of the Worker.
+    // See docs/architecture.md.
+    inlineCss: true,
     mdxRs: true,
     optimizePackageImports: ["lucide-react"],
   },
