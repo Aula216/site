@@ -61,8 +61,8 @@ is open:
 
 - _Abierto hasta las 18:00_: somebody is there.
 - _Cerrado. Abre mañana a las 10:00_: nobody is, and this is the next shift.
-- _Aún no abre. Horario de hoy: 10:00 a 12:00_: the shift began and nobody has
-  opened. The page gives the hours and does not promise a time.
+- _Cerrado por ahora. Horario de hoy: 10:00 a 12:00_: the shift began and nobody
+  has opened. The page gives the hours and does not promise a time.
 - Nothing, when nobody is there and no shift is ahead.
 
 Public pages come from [a cache](architecture.md#the-public-page-cache), so a
