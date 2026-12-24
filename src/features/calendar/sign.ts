@@ -14,7 +14,7 @@ export function readSign({ openUntil, openings }: RoomSign, now: Date) {
   // The hour came and nobody has opened: the hours are a fact, and an opening time is not.
   if (next.from <= time) {
     const hours = `${formatTime(from)} a ${formatTime(new Date(next.until))}`;
-    return { open: false, text: `Aún no abre. Horario de hoy: ${hours}` };
+    return { open: false, text: `Cerrado por ahora. Horario de hoy: ${hours}` };
   }
   const day = relativeDay(limaDay(from), now);
   return { open: false, text: `Cerrado. Abre ${day} a las ${formatTime(from)}` };

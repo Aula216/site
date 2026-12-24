@@ -127,7 +127,7 @@ describe("the sign", () => {
     expect(says(at(MONDAY, 11), until)).toBe("Abierto hasta las 12:00");
     expect(says(at(MONDAY, 12), until)).toBe("Cerrado. Abre el viernes a las 10:00");
     expect(says(at(MONDAY, 9))).toBe("Cerrado. Abre hoy a las 10:00");
-    expect(says(at(MONDAY, 10.5))).toBe("Aún no abre. Horario de hoy: 10:00 a 12:00");
+    expect(says(at(MONDAY, 10.5))).toBe("Cerrado por ahora. Horario de hoy: 10:00 a 12:00");
     expect(says(at(MONDAY + 3, 20))).toBe("Cerrado. Abre mañana a las 10:00");
   });
 
