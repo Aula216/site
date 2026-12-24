@@ -30,6 +30,7 @@ const user = {
   role: "user",
   suspendedAt: null,
   createdAt: new Date(),
+  claimed: true,
 } as const;
 
 const nameField = () => screen.getByLabelText(/^Nombre/) as HTMLInputElement;
