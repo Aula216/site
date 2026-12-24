@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StaffPage } from "@/components/staff/staff-page";
 import { requirePermissionPage } from "@/features/auth/protected-action";
-import { ChangeLog } from "@/features/changes/components/change-log";
+import { ChangeFilters, ChangeLog } from "@/features/changes/components/change-log";
 import { ChangesQuerySchema } from "@/features/changes/schemas";
 import { getChanges } from "@/features/changes/service";
 
@@ -16,7 +16,11 @@ export default async function ChangesPage({
   const log = await getChanges(ChangesQuerySchema.parse((await searchParams) ?? {}));
 
   return (
-    <StaffPage title="Registro de cambios">
+    <StaffPage
+      title="Registro de cambios"
+      description="Quién cambió qué en el sitio, y cuándo."
+      toolbar={<ChangeFilters log={log} />}
+    >
       <ChangeLog log={log} />
     </StaffPage>
   );

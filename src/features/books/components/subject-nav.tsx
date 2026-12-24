@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { clothFor, houseCloth } from "@/components/catalogue/cloth";
+import { clothFor } from "@/components/catalogue/cloth";
 import { cn } from "@/lib/utils";
 import type { CategoryNode } from "../types";
 
@@ -12,7 +12,7 @@ interface SubjectNavProps {
 }
 
 const item =
-  "flex min-h-9 items-start gap-3 rounded-sm px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground aria-[current=true]:bg-sunken aria-[current=true]:font-semibold aria-[current=true]:text-foreground";
+  "flex items-start gap-3 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground aria-[current=true]:bg-sunken aria-[current=true]:font-semibold aria-[current=true]:text-foreground";
 
 const holds = (root: CategoryNode, code: string) =>
   root.code === code || root.children.some((child) => child.code === code);
@@ -44,7 +44,7 @@ export function SubjectNav({ categories, current, hrefFor, onChoose }: SubjectNa
   return (
     <nav aria-label="Materias">
       <ul>
-        <li>{entry("", "Todas las materias", total, houseCloth)}</li>
+        <li>{entry("", "Todas las materias", total)}</li>
         {categories.map((root) => (
           <li key={root.id}>
             {entry(root.code, root.name, root.bookCount, clothFor(root.code))}

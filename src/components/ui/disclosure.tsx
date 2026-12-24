@@ -13,13 +13,13 @@ interface DisclosureProps {
   children: React.ReactNode;
 }
 
-/** Detail few readers need, one click away. The summary is a 40px target, 44px on touch screens. */
+/** Detail few readers need, one click away. */
 export function Disclosure({ title, detail, row, open, className, children }: DisclosureProps) {
   return (
     <details open={open} className={cn("group", className)}>
       <summary
         className={cn(
-          "-ml-2 min-h-control list-none items-center gap-2 rounded-md pl-2 text-base font-semibold transition-colors hover:bg-sunken [&::-webkit-details-marker]:hidden",
+          "-ml-2 min-h-control list-none items-center gap-2 rounded-md pl-2 text-sm font-semibold transition-colors hover:bg-sunken [&::-webkit-details-marker]:hidden",
           row ? "-mr-2 flex pr-2" : "inline-flex max-w-full pr-3",
         )}
       >

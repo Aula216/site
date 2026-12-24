@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { updateUserProfile } from "@/features/users/actions";
 import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
@@ -31,7 +32,7 @@ export function AccountForm({ name, email }: { name: string; email: string }) {
   }
 
   return (
-    <form onSubmit={save} className="grid max-w-sm gap-4">
+    <form onSubmit={save} className="grid gap-4">
       <Field label="Nombre" error={error ?? undefined}>
         <Input
           name="name"
@@ -49,11 +50,11 @@ export function AccountForm({ name, email }: { name: string; email: string }) {
         <span className="text-sm font-semibold">Correo</span>
         <p className="break-all text-muted-foreground">{email}</p>
       </div>
-      <div>
+      <FormActions>
         <Button type="submit" variant="primary" disabled={!changed || saving}>
           {saving ? "Guardando…" : "Guardar"}
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

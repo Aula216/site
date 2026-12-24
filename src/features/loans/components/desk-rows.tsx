@@ -26,7 +26,8 @@ function Code({ children }: { children: string }) {
 
 export function WaitingRow({ request, now }: { request: WaitingRequest; now: Date }) {
   return (
-    <DeskRow>
+    // Choosing the copy needs room, so on a phone it goes under the request.
+    <DeskRow className="max-sm:grid-cols-1 sm:items-start">
       <div className="min-w-0">
         <Title book={request.book} />
         <p className="text-muted-foreground">
@@ -46,7 +47,7 @@ export function WaitingRow({ request, now }: { request: WaitingRequest; now: Dat
 
 export function HeldRow({ request }: { request: HeldRequest }) {
   return (
-    <DeskRow className="sm:items-center">
+    <DeskRow>
       <div className="min-w-0">
         <Title book={request.book} />
         <p className="text-muted-foreground">
@@ -66,7 +67,7 @@ export function HeldRow({ request }: { request: HeldRequest }) {
 export function LoanRow({ loan, now }: { loan: OpenLoan; now: Date }) {
   const late = daysOverdue(loan.dueAt, now);
   return (
-    <DeskRow className="sm:items-center">
+    <DeskRow>
       <div className="min-w-0">
         <Title book={loan.book} />
         <p className="text-muted-foreground">
@@ -83,7 +84,7 @@ export function LoanRow({ loan, now }: { loan: OpenLoan; now: Date }) {
             </Badge>
             <a
               href={`mailto:${loan.reader.email}`}
-              className="inline-flex items-center rounded-sm text-sm text-accent underline underline-offset-4 pointer-coarse:min-h-control"
+              className="inline-flex items-center rounded-sm text-sm underline underline-offset-4 pointer-coarse:min-h-control"
             >
               {loan.reader.email}
             </a>

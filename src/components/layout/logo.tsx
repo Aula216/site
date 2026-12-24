@@ -18,11 +18,11 @@ export function Logo({ href, destination, className }: LogoProps) {
         className,
       )}
     >
-      Biblioteca
       {/* The label a librarian sticks on a spine. */}
-      <span className="rounded-sm bg-cloth-label px-2 py-1 font-mono text-sm leading-none text-cloth-label-ink">
+      <span className="rounded-sm bg-primary px-1.5 py-1 font-mono text-xs leading-none text-primary-foreground">
         216
       </span>
+      Biblioteca
     </Link>
   );
 }

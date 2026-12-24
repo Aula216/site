@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
+import { CardList } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Field, Input, Select } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
+import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
 import { createLocation, updateLocation } from "../actions";
 import { HOLDS_LABELS, locationLabel } from "../labels";
@@ -107,9 +110,11 @@ function LocationForm({ location, categories, onSaved }: LocationFormProps) {
         </Select>
       </Field>
       <FormError message={error} className="col-span-2" />
-      <Button type="submit" variant="primary" disabled={busy} className="col-span-2">
-        Guardar
-      </Button>
+      <FormActions className="col-span-2">
+        <Button type="submit" variant="primary" disabled={busy}>
+          Guardar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -140,22 +145,22 @@ export function LocationSettings({
           Agrega la primera para que los ejemplares nuevos tengan lugar.
         </Empty>
       ) : (
-        <ul className="divide-y border-y">
+        <CardList>
           {locations.map((location) => (
-            <li key={location.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <p className="font-semibold">{locationLabel(location)}</p>
-                <p className="text-sm text-muted-foreground">
-                  {HOLDS_LABELS[location.holds]}
-                  {location.categoryCode ? ` · ${location.categoryCode}` : ""}
-                </p>
-              </div>
-              <Button variant="quiet" onClick={() => setEditing(location)}>
-                Editar<span className="sr-only"> {locationLabel(location)}</span>
-              </Button>
-            </li>
+            <ItemRow
+              key={location.id}
+              title={locationLabel(location)}
+              detail={[HOLDS_LABELS[location.holds], location.categoryCode]
+                .filter(Boolean)
+                .join(" · ")}
+              action={
+                <Button onClick={() => setEditing(location)}>
+                  Editar<span className="sr-only"> {locationLabel(location)}</span>
+                </Button>
+              }
+            />
           ))}
-        </ul>
+        </CardList>
       )}
       <Dialog
         open={editing !== null}

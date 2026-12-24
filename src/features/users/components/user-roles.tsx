@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CardList, CardRow } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { toast } from "@/components/ui/toast";
@@ -44,7 +45,7 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-6">
       {users.length >= SEARCH_FROM && (
         <Input
           type="search"
@@ -57,21 +58,21 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
       {shown.length === 0 ? (
         <p className="py-3 text-muted-foreground">Nadie coincide con esa búsqueda.</p>
       ) : (
-        <ul className="divide-y border-y">
+        <CardList>
           {shown.map((user) => {
             const suspended = user.suspendedAt !== null;
             const locked = user.id === selfId || saving === user.id;
             return (
-              <li
+              <CardRow
                 key={user.id}
-                className="grid gap-2 py-3 sm:grid-cols-[1fr_12rem_auto] sm:items-center sm:gap-4"
+                className="grid gap-x-2 gap-y-3 sm:grid-cols-[1fr_10rem_auto] sm:items-center"
               >
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-semibold">
                     <span className="truncate">{user.name}</span>
                     {suspended && <Badge>Suspendida</Badge>}
                   </p>
-                  <p className="truncate text-muted-foreground">{user.email}</p>
+                  <p className="truncate text-sm text-muted-foreground">{user.email}</p>
                 </div>
                 <Select
                   aria-label={`Rol de ${user.name}`}
@@ -93,6 +94,7 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
                   ))}
                 </Select>
                 <Button
+                  className="justify-self-end"
                   aria-label={`${suspended ? "Reactivar" : "Suspender"} a ${user.name}`}
                   disabled={locked}
                   onClick={() =>
@@ -108,10 +110,10 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
                 {failure?.userId === user.id && (
                   <FormError message={failure.message} className="sm:col-span-3" />
                 )}
-              </li>
+              </CardRow>
             );
           })}
-        </ul>
+        </CardList>
       )}
     </div>
   );

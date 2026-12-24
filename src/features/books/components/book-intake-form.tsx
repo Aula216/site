@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { LandingInput } from "@/components/ui/landing-input";
 import { isErr } from "@/lib/result";
@@ -118,59 +120,64 @@ export function BookIntakeForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4">
-      <div className="grid gap-2">
-        <Field label="Título" error={errors.title}>
-          <LandingInput
-            value={fields.title}
-            aria-invalid={Boolean(errors.title)}
-            onChange={(event) => update("title", event.target.value)}
-          />
-        </Field>
-        <TitleMatches title={fields.title.trim()} locations={facets.locations} />
-      </div>
+    <Card className="p-4">
+      <form onSubmit={submit} noValidate className="grid gap-4">
+        <div className="grid gap-2">
+          <Field label="Título" error={errors.title}>
+            <LandingInput
+              value={fields.title}
+              aria-invalid={Boolean(errors.title)}
+              onChange={(event) => update("title", event.target.value)}
+            />
+          </Field>
+          <TitleMatches title={fields.title.trim()} locations={facets.locations} />
+        </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Autor">
-          <Input value={fields.author} onChange={(event) => update("author", event.target.value)} />
-        </Field>
-        <Field label="ISBN" hint="Opcional">
-          <Input
-            inputMode="numeric"
-            value={fields.isbn}
-            onChange={(event) => update("isbn", event.target.value)}
-          />
-        </Field>
-      </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Autor">
+            <Input
+              value={fields.author}
+              onChange={(event) => update("author", event.target.value)}
+            />
+          </Field>
+          <Field label="ISBN" hint="Opcional">
+            <Input
+              inputMode="numeric"
+              value={fields.isbn}
+              onChange={(event) => update("isbn", event.target.value)}
+            />
+          </Field>
+        </div>
 
-      <div className={categoryAndCopies}>
-        <Field label="Categoría" error={errors.categoryId}>
-          <CategorySelect
-            categories={facets.categories}
-            value={fields.categoryId}
-            aria-invalid={Boolean(errors.categoryId)}
-            onChange={(event) => update("categoryId", event.target.value)}
-          />
-        </Field>
-        <Field label="Ejemplares" error={errors.copies}>
-          <Input
-            type="number"
-            min={1}
-            max={100}
-            value={fields.copies}
-            aria-invalid={Boolean(errors.copies)}
-            onChange={(event) => update("copies", event.target.value)}
-          />
-        </Field>
-      </div>
+        <div className={categoryAndCopies}>
+          <Field label="Categoría" error={errors.categoryId}>
+            <CategorySelect
+              categories={facets.categories}
+              value={fields.categoryId}
+              aria-invalid={Boolean(errors.categoryId)}
+              onChange={(event) => update("categoryId", event.target.value)}
+            />
+          </Field>
+          <Field label="Ejemplares" error={errors.copies}>
+            <Input
+              type="number"
+              min={1}
+              max={100}
+              value={fields.copies}
+              aria-invalid={Boolean(errors.copies)}
+              onChange={(event) => update("copies", event.target.value)}
+            />
+          </Field>
+        </div>
 
-      <FormError message={formError} />
+        <FormError message={formError} />
 
-      <div>
-        <Button type="submit" variant="primary" disabled={saving}>
-          {saving ? "Registrando…" : "Registrar libro"}
-        </Button>
-      </div>
-    </form>
+        <FormActions>
+          <Button type="submit" variant="primary" disabled={saving}>
+            {saving ? "Registrando…" : "Registrar libro"}
+          </Button>
+        </FormActions>
+      </form>
+    </Card>
   );
 }

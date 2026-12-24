@@ -11,7 +11,11 @@ export default async function NewBookPage() {
   const facets = await getFacetsService();
 
   return (
-    <StaffPage title="Registrar libro" back={{ href: "/admin/books", label: "Libros" }}>
+    <StaffPage
+      title="Registrar libro"
+      description="Un título nuevo con sus ejemplares."
+      back={{ href: "/admin/books", label: "Libros" }}
+    >
       <BookIntakeForm facets={facets} />
     </StaffPage>
   );

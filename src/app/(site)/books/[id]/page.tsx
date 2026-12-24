@@ -4,8 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Availability } from "@/components/catalogue/availability";
-import { clothFor } from "@/components/catalogue/cloth";
-import { Band } from "@/components/ui/band";
 import { buttonVariants } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Page, PageTitle } from "@/components/ui/page";
@@ -21,7 +19,6 @@ import { getRoomSign } from "@/features/calendar/service";
 import { daysOverdue, formatDay } from "@/features/loans/format";
 import { getReaderHold } from "@/features/loans/repository/reader";
 import { isErr } from "@/lib/result";
-import { cn } from "@/lib/utils";
 import { CatalogueLink } from "./components/catalogue-link";
 import { BookGallery } from "./components/book-gallery";
 import { BorrowPanel } from "./components/borrow-panel";
@@ -106,11 +103,10 @@ export default async function BookPage({ params }: BookPageProps) {
 
   return (
     <article>
-      <Band deep cloth={clothFor(detail.category.code)} className="pt-2 pb-8 sm:pb-10">
+      <Page width="page">
         <CatalogueLink />
-        <div className={cn(bookColumns, "mt-2")}>
-          {/* The cover stands on the band and hangs over the page below it. */}
-          <div className="relative z-10 sm:-mb-40">
+        <div className={bookColumns}>
+          <div className="sm:row-span-2">
             <ViewTransition name={coverTransition(detail.id)} default="none" share="auto">
               <BookGallery
                 images={detail.images}
@@ -123,7 +119,7 @@ export default async function BookPage({ params }: BookPageProps) {
           </div>
 
           <header className="min-w-0 self-center sm:self-start">
-            <p className="flex flex-wrap items-center gap-x-2 text-sm">
+            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
               {parent && (
                 // Beside the cover on a phone there is room for the closest category only.
                 <span className="inline-flex items-center gap-x-2 max-sm:hidden">
@@ -137,23 +133,16 @@ export default async function BookPage({ params }: BookPageProps) {
                 {detail.category.name}
               </Link>
             </p>
-            <PageTitle className="mt-1 text-xl hyphens-auto break-words sm:mt-2">
-              {detail.title}
-            </PageTitle>
-            {detail.author && <p className="mt-2 sm:text-lg">{detail.author}</p>}
+            <PageTitle className="mt-1 hyphens-auto break-words">{detail.title}</PageTitle>
+            {detail.author && <p className="mt-1 text-base">{detail.author}</p>}
           </header>
-        </div>
-      </Band>
 
-      <Page>
-        <div className={bookColumns}>
-          <div className="max-sm:hidden" />
           <div className="min-w-0 max-sm:col-span-2">
             <section aria-label="Disponibilidad" className="grid gap-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="grid min-w-0 justify-items-start gap-2">
                   <Availability lendable={detail.lendableCount} total={detail.copies.length} />
-                  {where && <p className="text-lg text-pretty">{where}</p>}
+                  {where && <p className="text-base text-pretty">{where}</p>}
                   <OpenSign
                     sign={sign}
                     rendered={now.getTime()}

@@ -17,9 +17,7 @@ export function AuthShell({
   return (
     <>
       <PageHead title={title}>{intro}</PageHead>
-      <Page width="form" className="grid gap-5">
-        {children}
-      </Page>
+      <Page className="grid max-w-sm gap-5">{children}</Page>
     </>
   );
 }
@@ -34,4 +32,4 @@ export function SubmitButton({ idle, busy }: { idle: string; busy: string }) {
 }
 
 export const authLink =
-  "inline-flex min-h-control items-center rounded-sm text-accent underline underline-offset-4";
+  "inline-flex min-h-control items-center rounded-sm underline underline-offset-4";

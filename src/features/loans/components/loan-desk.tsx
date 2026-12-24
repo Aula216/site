@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
@@ -37,36 +36,35 @@ function Nothing({ list }: { list: LoanList }) {
     );
   }
   return (
-    <Empty
-      title="No hay libros prestados"
-      action={
-        <Link href="/admin/desk" className={buttonVariants({ variant: "secondary" })}>
-          Prestar un libro
-        </Link>
-      }
-    />
+    <Empty title="No hay libros prestados">Aquí verás quién tiene cada libro y cuándo vence.</Empty>
+  );
+}
+
+/** How many copies are out, and the way to the late ones. */
+export function LoanCounts({ counts: { open, overdue } }: { counts: LoanList["counts"] }) {
+  if (open === 0) return "Los libros que están fuera de la sala.";
+  return (
+    <span className="tabular-nums">
+      {open === 1 ? "1 libro fuera" : `${open} libros fuera`}
+      {overdue > 0 && (
+        <>
+          {" · "}
+          <Link
+            href="/admin/recovery"
+            className="font-semibold text-destructive underline-offset-4 hover:underline"
+          >
+            {overdueCountLabel(overdue)}
+          </Link>
+        </>
+      )}
+    </span>
   );
 }
 
 /** Every copy that is out, the longest overdue first. */
 export function LoanDesk({ list }: { list: LoanList }) {
-  const { open, overdue } = list.counts;
   return (
-    <div className="grid gap-4">
-      {open > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="tabular-nums">{open === 1 ? "1 libro fuera" : `${open} libros fuera`}</p>
-          {overdue > 0 && (
-            <Link
-              href="/admin/recovery"
-              className="inline-flex min-h-control items-center gap-1.5 rounded-sm text-sm font-semibold text-destructive underline-offset-4 hover:underline"
-            >
-              <AlertTriangle aria-hidden className="size-4" />
-              {overdueCountLabel(overdue)}
-            </Link>
-          )}
-        </div>
-      )}
+    <div>
       <DeskSearch query={list.query}>
         {list.items.length === 0 ? (
           <Nothing list={list} />

@@ -6,7 +6,7 @@ export function PendingCount({ count, className }: { count: number; className?: 
   return (
     <span
       className={cn(
-        "inline-block rounded-full bg-cloth-label px-2 text-xs text-cloth-label-ink tabular-nums",
+        "inline-block rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums",
         className,
       )}
     >

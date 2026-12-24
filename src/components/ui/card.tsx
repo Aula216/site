@@ -1,13 +1,14 @@
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("rounded-md bg-surface shadow-raised", className)} {...props} />;
+  return <div className={cn("rounded-lg bg-surface shadow-raised", className)} {...props} />;
 }
 
+/** The one look of a list. Every row is a `CardRow`. */
 export function CardList({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
-      className={cn("divide-y overflow-hidden rounded-md bg-surface shadow-raised", className)}
+      className={cn("divide-y overflow-hidden rounded-lg bg-surface shadow-raised", className)}
       {...props}
     />
   );
@@ -17,7 +18,7 @@ export function CardRow({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
       className={cn(
-        "relative px-4 py-4 transition-colors sm:px-6 has-[a[data-row-link]]:hover:bg-sunken has-[a[data-row-link]:active]:bg-pressed",
+        "relative px-4 py-3 transition-colors has-[a[data-row-link]]:hover:bg-sunken has-[a[data-row-link]:active]:bg-pressed",
         className,
       )}
       {...props}

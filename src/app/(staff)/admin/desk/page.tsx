@@ -9,7 +9,10 @@ export default async function DeskPage() {
   await requirePermissionPage("loan.handle");
 
   return (
-    <StaffPage title="Prestar y recibir">
+    <StaffPage
+      title="Prestar y recibir"
+      description="Anota lo que sale y lo que vuelve en el mostrador."
+    >
       <Door />
     </StaffPage>
   );

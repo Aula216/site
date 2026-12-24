@@ -1,5 +1,4 @@
-import { houseCloth } from "@/components/catalogue/cloth";
-import { Band } from "@/components/ui/band";
+import { Column } from "@/components/ui/column";
 import { PageTitle } from "@/components/ui/page";
 
 interface PageHeadProps {
@@ -8,12 +7,14 @@ interface PageHeadProps {
   children?: React.ReactNode;
 }
 
-/** The band of a page about no subject: its title, on the cloth of the house. */
+/** The title of a reader's page, on the column of its content. */
 export function PageHead({ title, children }: PageHeadProps) {
   return (
-    <Band cloth={houseCloth} className="grid gap-3 pt-4 pb-8 sm:pt-8 sm:pb-10">
-      <PageTitle>{title}</PageTitle>
-      {children && <div className="max-w-measure text-lg text-pretty">{children}</div>}
-    </Band>
+    <Column width="column" className="pt-6 sm:pt-12">
+      <div className="flex min-h-control items-center">
+        <PageTitle>{title}</PageTitle>
+      </div>
+      {children && <div className="mt-1 text-pretty text-muted-foreground">{children}</div>}
+    </Column>
   );
 }

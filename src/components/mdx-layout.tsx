@@ -11,9 +11,7 @@ export default function MdxLayout({
   return (
     <>
       <PageHead title={title} />
-      <Page width="prose" className="grid gap-3 [&>h2:first-child]:mt-0">
-        {children}
-      </Page>
+      <Page className="grid max-w-measure gap-3 [&>h2:first-child]:mt-0">{children}</Page>
     </>
   );
 }

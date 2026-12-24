@@ -6,7 +6,9 @@ import { AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardRow } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
 import { Disclosure } from "@/components/ui/disclosure";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { useChange } from "@/components/ui/use-change";
 import { relativeDay } from "@/features/calendar/format";
@@ -78,6 +80,7 @@ export function CaseRow({
   const late = daysOverdue(item.dueAt, now) ?? 0;
   const [last, ...earlier] = item.contacts;
   const close = () => setOpen(null);
+  const about = `${item.book.title}, con ${item.reader.name}`;
   const named = (
     <span className="sr-only">
       , {item.book.title} de {item.reader.name}
@@ -105,7 +108,7 @@ export function CaseRow({
           {late >= DECIDE_AFTER_DAYS && <Badge tone="warning">Falta decidir</Badge>}
           <a
             href={`mailto:${item.reader.email}`}
-            className="inline-flex items-center rounded-sm text-sm break-all text-accent underline underline-offset-4 pointer-coarse:min-h-control"
+            className="inline-flex items-center rounded-sm text-sm break-all underline underline-offset-4 pointer-coarse:min-h-control"
           >
             {item.reader.email}
           </a>
@@ -131,36 +134,48 @@ export function CaseRow({
         )}
       </div>
 
-      {open === "contact" && <ContactForm loanId={item.id} now={now} onClose={close} />}
-      {open === "decision" && <DecisionForm loanId={item.id} now={now} onClose={close} />}
-      {open === null && (
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={() => setOpen("contact")}>
-            Anotar contacto{named}
+      <FormError message={error} />
+      {/* Four buttons do not fit one line of a phone, so there they pair up. */}
+      <FormActions className="max-sm:grid max-sm:grid-cols-2">
+        {canDecide && (
+          <Button disabled={busy} onClick={() => setOpen("decision")}>
+            Decidir{named}
           </Button>
+        )}
+        {item.follower?.id !== userId && (
           <Button
             disabled={busy}
-            onClick={() => run(() => returnLoan({ loanId: item.id }), "Libro recibido")}
+            onClick={() => run(() => followLoan({ loanId: item.id }), "El caso es tuyo")}
           >
-            Recibir{named}
+            Tomar el caso{named}
           </Button>
-          {item.follower?.id !== userId && (
-            <Button
-              variant="quiet"
-              disabled={busy}
-              onClick={() => run(() => followLoan({ loanId: item.id }), "El caso es tuyo")}
-            >
-              Tomar el caso{named}
-            </Button>
-          )}
-          {canDecide && (
-            <Button variant="quiet" disabled={busy} onClick={() => setOpen("decision")}>
-              Decidir{named}
-            </Button>
-          )}
-        </div>
-      )}
-      <FormError message={error} />
+        )}
+        <Button disabled={busy} onClick={() => setOpen("contact")}>
+          Anotar contacto{named}
+        </Button>
+        <Button
+          disabled={busy}
+          onClick={() => run(() => returnLoan({ loanId: item.id }), "Libro recibido")}
+        >
+          Recibir{named}
+        </Button>
+      </FormActions>
+      <Dialog
+        open={open === "contact"}
+        onOpenChange={close}
+        title="Anotar contacto"
+        description={about}
+      >
+        <ContactForm loanId={item.id} now={now} onClose={close} />
+      </Dialog>
+      <Dialog
+        open={open === "decision"}
+        onOpenChange={close}
+        title="Decidir el préstamo"
+        description={about}
+      >
+        <DecisionForm loanId={item.id} now={now} onClose={close} />
+      </Dialog>
     </CardRow>
   );
 }

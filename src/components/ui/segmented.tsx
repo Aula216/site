@@ -2,11 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-
-const track = "inline-flex h-control items-stretch rounded-md bg-sunken p-1";
-// The pseudo-element extends the target over the padding of the track.
-const segment =
-  "relative inline-flex items-center gap-2 rounded-sm px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] after:absolute after:-inset-y-1 after:inset-x-0 hover:text-foreground active:text-foreground";
+import { segment, segmentTrack } from "./segment";
 
 interface SegmentedProps<T extends string> {
   label: string;
@@ -30,7 +26,7 @@ export function Segmented<T extends string>({
   const name = React.useId();
 
   return (
-    <fieldset className={cn(track, className)}>
+    <fieldset className={cn(segmentTrack, className)}>
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label

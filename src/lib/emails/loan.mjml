@@ -6,7 +6,7 @@
   </mj-head>
   <mj-body>
     <mj-include path="./band.mjml" />
-    <mj-section padding="24px 0 0">
+    <mj-section>
       <mj-column>
         <mj-text>{{ greeting }}</mj-text>
       </mj-column>
@@ -14,31 +14,31 @@
     <mj-section>
       <mj-column
         padding="0 20px"
-        inner-background-color="#fdfdfe"
-        inner-border="1px solid #d6d8da"
-        inner-border-radius="8px"
+        inner-background-color="#ffffff"
+        inner-border="1px solid #e5e5e5"
+        inner-border-radius="12px"
       >
-        <mj-table padding="16px" color="#151618" font-size="16px" line-height="24px">
+        <mj-table padding="16px" color="#171717" font-size="15px" line-height="24px">
           <tr>
-            <td width="72" valign="top" style="width: 72px">
+            <td width="64" valign="top" style="width: 64px">
               {{#photo
               }}<img
                 src="{{photo}}"
-                width="72"
-                height="108"
+                width="64"
+                height="96"
                 alt="Portada de {{book}}"
                 class="photo"
               />{{/photo}}{{^photo}}
               <table
                 aria-hidden="true"
                 role="presentation"
-                width="72"
+                width="64"
                 cellpadding="0"
                 cellspacing="0"
                 class="binding"
               >
                 <tr>
-                  <td width="7" height="108" bgcolor="#1d3c79" class="spine">&nbsp;</td>
+                  <td width="7" height="96" bgcolor="#1d3c79" class="spine">&nbsp;</td>
                   <td width="3" bgcolor="#1d3c79" class="hinge">
                     <div class="groove">&nbsp;</div>
                   </td>
@@ -66,13 +66,13 @@
         <mj-text>{{ hint }}</mj-text>
         <mj-button
           align="left"
-          background-color="#0c67c5"
+          background-color="#171717"
           border-radius="8px"
-          color="#fdfdfe"
-          font-size="16px"
+          color="#ffffff"
+          font-size="15px"
           font-weight="600"
           href="{{url}}"
-          inner-padding="10px 20px"
+          inner-padding="8px 16px"
           line-height="24px"
           padding="8px 20px 0"
           >{{ action }}</mj-button

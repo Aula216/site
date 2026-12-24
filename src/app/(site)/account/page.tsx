@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Button } from "@/components/ui/button";
+import { Card, CardList } from "@/components/ui/card";
+import { ItemRow } from "@/components/ui/item-row";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { signOutAction } from "@/features/auth/actions/session";
 import { can } from "@/features/auth/permissions";
@@ -18,15 +20,25 @@ export default async function AccountPage() {
   return (
     <>
       <PageHead title="Mi cuenta" />
-      <Page width="prose" className="grid gap-10">
+      <Page className="grid gap-8">
         <section aria-labelledby="datos" className="grid gap-4">
           <SectionTitle id="datos">Tus datos</SectionTitle>
-          <AccountForm name={user.name} email={user.email} />
+          <Card className="p-4">
+            <AccountForm name={user.name} email={user.email} />
+          </Card>
         </section>
-        {chat && <ChatLink linked={chat.linked} />}
-        <form action={signOutAction} className="border-t pt-6">
-          <Button type="submit">Salir de la cuenta</Button>
-        </form>
+        <CardList>
+          {chat && <ChatLink linked={chat.linked} />}
+          <ItemRow
+            title="Sesión"
+            detail="Sal si usas un equipo compartido."
+            action={
+              <form action={signOutAction}>
+                <Button type="submit">Salir de la cuenta</Button>
+              </form>
+            }
+          />
+        </CardList>
       </Page>
     </>
   );

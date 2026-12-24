@@ -25,7 +25,8 @@ export default async function AttendancePage({
   return (
     <StaffPage
       title="Asistencia"
-      action={<WeekNav path="/admin/attendance" monday={monday} thisWeek={thisWeek} />}
+      description="A qué hora entró y salió cada persona."
+      toolbar={<WeekNav path="/admin/attendance" monday={monday} thisWeek={thisWeek} />}
     >
       <Attendance stays={stays} />
     </StaffPage>

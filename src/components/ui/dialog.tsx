@@ -26,10 +26,10 @@ export function Dialog({ open, onOpenChange, title, description, children }: Dia
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
           }}
-          className="fixed inset-x-0 bottom-0 z-50 max-h-dvh overflow-y-auto overscroll-contain rounded-t-md bg-surface p-4 pb-sheet-bottom shadow-dialog outline-none data-[state=open]:animate-pop-in sm:inset-0 sm:m-auto sm:h-fit sm:max-w-sm sm:rounded-md sm:p-6"
+          className="fixed inset-x-0 bottom-0 z-50 max-h-dvh overflow-y-auto overscroll-contain rounded-t-lg bg-surface p-4 pb-sheet-bottom shadow-dialog outline-none data-[state=open]:animate-pop-in sm:inset-0 sm:m-auto sm:h-fit sm:max-w-sm sm:rounded-lg sm:p-5"
         >
           <div className="mb-4 flex items-start justify-between gap-4">
-            <div className="grid gap-1 pt-2">
+            <div className="grid gap-1 pt-1 pointer-coarse:pt-2">
               <Radix.Title className="text-lg font-semibold">{title}</Radix.Title>
               {description && (
                 <Radix.Description className="text-sm text-muted-foreground">

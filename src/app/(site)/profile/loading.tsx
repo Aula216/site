@@ -8,7 +8,7 @@ export default function Loading() {
   return (
     <>
       <PageHead title="Mis libros" />
-      <Page width="prose" aria-busy role="status">
+      <Page aria-busy role="status">
         <span className="sr-only">Cargando tus libros…</span>
         <div aria-hidden>
           <Skeleton className="mb-3 h-5 w-16" />

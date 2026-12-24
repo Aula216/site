@@ -13,6 +13,7 @@
   --color-transparent: transparent;
   --color-current: currentcolor;
 
+  --color-ground: var(--ground);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
@@ -52,44 +53,45 @@
   --color-cloth-label: oklch(0.97 0.012 90);
   --color-cloth-label-ink: oklch(0.25 0.01 90);
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
+  /* `sm` and `base` grow on touch screens, at the end of this file. */
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.25rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
   --text-lg--line-height: 1.5rem;
   --text-lg--letter-spacing: -0.01em;
-  --text-xl: 1.5rem;
+  --text-xl: 1.25rem;
   --text-xl--line-height: 1.75rem;
   --text-xl--letter-spacing: -0.015em;
-  --text-2xl: 2rem;
-  --text-2xl--line-height: 2.5rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
   --text-2xl--letter-spacing: -0.02em;
-  --text-3xl: 2.5rem;
-  --text-3xl--line-height: 3rem;
-  --text-3xl--letter-spacing: -0.025em;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-3xl--letter-spacing: -0.03em;
 
+  /* The sans is a variable font. This weight separates a name from its details without shouting. */
   --font-weight-*: initial;
   --font-weight-normal: 400;
-  --font-weight-semibold: 600;
+  --font-weight-semibold: 550;
 
+  /* A badge or keycap, a control, then a card or panel. */
   --radius-*: initial;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
   --radius-full: 9999px;
 
-  /* The first layer of each shadow is a hairline ring, so a surface has an edge without a border. */
+  /* The first layer of each shadow is a hairline ring. What lies on the page has only the ring. */
   --shadow-*: initial;
-  --shadow-raised:
-    0 0 0 1px var(--edge), 0 1px 2px oklch(from var(--shadow-color) l c h / 0.14),
-    0 4px 8px -2px oklch(from var(--shadow-color) l c h / 0.08);
+  --shadow-raised: 0 0 0 1px var(--edge);
   --shadow-overlay:
     0 0 0 1px var(--edge), 0 2px 4px oklch(from var(--shadow-color) l c h / 0.12),
     0 12px 24px -6px oklch(from var(--shadow-color) l c h / 0.2);
@@ -137,9 +139,9 @@
     }
   }
 
-  /* A button is 40px high and 44px on touch screens. A field is 44px at every width. */
-  --spacing-control: 2.5rem;
-  --spacing-field: 2.75rem;
+  /* Buttons and fields share a height, so a toolbar lines up. Both are 44px on touch screens. */
+  --spacing-control: 2rem;
+  --spacing-field: 2rem;
 
   /* The staff navigation: beside the page on a computer, under it on a phone. */
   --spacing-sidebar: 15rem;
@@ -158,63 +160,49 @@
   --container-*: initial;
   --container-sm: 24rem;
   --container-measure: 40rem;
-  --container-page: 76rem;
+  /* The one column of every page that is not a wall of covers. */
+  --container-column: 48rem;
+  --container-page: 72rem;
 }
 
 /*
- * The neutrals are almost grey, so the covers and the cloths bring the colour. The scales keep the step
- * numbers of Radix Colors (1 to 2 backgrounds, 3 to 5 element fills, 6 to 8 borders, 9 to 10 solid,
- * 11 to 12 text) and define only the steps a role reads. Step 8 of the neutrals is the edge of a
- * control and reaches 3:1.
+ * Ink on paper: the neutrals have no hue, and the main action is solid ink. Colour is left to the
+ * covers and to a state, so either is seen at once. `--ground` lies behind the staff panel. Fills
+ * and hairlines are ink with an alpha, so they read the same on the page and on a card.
  */
 :root {
   color-scheme: light dark;
+  --ink: 0.2 0 0;
   --hue: 255;
 
-  --neutral-1: oklch(0.97 0.002 var(--hue));
-  --neutral-2: oklch(0.995 0.001 var(--hue));
-  --neutral-3: oklch(0.935 0.003 var(--hue));
-  --neutral-5: oklch(0.9 0.004 var(--hue));
-  --neutral-6: oklch(0.88 0.004 var(--hue));
-  --neutral-8: oklch(0.62 0.008 var(--hue));
-  --neutral-11: oklch(0.44 0.008 var(--hue));
-  --neutral-12: oklch(0.2 0.005 var(--hue));
+  --ground: oklch(0.965 0 0);
+  --background: oklch(0.995 0 0);
+  --surface: oklch(1 0 0);
+  --raised: oklch(1 0 0);
+  --sunken: oklch(var(--ink) / 0.05);
+  --pressed: oklch(var(--ink) / 0.09);
+  --foreground: oklch(var(--ink));
+  --muted-foreground: oklch(0.48 0 0);
+  --border: oklch(var(--ink) / 0.1);
+  --input: oklch(var(--ink) / 0.2);
+  --primary: oklch(var(--ink));
+  --primary-hover: oklch(0.33 0 0);
+  --primary-foreground: oklch(0.99 0 0);
 
-  --accent-3: oklch(0.945 0.025 var(--hue));
-  --accent-5: oklch(0.9 0.043 var(--hue));
-  --accent-9: oklch(0.52 0.165 var(--hue));
-  --accent-10: oklch(0.47 0.15 var(--hue));
-  --accent-11: oklch(0.44 0.14 var(--hue));
-
-  --on-accent: oklch(0.985 0.01 var(--hue));
+  --accent: oklch(0.46 0.14 var(--hue));
+  --accent-soft: oklch(0.945 0.025 var(--hue));
+  --selection: oklch(0.88 0.06 var(--hue));
 
   --success-soft: oklch(0.955 0.04 150);
   --success: oklch(0.42 0.1 150);
   --warning-soft: oklch(0.96 0.05 80);
   --warning: oklch(0.44 0.09 70);
-  --danger-soft: oklch(0.955 0.03 25);
-  --danger: oklch(0.5 0.17 25);
+  --destructive-soft: oklch(0.955 0.03 25);
+  --destructive: oklch(0.5 0.17 25);
 
-  --background: var(--neutral-1);
-  --surface: var(--neutral-2);
-  --raised: var(--neutral-2);
-  --sunken: var(--neutral-3);
-  --pressed: var(--neutral-5);
-  --foreground: var(--neutral-12);
-  --muted-foreground: var(--neutral-11);
-  --border: var(--neutral-6);
-  --input: var(--neutral-8);
-  --primary: var(--accent-9);
-  --primary-hover: var(--accent-10);
-  --primary-foreground: var(--on-accent);
-  --accent: var(--accent-11);
-  --accent-soft: var(--accent-3);
-  --destructive: var(--danger);
-  --destructive-soft: var(--danger-soft);
-
-  --scrim: oklch(0.2 0.03 var(--hue) / 0.5);
-  --shadow-color: oklch(0.3 0.04 var(--hue));
-  --edge: oklch(0.3 0.04 var(--hue) / 0.1);
+  --scrim: oklch(0 0 0 / 0.4);
+  --shadow-color: oklch(0 0 0);
+  --edge: oklch(var(--ink) / 0.1);
 
   /* Drawn inside a photo. It has no hue, since a tint reads as dirt against the print. */
   --photo-edge: oklch(0 0 0 / 0.1);
@@ -222,39 +210,47 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --neutral-1: oklch(0.2 0.003 var(--hue));
-    --neutral-2: oklch(0.24 0.004 var(--hue));
-    --neutral-3: oklch(0.27 0.004 var(--hue));
-    --neutral-5: oklch(0.33 0.005 var(--hue));
-    --neutral-6: oklch(0.34 0.005 var(--hue));
-    --neutral-8: oklch(0.58 0.008 var(--hue));
-    --neutral-11: oklch(0.79 0.006 var(--hue));
-    --neutral-12: oklch(0.95 0.003 var(--hue));
+    --ink: 0.95 0 0;
 
-    --accent-3: oklch(0.3 0.07 var(--hue));
-    --accent-5: oklch(0.33 0.1 var(--hue));
-    --accent-9: oklch(0.54 0.17 var(--hue));
-    --accent-10: oklch(0.48 0.15 var(--hue));
-    --accent-11: oklch(0.8 0.09 var(--hue));
+    --ground: oklch(0.165 0 0);
+    --background: oklch(0.19 0 0);
+    --surface: oklch(0.22 0 0);
+    --raised: oklch(0.32 0 0);
+    --sunken: oklch(var(--ink) / 0.06);
+    --pressed: oklch(var(--ink) / 0.11);
+    --muted-foreground: oklch(0.7 0 0);
+    --border: oklch(var(--ink) / 0.09);
+    --input: oklch(var(--ink) / 0.18);
+    --primary-hover: oklch(0.84 0 0);
+    --primary-foreground: oklch(0.18 0 0);
 
-    --success-soft: oklch(0.27 0.05 150);
+    --accent: oklch(0.8 0.09 var(--hue));
+    --accent-soft: oklch(0.3 0.06 var(--hue));
+    --selection: oklch(0.38 0.1 var(--hue));
+
+    --success-soft: oklch(0.29 0.05 150);
     --success: oklch(0.8 0.14 150);
-    --warning-soft: oklch(0.28 0.05 80);
+    --warning-soft: oklch(0.3 0.05 80);
     --warning: oklch(0.82 0.13 80);
-    --danger-soft: oklch(0.27 0.06 25);
-    --danger: oklch(0.78 0.13 25);
+    --destructive-soft: oklch(0.29 0.06 25);
+    --destructive: oklch(0.78 0.13 25);
 
-    --raised: var(--neutral-5);
-
-    --shadow-color: oklch(0.05 0.02 var(--hue));
-    --edge: oklch(0.9 0.02 var(--hue) / 0.12);
+    --scrim: oklch(0 0 0 / 0.6);
+    --edge: oklch(var(--ink) / 0.09);
     --photo-edge: oklch(1 0 0 / 0.1);
   }
 }
 
+/* A finger needs 44px, and iOS Safari zooms into a field whose text is under 16px. */
 @media (pointer: coarse) {
   :root {
     --spacing-control: 2.75rem;
+    --spacing-field: 2.75rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base: 1rem;
+    --text-base--line-height: 1.5rem;
+    --text-lg: 1.125rem;
   }
 }
 
@@ -300,7 +296,7 @@
   }
 
   ::selection {
-    background: var(--accent-5);
+    background: var(--selection);
   }
 
   /* A double tap on a control presses it twice and never zooms the page. */

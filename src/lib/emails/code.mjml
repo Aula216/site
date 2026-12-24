@@ -6,16 +6,12 @@
   </mj-head>
   <mj-body>
     <mj-include path="./band.mjml" />
-    <mj-section full-width="full-width" background-color="#1d3c79" padding="0 0 36px">
+    <mj-section padding="0 0 16px">
       <mj-column>
-        <mj-text color="#fbfaf6" padding="0 20px 12px">{{ intro }}</mj-text>
-        <mj-text padding="0 20px"
+        <mj-text>{{ intro }}</mj-text>
+        <mj-text padding="0 20px 24px"
           ><span class="code">{{ code }}</span></mj-text
         >
-      </mj-column>
-    </mj-section>
-    <mj-section padding="28px 0 16px">
-      <mj-column>
         <mj-text>{{ expiry }}</mj-text>
         <mj-text>{{ ignore }}</mj-text>
       </mj-column>

@@ -49,7 +49,7 @@ export default async function MenuPage() {
   const { user } = await requirePermissionPage("loan.handle");
 
   return (
-    <StaffPage title="Menú" className="grid gap-8">
+    <StaffPage title="Menú" description="Todas las páginas del panel.">
       {navFor(user.role).map(({ label, pages }) => (
         <Group key={label} label={label} entries={pages} />
       ))}

@@ -20,8 +20,7 @@ interface BorrowPanelProps {
   now: Date;
 }
 
-const inlineLink =
-  "font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent";
+const inlineLink = "font-semibold underline underline-offset-4";
 
 const firstStep = buttonVariants({
   variant: "primary",

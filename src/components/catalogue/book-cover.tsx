@@ -76,13 +76,19 @@ export function BookCover({
         : { role: "img", "aria-label": `Portada generada de ${title}` })}
       className={cloth}
     >
-      <div className="absolute inset-0 flex flex-col items-start gap-2 py-4 pr-3 pl-6">
-        <p
-          className={cn(
-            "line-clamp-5 max-w-full font-display text-lg leading-tight font-semibold hyphens-auto break-words",
-            size === "page" && "max-sm:text-sm",
-          )}
-        >
+      {/* On a phone the cover of a book page is too narrow for its title, which is beside it. */}
+      {size === "page" && (
+        <span className="absolute inset-0 grid place-items-center pl-3 text-xl font-semibold sm:hidden">
+          {coverInitial(title)}
+        </span>
+      )}
+      <div
+        className={cn(
+          "absolute inset-0 flex flex-col items-start gap-2 py-4 pr-3 pl-6",
+          size === "page" && "max-sm:hidden",
+        )}
+      >
+        <p className="line-clamp-5 max-w-full text-lg leading-tight font-semibold hyphens-auto break-words">
           {title}
         </p>
         {author && <p className="line-clamp-2 text-xs">{author}</p>}

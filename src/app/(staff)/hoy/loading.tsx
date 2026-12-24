@@ -1,17 +1,16 @@
+import { LoadingRows } from "@/components/staff/loading-rows";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <StaffPage title="Hoy" width="full" aria-busy role="status">
-      <span className="sr-only">Cargando el día…</span>
-      <div className="grid gap-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start" aria-hidden>
-        <Skeleton className="h-60 w-full rounded-md" />
-        <div className="grid gap-3">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-40 w-full rounded-md" />
-        </div>
-      </div>
+    <StaffPage
+      title="Hoy"
+      description="La sala y lo que espera en el mostrador."
+      loading="Cargando el día…"
+    >
+      <Skeleton className="h-40 w-full rounded-lg" />
+      <LoadingRows rows={3} />
     </StaffPage>
   );
 }

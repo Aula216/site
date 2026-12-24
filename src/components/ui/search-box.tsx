@@ -48,7 +48,7 @@ export function SearchBox({
     <div className="relative">
       <Search
         aria-hidden
-        className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
       />
       <Input
         ref={input}
@@ -56,7 +56,7 @@ export function SearchBox({
         aria-label={label}
         autoComplete="off"
         value={value}
-        className="pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
+        className="pl-9 pr-11[&::-webkit-search-cancel-button]:hidden"
         onChange={(event) => onChange(event.target.value)}
         {...props}
       />
@@ -73,7 +73,7 @@ export function SearchBox({
           <X aria-hidden className="size-4" />
         </button>
       ) : (
-        <Kbd className="absolute right-3.5 top-1/2 -translate-y-1/2">/</Kbd>
+        <Kbd className="absolute right-1.5 top-1/2 -translate-y-1/2">/</Kbd>
       )}
     </div>
   );

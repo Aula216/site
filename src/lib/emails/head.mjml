@@ -1,24 +1,22 @@
 <!-- The colours are the light theme of src/app/globals.css as hex, because mail clients read no OKLCH. -->
 <mj-attributes>
-  <mj-all font-family="Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif" />
-  <mj-body background-color="#f4f5f6" width="600px" />
+  <mj-all font-family="Geist, 'Helvetica Neue', Helvetica, Arial, sans-serif" />
+  <mj-body background-color="#ffffff" width="520px" />
   <mj-section padding="0" />
   <mj-column padding="0" />
-  <mj-text color="#151618" font-size="16px" line-height="24px" padding="0 20px 16px" />
+  <mj-text color="#171717" font-size="15px" line-height="24px" padding="0 20px 16px" />
   <mj-class
     name="title"
-    color="#fbfaf6"
-    font-family="Newsreader, Georgia, 'Times New Roman', serif"
-    font-size="32px"
+    font-size="22px"
     font-weight="600"
-    line-height="36px"
-    padding="0 20px 8px"
+    line-height="28px"
+    padding="0 20px 12px"
   />
-  <mj-class name="muted" color="#505357" font-size="14px" line-height="24px" />
+  <mj-class name="muted" color="#5e5e5e" font-size="13px" line-height="20px" />
 </mj-attributes>
 <mj-style inline="inline">
   a {
-    color: #07519d;
+    color: #171717;
   }
   h1 {
     margin: 0;
@@ -26,31 +24,34 @@
   }
   .label,
   .code {
-    background: #f8f5ec;
-    border-radius: 4px;
-    color: #23211c;
     font-family: "Geist Mono", Menlo, Consolas, monospace;
-    font-weight: 400;
   }
   .label {
-    font-size: 14px;
-    padding: 3px 8px;
+    background: #171717;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 3px 6px;
   }
   .code {
+    background: #f5f5f5;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
     display: inline-block;
-    font-size: 32px;
+    font-size: 28px;
+    font-weight: 500;
     letter-spacing: 6px;
-    line-height: 40px;
-    padding: 8px 10px 8px 16px;
+    line-height: 36px;
+    padding: 12px 14px 12px 20px;
   }
   .brand a {
-    color: #fbfaf6;
     text-decoration: none;
   }
   .photo {
     background: #1d3c79;
     border-radius: 4px;
-    color: #fbfaf6;
+    color: #ffffff;
     display: block;
     font-size: 12px;
     line-height: 16px;
@@ -69,35 +70,34 @@
   }
   .groove {
     background: rgba(0, 0, 0, 0.25);
-    height: 108px;
+    height: 96px;
   }
   .board {
-    color: #fbfaf6;
+    color: #ffffff;
     font-size: 20px;
     font-weight: 600;
     padding: 0 10px 0 0;
   }
   .book {
-    color: #151618;
     font-weight: 600;
     text-decoration: none;
   }
   .author {
-    color: #505357;
+    color: #5e5e5e;
   }
   .due {
     padding-top: 8px;
   }
   .late {
     background: #ffe9e6;
-    border-radius: 12px;
+    border-radius: 4px;
     color: #b02a2d;
     display: inline-block;
     font-size: 12px;
     font-weight: 600;
-    line-height: 24px;
+    line-height: 20px;
     margin-top: 6px;
-    padding: 0 12px;
+    padding: 0 8px;
   }
 </mj-style>
 <mj-raw>

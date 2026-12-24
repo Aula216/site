@@ -11,10 +11,13 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const pending = await getDeskCounts();
 
   return (
-    <div className="group/staff min-h-dvh lg:flex">
+    <div className="group/staff min-h-dvh lg:flex lg:bg-ground">
       <Sidebar role={user.role} pending={pending} />
       <TopBar />
-      <main id="contenido" className="min-w-0 flex-1 max-lg:pb-tab-bar">
+      <main
+        id="contenido"
+        className="min-w-0 flex-1 max-lg:pb-tab-bar lg:my-2 lg:mr-2 lg:rounded-lg lg:bg-background lg:shadow-raised"
+      >
         {children}
       </main>
       <TabBar waiting={pending.waiting} />

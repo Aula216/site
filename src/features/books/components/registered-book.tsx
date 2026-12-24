@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FormActions } from "@/components/ui/form-actions";
 
 export interface IssuedBook {
   id: string;
@@ -20,7 +21,7 @@ interface RegisteredBookProps {
 /** The code to write on the spine, while the book is still in hand. */
 export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
   return (
-    <Card role="status" aria-labelledby="registrado" className="grid gap-5 p-4 sm:p-6">
+    <Card role="status" aria-labelledby="registrado" className="grid gap-5 p-4">
       <div className="grid justify-items-start gap-2">
         <Badge tone="success">
           <Check aria-hidden />
@@ -35,15 +36,15 @@ export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
         <p className="text-sm text-muted-foreground">Escribe en el lomo</p>
         <p className="font-mono text-2xl font-semibold">{issued.copyCode}</p>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <FormActions>
+        <Link href={`/admin/books/${issued.id}`} className={buttonVariants()}>
+          Ubicación y fotos
+        </Link>
         {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- Submitting the form replaced it, so focus returns to the next step. */}
         <Button variant="primary" autoFocus onClick={onNext}>
           Registrar otro
         </Button>
-        <Link href={`/admin/books/${issued.id}`} className={buttonVariants()}>
-          Ubicación y fotos
-        </Link>
-      </div>
+      </FormActions>
     </Card>
   );
 }

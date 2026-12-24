@@ -1,6 +1,6 @@
 <mj-section>
   <mj-column padding="0 20px">
-    <mj-divider border-color="#d6d8da" border-width="1px" padding="0" />
+    <mj-divider border-color="#e5e5e5" border-width="1px" padding="0" />
     <mj-text mj-class="muted" padding="16px 0 40px">
       Biblioteca 216, Facultad de Ciencias Físicas de San Marcos<br />
       <a href="{{site}}/horario">Horario de la sala</a> &nbsp;·&nbsp;

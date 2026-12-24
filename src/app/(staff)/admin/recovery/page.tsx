@@ -19,7 +19,11 @@ export default async function RecoveryPage() {
   return (
     <StaffPage
       title="Por recuperar"
-      description={cases.length > 0 ? overdueCountLabel(cases.length) : undefined}
+      description={
+        cases.length > 0
+          ? overdueCountLabel(cases.length)
+          : "Los libros con la fecha de devolución pasada, y quién habla con cada lector."
+      }
     >
       {cases.length > 0 ? (
         <CardList>

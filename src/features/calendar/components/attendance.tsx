@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CardList } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
+import { ItemRow } from "@/components/ui/item-row";
 import { limaDay } from "@/lib/lima";
 import { correctStay } from "../actions";
 import { capitalize, formatTime, formatWeekday } from "../format";
@@ -49,9 +52,11 @@ function CorrectionForm({ stay, onSaved }: { stay: Stay; onSaved: () => void }) 
         </Field>
       </div>
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy}>
-        Guardar
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy}>
+          Guardar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -61,21 +66,26 @@ function StayRow({ stay }: { stay: Stay }) {
   const note = stay.ending === null ? "En la sala" : ENDINGS[stay.ending];
 
   return (
-    <li className="flex items-center gap-4 py-2">
-      <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+    <ItemRow
+      title={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {stay.person.name}
           {note && <Badge tone={stay.ending === "unmarked" ? "warning" : "neutral"}>{note}</Badge>}
-        </p>
-        <p className="text-sm text-muted-foreground tabular-nums">
+        </span>
+      }
+      detail={
+        <span className="tabular-nums">
           {dayOf(stay)}, {formatTime(stay.arrivedAt)} a {formatTime(stay.until)}
-        </p>
-      </div>
-      {stay.ending !== null && (
-        <Button variant="quiet" onClick={() => setEditing(true)}>
-          Corregir<span className="sr-only"> la asistencia de {stay.person.name}</span>
-        </Button>
-      )}
+        </span>
+      }
+      action={
+        stay.ending !== null && (
+          <Button onClick={() => setEditing(true)}>
+            Corregir<span className="sr-only"> la asistencia de {stay.person.name}</span>
+          </Button>
+        )
+      }
+    >
       <Dialog
         open={editing}
         onOpenChange={setEditing}
@@ -84,7 +94,7 @@ function StayRow({ stay }: { stay: Stay }) {
       >
         <CorrectionForm stay={stay} onSaved={() => setEditing(false)} />
       </Dialog>
-    </li>
+    </ItemRow>
   );
 }
 
@@ -92,10 +102,10 @@ function StayRow({ stay }: { stay: Stay }) {
 export function Attendance({ stays }: { stays: Stay[] }) {
   if (stays.length === 0) return <Empty title="Nadie marcó su llegada en esta semana" />;
   return (
-    <ul className="divide-y border-y">
+    <CardList>
       {stays.map((stay) => (
         <StayRow key={stay.id} stay={stay} />
       ))}
-    </ul>
+    </CardList>
   );
 }

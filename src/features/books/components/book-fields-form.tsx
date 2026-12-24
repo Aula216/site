@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
@@ -81,11 +82,11 @@ export function BookFieldsForm({
         />
       </Field>
       <FormError message={error} />
-      <div>
+      <FormActions>
         <Button type="submit" variant="primary" disabled={saving}>
           {saving ? "Guardando…" : "Guardar"}
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

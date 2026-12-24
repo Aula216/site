@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { FormError } from "@/components/ui/form-error";
-import { SectionTitle } from "@/components/ui/page";
+import { ItemRow } from "@/components/ui/item-row";
 import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 import { requestChatCode, unlinkChat } from "../actions";
@@ -40,49 +39,38 @@ export function ChatLink({ linked }: { linked: boolean }) {
   }
 
   return (
-    <section aria-labelledby="whatsapp" className="grid max-w-sm gap-3">
-      <SectionTitle id="whatsapp">WhatsApp</SectionTitle>
-      {linked ? (
-        <>
-          <p className="text-muted-foreground">
-            Vinculado. Puedes abrir la sala y cambiar turnos desde el grupo.
-          </p>
-          <div>
-            <Button variant="secondary" onClick={unlink} disabled={busy}>
-              Desvincular
-            </Button>
-          </div>
-        </>
-      ) : code ? (
-        <>
-          <p className="text-muted-foreground">
-            Envía este mensaje al WhatsApp de la biblioteca. El código vale 15 minutos.
-          </p>
-          <p className="font-mono">{code.message}</p>
-          <div>
-            <a
-              href={code.url}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonVariants({ variant: "primary" })}
-            >
-              Abrir WhatsApp
-            </a>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="text-muted-foreground">
-            Vincúlalo para abrir la sala y cambiar turnos desde el grupo.
-          </p>
-          <div>
-            <Button variant="secondary" onClick={link} disabled={busy}>
-              Vincular WhatsApp
-            </Button>
-          </div>
-        </>
-      )}
-      <FormError message={error} />
-    </section>
+    <ItemRow
+      title="WhatsApp"
+      error={error}
+      detail={
+        linked
+          ? "Vinculado. Puedes abrir la sala y cambiar turnos desde el grupo."
+          : code
+            ? "Envía este mensaje al WhatsApp de la biblioteca. El código vale 15 minutos."
+            : "Vincúlalo para abrir la sala y cambiar turnos desde el grupo."
+      }
+      action={
+        linked ? (
+          <Button onClick={unlink} disabled={busy}>
+            Desvincular
+          </Button>
+        ) : code ? (
+          <a
+            href={code.url}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({ variant: "primary" })}
+          >
+            Abrir WhatsApp
+          </a>
+        ) : (
+          <Button onClick={link} disabled={busy}>
+            Vincular WhatsApp
+          </Button>
+        )
+      }
+    >
+      {!linked && code && <p className="font-mono">{code.message}</p>}
+    </ItemRow>
   );
 }

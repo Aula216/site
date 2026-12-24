@@ -6,7 +6,7 @@ import { Page } from "@/components/ui/page";
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
-    <Page width="prose">
+    <Page>
       <Empty
         as="h1"
         title="Algo salió mal"

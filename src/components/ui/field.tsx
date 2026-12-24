@@ -3,7 +3,6 @@ import { AlertTriangle, ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-// Text is 16px at every width, because iOS Safari zooms into a field whose text is smaller.
 const control =
   "w-full rounded-md border border-input bg-surface px-3 text-base text-foreground transition-[border-color] placeholder:text-muted-foreground hover:border-muted-foreground disabled:opacity-50 aria-invalid:border-destructive";
 
@@ -55,7 +54,7 @@ interface FieldProps {
 /** The wrapping label associates the control without requiring an id. */
 function Field({ label, hint, error, className, children }: FieldProps) {
   return (
-    <label className={cn("grid content-start gap-2", className)}>
+    <label className={cn("grid content-start gap-1.5", className)}>
       <span className="text-sm font-semibold">{label}</span>
       {children}
       {hint && !error && <span className="text-sm text-muted-foreground">{hint}</span>}

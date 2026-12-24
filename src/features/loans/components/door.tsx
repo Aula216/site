@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { Segmented } from "@/components/ui/segmented";
 import { toast } from "@/components/ui/toast";
@@ -89,9 +90,11 @@ function LendForm() {
       {/* A new key after each loan clears the search for the last reader. */}
       <PersonPicker key={lent} person={person} onChange={setPerson} />
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy}>
-        Prestar
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy}>
+          Prestar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -124,9 +127,11 @@ function ReceiveForm() {
     <form onSubmit={receive} className="grid gap-4">
       <CodeField value={code} onChange={setCode} inputRef={codeInput} />
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy}>
-        Recibir
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy}>
+          Recibir
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -135,7 +140,7 @@ function ReceiveForm() {
 export function Door() {
   const [task, setTask] = useState<Task>("lend");
   return (
-    <Card className="grid gap-4 p-4 sm:p-6">
+    <div className="grid gap-6">
       <Segmented
         label="En la puerta"
         value={task}
@@ -143,7 +148,7 @@ export function Door() {
         onChange={setTask}
         className="justify-self-start"
       />
-      {task === "lend" ? <LendForm /> : <ReceiveForm />}
-    </Card>
+      <Card className="p-4">{task === "lend" ? <LendForm /> : <ReceiveForm />}</Card>
+    </div>
   );
 }

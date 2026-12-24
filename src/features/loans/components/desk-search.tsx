@@ -107,7 +107,7 @@ export function DeskSearch({ query, children }: { query: string; children: React
       <div
         aria-busy={pending}
         inert={pending}
-        className={cn("mt-2 transition-opacity", pending && "opacity-55 delay-150")}
+        className={cn("mt-6 transition-opacity", pending && "opacity-55 delay-150")}
       >
         {children}
       </div>

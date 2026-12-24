@@ -20,14 +20,14 @@ function NoShifts({ plans }: { plans: boolean }) {
       title="Sin turnos esta semana"
       action={
         plans && (
-          <Link href="/admin/shifts/usual" className={buttonVariants({ variant: "primary" })}>
-            Agregar turnos fijos
+          <Link href="/admin/shifts/usual" className={buttonVariants({ variant: "secondary" })}>
+            Ir a Turnos fijos
           </Link>
         )
       }
     >
       {plans
-        ? "Los turnos fijos aparecen aquí cada semana."
+        ? "Agrega los turnos fijos y aparecerán aquí cada semana."
         : "Un administrador agrega los turnos fijos."}
     </Empty>
   );
@@ -53,8 +53,8 @@ export default async function ShiftsPage({
   return (
     <StaffPage
       title="Turnos"
-      width="full"
-      action={<WeekNav path="/admin/shifts" monday={monday} thisWeek={mondayOf(today)} />}
+      description="Quién atiende la sala cada día."
+      toolbar={<WeekNav path="/admin/shifts" monday={monday} thisWeek={mondayOf(today)} />}
     >
       {planned ? (
         <Week days={days} today={today} selfId={user.id} staff={staff} />

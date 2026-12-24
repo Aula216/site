@@ -22,7 +22,7 @@ export default async function SchedulePage() {
         <p>Ambiente 216, Facultad de Ciencias Físicas.</p>
         <OpenSign sign={sign} rendered={now.getTime()} className="text-base" />
       </PageHead>
-      <Page width="prose">
+      <Page>
         {sign.openings.length > 0 ? (
           <Schedule days={days} openUntil={sign.openUntil} rendered={now.getTime()} />
         ) : (

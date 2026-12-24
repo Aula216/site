@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
+import { CardList } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Field, Input } from "@/components/ui/field";
+import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
+import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
 import { isoDay } from "@/lib/lima";
 import { addClosure, endClosure } from "../actions";
@@ -17,26 +20,20 @@ function ClosureRow({ closure, today }: { closure: Closure; today: number }) {
   const { busy, error, run } = useChange();
   const begun = closure.fromDay < today;
   return (
-    <li className="grid gap-2 py-2">
-      <div className="flex items-center gap-4">
-        <div className="min-w-0">
-          <p className="font-semibold">{closure.reason}</p>
-          <p className="text-sm text-muted-foreground">
-            {formatRange(closure.fromDay, closure.untilDay)}
-          </p>
-        </div>
+    <ItemRow
+      title={closure.reason}
+      detail={formatRange(closure.fromDay, closure.untilDay)}
+      error={error}
+      action={
         <Button
-          variant="quiet"
-          className="ml-auto"
           disabled={busy}
           onClick={() => run(() => endClosure({ closureId: closure.id }), "Cierre quitado")}
         >
           {begun ? "Reabrir hoy" : "Quitar"}
           <span className="sr-only"> {closure.reason}</span>
         </Button>
-      </div>
-      <FormError message={error} />
-    </li>
+      }
+    />
   );
 }
 
@@ -82,9 +79,11 @@ function AddClosureForm({ today, onAdded }: { today: number; onAdded: () => void
         />
       </Field>
       <FormError message={error} />
-      <Button type="submit" variant="primary" disabled={busy}>
-        Agregar
-      </Button>
+      <FormActions>
+        <Button type="submit" variant="primary" disabled={busy}>
+          Agregar
+        </Button>
+      </FormActions>
     </form>
   );
 }
@@ -104,11 +103,11 @@ export function Closures({ closures, today }: { closures: Closure[]; today: numb
       }
     >
       {closures.length > 0 ? (
-        <ul className="divide-y border-y">
+        <CardList>
           {closures.map((closure) => (
             <ClosureRow key={closure.id} closure={closure} today={today} />
           ))}
-        </ul>
+        </CardList>
       ) : (
         <Empty title="Sin cierres por delante">
           Agrega los feriados, los exámenes y las vacaciones.
