@@ -41,7 +41,10 @@ async function issue() {
 describe("claiming a password reset", () => {
   it("accepts the emailed code with the cookie token", async () => {
     const { token, code } = await issue();
-    expect(await claimPasswordReset(token, code)).toEqual({ ok: true, value: { id: "u1" } });
+    expect(await claimPasswordReset(token, code)).toEqual({
+      ok: true,
+      value: { id: "u1", email: "u1@x.test" },
+    });
   });
 
   it("refuses the cookie token without the emailed code", async () => {
@@ -108,6 +111,17 @@ describe("changing a password", () => {
       "SELECT password_hash FROM user WHERE id = 'u1'",
     );
     expect(await verifyPasswordHash(row.password_hash, "a brand new password")).toBe(true);
+  });
+
+  it("keeps the session that made the change from inside the account", async () => {
+    const kept = await createSession(generateSessionToken(), "u1");
+    await createSession(generateSessionToken(), "u1");
+
+    await updateUserPassword("u1", "a password typed in the account", kept);
+
+    expect(await testDb.query("SELECT id FROM session WHERE user_id = 'u1'")).toEqual([
+      { id: kept.id },
+    ]);
   });
 
   it("verifies the address, since the code was read there", async () => {
