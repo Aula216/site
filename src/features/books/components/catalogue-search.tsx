@@ -136,7 +136,7 @@ export function CatalogueSearch({ filters, categories, sign, children }: Catalog
               wrapperClassName="lg:hidden"
               onChange={(event) => choose(event.target.value)}
             >
-              <option value="">Todas las materias</option>
+              <option value="">Materias</option>
               {categories.map((root) => (
                 <optgroup key={root.id} label={root.name}>
                   <option value={root.code}>Todo en {root.name}</option>

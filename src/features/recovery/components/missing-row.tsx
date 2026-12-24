@@ -19,7 +19,8 @@ export function MissingRow({ copy }: { copy: MissingCopy }) {
           {copy.location && <span>{locationLabel(copy.location)}</span>}
         </>
       }
-      when={copy.lastReader ? `Lo tuvo ${copy.lastReader}` : "Sin último lector"}
+      // Empty and not absent, so the column of the other rows keeps its place.
+      when={<>{copy.lastReader && `Lo tuvo ${copy.lastReader}`}</>}
     >
       <Button
         disabled={busy}
