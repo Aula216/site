@@ -95,6 +95,16 @@ export async function getPastDays(fromDay: number, untilDay: number) {
   }));
 }
 
+/** The shifts that have not ended, from today to `days` days ahead. */
+export async function getShiftsAhead(now: Date, days: number) {
+  const today = limaDay(now);
+  const minute = limaMinute(now);
+  const planned = await getDays(today, today + days);
+  return planned
+    .flatMap(({ shifts }) => shifts)
+    .filter(({ day, endsAt }) => day > today || endsAt > minute);
+}
+
 /** The seven days from the Monday of the week that has `day`. */
 export const getWeek = (day: number) => getDays(mondayOf(day), mondayOf(day) + 6);
 
