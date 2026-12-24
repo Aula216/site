@@ -49,7 +49,7 @@ features know, as the book page does with a title and the reader's request.
 | `src/app/(site)/`                  | The readers' site: `/` is the catalogue. Its layout has the header and the footer.                                         |
 | `src/app/(site)/books/[id]/`       | Book detail page with its own components.                                                                                  |
 | `src/app/(site)/profile/`          | "Mis libros": the reader's current loans, favorites and past loans.                                                        |
-| `src/app/(site)/account/`          | "Mi cuenta": the name, the linked WhatsApp of staff, and signing out.                                                      |
+| `src/app/(site)/account/`          | "Mi cuenta": name, email, password, passkeys, linked WhatsApp and open sessions. See [accounts](auth.md#mi-cuenta).        |
 | `src/app/(site)/auth/`             | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
 | `src/app/(site)/` (the rest)       | `horario`, `about` and `donors` query D1 at render. `privacy` and `terms` are MDX.                                         |
 | `src/app/(staff)/`                 | The panel: `/hoy` and one page per job under `/admin`. Each page checks its permission.                                    |
@@ -62,7 +62,7 @@ features know, as the book page does with a title and the reader's request.
 | `src/app/api/bot/`                 | The two routes that the bot calls.                                                                                         |
 | `bot/`                             | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
 | `src/features/calendar/`           | Shifts, closures, attendance and the open sign. See [calendar](calendar.md).                                               |
-| `src/features/auth/`               | Sessions, password hashing, one-time codes, rate limits. See [accounts and roles](auth.md).                                |
+| `src/features/auth/`               | Sessions, passwords, passkeys, one-time codes, rate limits. See [accounts and roles](auth.md).                             |
 | `src/features/books/`              | Titles, copies, locations, categories, images, search and filters, favorites, collection counts and the staff forms.       |
 | `src/features/books/search.ts`     | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |
 | `src/features/books/location.ts`   | The default location of a new copy. `copy-draft.ts` turns the copy form into action input.                                 |
@@ -87,7 +87,7 @@ features know, as the book page does with a title and the reader's request.
 | `public/covers/`                   | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
 | `scripts/cover.ts`                 | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
 | `src/app/media/`                   | Route that serves R2 objects at `/media/<key>`.                                                                            |
-| `src/features/auth/core/mailer.ts` | Verification and reset emails.                                                                                             |
+| `src/features/auth/core/mailer.ts` | Verification and reset codes, and the notice of a changed account.                                                         |
 | `src/lib/result.ts`                | `Ok`/`Err` result type for fallible service calls.                                                                         |
 | `src/middleware.ts`                | Session cookie refresh and the same-origin check on non-GET requests.                                                      |
 
