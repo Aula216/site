@@ -157,9 +157,11 @@ Results dim a moment after a search starts, so a fast answer never flickers.
 - `Field`, `Input`, `Select` and `Textarea`, with the label above and the hint
   or error under the field. An invalid field turns its edge `destructive`, and
   its message starts with an alert icon, so the cue is not colour alone.
+- `PasswordField`, a `Field` with a button that shows what was typed, so no form
+  asks for a password twice. `CodeField`, for the six digits of an email.
 - `FormActions`, the row of buttons that ends a form.
 - `FormError`, a destructive-tint sentence with an alert icon for a refusal that
-  belongs to a whole form, such as _Credenciales inválidas_. A refusal of one
+  belongs to a whole form, such as a wrong email and password. A refusal of one
   field goes through `Field`.
 - `Tabs` and `Segmented`, a choice between views of the same page. `Tabs` are
   links to pages, and `Segmented` is a fieldset of native radios, so it is one
@@ -320,11 +322,13 @@ An email looks like a page of the site in the light theme: the label _216_, the
 title, the text and at most one button. Every email also carries the same words
 as plain text.
 
-There are two templates in [`src/lib/emails/`](../src/lib/emails), written in
+There are three templates in [`src/lib/emails/`](../src/lib/emails), written in
 [MJML](https://documentation.mjml.io). They share `head.mjml`, `band.mjml` (the
 label and the title) and `footer.mjml`.
 
 - `code.mjml` prints a code large enough to copy by eye.
+- `notice.mjml` says what changed in an account and what to do if it was not
+  them.
 - `loan.mjml` is about one book, which has a row like the ones in _Mis libros_:
   its cover, its title and when it is due. A book without a photo gets its
   generated binding, in the cloth of its subject.

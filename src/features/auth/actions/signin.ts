@@ -1,56 +1,37 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  getUserFromEmail,
-  createSession,
-  setSessionTokenCookie,
-} from "@/features/auth/core/session";
-import { generateSessionToken } from "@/features/auth/core/session-token";
-import { parseEmail } from "@/features/auth/core/email";
-import { verifyPasswordHash } from "@/features/auth/core/password";
-import { Throttler, RefillingTokenBucket } from "@/features/auth/core/rate-limit";
 import { getClientIp } from "@/features/auth/core/client-ip";
+import { parseEmail } from "@/features/auth/core/email";
+import { checkPassword } from "@/features/auth/core/password-check";
+import { RefillingTokenBucket } from "@/features/auth/core/rate-limit";
+import { getUserFromEmail, startSession } from "@/features/auth/core/session";
 import { returnPath } from "@/features/auth/return-path";
 import { isErr } from "@/lib/result";
 
-const loginThrottler = new Throttler("login-user", [1, 2, 4, 8, 16, 30, 60, 180, 300]);
 const loginIpBucket = new RefillingTokenBucket("login-ip", 20, 1);
+
+/** The same for an unknown address, so it does not tell who has an account. */
+const REFUSED =
+  "El correo o la contraseña no coinciden. Si ya fallaste varias veces, espera unos minutos.";
 
 type FormState = { error: string } | null;
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const typedEmail = formData.get("email");
   const password = formData.get("password");
-
-  if (typeof typedEmail !== "string" || typeof password !== "string") {
-    return { error: "Datos de formulario inválidos." };
-  }
+  if (typeof typedEmail !== "string" || typeof password !== "string") return { error: REFUSED };
 
   if (!(await loginIpBucket.consume(await getClientIp()))) {
-    return { error: "Demasiados intentos. Intente más tarde." };
+    return { error: "Demasiados intentos. Espera un momento." };
   }
 
   const email = parseEmail(typedEmail);
-  if (!email) return { error: "Credenciales inválidas." };
+  if (!email) return { error: "Ese correo no es válido." };
 
-  const userResult = await getUserFromEmail(email);
+  const found = await getUserFromEmail(email);
+  if (isErr(found) || !(await checkPassword(found.value, password))) return { error: REFUSED };
 
-  if (isErr(userResult) || !(await loginThrottler.consume(userResult.value.id))) {
-    return { error: "Credenciales inválidas." };
-  }
-  const user = userResult.value;
-
-  const valid = await verifyPasswordHash(user.passwordHash, password);
-  if (!valid) {
-    return { error: "Credenciales inválidas." };
-  }
-
-  await loginThrottler.reset(user.id);
-
-  const token = generateSessionToken();
-  const session = await createSession(token, user.id);
-  await setSessionTokenCookie(token, session.expiresAt);
-
+  await startSession(found.value.id);
   redirect(returnPath(formData.get("next")));
 }

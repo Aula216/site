@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import mjml2html from "mjml";
 import { clothHex } from "./cloth";
 
-const NAMES = ["code", "loan"] as const;
+const NAMES = ["code", "loan", "notice"] as const;
 
 /**
  * The source of `templates.ts`. MJML runs here and not in the Worker, which gets plain HTML. It

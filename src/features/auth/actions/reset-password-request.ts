@@ -23,10 +23,10 @@ export async function requestPasswordResetAction(
 ): Promise<FormState> {
   const db = await getDb();
   const email = parseEmail(formData.get("email"));
-  if (!email) return { error: "Correo electrónico inválido." };
+  if (!email) return { error: "Ese correo no es válido." };
 
   if (!(await resetRequestIpBucket.consume(await getClientIp()))) {
-    return { error: "Demasiados intentos. Intente más tarde." };
+    return { error: "Demasiados intentos. Espera un momento." };
   }
 
   const rows = await db

@@ -156,6 +156,11 @@ vi.mock("@/features/auth/core/session", () => ({
             suspended: current.suspended,
           },
         },
+  countOtherSessions: async () => 0,
+}));
+vi.mock("@/features/auth/core/passkeys", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/auth/core/passkeys")>()),
+  listPasskeys: async () => [],
 }));
 
 /**
@@ -167,12 +172,21 @@ vi.mock("@/features/auth/core/session", () => ({
 type ActionPolicy = "public" | "own-session" | "authenticated" | "staff" | "admin";
 
 const actionPolicies: Record<string, ActionPolicy> = {
+  "features/auth/actions/account.ts#beginAddPasskey": "authenticated",
+  "features/auth/actions/account.ts#changePassword": "authenticated",
+  "features/auth/actions/account.ts#closeOtherSessions": "authenticated",
+  "features/auth/actions/account.ts#confirmEmail": "authenticated",
+  "features/auth/actions/account.ts#deletePasskey": "authenticated",
+  "features/auth/actions/account.ts#finishAddPasskey": "authenticated",
+  "features/auth/actions/account.ts#requestEmailChange": "authenticated",
+  "features/auth/actions/passkey-signin.ts#beginPasskeySignInAction": "public",
+  "features/auth/actions/passkey-signin.ts#finishPasskeySignInAction": "public",
   "features/auth/actions/reset-password-request.ts#requestPasswordResetAction": "public",
   "features/auth/actions/reset-password.ts#resetPasswordAction": "public",
   "features/auth/actions/session.ts#signOutAction": "own-session",
   "features/auth/actions/signin.ts#signInAction": "public",
   "features/auth/actions/signup.ts#signUpAction": "public",
-  "features/auth/actions/verify-email.ts#resendVerificationEmailAction": "own-session",
+  "features/auth/actions/verify-email.ts#sendVerificationCodeAction": "own-session",
   "features/auth/actions/verify-email.ts#verifyEmailAction": "own-session",
   "features/books/actions.ts#addBookImage": "staff",
   "features/books/actions.ts#addCopy": "staff",

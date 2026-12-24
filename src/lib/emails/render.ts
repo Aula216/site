@@ -19,6 +19,7 @@ interface Slots {
     string
   > &
     Record<"photo" | "author" | "late", string | null>;
+  notice: Record<"title" | "message" | "hint" | "action" | "url", string>;
 }
 
 const ENTITIES: Record<string, string> = {

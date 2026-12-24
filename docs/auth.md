@@ -11,9 +11,9 @@ provider.
 2. The account is created, a six-digit code valid for 10 minutes is stored, and
    the code is emailed.
 3. The user is signed in and sent to `/auth/verify-email` to enter the code. It
-   works in any browser where the account is signed in. The **Enviar otro
-   código** button on that page sends a new code. See
-   [Rate limits](#rate-limits) for how many codes are issued.
+   works in any browser where the account is signed in. The page names the
+   address, sends another code, and lets a person who mistyped it write the
+   right one. See [Rate limits](#rate-limits) for how many codes are issued.
 
 If the email cannot be sent, the account is deleted, the user is not signed in
 and the form says the email could not be sent. The same address can sign up
@@ -22,8 +22,10 @@ again. A failed resend leaves the previous code valid.
 ## Email
 
 [`mailer.ts`](../src/features/auth/core/mailer.ts) sends the verification and
-password reset codes through the `EMAIL` binding of the Worker. Their look is in
-[design](design.md#emails). The sender and the domain are described in
+password reset codes, and a notice when the password, the email or the passkeys
+of an account change, through the `EMAIL` binding of the Worker. The notice of a
+new email goes to the old address, where the owner can still see it. The look is
+in [design](design.md#emails). The sender and the domain are described in
 [deployment](deployment.md#email). When Cloudflare refuses a message, the send
 fails and the error is logged without the code.
 
@@ -46,8 +48,10 @@ After the request, the same page asks for the emailed code and the new password.
 The email carries no link. The code only works together with the
 `password_reset_session` cookie of the browser that made the request. The new
 password must be 8 to 255 characters and pass the same breach check as at
-sign-up. Changing the password signs the account out of every session and marks
-the email as verified, because the code reached it.
+sign-up. Changing the password signs the account out of every session, marks the
+email as verified, because the code reached it, and signs the person in on this
+browser. Passkeys stay: they are on devices the person has, and Mi cuenta lists
+them to remove.
 
 A person registered [at the door](borrowing.md#hoy), or added by an admin with
 an address, has an account with no password, which no sign-in matches. This is
@@ -56,6 +60,47 @@ how they take it over.
 A wrong code is refused the same way as an unknown or expired session. After 5
 wrong codes in 10 minutes for an account, even the right code is refused until
 the window ends. Asking for a new code does not reset the count.
+
+## Passkeys
+
+A person can sign in with the fingerprint, face or PIN of their device instead
+of the password. [`passkeys.ts`](../src/features/auth/core/passkeys.ts) checks
+the answers with `@simplewebauthn/server`, and the table `passkeys` holds the
+public key of each device. The private key never leaves the device.
+
+- A person adds one in Mi cuenta, after typing the password. It takes its name
+  from the device. The password keeps working, so losing a device locks nobody
+  out.
+- Sign-in names nobody: the device offers the accounts it knows. The button
+  **Entrar con huella, rostro o PIN** opens that list, and so does the email
+  field, through autofill.
+- Every answer needs a challenge from the table `passkey_challenges`. It is tied
+  to the browser by the cookie `passkey_challenge`, lasts an hour and is deleted
+  by the first answer.
+- The device must check the person. A key that only proves presence is refused.
+- When the site no longer knows a passkey, the sign-in page tells the device to
+  forget it, where the browser supports that.
+
+A passkey belongs to the host that made it. If the site moves to another domain,
+everybody signs in with the password and adds a passkey again.
+
+## Mi cuenta
+
+`/account` is where a person changes what the account holds and how it opens.
+
+| Change           | Asks for                                      | Then                                                 |
+| ---------------- | --------------------------------------------- | ---------------------------------------------------- |
+| Name             | Nothing                                       |                                                      |
+| Email            | Password, then a code sent to the new address | Old address gets a notice. Reset codes stop working. |
+| Password         | The old password                              | Every other session ends. The address gets a notice. |
+| Add a passkey    | Password                                      | The address gets a notice.                           |
+| Remove a passkey | Confirmation                                  |                                                      |
+| Other sessions   | Nothing                                       | They end, and this one stays.                        |
+
+The password is asked again because the computers of the faculty are shared, so
+an open session does not prove who is at the keyboard. A person who is suspended
+can open the page and change nothing. The team deletes an account when its owner
+asks, since loans may still hang from it.
 
 ## Sessions
 
@@ -80,7 +125,8 @@ with the stored times, so the clocks need to agree to within about a second.
 | Action                  | Limit                                                      |
 | ----------------------- | ---------------------------------------------------------- |
 | Sign in                 | 20 attempts per IP, refilling one per second.              |
-| Sign in, per user       | Waits of 1, 2, 4, 8, 16, 30, 60, 180, 300 s between tries. |
+| Typing the password     | Waits of 1, 2, 4, 8, 16, 30, 60, 180, 300 s between tries. |
+| Sign in with a passkey  | 30 challenges per IP, refilling one per second.            |
 | Sign up                 | 3 per IP, refilling one per 10 seconds.                    |
 | Verification codes      | 3 per account in each 10-minute window.                    |
 | Entering a verification | 5 tries per account in each 10-minute window.              |
@@ -89,11 +135,11 @@ with the stored times, so the clocks need to agree to within about a second.
 
 The IP is the `cf-connecting-ip` header that Cloudflare sets, else `unknown`.
 `x-forwarded-for` is not used, because the client can send any value. Sign-up
-attempts count even when the form is then rejected. The per-user wait applies
-only to emails that have an account, grows by one step on each try, stays at 300
-seconds after the ninth, and clears on a successful sign-in or after 24 hours
-without an attempt. A try inside the wait is refused even with the right
-password.
+attempts count even when the form is then rejected. The wait for the password is
+one per account, shared by the sign-in page and Mi cuenta. It applies only to
+emails that have an account, grows by one step on each try, stays at 300 seconds
+after the ninth, and clears when the password is right or after 24 hours without
+an attempt. A try inside the wait is refused even with the right password.
 
 The verification-code window opens at the first code issued for an account. When
 it ends, the next request starts a new window of 3 codes.
@@ -104,7 +150,7 @@ it ends, the next request starts a new window of 3 codes.
 
 | Role        | Can do                                                                                                                                                               |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user`      | Browse, favorite, request and renew loans, edit own name.                                                                                                            |
+| `user`      | Browse, favorite, request and renew loans, edit own account.                                                                                                         |
 | `librarian` | Everything a user can, plus manage books, lend, receive, take shifts and recover late books.                                                                         |
 | `admin`     | Everything a librarian can, plus delete books, plan shifts, set the loan rules, extend or close late loans, read reports and the log of changes, set roles, suspend. |
 
@@ -165,8 +211,7 @@ the page of a book _Editar libro_ and the status of each copy. The panel is
 role may open ([`nav.ts`](../src/components/staff/nav.ts)).
 
 Every signed-in user, staff included, has **Mis libros** (`/profile`) and **Mi
-cuenta** (`/account`). There they change their name, the only field a person can
-edit, and sign out.
+cuenta** ([`/account`](#mi-cuenta)).
 
 ### Librarians without an account
 

@@ -45,7 +45,7 @@ export const resetCodeBucket = new ExpiringTokenBucket("reset-code", 5, 60 * 10)
 export async function claimPasswordReset(
   token: string,
   code: string,
-): Promise<Result<{ id: string }, "invalid" | "too_many">> {
+): Promise<Result<{ id: string; email: string }, "invalid" | "too_many">> {
   const found = await validatePasswordResetToken(token);
   if (isErr(found)) return Err("invalid");
 
@@ -54,7 +54,7 @@ export async function claimPasswordReset(
   if (session.code !== code) return Err("invalid");
 
   await resetCodeBucket.reset(user.id);
-  return Ok({ id: user.id });
+  return Ok({ id: user.id, email: user.email });
 }
 
 async function validatePasswordResetToken(
