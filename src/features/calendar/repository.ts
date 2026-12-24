@@ -156,7 +156,14 @@ export async function setShiftPerson(
   return rows.length > 0;
 }
 
-/** Returns false when the person cannot have shifts, or already has this one. */
+/** Whether the person has a turn of the usual week at those hours. Nobody is in the room twice. */
+const isTaken = (userId: string, { weekday, startsAt, endsAt }: Hours & { weekday: number }) =>
+  sql`EXISTS (SELECT 1 FROM "weekly_slots"
+    WHERE "weekly_slots"."user_id" = ${userId} AND "weekly_slots"."until_day" IS NULL
+      AND "weekly_slots"."weekday" = ${weekday}
+      AND "weekly_slots"."starts_at" < ${endsAt} AND ${startsAt} < "weekly_slots"."ends_at")`;
+
+/** Returns false when the person cannot have shifts, or already has one at those hours. */
 export async function addSlotRecord(
   slot: Hours & { weekday: number; userId: string | null; fromDay: number },
   actorId: string,
@@ -170,9 +177,8 @@ export async function addSlotRecord(
         sql`
           SELECT ${id}, ${slot.weekday}, ${slot.startsAt}, ${slot.endsAt}, ${slot.userId},
             ${slot.fromDay}, NULL
-          WHERE ${slot.userId === null ? sql`1` : isStaffId(slot.userId)}`,
+          WHERE ${slot.userId === null ? sql`1` : sql`${isStaffId(slot.userId)} AND NOT ${isTaken(slot.userId, slot)}`}`,
       )
-      .onConflictDoNothing()
       .returning({ id: weeklySlots.id }),
     recordEvent(db, { actorId, kind: "week.added", subjectId: id, detail: { ...slot } }),
   ]);

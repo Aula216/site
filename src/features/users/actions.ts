@@ -1,10 +1,16 @@
 "use server";
 
 import { z } from "zod";
-import { protectedAction, authenticatedAction } from "@/features/auth/protected-action";
+import {
+  authenticatedAction,
+  protectedAction,
+  publishingAction,
+} from "@/features/auth/protected-action";
 import { Role } from "@/lib/db/schema";
 import { searchPeople } from "./repository";
 import {
+  addLibrarianService,
+  editPersonService,
   setUserSuspendedService,
   updateUserProfileService,
   updateUserRoleService,
@@ -23,6 +29,19 @@ const ProfileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
 });
 
+const PersonSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  /** Empty when nobody knows it yet. */
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.union([z.literal(""), z.email().max(255)]))
+    .transform((email) => email || null),
+});
+
+const PersonEditSchema = PersonSchema.extend({ userId: UserIdSchema });
+
 const PeopleSearchSchema = z.object({ query: z.string().trim().min(2).max(100) });
 
 /** Who a librarian may be lending to, by a piece of the name or address. */
@@ -34,13 +53,22 @@ export const updateUserProfile = authenticatedAction(ProfileUpdateSchema, async 
   return updateUserProfileService(session.user.id, data.name);
 });
 
-export const updateUserRole = protectedAction(
+export const addLibrarian = protectedAction("people.manage", PersonSchema, (person, { user }) =>
+  addLibrarianService(user.id, person),
+);
+
+/** What follows can leave a turn without a person, and visitors read the opening hours. */
+export const editPerson = publishingAction("people.manage", PersonEditSchema, (person, { user }) =>
+  editPersonService(user.id, person),
+);
+
+export const updateUserRole = publishingAction(
   "people.manage",
   RoleUpdateSchema,
   async ({ userId, newRole }, session) => updateUserRoleService(session.user.id, userId, newRole),
 );
 
-export const setUserSuspended = protectedAction(
+export const setUserSuspended = publishingAction(
   "people.manage",
   SuspensionSchema,
   async ({ userId, suspended }, session) =>

@@ -12,7 +12,7 @@ import { UserDialog } from "./user-dialog";
 const SEARCH_FROM = 8;
 
 const matches = (user: User, needle: string) =>
-  user.name.toLowerCase().includes(needle) || user.email.toLowerCase().includes(needle);
+  user.name.toLowerCase().includes(needle) || (user.email ?? "").includes(needle);
 
 export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) {
   const [query, setQuery] = useState("");
@@ -42,10 +42,11 @@ export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) 
               key={user.id}
               title={
                 <>
-                  {user.name} {user.suspendedAt && <Badge>Suspendida</Badge>}
+                  {user.name} {user.suspendedAt && <Badge>Suspendida</Badge>}{" "}
+                  {!user.claimed && <Badge>Sin cuenta</Badge>}
                 </>
               }
-              detail={user.email}
+              detail={user.email ?? "Falta su correo"}
               fact={ROLE_LABELS[user.role]}
               // Nobody changes their own account, so the site always keeps an admin.
               onOpen={user.id === selfId ? undefined : () => setOpenUser(user)}
