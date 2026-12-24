@@ -1,9 +1,11 @@
-import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
+import { deskBookColumns } from "@/features/loans/repository/columns";
 import { getDb } from "@/lib/db";
 import { recordEdit, recordEvent } from "@/lib/db/events";
 import {
   books,
+  categories,
   copies,
   followUps,
   loans,
@@ -17,11 +19,12 @@ import type { MissingCopy, RecoveryCase } from "./types";
 
 const isOpen = isNull(loans.outcome);
 
-/** Every overdue loan, the oldest first, with its contacts and the emails about its due date. */
-export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
+/** Overdue loans, the oldest first, with their contacts and the emails about their due date. */
+async function readCases(now: Date, only?: SQL): Promise<RecoveryCase[]> {
   const db = await getDb();
   const follower = alias(user, "follower");
-  const overdue = and(isOpen, lt(loans.dueAt, now));
+  const lender = alias(user, "lender");
+  const overdue = and(isOpen, lt(loans.dueAt, now), only);
   const overdueIds = db.select({ id: loans.id }).from(loans).where(overdue);
 
   const [rows, contacts, emails] = await Promise.all([
@@ -29,15 +32,19 @@ export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
       .select({
         id: loans.id,
         dueAt: loans.dueAt,
-        book: { id: books.id, code: books.code, title: books.title },
+        lentAt: loans.lentAt,
+        lentBy: sql<string>`${lender.name}`.as("lender_name"),
+        book: deskBookColumns,
         copy: { code: copies.code, volume: copies.volume },
         reader: { name: user.name, email: user.email },
         follower: { id: follower.id, name: follower.name },
       })
       .from(loans)
       .innerJoin(books, eq(loans.bookId, books.id))
+      .innerJoin(categories, eq(books.categoryId, categories.id))
       .innerJoin(copies, eq(loans.copyId, copies.id))
       .innerJoin(user, eq(loans.userId, user.id))
+      .innerJoin(lender, eq(loans.lentBy, lender.id))
       .leftJoin(follower, eq(loans.followedBy, follower.id))
       .where(overdue)
       .orderBy(asc(loans.dueAt), asc(loans.id)),
@@ -76,6 +83,14 @@ export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
   });
 }
 
+export const listOverdueCases = (now: Date) => readCases(now);
+
+/** One case, or nothing once its book came back or its date moved. */
+export async function getOverdueCase(loanId: string, now: Date) {
+  const [found] = await readCases(now, eq(loans.id, loanId));
+  return found as RecoveryCase | undefined;
+}
+
 export async function listMissingCopies(): Promise<MissingCopy[]> {
   const db = await getDb();
   return db
@@ -83,7 +98,7 @@ export async function listMissingCopies(): Promise<MissingCopy[]> {
       id: copies.id,
       code: copies.code,
       volume: copies.volume,
-      book: { id: books.id, title: books.title },
+      book: deskBookColumns,
       location: { cabinet: locations.cabinet, shelf: locations.shelf, bay: locations.bay },
       lastReader: sql<string | null>`(
         SELECT "reader"."name" FROM "loans" INNER JOIN "user" AS "reader" ON "reader"."id" = "loans"."user_id"
@@ -92,6 +107,7 @@ export async function listMissingCopies(): Promise<MissingCopy[]> {
     })
     .from(copies)
     .innerJoin(books, eq(copies.bookId, books.id))
+    .innerJoin(categories, eq(books.categoryId, categories.id))
     .leftJoin(locations, eq(copies.locationId, locations.id))
     .where(and(eq(copies.status, "missing"), isNull(books.archivedAt)))
     .orderBy(asc(books.title), asc(copies.number));

@@ -29,7 +29,7 @@ export function DonorList({ donors }: { donors: Donor[] }) {
                     <span className="text-pretty">{book.title}</span>
                     <span className="text-sm text-muted-foreground">
                       {book.author ?? "Autor no registrado"}
-                      {book.copyCount > 1 ? ` · ${book.copyCount} ejemplares` : ""}
+                      {book.copyCount > 1 ? `, ${book.copyCount} ejemplares` : ""}
                     </span>
                   </IntentLink>
                 </li>

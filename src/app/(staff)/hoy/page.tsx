@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { StaffPage } from "@/components/staff/staff-page";
-import { buttonVariants } from "@/components/ui/button";
 import { requirePermissionPage } from "@/features/auth/protected-action";
-import { RoomCard } from "@/features/calendar/components/room-card";
+import { RoomControl } from "@/features/calendar/components/room-control";
+import { RoomShifts, RoomState } from "@/features/calendar/components/room-day";
 import { getRoomDesk } from "@/features/calendar/service";
+import { DeskBox } from "@/features/loans/components/desk-box";
 import { TodayLists } from "@/features/loans/components/today-lists";
 import { getTodayService } from "@/features/loans/service";
 
@@ -17,15 +17,14 @@ export default async function TodayPage() {
   return (
     <StaffPage
       title="Hoy"
-      description="La sala y lo que espera en el mostrador."
-      action={
-        <Link href="/admin/desk" className={buttonVariants({ variant: "primary" })}>
-          Prestar o recibir
-        </Link>
-      }
+      description={<RoomState desk={desk} />}
+      action={<RoomControl desk={desk} />}
     >
-      <RoomCard desk={desk} />
+      <section aria-label="Prestar o recibir">
+        <DeskBox />
+      </section>
       <TodayLists today={today} />
+      <RoomShifts desk={desk} />
     </StaffPage>
   );
 }

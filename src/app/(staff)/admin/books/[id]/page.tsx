@@ -21,13 +21,12 @@ export default async function EditBookPage({ params }: { params: Promise<{ id: s
     <StaffPage
       title={book.title}
       description={
-        <>
+        <span className="flex flex-wrap items-baseline gap-x-4">
           <span className="font-mono text-sm">{book.code}</span>
-          {" · "}
           <Link href={`/books/${book.id}`} className="underline underline-offset-4">
             Ver en el catálogo
           </Link>
-        </>
+        </span>
       }
       back={{ href: "/admin/books", label: "Libros" }}
     >

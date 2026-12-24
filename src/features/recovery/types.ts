@@ -1,5 +1,5 @@
 import type { ContactChannel } from "@/lib/db/schema";
-import type { OpenLoan } from "@/features/loans/types";
+import type { DeskBook, OpenLoan } from "@/features/loans/types";
 
 export interface Contact {
   id: string;
@@ -11,6 +11,9 @@ export interface Contact {
 
 /** An overdue loan and what was done to get the book back. */
 export interface RecoveryCase extends OpenLoan {
+  lentAt: Date;
+  /** Who handed the book over. */
+  lentBy: string;
   follower: { id: string; name: string } | null;
   /** Newest first. */
   contacts: Contact[];
@@ -25,7 +28,7 @@ export interface MissingCopy {
   id: string;
   code: string;
   volume: string | null;
-  book: { id: string; title: string };
+  book: DeskBook;
   location: { cabinet: string; shelf: number; bay: number } | null;
   /** Who had it when its last loan was closed without the book. */
   lastReader: string | null;

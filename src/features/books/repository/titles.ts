@@ -19,7 +19,8 @@ import { recordBefore, recordEdit, recordEvent, rowAsJson } from "@/lib/db/event
 import { outer } from "@/lib/db/qualified";
 import { books, categories, copies, userBookHearts } from "@/lib/db/schema";
 import { PAGE_SIZE, type BookFields, type BookFilters, type CopyFields } from "../schemas";
-import { codeRange, derivedTitleColumns, looksLikeCode, normalizeSearch } from "../search";
+import { normalizeSearch } from "@/lib/search-text";
+import { codeRange, derivedTitleColumns, looksLikeCode } from "../search";
 import { copyCount, hasLendableCopy, lendableCopyCount } from "../sql";
 import type { BookListItem, BookPage, CategoryRef, RelatedBook } from "../types";
 

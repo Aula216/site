@@ -74,17 +74,9 @@ export function DonorSettings({ donors }: { donors: DonorOption[] }) {
             <ItemRow
               key={donor.id}
               title={donor.name}
-              detail={[
-                `${donor.copyCount} ${donor.copyCount === 1 ? "ejemplar" : "ejemplares"}`,
-                donor.motivation,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              action={
-                <Button onClick={() => setEditing(donor)}>
-                  Editar<span className="sr-only"> {donor.name}</span>
-                </Button>
-              }
+              detail={donor.motivation}
+              fact={`${donor.copyCount} ${donor.copyCount === 1 ? "ejemplar" : "ejemplares"}`}
+              onOpen={() => setEditing(donor)}
             />
           ))}
         </CardList>

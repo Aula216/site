@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, CircleUser, Library, type LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { navFor } from "@/components/staff/nav";
 import { StaffPage } from "@/components/staff/staff-page";
 import { CardList, CardRow, rowLink } from "@/components/ui/card";
-import { SectionTitle } from "@/components/ui/page";
 import { requirePermissionPage } from "@/features/auth/protected-action";
 
 export const metadata: Metadata = { title: "Menú" };
@@ -12,30 +11,29 @@ export const metadata: Metadata = { title: "Menú" };
 interface Entry {
   href: string;
   label: string;
-  purpose: string;
-  icon: LucideIcon;
 }
 
 /** Outside the panel. A computer has them at the foot of the sidebar. */
 const LIBRARY: Entry[] = [
-  { href: "/", label: "Ver el catálogo", purpose: "Lo que ven los lectores", icon: Library },
-  { href: "/account", label: "Mi cuenta", purpose: "Nombre, WhatsApp y salir", icon: CircleUser },
+  { href: "/", label: "Ver el catálogo" },
+  { href: "/account", label: "Mi cuenta" },
 ];
 
 function Group({ label, entries }: { label: string; entries: Entry[] }) {
   return (
     <section aria-label={label}>
-      <SectionTitle className="mb-3">{label}</SectionTitle>
+      {/* An area with one page is named by it. */}
+      {entries.length > 1 && <h2 className="mb-1 text-sm text-muted-foreground">{label}</h2>}
       <CardList>
-        {entries.map(({ href, label: name, purpose, icon: Icon }) => (
-          <CardRow key={href} className="flex items-center gap-4 py-3">
-            <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-            <div className="min-w-0 flex-1">
-              <Link href={href} {...rowLink} className={`font-semibold ${rowLink.className}`}>
-                {name}
-              </Link>
-              <p className="text-sm text-muted-foreground">{purpose}</p>
-            </div>
+        {entries.map((entry) => (
+          <CardRow key={entry.href} className="flex min-h-control items-center gap-4">
+            <Link
+              href={entry.href}
+              {...rowLink}
+              className={`min-w-0 flex-1 font-semibold ${rowLink.className}`}
+            >
+              {entry.label}
+            </Link>
             <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           </CardRow>
         ))}

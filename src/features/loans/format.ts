@@ -7,7 +7,17 @@ const day = new Intl.DateTimeFormat("es-PE", {
   timeZone: "America/Lima",
 });
 
+const shortDay = new Intl.DateTimeFormat("es-PE", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "America/Lima",
+});
+
 export const formatDay = (date: Date) => day.format(date);
+
+/** For a date of these weeks, where the weekday says more than the year. */
+export const formatShortDay = (date: Date) => shortDay.format(date).replaceAll(".", "");
 
 /** When a reader asked, counted in calendar days, since the queue is worked by age. */
 export function requestedLabel(date: Date, now: Date) {

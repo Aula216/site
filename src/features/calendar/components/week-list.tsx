@@ -10,7 +10,7 @@ import { canChange, shiftName, type ShiftProps } from "./shift-look";
 function ShiftRow({ onChoose, ...props }: ShiftProps) {
   const { shift, today, selfId } = props;
   const past = shift.day < today;
-  const row = "flex w-full items-center gap-3 px-4 py-3 text-left";
+  const row = "flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left";
   const content = (
     <>
       <span
@@ -27,7 +27,7 @@ function ShiftRow({ onChoose, ...props }: ShiftProps) {
   );
 
   return (
-    <CardRow className="p-0">
+    <CardRow className="px-0 py-0">
       {canChange(props) ? (
         <button
           type="button"

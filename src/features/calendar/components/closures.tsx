@@ -22,7 +22,7 @@ function ClosureRow({ closure, today }: { closure: Closure; today: number }) {
   return (
     <ItemRow
       title={closure.reason}
-      detail={formatRange(closure.fromDay, closure.untilDay)}
+      fact={formatRange(closure.fromDay, closure.untilDay)}
       error={error}
       action={
         <Button

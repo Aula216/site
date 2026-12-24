@@ -21,8 +21,8 @@ function SlotRow({ slot }: { slot: WeeklySlot }) {
   const hours = formatHours(slot);
   return (
     <ItemRow
-      title={<span className="tabular-nums">{hours}</span>}
-      detail={slot.person?.name ?? "Libre"}
+      title={slot.person?.name ?? "Libre"}
+      fact={hours}
       error={error}
       action={
         <Button

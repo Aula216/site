@@ -100,8 +100,10 @@ export function PersonPicker({
 
   return (
     <div className="grid gap-2">
-      <Field label="Lector">
+      <Field label="¿Quién se lo lleva?">
         <Input
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- Choosing the copy opened this field.
+          autoFocus
           type="search"
           autoComplete="off"
           placeholder="Nombre o correo"

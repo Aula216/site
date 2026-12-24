@@ -1,8 +1,9 @@
 import { and, asc, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb } from "@/lib/db";
-import { books, copies, loans, requests, user } from "@/lib/db/schema";
-import { endOfDay, limaMoment } from "@/lib/lima";
+import { deskBookColumns } from "@/features/loans/repository/columns";
+import { books, categories, copies, loans, requests, user } from "@/lib/db/schema";
+import { DAY_MS, endOfDay, limaMoment } from "@/lib/lima";
 import type { Period } from "./period";
 
 /** A book counts as recovered when it comes back within this many days of its date. */
@@ -42,6 +43,32 @@ export async function countLoans(period: Period, now: Date) {
   return row;
 }
 
+/** The day of Lima that holds a stored moment, as `limaDay` counts it. */
+const dayOf = (column: SQL | typeof loans.lentAt) =>
+  sql<number>`CAST((${column} - ${limaMoment(0).getTime()}) / ${DAY_MS} AS INTEGER)`.mapWith(
+    Number,
+  );
+
+/** How many books went out and came back on each day that had any. */
+export async function countLoansByDay(period: Period) {
+  const db = await getDb();
+  const times = sql<number>`count(*)`.mapWith(Number);
+  const endedAt = sql`${loans.endedAt}`;
+  const [lent, returned] = await db.batch([
+    db
+      .select({ day: dayOf(loans.lentAt).as("lent_day"), times })
+      .from(loans)
+      .where(inPeriod(loans.lentAt, period))
+      .groupBy(sql`lent_day`),
+    db
+      .select({ day: dayOf(endedAt).as("returned_day"), times })
+      .from(loans)
+      .where(and(eq(loans.outcome, "returned"), inPeriod(endedAt, period)))
+      .groupBy(sql`returned_day`),
+  ]);
+  return { lent, returned };
+}
+
 export async function countRequests(period: Period) {
   const db = await getDb();
   const [row] = await db
@@ -71,9 +98,10 @@ export async function listWantedTitles(period: Period, limit: number) {
     .as("wanted");
   const times = sql<number>`count(*)`.mapWith(Number);
   return db
-    .select({ id: books.id, title: books.title, author: books.author, times })
+    .select({ book: deskBookColumns, times })
     .from(wanted)
     .innerJoin(books, eq(books.id, wanted.bookId))
+    .innerJoin(categories, eq(categories.id, books.categoryId))
     .groupBy(books.id)
     .orderBy(desc(times), asc(books.title))
     .limit(limit);

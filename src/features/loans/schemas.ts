@@ -34,7 +34,7 @@ export const LendCopySchema = z.object({
   newName: optionalText(100),
 });
 
-export const ReceiveCopySchema = z.object({ code: CopyCodeSchema });
+export const DeskSearchSchema = z.object({ query: z.string().trim().min(2).max(100) });
 
 export const LoanIdSchema = z.object({ loanId: z.uuid() });
 

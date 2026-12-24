@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react"],
   },
   redirects: async () => [
+    { source: "/admin/desk", destination: "/hoy", permanent: true },
     { source: "/admin/settings", destination: "/admin/locations", permanent: true },
   ],
   typescript: {

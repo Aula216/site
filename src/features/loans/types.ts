@@ -1,16 +1,22 @@
 import type { BookSummary } from "@/features/books/types";
-import type { LoanOutcome, RequestStatus } from "@/lib/db/schema";
+import type { CopyStatus, LoanOutcome, RequestStatus } from "@/lib/db/schema";
 
-interface DeskBook {
-  id: string;
-  code: string;
-  title: string;
-}
+export type DeskBook = Pick<BookSummary, "id" | "code" | "title" | "author" | "imageUrl"> & {
+  categoryCode: string;
+};
 
 interface Reader {
   name: string;
   email: string;
 }
+
+/** A copy the desk search found, with where it is now. */
+export type DeskCopy = { id: string; code: string; volume: string | null; book: DeskBook } & (
+  | { state: "in_room" }
+  | { state: "on_loan"; loanId: string; dueAt: Date; reader: Reader }
+  | { state: "held"; reader: Reader }
+  | { state: Exclude<CopyStatus, "present"> }
+);
 
 /** What a reader has open on a title. */
 export type ReaderHold =

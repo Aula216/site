@@ -27,7 +27,7 @@ const editionOf = (copy: CopyView) =>
     copy.country,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
 /** One row per physical copy. Staff can change a copy's state here; the rest is read only. */
 export function CopyList({

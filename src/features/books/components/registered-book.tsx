@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { FormActions } from "@/components/ui/form-actions";
 
 export interface IssuedBook {
@@ -21,7 +20,7 @@ interface RegisteredBookProps {
 /** The code to write on the spine, while the book is still in hand. */
 export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
   return (
-    <Card role="status" aria-labelledby="registrado" className="grid gap-5 p-4">
+    <div role="status" aria-labelledby="registrado" className="grid gap-5">
       <div className="grid justify-items-start gap-2">
         <Badge tone="success">
           <Check aria-hidden />
@@ -29,7 +28,7 @@ export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
         </Badge>
         <p id="registrado" className="text-lg font-semibold text-pretty">
           {title}
-          {issued.copies > 1 && ` · ${issued.copies} ejemplares`}
+          {issued.copies > 1 && `, ${issued.copies} ejemplares`}
         </p>
       </div>
       <div className="grid gap-1 rounded-sm bg-sunken px-4 py-3">
@@ -45,6 +44,6 @@ export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
           Registrar otro
         </Button>
       </FormActions>
-    </Card>
+    </div>
   );
 }

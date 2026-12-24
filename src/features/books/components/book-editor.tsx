@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/card";
 import type { BookDetailed, CatalogueFacets } from "../types";
 import { BookFieldsForm } from "./book-fields-form";
 import { CopiesEditor } from "./copies-editor";
@@ -16,10 +15,8 @@ export function BookEditor({
   canDelete: boolean;
 }) {
   return (
-    <div className="grid gap-8">
-      <Card className="p-4">
-        <BookFieldsForm book={book} categories={facets.categories} />
-      </Card>
+    <div className="grid gap-10">
+      <BookFieldsForm book={book} categories={facets.categories} />
       <CopiesEditor book={book} locations={facets.locations} donors={facets.donors} />
       <ImageManager bookId={book.id} images={book.images} />
       {canDelete && <DeleteBook book={book} />}

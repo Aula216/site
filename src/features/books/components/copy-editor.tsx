@@ -11,15 +11,16 @@ import { findDonor } from "@/features/donors/find-donor";
 import type { DonorOption } from "@/features/donors/types";
 import { isErr, Ok, type Result } from "@/lib/result";
 import type { ActionError } from "@/lib/action";
-import { addCopy, updateCopy } from "../actions";
+import { addCopy, deleteCopy, updateCopy } from "../actions";
 import { draftToInput, type CopyDraft, type CopyInput } from "../copy-draft";
-import type { LocationOption } from "../types";
+import type { CopyView, LocationOption } from "../types";
+import { ConfirmDelete } from "./confirm-delete";
 import { CopyForm } from "./copy-form";
 
 interface CopyEditorProps {
   bookId: string;
   /** Null registers a new copy. */
-  copyId: string | null;
+  copy: CopyView | null;
   initial: CopyDraft;
   locations: LocationOption[];
   donors: DonorOption[];
@@ -30,7 +31,7 @@ interface CopyEditorProps {
 /** One copy, new or on file, from its first change to its save. */
 export function CopyEditor({
   bookId,
-  copyId,
+  copy,
   initial,
   locations,
   donors,
@@ -55,8 +56,8 @@ export function CopyEditor({
 
   /** Saves the copy and returns what to confirm. */
   async function store(input: CopyInput): Promise<Result<string, ActionError>> {
-    if (copyId) {
-      const updated = await updateCopy({ copyId, ...input });
+    if (copy) {
+      const updated = await updateCopy({ copyId: copy.id, ...input });
       return isErr(updated) ? updated : Ok("Ejemplar guardado");
     }
     const added = await addCopy({ bookId, ...input });
@@ -85,6 +86,18 @@ export function CopyEditor({
     }
   };
 
+  const remove = async (onFile: CopyView) => {
+    setError(null);
+    const result = await deleteCopy({ copyId: onFile.id });
+    if (isErr(result)) {
+      setError(result.error.message);
+      return;
+    }
+    toast({ title: "Ejemplar eliminado", description: onFile.code });
+    onClose();
+    router.refresh();
+  };
+
   return (
     <div className="grid gap-4">
       <CopyForm
@@ -95,8 +108,17 @@ export function CopyEditor({
       />
       <FormError message={error} />
       <FormActions>
+        {copy && (
+          <ConfirmDelete
+            quiet
+            label="Eliminar"
+            title={`¿Eliminar ${copy.code}?`}
+            description="Se borra el ejemplar. No se puede deshacer."
+            onConfirm={() => remove(copy)}
+          />
+        )}
         <Button variant="primary" onClick={save} disabled={saving}>
-          {copyId ? "Guardar ejemplar" : "Registrar ejemplar"}
+          {copy ? "Guardar ejemplar" : "Registrar ejemplar"}
         </Button>
       </FormActions>
     </div>

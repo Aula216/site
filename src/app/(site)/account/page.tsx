@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/page-head";
 import { Button } from "@/components/ui/button";
-import { Card, CardList } from "@/components/ui/card";
+import { CardList } from "@/components/ui/card";
 import { ItemRow } from "@/components/ui/item-row";
 import { Page, SectionTitle } from "@/components/ui/page";
 import { signOutAction } from "@/features/auth/actions/session";
@@ -23,9 +23,7 @@ export default async function AccountPage() {
       <Page className="grid gap-8">
         <section aria-labelledby="datos" className="grid gap-4">
           <SectionTitle id="datos">Tus datos</SectionTitle>
-          <Card className="p-4">
-            <AccountForm name={user.name} email={user.email} />
-          </Card>
+          <AccountForm name={user.name} email={user.email} />
         </section>
         <CardList>
           {chat && <ChatLink linked={chat.linked} />}

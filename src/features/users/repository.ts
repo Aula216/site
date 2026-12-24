@@ -1,5 +1,7 @@
-import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { normalizeSearch } from "@/lib/search-text";
 import { getDb } from "@/lib/db";
+import { holdsName, holdsText } from "@/lib/db/text";
 import { recordEdit, recordEvent } from "@/lib/db/events";
 import { user, type Role } from "@/lib/db/schema";
 
@@ -28,11 +30,11 @@ const PEOPLE_FOUND = 6;
 
 export async function searchPeople(query: string) {
   const db = await getDb();
-  const text = query.toLowerCase();
+  const text = normalizeSearch(query);
   return db
     .select({ name: user.name, email: user.email })
     .from(user)
-    .where(sql`instr(lower(${user.name}), ${text}) > 0 OR instr(${user.email}, ${text}) > 0`)
+    .where(or(holdsName(user.name, text), holdsText(user.email, text)))
     .orderBy(user.name)
     .limit(PEOPLE_FOUND);
 }
