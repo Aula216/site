@@ -18,6 +18,10 @@ const rules = [
   },
 ];
 
+/** `pr-11[&_svg]:hidden` and `px-4disabled:opacity-50` lost a space, and Tailwind drops both classes. */
+const joinedClasses =
+  /-[\w.]*(?:\w\[&|\d(?:disabled|hover|focus|active|aria-|data-|has-|pointer-|max-|sm:|md:|lg:))/;
+
 const styleKeys = { fontFamily: "a font family", boxShadow: "a shadow" };
 
 /** Reports each raw visual value in a string. `globals.css` is the only place that defines one. */
@@ -28,6 +32,9 @@ const noRawValues = {
   },
   create(context) {
     const check = (node, text) => {
+      if (joinedClasses.test(text)) {
+        context.report({ node, message: "two classes are joined without a space" });
+      }
       const rest = text.replace(gridTemplate, "");
       for (const { name, pattern } of rules) {
         if (pattern.test(rest)) {
