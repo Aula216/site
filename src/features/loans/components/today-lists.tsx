@@ -20,7 +20,7 @@ function DaySection({
   if (count === 0) return null;
   return (
     <section aria-labelledby={id}>
-      <SectionTitle id={id} className="mb-3">
+      <SectionTitle id={id} className="mb-1">
         {title} <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
       </SectionTitle>
       <DeskList label={title}>{children}</DeskList>

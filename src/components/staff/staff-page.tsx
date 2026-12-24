@@ -29,7 +29,7 @@ export function StaffPage({
   children,
 }: StaffPageProps) {
   return (
-    <Column width="column" className="pt-4 pb-12 lg:pt-12 lg:pb-16">
+    <Column width="panel" className="pt-4 pb-12 lg:pt-12 lg:pb-16">
       {back && <BackLink href={back.href}>{back.label}</BackLink>}
 
       <header>

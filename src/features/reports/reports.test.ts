@@ -6,6 +6,7 @@ import { limaMoment, parseIsoDay } from "@/lib/lima";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import { toCsv } from "./csv";
+import { movementIn } from "./movement";
 import { choosePeriod, monthOf, nextMonth, periodName, previousMonth } from "./period";
 import { getAttendanceReport, getLoansReport, getReportFile, getWantedReport } from "./service";
 
@@ -183,9 +184,45 @@ describe("loans", () => {
       pending: 1,
     });
     expect(report.requests).toEqual({ asked: 1, refused: 0, expired: 0 });
-    expect((await getWantedReport(january)).map(({ title, times }) => [title, times])).toEqual([
+    expect(
+      report.movement
+        .filter(({ lent: out, returned: back }) => out + back > 0)
+        .map(({ fromDay, lent: out, returned: back }) => [fromDay - MONDAY, out, back]),
+    ).toEqual([
+      [0, 4, 0],
+      [7, 0, 1],
+      [20, 0, 1],
+    ]);
+    expect((await getWantedReport(january)).map(({ book, times }) => [book.title, times])).toEqual([
       ["Óptica", 4],
       ["Álgebra", 1],
+    ]);
+  });
+});
+
+describe("the movement of a period", () => {
+  const counts = (...days: [number, number][]) => days.map(([on, times]) => ({ day: on, times }));
+
+  it("has a column for each day of a month, with the empty ones", () => {
+    const columns = movementIn(january, { lent: counts([MONDAY, 3]), returned: [] });
+
+    expect(columns).toHaveLength(31);
+    expect(columns[3]).toMatchObject({ fromDay: MONDAY, lent: 3, returned: 0 });
+    expect(columns[4]).toMatchObject({ lent: 0, returned: 0 });
+  });
+
+  it("adds up whole weeks from Monday when the period is long", () => {
+    // 2 January is a Saturday, so the first week starts on 28 December.
+    const period = { fromDay: day("2027-01-02"), untilDay: day("2027-06-30") };
+    const columns = movementIn(period, {
+      lent: counts([day("2027-01-02"), 1], [MONDAY, 2], [MONDAY + 6, 4]),
+      returned: counts([MONDAY + 7, 5]),
+    });
+
+    expect(columns.slice(0, 3)).toMatchObject([
+      { fromDay: MONDAY - 7, lent: 1, returned: 0 },
+      { fromDay: MONDAY, lent: 6, returned: 0 },
+      { fromDay: MONDAY + 7, lent: 0, returned: 5 },
     ]);
   });
 });

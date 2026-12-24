@@ -54,7 +54,7 @@ function RowButton<T>({
       >
         {children}
       </Button>
-      <FormError message={error} className="col-span-2" />
+      <FormError message={error} className="col-span-full" />
     </>
   );
 }

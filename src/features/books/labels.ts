@@ -26,6 +26,6 @@ export function locationLabel(
   location: Pick<Location, "cabinet" | "shelf" | "bay">,
   categoryCode?: string | null,
 ) {
-  const place = `${location.cabinet} · estante ${location.shelf} · tramo ${location.bay}`;
+  const place = `${location.cabinet}, estante ${location.shelf}, tramo ${location.bay}`;
   return categoryCode ? `${place} (${categoryCode})` : place;
 }

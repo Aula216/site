@@ -58,9 +58,10 @@ included. The [calendar](calendar.md#loan-dates) has the exact dates.
 ## Hoy
 
 `/hoy` is the first page of staff. The navigation shows beside it how many
-requests wait. A card [opens and closes the room](calendar.md#attendance) and
-shows who is there and the shifts left today. The lists show what the day asks
-for, and an empty one is not shown:
+requests wait. Under the title it says whether the room is open, and the button
+beside it [opens or closes it](calendar.md#attendance). Then comes the search
+that [lends and receives](#prestar-y-recibir), the lists of what the day asks
+for, and the shifts of today. An empty list is not shown:
 
 - **Por preparar**: waiting requests, oldest first, with the copy to fetch (the
   lowest-numbered lendable one, with its code, volume and place). A choice
@@ -71,15 +72,24 @@ for, and an empty one is not shown:
 
 ## Prestar y recibir
 
-`/admin/desk` lends and receives with the book in hand:
+One search lends and receives. It is on Hoy, and opens over any other page of
+staff with Ctrl K or the **Prestar** button of the navigation. It finds copies
+by the code on the spine, the title, the author or the person who has them, from
+two characters on, and shows at most eight. The state of each copy decides what
+it offers:
 
-- **Prestar** takes the code on the spine and the person, found by name or
+- **Prestar**, for a copy in the room, asks who takes it, found by name or
   email. **Persona nueva** registers someone with a name and an email. That
   account has no password until the person makes one through
-  [password reset](auth.md#password-reset). A copy set aside for someone else is
-  refused. An open request of that person for the title is closed by the loan.
-- **Recibir** takes the code only. When another reader waits for the title, the
-  confirmation says so.
+  [password reset](auth.md#password-reset). An open request of that person for
+  the title is closed by the loan.
+- **Entregar**, for a copy set aside, lends it to the reader it waits for.
+- **Recibir**, for a copy that is out, ends the loan. When another reader waits
+  for the title, the confirmation says so.
+
+A missing copy, or one in repair, is listed with its state and offers nothing.
+The arrow keys choose a copy and Enter does what it offers, so a scanner that
+types the code and Enter needs no other key.
 
 ## Renewing
 
@@ -111,9 +121,11 @@ the librarians.
 
 ## Por recuperar
 
-`/admin/recovery` lists every overdue loan, the oldest first. Each one shows the
-days late, the email of the reader, who has the case, the last contact and the
-day to write again. The overdue counts on Hoy and in the navigation lead here.
+`/admin/recovery` lists every overdue loan, the oldest first, with the days
+late, what to do next and who has the case. Each row opens the case at
+`/admin/recovery/[id]`. It tells what happened, newest first: the loan, the
+emails the site sent and the contacts of the librarians. Beside that are the
+email of the reader, the copy and the day to write again.
 
 - **Anotar contacto** saves how the librarian reached the reader, what they
   answered and, optionally, the day to write again. The first person to write

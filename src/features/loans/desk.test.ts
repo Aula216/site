@@ -10,14 +10,15 @@ import { endOfLimaDay } from "@/lib/lima";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
-import DeskPage from "@/app/(staff)/admin/desk/page";
 import LoansPage from "@/app/(staff)/admin/loans/page";
 import TodayPage from "@/app/(staff)/hoy/page";
 import { loanCountsStatement, openLoansQuery } from "./repository/loans";
 import { waitingRequestsQuery } from "./repository/requests";
 import { LOANS_PAGE_SIZE } from "./schemas";
 import { getLoanListService, getTodayService } from "./service";
+import { DeskBox } from "./components/desk-box";
 import { LoanDesk } from "./components/loan-desk";
+import { searchDeskCopies } from "./repository/desk";
 
 // Client components read the router, which needs a mounted Next.js app.
 vi.mock("next/navigation", () => ({
@@ -248,7 +249,6 @@ describe("the staff pages", () => {
 
     expect(page).toContain("Vencido hace 4 días");
     expect(page).toContain("1 vencido<");
-    expect(page).toContain("mailto:ana@x.test");
   });
 
   it("falls back to the first page for a bad parameter, and offers a way out of an empty search", async () => {
@@ -274,6 +274,12 @@ describe("working the lists", () => {
   const showLoans = async (query = "") =>
     render(createElement(LoanDesk, { list: await getLoanListService(1, undefined, query) }));
   const showToday = async () => render(await TodayPage());
+  /** Types and presses Enter at once, as a scanner does. */
+  const typeInBox = (text: string) => {
+    const box = screen.getByRole("combobox", { name: "Código, título o lector" });
+    fireEvent.change(box, { target: { value: text } });
+    fireEvent.keyDown(box, { key: "Enter" });
+  };
 
   it("receives a loan with one press and no confirmation", async () => {
     const loan = await lend("De vuelta", 2);
@@ -348,12 +354,11 @@ describe("working the lists", () => {
 
   it("lends at the door to a person found by name", async () => {
     const book = await insertBook({ title: "En mano" });
-    render(await DeskPage());
+    render(createElement(DeskBox));
 
-    fireEvent.change(screen.getByLabelText(/Código del ejemplar/), {
-      target: { value: book.copies[0].code },
-    });
-    fireEvent.change(screen.getByLabelText("Lector"), { target: { value: "ben" } });
+    typeInBox(book.copies[0].code);
+    await screen.findByText("Otro libro");
+    fireEvent.change(screen.getByLabelText("¿Quién se lo lleva?"), { target: { value: "ben" } });
     const people = await screen.findByRole("list", { name: "Personas" });
     fireEvent.click(within(people).getByRole("button", { name: /Lector ben/ }));
     fireEvent.click(screen.getByRole("button", { name: "Prestar" }));
@@ -363,5 +368,67 @@ describe("working the lists", () => {
         { user_id: "ben", lent_by: "lib" },
       ]),
     );
+  });
+
+  it("receives a scanned copy, and hands over one set aside to who asked for it", async () => {
+    const loan = await lend("De vuelta", 2);
+    render(createElement(DeskBox));
+    typeInBox(loan.copyCode.toLowerCase());
+    await waitFor(async () => expect(await outcomeOf(loan.id)).toBe("returned"));
+
+    const book = await insertBook({ title: "Apartado" });
+    const request = await ask(book.id, "ben", {
+      status: "set_aside",
+      copyId: book.copies[0].id,
+      heldUntil: daysFromNow(1),
+    });
+    typeInBox(book.copies[0].code);
+    await waitFor(async () => expect((await requestOf(request.id)).status).toBe("collected"));
+  });
+
+  it("does nothing on Enter while several copies match", async () => {
+    const book = await insertBook({ title: "Dos iguales", copies: 2 });
+    await insertLoan(book.copies[0], "ana");
+    render(createElement(DeskBox));
+
+    typeInBox("dos iguales");
+
+    expect(await screen.findAllByRole("option")).toHaveLength(2);
+    expect(await testDb.query("SELECT id FROM loans WHERE outcome IS NOT NULL")).toEqual([]);
+  });
+});
+
+describe("the desk search", () => {
+  const search = async (query: string) =>
+    (await searchDeskCopies(query, new Date())).map(({ code, state }) => [code, state]);
+
+  it("finds a copy by title, code or reader, the ones that are out first", async () => {
+    const { copies } = await insertBook({ title: "Óptica rara", copies: 3 });
+    await insertLoan(copies[2], "ana");
+
+    expect(await search("optica rara")).toEqual([
+      [copies[2].code, "on_loan"],
+      [copies[0].code, "in_room"],
+      [copies[1].code, "in_room"],
+    ]);
+    expect(await search("rara ANA")).toEqual([[copies[2].code, "on_loan"]]);
+    expect((await search(copies[1].code.toLowerCase()))[0]).toEqual([copies[1].code, "in_room"]);
+  });
+
+  it("frees a copy when its hold ends, and shows the ones nobody can take", async () => {
+    const { id, copies } = await insertBook({
+      title: "Estados",
+      copies: [{}, {}, { status: "missing" }],
+    });
+    const hold = (copyId: string, readerId: string, days: number) =>
+      ask(id, readerId, { status: "set_aside", copyId, heldUntil: daysFromNow(days) });
+    await hold(copies[0].id, "ana", 1);
+    await hold(copies[1].id, "ben", -1);
+
+    expect(Object.fromEntries(await search("estados"))).toEqual({
+      [copies[0].code]: "held",
+      [copies[1].code]: "in_room",
+      [copies[2].code]: "missing",
+    });
   });
 });

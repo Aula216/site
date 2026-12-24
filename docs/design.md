@@ -29,16 +29,19 @@ page knows where to look on the next.
 - The toolbar holds what changes the view: tabs first, then a search or the
   arrows of a week or a month. A search or a filter applies by itself, with no
   button.
-- What a page lists is a `CardList` of rows. The name is at the left, its
-  details are under it, and its action is a bordered button at the right end. A
-  row with more actions keeps that one there and ends with the others, where
-  only the usual next step has a border.
+- What a page lists is open rows, with no box around them and no rule between. A
+  row of books starts with the cover. The name comes next with its details under
+  it, and what a person compares between rows, such as a date or a count, has a
+  column of its own. On a phone that column goes under the name.
+- A row that leads to a page or a dialog opens as a whole and ends in a chevron.
+  A row with an action has a bordered button at the right end instead. With more
+  actions, only the usual next step has a border.
 - A form that adds or changes one thing opens in a `Dialog`, so the list stays
-  the page. A form that is the page sits in a `Card`.
+  the page. A form that is the page lies open on it.
 - The buttons of a form or a dialog are at the bottom right (`FormActions`), and
   the one that saves is the last. A dialog closes with its cross and has no
   second button for it.
-- An empty list is a card in the place of the list.
+- An empty list leaves a sentence in its place.
 
 [`StaffPage`](../src/components/staff/staff-page.tsx) and
 [`Page`](../src/components/ui/page.tsx) set this frame. A page does not place
@@ -168,9 +171,12 @@ Results dim a moment after a search starts, so a fast answer never flickers.
   button. On a phone it rises from the bottom edge, near the thumb.
 - `Badge`, a soft-tinted label in `neutral`, `accent`, `success`, `warning` or
   `destructive`, with an icon before the word.
-- `Card`, a surface with a hairline; `CardList`, `CardRow` and `ItemRow`, a list
-  with a rule between rows. `rowLink`, the props that make one link cover its
-  whole row so the row is one target without nesting other controls in a link.
+- `CardList` and `CardRow`, a list of open rows, and `ItemRow`, the row most
+  lists need: a title, a detail, a `fact` in its own column and actions.
+  `rowLink`, the props that make one link or button cover its whole row so the
+  row is one target without nesting other controls in a link.
+- `Card`, a surface with a hairline, for the few things that are one object on
+  the page, such as the results of a picker.
 - `Skeleton`, a pulsing block for a loading layout.
 - `Empty`, a title, one sentence and at most one action. When it is the whole
   page, as for an error or a missing page, its title is the `h1`.
@@ -276,15 +282,29 @@ The staff pages have a shell of their own
 header and footer. Each page does one job, and its name is the same in the
 navigation and in its title.
 
-- From the `lg` breakpoint a sidebar lists every page the role may open, in four
-  groups: _Mostrador_, _Sala_, _Catálogo_ and _Administración_. The page is a
-  panel beside it.
-- Below it, a bar at the bottom holds the four pages used at the door and _Menú_
-  (`/admin`), an index of all the pages with what each is for.
+- [`nav.ts`](../src/components/staff/nav.ts) groups the pages into six areas:
+  _Hoy_, _Préstamos_, _Turnos_, _Catálogo_, _Reportes_ and _Administración_. A
+  role sees the areas where it may open a page.
+- From the `lg` breakpoint a sidebar lists the areas, and the open one shows its
+  pages. The page is a panel beside it.
+- Below it, a bar at the bottom holds _Hoy_, _Préstamos_, _Turnos_, the button
+  that lends or receives, and _Menú_ (`/admin`), an index of all the pages. The
+  pages of the open area are tabs at the top.
 
-Hoy is built for a phone in one hand and a book in the other. The card at the
-top says whether the room is open, and the lists under it are the work of the
-day. A list with nothing in it is left out, so an empty day is one short line.
+Hoy is built for a phone in one hand and a book in the other. The line under the
+title says whether the room is open, and the button beside it changes that. Then
+come the search of the desk and the work of the day. A list with nothing in it
+is left out, so an empty day is short.
+
+The [desk search](borrowing.md#prestar-y-recibir) is the main tool of the staff,
+so it is the largest thing on Hoy and one key away on every other page. It asks
+for a book or a person, never for a task, because the state of the copy already
+says whether it is lent or received.
+
+A late loan has a page of its own. The list says only what decides which case to
+open, and the page tells its story as a timeline. Reportes shows its counts as
+figures and the days or weeks as a chart, which has the same numbers as a table
+for a screen reader.
 
 The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). Keyboard hints appear only where a keyboard

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { BookCover } from "@/components/catalogue/book-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { CardList, CardRow, rowLink } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
@@ -67,21 +68,27 @@ function copiesLabel({ copyCount, lendableCount }: BookListItem) {
 
 function BookRow({ book }: { book: BookListItem }) {
   return (
-    <CardRow className="flex items-center gap-4">
-      <div className="grid min-w-0 flex-1 gap-x-4 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
-        <span className="font-mono text-xs leading-5 text-muted-foreground sm:row-span-2">
-          {book.code}
-        </span>
-        <Link
-          href={`${PATH}/${book.id}`}
-          {...rowLink}
-          className={`font-semibold ${rowLink.className}`}
-        >
-          {book.title}
-        </Link>
-        <p className="text-sm text-muted-foreground">
-          {[book.author, copiesLabel(book)].filter(Boolean).join(" · ")}
-        </p>
+    <CardRow className="grid grid-cols-[2rem_minmax(0,1fr)_1rem] items-center gap-x-3 sm:grid-cols-[2rem_minmax(0,1fr)_7rem_8rem_1rem] sm:gap-x-4">
+      <BookCover
+        title={book.title}
+        categoryCode={book.category.code}
+        imageUrl={book.imageUrl}
+        size="row"
+        decorative
+      />
+      <div className="min-w-0 sm:contents">
+        <div className="min-w-0">
+          <Link
+            href={`${PATH}/${book.id}`}
+            {...rowLink}
+            className={`line-clamp-2 font-semibold ${rowLink.className}`}
+          >
+            {book.title}
+          </Link>
+          <p className="truncate text-sm text-muted-foreground">{book.author}</p>
+        </div>
+        <span className="font-mono text-xs text-muted-foreground max-sm:mr-3">{book.code}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{copiesLabel(book)}</span>
       </div>
       <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
     </CardRow>

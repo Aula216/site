@@ -10,6 +10,7 @@ const hinge =
   "before:pointer-events-none before:absolute before:inset-y-0 before:left-2 before:w-1 before:bg-cloth-shade before:content-['']";
 
 const sizes = {
+  row: "32px",
   thumb: "64px",
   shelf: "(max-width: 640px) 45vw, 200px",
   page: "(max-width: 640px) 112px, 240px",
@@ -57,6 +58,11 @@ export function BookCover({
         />
       </div>
     );
+  }
+
+  // In a row of a staff list there is no room for the groove or a legible initial, only the cloth.
+  if (size === "row") {
+    return <div aria-hidden className={cn(frame, clothFor(categoryCode), className)} />;
   }
 
   const cloth = cn(frame, hinge, "text-cloth-ink", clothFor(categoryCode), className);

@@ -6,7 +6,6 @@ import { endOfLimaDay } from "@/lib/lima";
 import { holdUntil, loanDueAt } from "./dates";
 import { formatDay } from "./format";
 import {
-  copyCodeExists,
   countOpenLoans,
   getLendingState,
   getLoanCounts,
@@ -205,7 +204,7 @@ export async function lendCopyService(
   if (!loanId) throw new UserError(await lendingRefusal(input.code, input.email, now));
 
   revalidateLoanViews();
-  const loan = (await getLoanSummary({ id: loanId }))!;
+  const loan = (await getLoanSummary(loanId))!;
   return { title: loan.title, reader: loan.reader, due: formatDay(dueAt) };
 }
 
@@ -215,7 +214,7 @@ export async function returnLoanService(
   now = new Date(),
 ): Promise<Received> {
   const returned = await returnLoanRecord(loanId, librarianId, now);
-  const loan = await getLoanSummary({ id: loanId });
+  const loan = await getLoanSummary(loanId);
   if (!loan) throw new UserError("El préstamo no existe.");
   if (!returned) throw new UserError("El préstamo ya estaba cerrado.");
 
@@ -223,23 +222,10 @@ export async function returnLoanService(
   return { loanId, title: loan.title, reader: loan.reader, wanted: loan.wanted };
 }
 
-/** Receives a book from the code on its spine, whoever brings it. */
-export async function receiveCopyService(code: string, librarianId: string, now = new Date()) {
-  const loan = await getLoanSummary({ openCopyCode: code });
-  if (!loan) {
-    throw new UserError(
-      (await copyCodeExists(code))
-        ? "Ese ejemplar no figura como prestado."
-        : "Ningún ejemplar tiene ese código.",
-    );
-  }
-  return returnLoanService(loan.id, librarianId, now);
-}
-
 /** Undoes a return. It is refused when the copy has since gone to another reader. */
 export async function reopenLoanService(loanId: string, librarianId: string) {
   if (!(await reopenLoanRecord(loanId, librarianId))) {
-    const loan = await getLoanSummary({ id: loanId });
+    const loan = await getLoanSummary(loanId);
     if (!loan) throw new UserError("El préstamo no existe.");
     if (loan.outcome !== "returned") throw new UserError("El préstamo no estaba devuelto.");
     throw new UserError("No se pudo deshacer: el ejemplar ya es de otro lector.");

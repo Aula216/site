@@ -18,9 +18,12 @@ const rules = [
   },
 ];
 
-/** `pr-11[&_svg]:hidden` and `px-4disabled:opacity-50` lost a space, and Tailwind drops both classes. */
+/**
+ * `pr-11[&_svg]:hidden`, `px-4disabled:opacity-50`, `items-centersm:flex` and
+ * `grid-rows-[auto_1fr]grid-cols-2` lost a space, and Tailwind drops both classes.
+ */
 const joinedClasses =
-  /-[\w.]*(?:\w\[&|\d(?:disabled|hover|focus|active|aria-|data-|has-|pointer-|max-|sm:|md:|lg:))/;
+  /-[\w.]*(?:\w\[&|\d(?:disabled|hover|focus|active|aria-|data-|has-|pointer-|max-)|\w(?:sm|md|lg):)|-\[[^\]\s]*\][a-z]/;
 
 const styleKeys = { fontFamily: "a font family", boxShadow: "a shadow" };
 

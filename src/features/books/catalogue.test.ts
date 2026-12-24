@@ -7,7 +7,8 @@ import { listDonorOptions } from "@/features/donors/repository";
 import { createDonorService } from "@/features/donors/service";
 import { listCategoryTree } from "./repository/categories";
 import { listBooks } from "./repository/titles";
-import { normalizeSearch, titleKey } from "./search";
+import { normalizeSearch } from "@/lib/search-text";
+import { titleKey } from "./search";
 import { addCopyService, deleteCopyService, updateCopyService } from "./service/copies";
 import { createLocationService, updateLocationService } from "./service/locations";
 import {

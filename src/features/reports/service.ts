@@ -5,8 +5,15 @@ import type { AttendanceEnd, LoanOutcome } from "@/lib/db/schema";
 import { isoDay, limaDay, MINUTE_MS } from "@/lib/lima";
 import { compareAttendance } from "./attendance";
 import { toCsv } from "./csv";
+import { movementIn } from "./movement";
 import type { Period } from "./period";
-import { countLoans, countRequests, listLoansMade, listWantedTitles } from "./repository";
+import {
+  countLoans,
+  countLoansByDay,
+  countRequests,
+  listLoansMade,
+  listWantedTitles,
+} from "./repository";
 import type { ReportFile } from "./schemas";
 
 const TITLES_SHOWN = 10;
@@ -26,8 +33,12 @@ export async function getAttendanceReport(period: Period, now: Date) {
 }
 
 export async function getLoansReport(period: Period, now: Date) {
-  const [loans, requests] = await Promise.all([countLoans(period, now), countRequests(period)]);
-  return { loans, requests };
+  const [loans, requests, byDay] = await Promise.all([
+    countLoans(period, now),
+    countRequests(period),
+    countLoansByDay(period),
+  ]);
+  return { loans, requests, movement: movementIn(period, byDay) };
 }
 
 export const getWantedReport = (period: Period) => listWantedTitles(period, TITLES_SHOWN);

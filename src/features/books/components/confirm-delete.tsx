@@ -17,18 +17,32 @@ interface ConfirmDeleteProps {
   label: string;
   title: string;
   description: string;
+  /** Beside the button that saves a form. It stands at the other end, with no border. */
+  quiet?: boolean;
   onConfirm: () => Promise<void>;
 }
 
 /** Deleting is the one action here that cannot be undone, so it asks once. */
-export function ConfirmDelete({ label, title, description, onConfirm }: ConfirmDeleteProps) {
+export function ConfirmDelete({
+  label,
+  title,
+  description,
+  quiet = false,
+  onConfirm,
+}: ConfirmDeleteProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="danger">{label}</Button>
+        {quiet ? (
+          <Button variant="quiet" className="mr-auto -ml-3 text-destructive">
+            {label}
+          </Button>
+        ) : (
+          <Button variant="danger">{label}</Button>
+        )}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>{title}</AlertDialogTitle>

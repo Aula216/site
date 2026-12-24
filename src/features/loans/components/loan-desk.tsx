@@ -48,10 +48,10 @@ export function LoanCounts({ counts: { open, overdue } }: { counts: LoanList["co
       {open === 1 ? "1 libro fuera" : `${open} libros fuera`}
       {overdue > 0 && (
         <>
-          {" · "}
+          ,{" "}
           <Link
             href="/admin/recovery"
-            className="font-semibold text-destructive underline-offset-4 hover:underline"
+            className="text-destructive underline-offset-4 hover:underline"
           >
             {overdueCountLabel(overdue)}
           </Link>

@@ -1,8 +1,6 @@
 import type { countLoans, countRequests } from "../repository";
 import { Figures } from "./figures";
 
-const RECOVERY_NOTE = "Volvieron en los 30 días después de su fecha";
-
 interface LoanFiguresProps {
   loans: Awaited<ReturnType<typeof countLoans>>;
   requests: Awaited<ReturnType<typeof countRequests>>;
@@ -10,18 +8,11 @@ interface LoanFiguresProps {
 
 export function LoanFigures({ loans, requests }: LoanFiguresProps) {
   const settled = loans.late - loans.pending;
+  const unmet = requests.refused + requests.expired;
 
   return (
     <Figures
       items={[
-        {
-          label: "Solicitudes",
-          value: String(requests.asked),
-          note:
-            requests.refused + requests.expired > 0
-              ? `${requests.refused} ${requests.refused === 1 ? "rechazada" : "rechazadas"}, ${requests.expired} sin recoger`
-              : undefined,
-        },
         {
           label: "Préstamos",
           value: String(loans.lent),
@@ -32,22 +23,28 @@ export function LoanFigures({ loans, requests }: LoanFiguresProps) {
         },
         { label: "Devoluciones", value: String(loans.returned) },
         {
+          label: "Solicitudes",
+          value: String(requests.asked),
+          note:
+            unmet > 0
+              ? `${requests.refused} ${requests.refused === 1 ? "rechazada" : "rechazadas"}, ${requests.expired} sin recoger`
+              : undefined,
+        },
+        {
           label: "Devueltos a tiempo",
-          value: loans.due === 0 ? "Ninguno vencía" : `${loans.due - loans.late} de ${loans.due}`,
+          value: String(loans.due - loans.late),
+          of: `de ${loans.due}`,
           note: "De los que vencían en estas fechas",
         },
-        ...(loans.late > 0
-          ? [
-              {
-                label: "Atrasados recuperados",
-                value: settled === 0 ? "Aún en plazo" : `${loans.recovered} de ${settled}`,
-                note:
-                  loans.pending > 0 && settled > 0
-                    ? `${RECOVERY_NOTE}. ${loans.pending} más aún en plazo`
-                    : RECOVERY_NOTE,
-              },
-            ]
-          : []),
+        {
+          label: "Atrasados recuperados",
+          value: String(loans.recovered),
+          of: `de ${settled}`,
+          note:
+            loans.pending > 0
+              ? `En menos de 30 días. ${loans.pending} más aún en plazo`
+              : "En menos de 30 días",
+        },
         { label: "Perdidos o dados de baja", value: String(loans.lost) },
       ]}
     />

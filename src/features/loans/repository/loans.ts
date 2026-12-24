@@ -1,22 +1,23 @@
 import { and, asc, eq, gte, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb, type Database } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
-import { books, copies, loans, requests, user } from "@/lib/db/schema";
-import { normalizeSearch } from "@/features/books/search";
+import { books, categories, copies, loans, requests, user } from "@/lib/db/schema";
+import { holdsName, holdsText } from "@/lib/db/text";
+import { normalizeSearch } from "@/lib/search-text";
 import { copyIsHeld, copyIsLendableTo } from "@/features/books/sql";
 import type { LoanCounts, OpenLoan } from "../types";
+import { deskBookColumns } from "./columns";
 import { readerIsLate } from "./sql";
 
 const isOpen = isNull(loans.outcome);
 
 function searchCondition(query: string) {
-  const escape = (text: string) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
-  const value = escape(query.toLowerCase());
+  const text = normalizeSearch(query);
   return or(
-    sql`${books.search} LIKE ${escape(normalizeSearch(query))} ESCAPE '\\'`,
-    sql`lower(${user.name}) LIKE ${value} ESCAPE '\\'`,
-    sql`lower(${user.email}) LIKE ${value} ESCAPE '\\'`,
-    sql`lower(${copies.code}) LIKE ${value} ESCAPE '\\'`,
+    holdsText(books.search, text),
+    holdsText(copies.code, text),
+    holdsName(user.name, text),
+    holdsText(user.email, text),
   );
 }
 
@@ -29,12 +30,13 @@ export const openLoansQuery = (
     .select({
       id: loans.id,
       dueAt: loans.dueAt,
-      book: { id: books.id, code: books.code, title: books.title },
+      book: deskBookColumns,
       copy: { code: copies.code, volume: copies.volume },
       reader: { name: user.name, email: user.email },
     })
     .from(loans)
     .innerJoin(books, eq(loans.bookId, books.id))
+    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(copies, eq(loans.copyId, copies.id))
     .innerJoin(user, eq(loans.userId, user.id))
     .where(and(isOpen, where))
@@ -199,8 +201,8 @@ export async function getLendingState(copyCode: string, email: string, now: Date
   return { copy, reader };
 }
 
-/** One loan with what the desk says about it. The filter picks it by id or by its copy's code. */
-export async function getLoanSummary(by: { id: string } | { openCopyCode: string }) {
+/** One loan with what the desk says about it. */
+export async function getLoanSummary(loanId: string) {
   const db = await getDb();
   const [row] = await db
     .select({
@@ -215,21 +217,10 @@ export async function getLoanSummary(by: { id: string } | { openCopyCode: string
     })
     .from(loans)
     .innerJoin(books, eq(loans.bookId, books.id))
-    .innerJoin(copies, eq(loans.copyId, copies.id))
     .innerJoin(user, eq(loans.userId, user.id))
-    .where("id" in by ? eq(loans.id, by.id) : and(eq(copies.code, by.openCopyCode), isOpen))
+    .where(eq(loans.id, loanId))
     .limit(1);
   return row;
-}
-
-export async function copyCodeExists(code: string) {
-  const db = await getDb();
-  const [row] = await db
-    .select({ id: copies.id })
-    .from(copies)
-    .where(eq(copies.code, code))
-    .limit(1);
-  return row !== undefined;
 }
 
 /** Ends an open loan because the book came back, which frees its copy. */

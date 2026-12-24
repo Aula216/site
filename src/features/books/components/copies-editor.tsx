@@ -1,21 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { ItemRow } from "@/components/ui/item-row";
 import { SectionTitle } from "@/components/ui/page";
-import { toast } from "@/components/ui/toast";
 import type { DonorOption } from "@/features/donors/types";
-import { isErr } from "@/lib/result";
-import { deleteCopy } from "../actions";
 import { draftFromCopy, emptyDraft } from "../copy-draft";
 import { ORIGIN_LABELS } from "../labels";
 import { defaultLocation } from "../location";
 import type { BookDetailed, CopyView, LocationOption } from "../types";
-import { ConfirmDelete } from "./confirm-delete";
 import { CopyEditor } from "./copy-editor";
 
 /** A new copy most likely stands where its category does and comes from the last donor. */
@@ -36,7 +31,7 @@ const copyDetail = (copy: CopyView) =>
     !copy.labelled && "sin etiqueta",
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
 interface CopiesEditorProps {
   book: BookDetailed;
@@ -45,22 +40,9 @@ interface CopiesEditorProps {
 }
 
 export function CopiesEditor({ book, locations, donors: onFile }: CopiesEditorProps) {
-  const router = useRouter();
   const [donors, setDonors] = useState(onFile);
   /** The id of the copy whose form is open. */
   const [open, setOpen] = useState<string | "new" | null>(null);
-  const [refused, setRefused] = useState<{ id: string; message: string } | null>(null);
-
-  const remove = async (copy: CopyView) => {
-    setRefused(null);
-    const result = await deleteCopy({ copyId: copy.id });
-    if (isErr(result)) {
-      setRefused({ id: copy.id, message: result.error.message });
-      return;
-    }
-    toast({ title: "Ejemplar eliminado", description: copy.code });
-    router.refresh();
-  };
 
   const editor = {
     bookId: book.id,
@@ -90,27 +72,14 @@ export function CopiesEditor({ book, locations, donors: onFile }: CopiesEditorPr
               key={copy.id}
               title={<span className="font-mono">{copy.code}</span>}
               detail={copyDetail(copy)}
-              error={refused?.id === copy.id ? refused.message : null}
-              action={
-                <>
-                  <ConfirmDelete
-                    label="Eliminar"
-                    title={`¿Eliminar ${copy.code}?`}
-                    description="Se borra el ejemplar. No se puede deshacer."
-                    onConfirm={() => remove(copy)}
-                  />
-                  <Button onClick={() => setOpen(copy.id)}>
-                    Editar<span className="sr-only"> {copy.code}</span>
-                  </Button>
-                </>
-              }
+              onOpen={() => setOpen(copy.id)}
             >
               <Dialog
                 open={open === copy.id}
                 onOpenChange={editor.onClose}
                 title={`Editar ${copy.code}`}
               >
-                <CopyEditor {...editor} copyId={copy.id} initial={draftFromCopy(copy)} />
+                <CopyEditor {...editor} copy={copy} initial={draftFromCopy(copy)} />
               </Dialog>
             </ItemRow>
           ))}
@@ -118,7 +87,7 @@ export function CopiesEditor({ book, locations, donors: onFile }: CopiesEditorPr
       )}
 
       <Dialog open={open === "new"} onOpenChange={editor.onClose} title="Agregar ejemplar">
-        <CopyEditor {...editor} copyId={null} initial={nextDraft(book, locations)} />
+        <CopyEditor {...editor} copy={null} initial={nextDraft(book, locations)} />
       </Dialog>
     </section>
   );

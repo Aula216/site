@@ -98,11 +98,11 @@ describe("the change log", () => {
     expect(changes.map(sentence)).toEqual([
       "Jefa cambió las reglas de préstamo",
       `Ana editó el ejemplar ${book.copies[0].code} de Óptica`,
-      "Jefa agregó la ubicación A · estante 2 · tramo 3",
+      "Jefa agregó la ubicación A, estante 2, tramo 3",
     ]);
     expect(valuesOf(changes[0])).toEqual([["Días de préstamo", "14 días", "0 días"]]);
     expect(valuesOf(changes[1])).toEqual([
-      ["Ubicación", "Sin ubicación", "A · estante 2 · tramo 3"],
+      ["Ubicación", "Sin ubicación", "A, estante 2, tramo 3"],
       ["Estado", "En estante", "Extraviado"],
       ["Rotulado", "Sí", "No"],
     ]);

@@ -3,17 +3,17 @@
 import { protectedAction, publishingAction } from "@/features/auth/protected-action";
 import {
   BorrowRequestSchema,
+  DeskSearchSchema,
   LendCopySchema,
   LoanIdSchema,
   LoanRulesSchema,
-  ReceiveCopySchema,
   RefuseRequestSchema,
   SetAsideSchema,
 } from "./schemas";
+import { searchDeskCopies } from "./repository/desk";
 import {
   createBorrowRequestService,
   lendCopyService,
-  receiveCopyService,
   refuseRequestService,
   renewLoanService,
   reopenLoanService,
@@ -55,10 +55,9 @@ export const lendCopy = publishingAction("loan.handle", LendCopySchema, async (i
   lendCopyService(input, session.user.id),
 );
 
-export const receiveCopy = publishingAction(
-  "loan.handle",
-  ReceiveCopySchema,
-  async ({ code }, session) => receiveCopyService(code, session.user.id),
+/** The copies that match a code, a title or the reader who has them, each with where it is. */
+export const searchDesk = protectedAction("loan.handle", DeskSearchSchema, async ({ query }) =>
+  searchDeskCopies(query, new Date()),
 );
 
 export const returnLoan = publishingAction(

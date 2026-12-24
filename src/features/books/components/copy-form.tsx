@@ -30,7 +30,7 @@ export function CopyForm({ draft, onChange, locations, donors }: CopyFormProps) 
             {locations.map((location) => (
               <option key={location.id} value={location.id}>
                 {locationLabel(location, location.categoryCode)}
-                {location.holds === "extra" ? " · copias" : ""}
+                {location.holds === "extra" ? ", copias" : ""}
               </option>
             ))}
           </Select>

@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
-import { lendCopy, receiveCopy, refuseRequest, reopenLoan, returnLoan, setAside } from "./actions";
+import { lendCopy, refuseRequest, reopenLoan, returnLoan, setAside } from "./actions";
 import { loanDueAt } from "./dates";
 import {
   createBorrowRequestService,
@@ -364,26 +364,24 @@ describe("lending at the door", () => {
 });
 
 describe("receiving a book", () => {
-  it("closes the loan from the code on the spine and says whose it was", async () => {
+  it("closes the loan and says whose it was", async () => {
     const book = await insertBook({ title: "Vuelto" });
     const [copy] = book.copies;
     const loan = await insertLoan(copy, "ana");
 
-    expect(await receiveCopy({ code: copy.code.toLowerCase() })).toEqual({
+    expect(await returnLoan({ loanId: loan.id })).toEqual({
       ok: true,
       value: { loanId: loan.id, title: "Vuelto", reader: "Lector ana", wanted: false },
     });
     expect(await loansOf(copy.id)).toMatchObject([{ outcome: "returned", ended_by: "lib" }]);
-    expect(await receiveCopy({ code: copy.code })).toEqual(failure("no figura como prestado"));
-    expect(await receiveCopy({ code: "NO.EXISTE" })).toEqual(failure("Ningún ejemplar"));
   });
 
   it("says that somebody waits for the title", async () => {
     const book = await insertBook({ copies: 2 });
-    await insertLoan(book.copies[0], "ana");
+    const { id: loanId } = await insertLoan(book.copies[0], "ana");
     await ask(book.id, "ben");
 
-    expect(await receiveCopy({ code: book.copies[0].code })).toMatchObject({
+    expect(await returnLoan({ loanId })).toMatchObject({
       value: { wanted: true },
     });
   });

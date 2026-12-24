@@ -1,4 +1,4 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 export const MINUTE_MS = 60 * 1000;
 /** Lima is five hours behind UTC and has no daylight saving. */
 const LIMA_OFFSET_MS = 5 * 60 * MINUTE_MS;

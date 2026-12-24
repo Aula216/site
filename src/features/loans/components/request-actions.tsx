@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Clock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FormActions } from "@/components/ui/form-actions";
@@ -24,7 +22,7 @@ const copyOption = (copy: LendableCopy) =>
     copy.location ? locationLabel(copy.location) : "sin ubicación",
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
 /** The librarian is shown which copy to fetch. The lowest-numbered one is already chosen. */
 export function RequestActions({
@@ -96,7 +94,7 @@ export function RequestActions({
 
   if (refusing) {
     return (
-      <div ref={root} className="sm:w-80">
+      <div ref={root} className="max-sm:col-span-2 max-sm:col-start-2 sm:w-80">
         <form onSubmit={refuse} className="grid gap-3">
           <Field label="Motivo" hint="Lo ve el lector." error={error ?? undefined}>
             <Input
@@ -122,17 +120,15 @@ export function RequestActions({
   }
 
   return (
-    <div ref={root} className="grid gap-2 sm:w-80">
+    <div
+      ref={root}
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:col-span-2 max-sm:col-start-2 sm:flex-nowrap"
+    >
       {!chosen ? (
-        <div className="grid justify-items-start gap-1.5">
-          <Badge tone="warning">
-            <Clock aria-hidden />
-            Sin ejemplares libres
-          </Badge>
-          <p className="text-sm text-muted-foreground">Espera una devolución.</p>
-        </div>
+        <p className="text-sm text-muted-foreground sm:w-56">Sin ejemplares libres</p>
       ) : copies.length > 1 ? (
         <Select
+          className="max-sm:w-full sm:w-56"
           aria-label={`Ejemplar para ${reader}`}
           value={copyId}
           onChange={(event) => setCopyId(event.target.value)}
@@ -144,14 +140,14 @@ export function RequestActions({
           ))}
         </Select>
       ) : (
-        <p className="text-sm text-muted-foreground">{copyOption(chosen)}</p>
+        <p className="text-sm text-muted-foreground sm:w-56">{copyOption(chosen)}</p>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
-      <FormActions>
+      <FormActions className="ml-auto">
         <Button
           ref={refuseButton}
           type="button"

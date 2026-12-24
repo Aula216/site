@@ -150,14 +150,10 @@ export function LocationSettings({
             <ItemRow
               key={location.id}
               title={locationLabel(location)}
-              detail={[HOLDS_LABELS[location.holds], location.categoryCode]
+              fact={[HOLDS_LABELS[location.holds], location.categoryCode]
                 .filter(Boolean)
-                .join(" · ")}
-              action={
-                <Button onClick={() => setEditing(location)}>
-                  Editar<span className="sr-only"> {locationLabel(location)}</span>
-                </Button>
-              }
+                .join(", ")}
+              onOpen={() => setEditing(location)}
             />
           ))}
         </CardList>

@@ -73,24 +73,15 @@ function StayRow({ stay }: { stay: Stay }) {
           {note && <Badge tone={stay.ending === "unmarked" ? "warning" : "neutral"}>{note}</Badge>}
         </span>
       }
-      detail={
-        <span className="tabular-nums">
-          {dayOf(stay)}, {formatTime(stay.arrivedAt)} a {formatTime(stay.until)}
-        </span>
-      }
-      action={
-        stay.ending !== null && (
-          <Button onClick={() => setEditing(true)}>
-            Corregir<span className="sr-only"> la asistencia de {stay.person.name}</span>
-          </Button>
-        )
-      }
+      detail={dayOf(stay)}
+      fact={`${formatTime(stay.arrivedAt)} a ${formatTime(stay.until)}`}
+      onOpen={stay.ending === null ? undefined : () => setEditing(true)}
     >
       <Dialog
         open={editing}
         onOpenChange={setEditing}
-        title={stay.person.name}
-        description={dayOf(stay)}
+        title="Corregir asistencia"
+        description={`${stay.person.name}, ${dayOf(stay).toLowerCase()}`}
       >
         <CorrectionForm stay={stay} onSaved={() => setEditing(false)} />
       </Dialog>
