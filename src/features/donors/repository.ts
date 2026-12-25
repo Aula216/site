@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { recordEdit, recordEvent } from "@/lib/db/events";
-import { books, copies, donors, loans } from "@/lib/db/schema";
-import { desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { books, categories, copies, donors, loans } from "@/lib/db/schema";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DonorOption } from "./types";
 
 export async function listDonorOptions(): Promise<DonorOption[]> {
@@ -53,7 +53,8 @@ export async function updateDonorRecord(
   return donor;
 }
 
-export async function listDonorGifts() {
+/** Donors with the titles they gave, most copies first. With an id, only that donor. */
+async function readDonors(donorId?: string) {
   const db = await getDb();
   const donorRows = await db
     .select({
@@ -63,13 +64,14 @@ export async function listDonorGifts() {
       bookId: books.id,
       bookCode: books.code,
       title: books.title,
-      author: books.author,
+      categoryCode: categories.code,
       copyCount: sql<number>`count(${copies.id})`.mapWith(Number),
     })
     .from(donors)
     .innerJoin(copies, eq(copies.donorId, donors.id))
     .innerJoin(books, eq(copies.bookId, books.id))
-    .where(isNull(books.archivedAt))
+    .innerJoin(categories, eq(books.categoryId, categories.id))
+    .where(and(isNull(books.archivedAt), donorId ? eq(donors.id, donorId) : undefined))
     .groupBy(donors.id, books.id)
     .orderBy(
       desc(sql`sum(count(${copies.id})) over (partition by ${donors.id})`),
@@ -89,7 +91,7 @@ export async function listDonorGifts() {
         id: string;
         code: string;
         title: string;
-        author: string | null;
+        categoryCode: string;
         copyCount: number;
       }[];
     }
@@ -108,24 +110,35 @@ export async function listDonorGifts() {
       id: row.bookId,
       code: row.bookCode,
       title: row.title,
-      author: row.author,
+      categoryCode: row.categoryCode,
       copyCount: row.copyCount,
     });
     donorsById.set(row.donorId, donor);
   }
 
-  const [lent] = await db
-    .select({ count: sql<number>`count(*)`.mapWith(Number) })
-    .from(loans)
-    .innerJoin(copies, eq(loans.copyId, copies.id))
-    .where(isNotNull(copies.donorId));
+  return [...donorsById.values()];
+}
 
-  const donorGroups = [...donorsById.values()];
-
+export async function listDonorGifts() {
+  const all = await readDonors();
   return {
-    donors: donorGroups,
-    totalCopies: donorGroups.reduce((total, donor) => total + donor.copyCount, 0),
-    titleCount: new Set(donorRows.map((row) => row.bookId)).size,
-    loanCount: lent.count,
+    donors: all,
+    totalCopies: all.reduce((total, donor) => total + donor.copyCount, 0),
   };
+}
+
+export type DonorGifts = Awaited<ReturnType<typeof listDonorGifts>>;
+
+/** One donor and how often their copies have been lent, or null while nothing of theirs is here. */
+export async function getDonorGift(donorId: string) {
+  const db = await getDb();
+  const [[donor], [lent]] = await Promise.all([
+    readDonors(donorId),
+    db
+      .select({ count: sql<number>`count(*)`.mapWith(Number) })
+      .from(loans)
+      .innerJoin(copies, eq(loans.copyId, copies.id))
+      .where(eq(copies.donorId, donorId)),
+  ]);
+  return donor ? { ...donor, loanCount: lent.count } : null;
 }

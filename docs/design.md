@@ -6,8 +6,8 @@ it available". The book page answers it for one title and offers the request.
 receives at the door and lists what the day asks for. The loans desk finds any
 book that is out. "Por recuperar" follows the late ones. "Reportes" shows an
 admin how a period went. Intake registers a book. The donors page thanks the
-people who gave books and shows how to give one. What serves none of these is
-not on the screen.
+people who gave books and asks for the next one, and the team page thanks the
+volunteers. What serves none of these is not on the screen.
 
 The look is ink on paper. Surfaces, text and buttons have no hue, so the only
 colours on a screen are the covers of the books and the state of something. A
@@ -47,6 +47,10 @@ page knows where to look on the next.
 [`StaffPage`](../src/components/staff/staff-page.tsx) and
 [`ReaderPage`](../src/components/layout/reader-page.tsx) set this frame. A page
 does not place its own title, action or toolbar.
+
+The donors, team and _Cómo funciona_ pages tell a story instead of listing
+something. They open with a `Hero`, whose title has the display size, and go on
+in `Chapter`s. No other page uses either.
 
 ## Tokens
 
@@ -187,6 +191,10 @@ Results dim a moment after a search starts, so a fast answer never flickers.
   headings in it.
 - `BackLink`, the arrow link above a title that leads one level up.
 - `Pager`, the previous and next links under a list of pages.
+- `Hero` and `Chapter`, the opening and the parts of a page that tells a story,
+  and `Steps`, a numbered list of what to do in order.
+- `ShareButton`, which opens the share sheet of a phone and copies the address
+  where there is none.
 - `Kbd`, a keycap for a shortcut hint. It is hidden on touch screens.
 - `AlertDialog`, over Radix.
 - `toast`, a function that confirms what happened, with at most one action such
@@ -222,8 +230,7 @@ first letter.
   toast with _Deshacer_ for eight seconds. Deleting a book or a copy, which
   cannot be reversed, asks first.
 - Detail that few readers need sits one step away: the copies behind
-  _Ejemplares_, the note on a request behind _Añadir una nota_, past loans, the
-  books behind each donor.
+  _Ejemplares_, the note on a request behind _Añadir una nota_, past loans.
 - An empty list says why and offers the next step, never more than one.
 - Errors stay next to the thing that failed. A toast confirms what happened. A
   refused name, reason, book, copy, donor, location, photo, role or return shows
@@ -258,25 +265,47 @@ it.
 
 ## Donors page
 
-A reader lands on the donors page from the footer or from the about page, and a
-person who might give a book lands there to see whether giving is worth it. The
-page does three things.
+A person who might give a book lands on `/donors` to see whether giving is worth
+it, and a donor lands there to find their name.
 
-1. It thanks. The lead says how many people gave how many copies of how many
-   titles, what share of the collection that is and, once a donated copy has
-   been lent, how many times they were borrowed. Every number is counted from
-   the database and appears once.
-2. It shows how to give: three steps in the aside, or after the list on a phone.
-   Donors hold a name and an optional line and no contact data, so the steps are
-   to bring the books to the ambiente 216, have the team register them, and be
-   added to the list.
-3. It lists the donors, most copies first. Each donor is one row with the name,
-   and a count. A row is a `Disclosure` that opens in place to their line, if
-   they left one, and the titles they gave, each a link to its book page. All
-   names are visible, and the list stays short because the titles are folded.
+1. The title counts the donated books. The share of the collection is under it,
+   next to the invitation to give one and its button.
+2. The donated books stand on a shelf as spines, in the cloth of their subject
+   with the start of their code. The donors are mixed, so nobody owns a stretch.
+3. Three steps say how to give, with the sign that says when the room is open.
+   There is no form: a donor row holds no contact data, so the book comes first.
+4. The donors come last, grouped by element.
 
-With no donor the lead says that the first one will appear here, and the list is
-an `Empty` that explains when names appear.
+Each donor has an element of the periodic table as a badge
+([`elements.ts`](../src/features/donors/elements.ts)). Its atomic number is the
+number of copies they gave, so one more book always earns the next one. All the
+names have the same size, because the page thanks people and does not rank them.
+
+`/donors/<id>` is the page a donor can share: the badge, the line they left, how
+often their books were borrowed, and the books as spines that lead to each
+title. The page of a donated book names its donor and links back. Search engines
+are asked to leave a donor page out, since it holds a person's name.
+
+With no donor the title says that the room grows with donated books, and the
+shelf and the list are absent.
+
+## Team page
+
+`/team` honours the volunteers who open the room. It says how many turns and
+hours a usual week takes and draws each turn as a block, without names. Then it
+says who they are, what a person on a turn does, and how to join.
+
+A name appears only when that person chooses it in Mi cuenta, with an optional
+line and the year they started. Who left the team keeps their place under
+_Estuvieron antes_ until they take it off, and a suspended person is not shown.
+The page has to read well with no name and with no usual week, so each part is
+absent when it is empty.
+
+## Footer
+
+The footer has three ranks. First what the library is, with its one button:
+_Dona un libro_. Beside it, where to go (_Visita_) and who makes it (_Quiénes la
+hacen_). Last, in a quiet line of its own, the address and the legal pages.
 
 ## Admin
 

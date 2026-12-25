@@ -4,35 +4,68 @@ import { ReaderPage } from "@/components/layout/reader-page";
 import { getLibraryCounts } from "@/features/books/repository/counts";
 import { VisitAside } from "../visit-aside";
 
-export const metadata: Metadata = { title: "Acerca de" };
+export const metadata: Metadata = {
+  title: "Cómo funciona",
+  description: "Cómo pedir, recoger y devolver un libro de la Biblioteca 216.",
+};
+
+const link = "font-semibold text-foreground underline underline-offset-4";
+
+const steps = [
+  {
+    title: "Busca",
+    text: (
+      <>
+        Por título, autor o tema, en el{" "}
+        <Link href="/" className={link}>
+          catálogo
+        </Link>
+        . Cada libro dice si está disponible y en qué estante.
+      </>
+    ),
+  },
+  {
+    title: "Pide",
+    text: "Solicítalo con tu cuenta. El equipo aparta un ejemplar para ti y te avisa por correo.",
+  },
+  {
+    title: "Recoge",
+    text: "Pasa por el ambiente 216 mientras la sala está abierta. También puedes venir y pedirlo ahí.",
+  },
+  {
+    title: "Devuelve",
+    text: (
+      <>
+        Tráelo antes de la fecha que ves en{" "}
+        <Link href="/profile" className={link}>
+          Mis libros
+        </Link>
+        . Si necesitas más tiempo y nadie lo espera, renuévalo ahí mismo.
+      </>
+    ),
+  },
+];
 
 export default async function AboutPage() {
   const { titleCount, copyCount, availableNow } = await getLibraryCounts();
 
   return (
-    <ReaderPage title="Biblioteca de Física" aside={<VisitAside />}>
-      <div className="grid max-w-measure gap-4 text-pretty">
-        <p>
-          La biblioteca del ambiente 216 presta libros de física a estudiantes y docentes de la
-          Facultad de Ciencias Físicas. Tiene {titleCount} títulos en {copyCount} ejemplares, y{" "}
-          {availableNow} están disponibles hoy.
-        </p>
-        <p>
-          Busca un libro en el{" "}
-          <Link href="/" className="underline underline-offset-4">
-            catálogo
-          </Link>
-          . Si hay un ejemplar disponible, solicítalo con tu cuenta. Cuando el equipo lo aprueba, lo
-          ves en Mis libros y lo recoges en el ambiente.
-        </p>
-        <p>
-          La colección crece con libros donados. Los nombres de quienes los dieron están en la{" "}
-          <Link href="/donors" className="underline underline-offset-4">
-            lista de donantes
-          </Link>
-          .
-        </p>
-      </div>
+    <ReaderPage
+      title="Cómo funciona"
+      description={`Hay ${titleCount} títulos en ${copyCount} ejemplares, y ${availableNow} están disponibles hoy.`}
+      aside={<VisitAside />}
+    >
+      <ol className="divide-y border-y">
+        {steps.map(({ title, text }, index) => (
+          <li key={title} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 py-5">
+            <span className="font-mono text-sm leading-7 text-muted-foreground">{index + 1}</span>
+            <div>
+              <h2 className="text-xl font-semibold">{title}</h2>
+              <p className="mt-1 max-w-measure text-pretty text-muted-foreground">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </ReaderPage>
   );
 }

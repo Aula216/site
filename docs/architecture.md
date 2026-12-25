@@ -38,8 +38,8 @@ See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
 `recovery`, `reports`, `chat`, `changes`, then `src/app`. `changes` does not use
-`chat`, and `users` uses only `auth` and `src/lib`. A page joins what two
-features know, as the book page does with a title and the reader's request.
+`chat`, and `users` and `team` use only `auth` and `src/lib`. A page joins what
+two features know, as the book page does with a title and the reader's request.
 `.oxlintrc.json` refuses an import that runs the other way. Tests may cross.
 
 ## Directory map
@@ -51,7 +51,7 @@ features know, as the book page does with a title and the reader's request.
 | `src/app/(site)/profile/`          | "Mis libros": the reader's current loans, favorites and past loans.                                                        |
 | `src/app/(site)/account/`          | "Mi cuenta": name, email, password, passkeys, linked WhatsApp and open sessions. See [accounts](auth.md#mi-cuenta).        |
 | `src/app/(site)/auth/`             | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
-| `src/app/(site)/` (the rest)       | `horario`, `about` and `donors` query D1 at render. `privacy` and `terms` are MDX.                                         |
+| `src/app/(site)/` (the rest)       | `horario`, `about`, `donors` and `team` query D1 at render. `privacy` and `terms` are MDX.                                 |
 | `src/app/(staff)/`                 | The panel: `/hoy` and one page per job under `/admin`. Each page checks its permission.                                    |
 | `src/components/staff/`            | The shell of the panel: `nav.ts` lists its pages, and `StaffPage` frames each one. See [design](design.md#admin).          |
 | `src/features/loans/`              | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
@@ -67,7 +67,8 @@ features know, as the book page does with a title and the reader's request.
 | `src/features/books/search.ts`     | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |
 | `src/features/books/location.ts`   | The default location of a new copy. `copy-draft.ts` turns the copy form into action input.                                 |
 | `src/features/users/`              | Profile updates and role changes.                                                                                          |
-| `src/features/donors/`             | Donors, their settings form and the public list of donated copies.                                                         |
+| `src/features/donors/`             | Donors, their settings form, their shelves and their badges. See [design](design.md#donors-page).                          |
+| `src/features/team/`               | The volunteers who chose to appear in public. See [design](design.md#team-page).                                           |
 | `src/components/catalogue/`        | Shared public catalogue presentation, including generated and stored book covers.                                          |
 | `src/components/ui/`               | The design system's primitives. [Design](design.md#primitives) lists them.                                                 |
 | `src/components/layout/`           | Header and footer.                                                                                                         |
@@ -208,7 +209,7 @@ See [deployment](deployment.md).
 ## The public page cache
 
 `src/worker.ts` splits requests in two. A visitor without a session who opens
-the catalogue, a book, the donors or an information page goes to the
+the catalogue, a book, a donor, the team or an information page goes to the
 `PublicPages` entrypoint, and so does every photo under `/media`. Cloudflare
 keeps those answers, so most visits run no render and read no database rows.
 Everything else, including every signed-in reader, goes straight to the app.

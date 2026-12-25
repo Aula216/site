@@ -96,11 +96,13 @@ everybody signs in with the password and adds a passkey again.
 | Add a passkey    | Password                                      | The address gets a notice.                           |
 | Remove a passkey | Confirmation                                  |                                                      |
 | Other sessions   | Nothing                                       | They end, and this one stays.                        |
+| The team page    | Nothing                                       | The name appears on `/team`, or leaves it.           |
 
 The password is asked again because the computers of the faculty are shared, so
 an open session does not prove who is at the keyboard. A person who is suspended
 can open the page and change nothing. The team deletes an account when its owner
-asks, since loans may still hang from it.
+asks, since loans may still hang from it. Only a person who can take a shift, or
+who already appears, sees the row of the team page.
 
 ## Sessions
 

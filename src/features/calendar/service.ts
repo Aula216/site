@@ -131,6 +131,17 @@ export async function getUsualWeek(now: Date) {
   return { slots: rows.slots.filter(({ untilDay }) => untilDay === null), staff };
 }
 
+/** What the volunteers give in a usual week. A turn without a person is not counted. */
+export async function getUsualTurns(now: Date) {
+  const { slots } = await rowsAhead(now);
+  const turns = slots
+    .filter(({ untilDay, person }) => untilDay === null && person !== null)
+    .map(({ weekday, startsAt, endsAt }) => ({ weekday, startsAt, endsAt }))
+    .toSorted((a, b) => a.startsAt - b.startsAt);
+  const minutes = turns.reduce((total, turn) => total + turn.endsAt - turn.startsAt, 0);
+  return { turns, hours: Math.round(minutes / 60) };
+}
+
 export const listClosuresAhead = async (now: Date) => (await rowsAhead(now)).closures;
 
 export const getWeekStays = (monday: number, now: Date) => listStays(monday, monday + 6, now);

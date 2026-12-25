@@ -8,12 +8,18 @@ import * as schema from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import AboutPage from "@/app/(site)/about/page";
 import BookPage from "@/app/(site)/books/[id]/page";
+import DonorPage from "@/app/(site)/donors/[id]/page";
 import DonorsPage from "@/app/(site)/donors/page";
 import ProfilePage from "@/app/(site)/profile/page";
 import { formatDay } from "@/features/loans/format";
 
 // Session cookies and the app router need a Next.js request, so these are the only fakes.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
 vi.mock("@/features/auth/core/session", () => ({
   getCurrentSession: async () => ({
     session: { id: "s", userId: "reader-1", expiresAt: new Date(Date.now() + 60_000) },
@@ -117,6 +123,25 @@ describe("donors page", () => {
       "Hondo",
     ]);
     expect(markup).not.toContain("Vacio");
+    expect(markup).toContain("5 libros de esta sala fueron un regalo");
+  });
+});
+
+describe("page of a donor", () => {
+  const page = (id: string) => html(DonorPage({ params: Promise.resolve({ id }) }));
+
+  it("gives the element of their number of copies and one spine for each", async () => {
+    const markup = await page("donor-deep");
+
+    expect(markup).toContain("Donó 2 libros a la Biblioteca 216");
+    expect(markup).toContain("Por qué Helio");
+    expect(markup).toContain('aria-label="Cuatro, ejemplar 1"');
+    expect(markup).toContain('aria-label="Cuatro, ejemplar 2"');
+    expect(markup).not.toContain("Uno");
+  });
+
+  it.each(["donor-empty", "nobody"])("does not exist for %s", async (id) => {
+    await expect(page(id)).rejects.toThrow("NOT_FOUND");
   });
 });
 

@@ -86,7 +86,7 @@
       }
     },
     {
-      "files": ["src/features/{auth,donors,users}/**"],
+      "files": ["src/features/{auth,donors,team,users}/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [

@@ -11,6 +11,8 @@ import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { ChatLink } from "@/features/chat/components/chat-link";
 import { getChatLink } from "@/features/chat/service";
 import { formatDay } from "@/features/loans/format";
+import { TeamRow } from "@/features/team/components/team-row";
+import { getTeamChoice } from "@/features/team/service";
 import { VisitAside } from "../visit-aside";
 import { EmailRow } from "./email-row";
 import { NameRow } from "./name-row";
@@ -29,8 +31,9 @@ function passkeyItem({ id, name, createdAt, lastUsedAt }: Passkey): PasskeyItem 
 
 export default async function AccountPage() {
   const { session, user } = await requireVerifiedPage();
-  const [chat, passkeys, otherSessions] = await Promise.all([
+  const [chat, team, passkeys, otherSessions] = await Promise.all([
     getChatLink(user.id),
+    getTeamChoice(user),
     listPasskeys(user.id),
     countOtherSessions(session),
   ]);
@@ -43,6 +46,7 @@ export default async function AccountPage() {
           <NameRow name={user.name} />
           <EmailRow email={user.email} />
           {chat && <ChatLink linked={chat.linked} />}
+          {team.eligible && <TeamRow name={user.name} profile={team.profile} />}
         </CardList>
       </section>
       <section aria-labelledby="entrar" className="grid gap-2">

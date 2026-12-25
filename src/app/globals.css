@@ -76,6 +76,10 @@
   --text-3xl: 2rem;
   --text-3xl--line-height: 2.5rem;
   --text-3xl--letter-spacing: -0.03em;
+  /* The title of a page that tells a story. It grows with the screen. */
+  --text-4xl: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  --text-4xl--line-height: 1.02;
+  --text-4xl--letter-spacing: -0.045em;
 
   /* The sans is a variable font. This weight separates a name from its details without shouting. */
   --font-weight-*: initial;
@@ -153,6 +157,13 @@
   --spacing-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
 
   --spacing-chart: 10rem;
+
+  /* A board of books that stand with their spines out. */
+  --spacing-shelf: 12rem;
+  --spacing-shelf-tall: 16rem;
+
+  /* The turns of a week, as a picture. */
+  --spacing-week: 18rem;
 
   --aspect-*: initial;
   --aspect-cover: 2 / 3;
@@ -241,6 +252,12 @@
     --edge: oklch(var(--ink) / 0.09);
     --photo-edge: oklch(1 0 0 / 0.1);
   }
+}
+
+/* A board under each row of a list whose rows are one shelf high. */
+@utility shelf-boards {
+  background-image: linear-gradient(to top, var(--foreground) 2px, transparent 2px);
+  background-size: 100% var(--spacing-shelf);
 }
 
 /* A finger needs 44px, and iOS Safari zooms into a field whose text is under 16px. */

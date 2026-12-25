@@ -1,11 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import {
-  authenticatedAction,
-  protectedAction,
-  publishingAction,
-} from "@/features/auth/protected-action";
+import { protectedAction, publishingAction } from "@/features/auth/protected-action";
 import { Role } from "@/lib/db/schema";
 import { searchPeople } from "./repository";
 import {
@@ -49,9 +45,10 @@ export const findPeople = protectedAction("loan.handle", PeopleSearchSchema, asy
   searchPeople(query),
 );
 
-export const updateUserProfile = authenticatedAction(ProfileUpdateSchema, async (data, session) => {
-  return updateUserProfileService(session.user.id, data.name);
-});
+/** The page of the team shows the name of whoever chose to be on it. */
+export const updateUserProfile = publishingAction(null, ProfileUpdateSchema, ({ name }, { user }) =>
+  updateUserProfileService(user.id, name),
+);
 
 export const addLibrarian = protectedAction("people.manage", PersonSchema, (person, { user }) =>
   addLibrarianService(user.id, person),
