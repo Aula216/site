@@ -160,7 +160,7 @@
   --spacing-field: 2rem;
 
   /* The staff navigation: areas and their pages beside the content, or a bar under it on a phone. */
-  --spacing-rail: 5.25rem;
+  --spacing-rail: 3.25rem;
   --spacing-area: 15rem;
   --spacing-tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
 

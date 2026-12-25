@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ReaderPage } from "@/components/layout/reader-page";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
 import { ItemRow } from "@/components/ui/item-row";
@@ -14,7 +13,7 @@ import { formatDay } from "@/features/loans/format";
 import { TeamRow } from "@/features/team/components/team-row";
 import { getTeamChoice } from "@/features/team/service";
 import { publicName } from "@/lib/person-name";
-import { VisitAside } from "../visit-aside";
+import { OwnPage } from "../own-page";
 import { EmailRow } from "./email-row";
 import { NameRow } from "./name-row";
 import { OtherSessionsRow } from "./other-sessions-row";
@@ -40,7 +39,7 @@ export default async function AccountPage() {
   ]);
 
   return (
-    <ReaderPage title="Mi cuenta" aside={<VisitAside />}>
+    <OwnPage title="Mi cuenta" description="Tus datos y cómo entras.">
       <section aria-labelledby="datos" className="grid gap-2">
         <SectionTitle id="datos">Tus datos</SectionTitle>
         <CardList>
@@ -72,6 +71,6 @@ export default async function AccountPage() {
           {otherSessions > 0 && <OtherSessionsRow count={otherSessions} />}
         </CardList>
       </section>
-    </ReaderPage>
+    </OwnPage>
   );
 }

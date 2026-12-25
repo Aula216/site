@@ -457,7 +457,7 @@ describe("page guards", () => {
   it(
     "sends a signed-in page's visitor to sign in, or to verify the email",
     async () => {
-      const page = (await routeLoaders["/src/app/(site)/profile/page.tsx"]()).default!;
+      const page = (await routeLoaders["/src/app/(own)/profile/page.tsx"]()).default!;
 
       current.suspended = false;
       current.role = null;

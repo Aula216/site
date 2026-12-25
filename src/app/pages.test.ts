@@ -6,11 +6,11 @@ import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import ProfilePage from "@/app/(own)/profile/page";
 import AboutPage from "@/app/(site)/about/page";
 import BookPage from "@/app/(site)/books/[id]/page";
 import DonorPage from "@/app/(site)/donors/[id]/page";
 import DonorsPage from "@/app/(site)/donors/page";
-import ProfilePage from "@/app/(site)/profile/page";
 import { formatDay } from "@/features/loans/format";
 
 // Session cookies and the app router need a Next.js request, so these are the only fakes.

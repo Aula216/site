@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { VisitAside } from "@/app/visit-aside";
 import { ReaderPage } from "@/components/layout/reader-page";
 import { Schedule } from "@/features/calendar/components/schedule";
 import { getSchedule } from "@/features/calendar/service";
-import { VisitAside } from "../visit-aside";
 
 export const metadata: Metadata = {
   title: "Horario",
