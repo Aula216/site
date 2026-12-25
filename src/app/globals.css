@@ -80,6 +80,10 @@
   --text-4xl: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
   --text-4xl--line-height: 1.02;
   --text-4xl--letter-spacing: -0.045em;
+  /* The number of the room on the back cover, the foot of every page. */
+  --text-mark: clamp(11rem, 60vw, 19rem);
+  --text-mark--line-height: 0.76;
+  --text-mark--letter-spacing: -0.07em;
 
   /* The sans is a variable font. This weight separates a name from its details without shouting. */
   --font-weight-*: initial;
