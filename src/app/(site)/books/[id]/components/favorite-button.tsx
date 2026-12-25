@@ -8,15 +8,7 @@ import { toastActionError } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
 
 /** Update the icon optimistically, then restore it if the server rejects the change. */
-export function FavoriteButton({
-  bookId,
-  saved,
-  className,
-}: {
-  bookId: string;
-  saved: boolean;
-  className?: string;
-}) {
+export function FavoriteButton({ bookId, saved }: { bookId: string; saved: boolean }) {
   const [hearted, setHearted] = useState(saved);
 
   async function toggle() {
@@ -30,7 +22,7 @@ export function FavoriteButton({
   }
 
   return (
-    <Button variant="quiet" aria-pressed={hearted} onClick={toggle} className={className}>
+    <Button aria-pressed={hearted} onClick={toggle}>
       <Heart aria-hidden className={hearted ? "fill-current" : undefined} />
       {hearted ? "Guardado" : "Guardar"}
     </Button>

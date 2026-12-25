@@ -158,8 +158,8 @@ describe("book page for a reader", () => {
 
     const markup = await page(lent.id);
 
-    expect(markup).toContain("No disponible");
-    expect(markup).toContain(`Lo tienes prestado hasta el ${formatDay(dueDate)}`);
+    expect(markup).toContain("Lo tienes prestado");
+    expect(markup).toContain(`Devuélvelo hasta el ${formatDay(dueDate)}`);
     expect(markup).not.toContain("Solicitar préstamo");
   });
 
@@ -179,8 +179,8 @@ describe("book page for a reader", () => {
 
     const markup = await page(book.id);
 
-    expect(markup).toContain("No disponible");
     expect(markup).toContain("Solicitud enviada");
+    expect(markup).not.toContain("Solicitar préstamo");
   });
 
   it("says a loan is overdue instead of promising a return on a date that has passed", async () => {
@@ -192,7 +192,7 @@ describe("book page for a reader", () => {
 
     const markup = await page(book.id);
 
-    expect(markup).toContain("Lo tienes prestado, vencido hace 3 días");
+    expect(markup).toContain(`Debías devolverlo el ${formatDay(late)}`);
     expect(markup).toContain("Prestado, vencido hace 3 días");
     expect(markup).toContain(`Prestado hasta el ${formatDay(ahead)}`);
     expect(markup).not.toContain(`hasta el ${formatDay(late)}`);
@@ -214,7 +214,7 @@ describe("book page for a reader", () => {
 
     const markup = await page(book.id);
 
-    expect(markup).toContain("Prestado, sin fecha de vuelta");
+    expect(markup).toContain("aún no tiene fecha de vuelta");
     expect(markup).not.toContain("Vuelve hacia");
   });
 
@@ -227,7 +227,7 @@ describe("book page for a reader", () => {
     const markup = await page(book.id);
 
     expect(markup).toContain("No disponible");
-    expect(markup).toContain("Ningún ejemplar está en circulación");
+    expect(markup).toContain("no está en circulación");
     expect(markup).not.toContain("Solicitar préstamo");
   });
 

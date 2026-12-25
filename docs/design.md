@@ -209,11 +209,11 @@ Results dim a moment after a search starts, so a fast answer never flickers.
 - `ImageDropzone`, the file chooser of the cover manager. It takes files of up
   to 25 MB, since a photo is made smaller before it is sent.
 
-[`Availability`](../src/components/catalogue/availability.tsx) is the one place
-that words a title's state, as a badge: _Disponible_ or _2 de 3 disponibles_
-(success, check), _No disponible_ (warning, clock) or _Sin ejemplares_ (neutral,
-dash). On a shelf only a title that is out is marked, in words, so the
-exceptions stand out.
+[`Availability`](../src/components/catalogue/availability.tsx) gives a title's
+state in a list, as a badge: _Disponible_ or _2 de 3 disponibles_ (success,
+check), _No disponible_ (warning, clock) or _Sin ejemplares_ (neutral, dash).
+The [book page](#book-page) says it in the same words. On a shelf only a title
+that is out is marked, in words, so the exceptions stand out.
 
 [`BookCover`](../src/components/catalogue/book-cover.tsx) keeps a fixed 2:3
 ratio (`aspect-cover`). A stored image has a faint line inside its edge
@@ -233,8 +233,8 @@ first letter.
 - A decision with a safe reverse has no confirmation. Returning a loan shows a
   toast with _Deshacer_ for eight seconds. Deleting a book or a copy, which
   cannot be reversed, asks first.
-- Detail that few readers need sits one step away: the copies behind
-  _Ejemplares_, the note on a request behind _Añadir una nota_, past loans.
+- Detail that few readers need sits one step away: the note on a request behind
+  _Añadir una nota_, past loans.
 - An empty list says why and offers the next step, never more than one.
 - Errors stay next to the thing that failed. A toast confirms what happened. A
   refused name, reason, book, copy, donor, location, photo, role or return shows
@@ -258,8 +258,19 @@ screen. Staff also see the spine code under each title.
 
 ## Book page
 
-The cover is at the left. Beside it are the title and author, the availability,
-the place on the shelf or the day the book returns, and the primary action.
+A reader comes to know whether they can take the book, so one card answers that
+and nothing else does: its state, its place or the day it returns, the one
+action and the sign of the room. What the book is stands apart from it.
+
+- On a computer there are three columns: the cover, then the title with the
+  facts under it, then the card.
+- On a phone the cover is beside the title, the card comes next and the facts
+  last.
+- Saving and editing are tools for the whole page. They sit at the end of the
+  line of the back link.
+- The facts are lines of a name and a value, and a missing one is left out. Most
+  titles have one copy, so its facts are those of the title. Several copies are
+  a list of their own.
 
 Under the book, _Más de_ and the category name show six other titles of the same
 category as covers: those with a photo first, then the ones that follow on the

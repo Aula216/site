@@ -47,7 +47,7 @@ export function CopyStatusSelect({ copy }: { copy: CopyView }) {
       aria-label={`Estado de ${copy.code}`}
       value={copy.status}
       disabled={saving}
-      className="w-auto"
+      wrapperClassName="w-fit"
       onChange={(event) => save(event.target.value as CopyStatus)}
     >
       {CopyStatus.map((value) => (
