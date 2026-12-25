@@ -7,9 +7,9 @@ import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { getBooks, setHeart } from "@/features/books/actions";
+import ProfilePage from "./(own)/profile/page";
 import BookPage from "./(site)/books/[id]/page";
 import HomePage from "./(site)/page";
-import ProfilePage from "./(site)/profile/page";
 
 // Session cookies, the app router and revalidation need a Next.js request, so these are the only fakes.
 const current = vi.hoisted(() => ({ signedIn: true, verified: true }));

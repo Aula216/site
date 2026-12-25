@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { VisitAside } from "@/app/visit-aside";
 import { ReaderPage } from "@/components/layout/reader-page";
 import { getLibraryCounts } from "@/features/books/repository/counts";
-import { VisitAside } from "../visit-aside";
 
 export const metadata: Metadata = {
   title: "Cómo funciona",

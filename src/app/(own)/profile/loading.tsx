@@ -1,11 +1,15 @@
 import { CoverRow } from "@/components/catalogue/cover-row";
-import { ReaderPage } from "@/components/layout/reader-page";
 import { CardList } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OwnPage } from "../own-page";
 
 export default function Loading() {
   return (
-    <ReaderPage title="Mis libros" loading="Cargando tus libros…">
+    <OwnPage
+      title="Mis libros"
+      description="Lo que pediste, lo que tienes y lo que guardaste."
+      loading="Cargando tus libros…"
+    >
       <div aria-hidden>
         <Skeleton className="mb-3 h-5 w-16" />
         <CardList>
@@ -21,6 +25,6 @@ export default function Loading() {
           ))}
         </CardList>
       </div>
-    </ReaderPage>
+    </OwnPage>
   );
 }

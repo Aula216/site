@@ -3,10 +3,10 @@
 import { createContext, use } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Role } from "@/lib/db/schema";
-import { findCurrent, navFor, type DeskPending, type NavPage } from "./nav";
+import { findCurrent, navFor, OWN_AREA, type DeskPending, type NavPage } from "./nav";
 
 interface StaffNav {
-  user: { name: string; role: Role };
+  user: { name: string; email: string; role: Role };
   pending: DeskPending;
 }
 
@@ -23,7 +23,7 @@ export function useStaffNav() {
   if (!nav) return null;
 
   const areas = navFor(nav.user.role);
-  return { ...nav, areas, pathname, current: findCurrent(areas, pathname) };
+  return { ...nav, areas, pathname, current: findCurrent([...areas, OWN_AREA], pathname) };
 }
 
 /** The address of a page from one beside it, with the part of the view both share. */

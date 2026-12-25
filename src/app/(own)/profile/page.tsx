@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ReaderPage } from "@/components/layout/reader-page";
 import { buttonVariants } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -10,7 +9,7 @@ import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { BookRow } from "@/features/books/components/book-row";
 import { listFavoriteBooks } from "@/features/books/repository/titles";
 import { getReaderActivityService } from "@/features/loans/service";
-import { VisitAside } from "../visit-aside";
+import { OwnPage } from "../own-page";
 import { ReaderRow } from "./loan-rows";
 
 export const metadata: Metadata = { title: "Mis libros" };
@@ -25,7 +24,7 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <ReaderPage title="Mis libros" aside={<VisitAside />}>
+    <OwnPage title="Mis libros" description="Lo que pediste, lo que tienes y lo que guardaste.">
       <section aria-labelledby="ahora">
         <SectionTitle id="ahora" className="mb-3">
           Ahora
@@ -74,6 +73,6 @@ export default async function ProfilePage() {
           </CardList>
         </Disclosure>
       )}
-    </ReaderPage>
+    </OwnPage>
   );
 }
