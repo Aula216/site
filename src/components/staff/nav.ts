@@ -75,6 +75,7 @@ const AREAS: NavArea[] = [
     pages: [
       { href: "/admin/books", label: "Libros", permission: "catalogue.edit" },
       { href: "/admin/missing", label: "Perdidos", permission: "recovery.contact" },
+      { href: "/admin/check", label: "Revisión", permission: "catalogue.edit" },
       { href: "/admin/locations", label: "Ubicaciones", permission: "catalogue.edit" },
       { href: "/admin/donors", label: "Donantes", permission: "catalogue.edit" },
     ],
