@@ -168,6 +168,21 @@
       }
     },
     {
+      "files": ["src/features/mcp/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "@/app/**",
+              "**/{auth,changes,chat,checks,donors,recovery,reports,team,users}/**"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/features/changes/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {

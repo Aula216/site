@@ -2,14 +2,13 @@ import { siteConfig } from "@/config/site";
 import { UserError } from "@/lib/action";
 import { limaDay } from "@/lib/lima";
 import { normalizeSearch } from "@/lib/search-text";
-import { findBooks } from "@/features/books/find";
 import { locationLabel } from "@/features/books/labels";
 import { listCategoryTree } from "@/features/books/repository/categories";
-import { listBooksById, listFindableBooks } from "@/features/books/repository/finder";
 import { listBooks } from "@/features/books/repository/titles";
-import { looksLikeCode } from "@/features/books/search";
+import { booksNamed } from "@/features/books/service/finder";
 import { getBookByIdService } from "@/features/books/service/titles";
 import type { BookDetailed, BookListItem, CategoryNode, CopyView } from "@/features/books/types";
+import { subjectWords } from "@/features/books/words";
 import { relativeDay } from "@/features/calendar/format";
 import { isErr } from "@/lib/result";
 import {
@@ -21,7 +20,6 @@ import {
   type Choice,
   type Writer,
 } from "./reply";
-import { subjectWords } from "./words";
 
 /** What a phone shows without scrolling. The page has the rest. */
 const LISTED = 6;
@@ -34,15 +32,7 @@ const catalogueUrl = (query: Record<string, string>) =>
 const countLabel = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
-/** The books that a person means by a code or by words, the likeliest first. */
-export async function booksNamed(text: string) {
-  if (looksLikeCode(text)) {
-    const { items } = await listBooks({ search: text.trim() });
-    return { books: items, total: items.length, exact: true };
-  }
-  const { ids, exact } = findBooks(await listFindableBooks(), subjectWords(text));
-  return { books: await listBooksById(ids.slice(0, LISTED)), total: ids.length, exact };
-}
+export const isInCatalogue = async (text: string) => (await booksNamed(text, LISTED)).total > 0;
 
 const bookChoice = ({ code, title, author, lendableCount }: BookListItem): Choice => ({
   label: `**${title}**${author ? `, ${author}` : ""}. ${lendableCount > 0 ? "Disponible" : "No disponible"}`,
@@ -54,7 +44,7 @@ export async function oneBook(text: string, command: string): Promise<BookListIt
   if (subjectWords(text).length === 0) {
     throw new UserError(`Escribe también el libro, por ejemplo \`!${command} halliday\`.`);
   }
-  const { books, exact } = await booksNamed(text);
+  const { books, exact } = await booksNamed(text, LISTED);
   if (books.length === 0) throw new UserError("No encuentro ese libro. Prueba con el autor.");
   if (books.length === 1 && exact) return books[0];
   const choices = books.map((book) => ({
@@ -176,7 +166,7 @@ export async function search(text: string, writer: Writer): Promise<Answer> {
   );
   if (wholeArea) return areaList(wholeArea);
 
-  const { books, total, exact } = await booksNamed(text);
+  const { books, total, exact } = await booksNamed(text, LISTED);
   if (books.length === 1 && exact) return bookDetail(books[0].id, writer);
   const areaChoices = named.slice(0, AREAS_SUGGESTED).map(areaChoice);
   if (books.length === 0) {

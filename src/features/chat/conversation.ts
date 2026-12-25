@@ -2,7 +2,8 @@ import { siteConfig } from "@/config/site";
 import { UNEXPECTED_ERROR, UserError } from "@/lib/action";
 import type { Permission } from "@/features/auth/permissions";
 import { refusal } from "@/features/auth/protected-action";
-import { areas, booksNamed, search } from "./catalogue";
+import { plainWords, subjectWords } from "@/features/books/words";
+import { areas, isInCatalogue, search } from "./catalogue";
 import * as desk from "./desk";
 import { help } from "./help";
 import * as reader from "./reader";
@@ -10,7 +11,6 @@ import { getUserByAddress } from "./repository";
 import { say, type Answer, type Member, type Place, type Writer } from "./reply";
 import * as room from "./room";
 import * as shifts from "./shifts";
-import { plainWords, subjectWords } from "./words";
 
 /** What the site tells the bot to say. A null text is silence. */
 export interface Reply {
@@ -128,7 +128,7 @@ const AROUND = wordSet(
 async function searchOrExplain(words: string[], writer: Writer): Promise<Answer> {
   const wanted = words.filter((word) => !LENDING.has(word) && !SUBJECTS.has(word)).join(" ");
   const isAboutLending = words.some((word) => LENDING.has(word));
-  if (isAboutLending && (await booksNamed(wanted)).total === 0) return reglas.run("", writer);
+  if (isAboutLending && !(await isInCatalogue(wanted))) return reglas.run("", writer);
   return libro.run(wanted, writer);
 }
 
@@ -161,7 +161,7 @@ function understand(text: string, writer: Writer): Promise<Answer> | null {
 
 /** In a group people put the `!` before the book itself. A mistyped command names none. */
 async function searchMarked(text: string, writer: Writer): Promise<Answer> {
-  if ((await booksNamed(text)).total > 0) return libro.run(text, writer);
+  if (await isInCatalogue(text)) return libro.run(text, writer);
   throw new UserError(
     "No entendí, y tampoco encuentro un libro con ese nombre. Con `!ayuda` ves lo que puedo hacer.",
   );

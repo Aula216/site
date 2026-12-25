@@ -22,6 +22,23 @@ describe("same-origin check", () => {
     }
   });
 
+  it("lets an assistant without an Origin reach /mcp, and no page of another site", async () => {
+    const post = async (path: string, headers = {}) => {
+      const url = `https://library.test${path}`;
+      const sent = new NextRequest(url, {
+        method: "POST",
+        headers: { host: "library.test", ...headers },
+      });
+      return (await middleware(sent)).status;
+    };
+
+    expect(await post("/mcp")).toBe(200);
+    expect(await post("/mcp", { origin: "https://library.test" })).toBe(200);
+    expect(await post("/mcp", { origin: "https://evil.test" })).toBe(403);
+    expect(await post("/mcp", { origin: "null" })).toBe(403);
+    expect(await post("/mcp/other")).toBe(403);
+  });
+
   it("refuses an Origin that is not a URL", async () => {
     const response = await middleware(
       request("POST", { host: "library.test", origin: "not a url" }),

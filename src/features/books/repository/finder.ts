@@ -1,4 +1,4 @@
-import { and, desc, gte, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { books } from "@/lib/db/schema";
 import type { FindableBook } from "../find";
@@ -19,6 +19,12 @@ export async function listBooksById(ids: string[]) {
   if (ids.length === 0) return [];
   const found = await listBooksWhere(inArray(books.id, ids), ids.length);
   return found.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+}
+
+/** The title with exactly this code. */
+export async function findBookByCode(code: string) {
+  const [found] = await listBooksWhere(eq(books.code, code), 1);
+  return found as typeof found | undefined;
 }
 
 /** The newest titles added since a moment. */
