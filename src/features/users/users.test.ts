@@ -108,8 +108,18 @@ describe("a librarian added by name", () => {
 
   it("takes an address nobody uses, and then only a correction", async () => {
     const nora = await byName("Nora");
-    await editPersonService("admin", { userId: nora.id, name: "Nora Paz", email: "nora@x.test" });
-    expect(await byName("Nora Paz")).toMatchObject({ id: nora.id, email: "nora@x.test" });
+    await editPersonService("admin", {
+      userId: nora.id,
+      name: "Nora Paz",
+      email: "nora@unmsm.edu.pe",
+    });
+    expect(await byName("Nora Paz")).toMatchObject({ id: nora.id, email: "nora@unmsm.edu.pe" });
+
+    const outsider = { name: "Nora Paz", email: "nora@gmail.com" };
+    await expect(editPersonService("admin", { userId: nora.id, ...outsider })).rejects.toThrow(
+      "San Marcos",
+    );
+    await expect(addLibrarianService("admin", outsider)).rejects.toThrow("San Marcos");
 
     const reader = { userId: nora.id, name: "Nora Paz", email: "reader@x.test" };
     await expect(editPersonService("admin", reader)).rejects.toThrow("es de otra cuenta");

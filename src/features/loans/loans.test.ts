@@ -299,11 +299,11 @@ describe("lending at the door", () => {
     const book = await insertBook();
 
     expect(
-      await lendCopy({ code: book.copies[0].code, email: "nueva@x.test", newName: "Nueva" }),
+      await lendCopy({ code: book.copies[0].code, email: "nueva@unmsm.edu.pe", newName: "Nueva" }),
     ).toMatchObject({ ok: true, value: { reader: "Nueva" } });
 
     const [person] = await testDb.query(
-      "SELECT name, role, password_hash, email_verified, suspended_at FROM user WHERE email = 'nueva@x.test'",
+      "SELECT name, role, password_hash, email_verified, suspended_at FROM user WHERE email = 'nueva@unmsm.edu.pe'",
     );
     expect(person).toEqual({
       name: "Nueva",
@@ -324,13 +324,22 @@ describe("lending at the door", () => {
     expect(await eventKinds()).toEqual(["loan.lent"]);
   });
 
+  it("registers nobody with an address from outside the school", async () => {
+    const book = await insertBook();
+
+    expect(
+      await lendCopy({ code: book.copies[0].code, email: "eva@gmail.com", newName: "Eva" }),
+    ).toEqual(failure("Usa tu correo de San Marcos"));
+    expect(await testDb.query("SELECT 1 FROM user WHERE email = 'eva@gmail.com'")).toEqual([]);
+  });
+
   it("registers nobody when the copy cannot be lent", async () => {
     const book = await insertBook({ copies: [{ status: "missing" }] });
 
     expect(
-      await lendCopy({ code: book.copies[0].code, email: "nadie@x.test", newName: "Nadie" }),
+      await lendCopy({ code: book.copies[0].code, email: "nadie@unmsm.edu.pe", newName: "Nadie" }),
     ).toEqual(failure("figura como perdido"));
-    expect(await testDb.query("SELECT 1 FROM user WHERE email = 'nadie@x.test'")).toEqual([]);
+    expect(await testDb.query("SELECT 1 FROM user WHERE email = 'nadie@unmsm.edu.pe'")).toEqual([]);
   });
 
   it("says why it refuses, and lends nothing", async () => {

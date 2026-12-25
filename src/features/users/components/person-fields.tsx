@@ -24,7 +24,7 @@ export function PersonFields({ name, email, onName, onEmail, emailRequired }: Pe
       </Field>
       <Field
         label={emailRequired ? "Correo" : "Correo (opcional)"}
-        hint="Con él crea su contraseña en «¿Olvidaste tu contraseña?» y entra."
+        hint="El de San Marcos. Con él crea su contraseña en «¿Olvidaste tu contraseña?» y entra."
       >
         <Input
           type="email"

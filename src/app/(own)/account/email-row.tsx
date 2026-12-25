@@ -11,6 +11,7 @@ import { ItemRow } from "@/components/ui/item-row";
 import { PasswordField } from "@/components/ui/password-field";
 import { useChange } from "@/components/ui/use-change";
 import { confirmEmail, requestEmailChange } from "@/features/auth/actions/account";
+import { SCHOOL_EMAIL_HINT } from "@/features/auth/core/email";
 
 function NewEmailForm({ onSent }: { onSent: (email: string) => void }) {
   const { busy, error, run } = useChange();
@@ -26,7 +27,7 @@ function NewEmailForm({ onSent }: { onSent: (email: string) => void }) {
 
   return (
     <form onSubmit={send} className="grid gap-4">
-      <Field label="Correo nuevo">
+      <Field label="Correo nuevo" hint={SCHOOL_EMAIL_HINT}>
         <Input
           name="email"
           type="email"
