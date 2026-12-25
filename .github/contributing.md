@@ -45,7 +45,7 @@ The rules for server actions, schema changes and generated files are in
   `src/features/auth/actions/`.
 - Export a new table from `src/lib/db/schema/index.ts`.
 - `src/components/ui/` holds the design system. Check the existing primitive
-  before writing a new style; [design](../docs/design.md) describes them.
+  before writing a new style, and read [design](../docs/design.md).
 
 ## Pull requests
 

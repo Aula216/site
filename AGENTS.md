@@ -16,4 +16,5 @@
 - Before you finish, run `bun run check`: lint and format check, type check,
   tests and build.
 - Format code and Markdown with `bun run fix`.
-- Code layout is in `docs/architecture.md`. Behavior is in `docs/`.
+- Code layout is in `docs/architecture.md`. Behavior is in `docs/`: keep there
+  only what the code cannot show, such as a rule, its reason or a procedure.
