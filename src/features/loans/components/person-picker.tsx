@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { SCHOOL_EMAIL_HINT } from "@/features/auth/core/email";
 import { findPeople } from "@/features/users/actions";
+import { PersonMatches } from "@/features/users/components/person-matches";
 import { isErr } from "@/lib/result";
 
 const SEARCH_DELAY_MS = 250;
@@ -121,32 +120,11 @@ export function PersonPicker({
         />
       </Field>
       {found && (
-        <Card className="overflow-hidden">
-          <ul aria-label="Personas" className="divide-y">
-            {found.people.map((match) => (
-              <li key={match.email}>
-                <button
-                  type="button"
-                  onClick={() => onChange({ ...match, isNew: false })}
-                  className="grid min-h-control w-full px-4 py-2 text-left transition-colors hover:bg-sunken active:bg-pressed"
-                >
-                  <span className="truncate font-semibold">{match.name}</span>
-                  <span className="truncate text-sm text-muted-foreground">{match.email}</span>
-                </button>
-              </li>
-            ))}
-            <li>
-              <button
-                type="button"
-                onClick={register}
-                className="flex min-h-control w-full items-center gap-2 px-4 py-2 text-left font-semibold transition-colors hover:bg-sunken active:bg-pressed"
-              >
-                <UserPlus aria-hidden className="size-4" />
-                Persona nueva
-              </button>
-            </li>
-          </ul>
-        </Card>
+        <PersonMatches
+          people={found.people.map((match) => ({ ...match, id: match.email }))}
+          onPick={({ name, email }) => onChange({ name, email, isNew: false })}
+          onNew={register}
+        />
       )}
     </div>
   );

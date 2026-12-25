@@ -230,9 +230,11 @@ cuenta** ([`/account`](#mi-cuenta)).
 
 ### Librarians without an account
 
-An admin adds a librarian in **Personas** with a name alone, so that the usual
-week can hold people who have not signed up. Such a person has turns and nothing
-else: they cannot sign in, borrow or get mail. The `email` column is unique and
+The button in **Personas** that adds a librarian searches the accounts first. A
+reader who is found becomes a librarian and keeps their account and loans.
+Somebody who is not found is added with a name alone, so that the usual week can
+hold people who have not signed up. Such a person has turns and nothing else:
+they cannot sign in, borrow or get mail. The `email` column is unique and
 required, so it holds their own id until there is an address, and
 `publicUserColumns` in [`repository.ts`](../src/features/users/repository.ts)
 reads that as no address.

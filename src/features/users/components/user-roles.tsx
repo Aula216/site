@@ -5,21 +5,17 @@ import { Badge } from "@/components/ui/badge";
 import { CardList } from "@/components/ui/card";
 import { ItemRow } from "@/components/ui/item-row";
 import { SearchBox } from "@/components/ui/search-box";
-import { normalizeSearch } from "@/lib/search-text";
+import { findUsers } from "../find-users";
 import { ROLE_LABELS } from "../labels";
 import type { User } from "../types";
 import { UserDialog } from "./user-dialog";
 
 const SEARCH_FROM = 8;
 
-const matches = (user: User, needle: string) =>
-  normalizeSearch(`${user.name} ${user.email ?? ""}`).includes(needle);
-
 export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) {
   const [query, setQuery] = useState("");
   const [openUser, setOpenUser] = useState<User | null>(null);
-  const needle = normalizeSearch(query);
-  const shown = users.filter((user) => matches(user, needle));
+  const shown = findUsers(users, query);
 
   return (
     <div className="grid gap-6">

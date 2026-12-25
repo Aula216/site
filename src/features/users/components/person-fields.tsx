@@ -7,14 +7,25 @@ interface PersonFieldsProps {
   onEmail: (email: string) => void;
   /** An address can be corrected, but not taken away. */
   emailRequired?: boolean;
+  /** Starts in the name, when a press just asked for these fields. */
+  focusName?: boolean;
 }
 
 /** The name and address of someone who has not signed in yet. */
-export function PersonFields({ name, email, onName, onEmail, emailRequired }: PersonFieldsProps) {
+export function PersonFields({
+  name,
+  email,
+  onName,
+  onEmail,
+  emailRequired,
+  focusName,
+}: PersonFieldsProps) {
   return (
     <>
       <Field label="Nombre">
         <Input
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- See the prop.
+          autoFocus={focusName}
           required
           maxLength={100}
           autoComplete="off"
