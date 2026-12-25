@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Column } from "@/components/ui/column";
 import { Chapter, Hero } from "@/components/ui/hero";
 import { OpenSign } from "@/features/calendar/components/open-sign";
-import { TurnsPicture } from "@/features/calendar/components/turns-picture";
+import { OpenWeek } from "@/features/calendar/components/open-week";
 import { getRoomSign, getUsualTurns } from "@/features/calendar/service";
 import { TeamFigures, YourPlace } from "@/features/team/components/team-figures";
 import { listTeam } from "@/features/team/repository";
@@ -43,7 +43,7 @@ export default async function TeamPage() {
           title="Una semana de clases"
           lead={`Entre todos cubren ${plural(turns.length, "turno", "turnos")}, ${plural(hours, "hora", "horas")} en total.`}
         >
-          <TurnsPicture turns={turns} />
+          <OpenWeek turns={turns} />
         </Chapter>
       )}
 
