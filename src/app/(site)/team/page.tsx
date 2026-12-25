@@ -53,15 +53,16 @@ export default async function TeamPage() {
         title="Una sala abierta a todos"
         lead={
           <>
-            Alrededor de 2023,{" "}
+            En 2023, pocos se interesaban por el 216. Ese año,{" "}
             <a
               href="https://www.instagram.com/caefisica/"
               className="text-foreground underline decoration-1 underline-offset-4"
             >
               @caefisica
             </a>{" "}
-            se hizo cargo del 216 para abrirlo a todos los estudiantes y animarlos a donar libros.
-            Desde entonces, la llave ha pasado por estas manos.
+            empezó a cuidarlo, a abrirlo para todos los estudiantes y a animarlos a donar libros. En
+            agosto de 2024, la Facultad asignó la sala a los estudiantes de Física por resolución
+            decanal.
           </>
         }
       >
