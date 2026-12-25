@@ -137,16 +137,19 @@ async function bookDetail(id: string, { now, place }: Writer): Promise<Answer> {
   const found = await getBookByIdService(id);
   if (isErr(found)) throw new UserError("Ese libro ya no está en el catálogo.");
   const book = found.value;
-  const next: Choice =
-    book.lendableCount > 0
-      ? { label: "Pedirlo", message: `!pedir ${book.code}` }
-      : { label: "Avísame cuando vuelva", message: `!avísame ${book.code}` };
+  const isAvailable = book.lendableCount > 0;
+  const next: Choice = isAvailable
+    ? { label: "Pedirlo", message: `!pedir ${book.code}` }
+    : { label: "Avísame cuando vuelva", message: `!avísame ${book.code}` };
+  const invitation = isAvailable
+    ? "Para pedirlo, escríbeme en privado."
+    : "Si quieres que te avise cuando vuelva, escríbeme en privado.";
   const choices = place === "direct" ? [next] : [];
   return say(
     paragraphs(
       [`**${book.title}**`, book.author, `Tema: ${book.category.name}`].filter(Boolean).join("\n"),
       availability(book, now),
-      choices.length > 0 ? numbered(choices) : "Para pedirlo, escríbeme en privado.",
+      choices.length > 0 ? numbered(choices) : invitation,
       bookUrl(book.id),
     ),
     messagesOf(choices),

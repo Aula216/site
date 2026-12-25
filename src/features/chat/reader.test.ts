@@ -102,6 +102,8 @@ describe("somebody without an account", () => {
     await lendTo("lector", limaMoment(parseIsoDay("2027-01-06")!, 23 * 60));
     const { text } = await writeIn(GROUPS.public, "nadie", "!libro optica");
     expect(text).toContain("Debe volver mañana");
+    expect(text).toContain("te avise cuando vuelva");
+    expect(text).not.toContain("Para pedirlo");
     expect(text).not.toContain("Lector");
   });
 
