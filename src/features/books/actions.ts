@@ -16,6 +16,7 @@ import {
   CreateLocationSchema,
   ImageRefSchema,
   ImageUploadSchema,
+  JoinBooksSchema,
   SearchSchema,
   SetHeartSchema,
   UpdateBookSchema,
@@ -30,6 +31,7 @@ import {
   setCoverImageService,
   uploadBookImageService,
 } from "./service/images";
+import { joinBooksService } from "./service/joins";
 import { createLocationService, updateLocationService } from "./service/locations";
 import {
   createIntakeBookService,
@@ -87,6 +89,12 @@ export const deleteBook = publishingAction(
   "catalogue.delete",
   BookIdSchema,
   async ({ bookId }, session) => deleteBookService(bookId, session.user.id),
+);
+
+export const joinBooks = publishingAction(
+  "catalogue.edit",
+  JoinBooksSchema,
+  async ({ bookId, repeatedId }, session) => joinBooksService(bookId, repeatedId, session.user.id),
 );
 
 export const updateBook = publishingAction(

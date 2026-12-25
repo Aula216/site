@@ -4,6 +4,8 @@ import { optionalId, optionalText } from "@/lib/optional-fields";
 
 export const BookIdSchema = z.object({ bookId: z.uuid() });
 
+export const JoinBooksSchema = BookIdSchema.extend({ repeatedId: z.uuid() });
+
 export const SetHeartSchema = z.object({ bookId: z.uuid(), hearted: z.boolean() });
 
 /** The catalogue filters. They are also the URL search parameters of the list, so all are text. */

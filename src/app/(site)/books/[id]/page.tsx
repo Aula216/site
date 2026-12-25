@@ -1,7 +1,7 @@
 import { cache, ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronRight, Pencil } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Page, PageTitle } from "@/components/ui/page";
@@ -9,6 +9,7 @@ import { siteOpenGraph } from "@/config/site";
 import { can } from "@/features/auth/permissions";
 import { getSession, getVerifiedUserId } from "@/features/auth/protected-action";
 import { coverTransition } from "@/features/books/cover-transition";
+import { findJoinedInto } from "@/features/books/repository/joins";
 import { listRelatedBooks } from "@/features/books/repository/titles";
 import { getBookByIdService } from "@/features/books/service/titles";
 import { getRoomSign } from "@/features/calendar/service";
@@ -59,7 +60,11 @@ export default async function BookPage({ params }: BookPageProps) {
     loadBook(id),
   ]);
 
-  if (isErr(book)) notFound();
+  if (isErr(book)) {
+    const joinedInto = await findJoinedInto(id);
+    if (joinedInto) permanentRedirect(`/books/${joinedInto}`);
+    notFound();
+  }
   const detail = book.value;
 
   // oxlint-disable-next-line react/purity -- A server component renders once per request.

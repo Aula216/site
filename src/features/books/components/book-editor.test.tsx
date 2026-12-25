@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   addCopy: vi.fn<typeof Actions.addCopy>(),
   updateCopy: vi.fn<typeof Actions.updateCopy>(),
   deleteCopy: vi.fn<typeof Actions.deleteCopy>(),
+  getBooks: vi.fn<typeof Actions.getBooks>(),
+  joinBooks: vi.fn<typeof Actions.joinBooks>(),
   refresh: vi.fn(),
   push: vi.fn(),
   toast: vi.fn(),
@@ -25,6 +27,8 @@ vi.mock("../actions", () => ({
   addCopy: mocks.addCopy,
   updateCopy: mocks.updateCopy,
   deleteCopy: mocks.deleteCopy,
+  getBooks: mocks.getBooks,
+  joinBooks: mocks.joinBooks,
   uploadBookImage: vi.fn(),
   addBookImage: vi.fn(),
   setCoverImage: vi.fn(),
@@ -96,6 +100,7 @@ const book: BookDetailed = {
   imageUrl: null,
   nextCopy: 2,
   archivedAt: null,
+  mergedInto: null,
   createdAt: new Date(),
   updatedAt: new Date(),
   category: { id: categoryId, code: "FG", name: "Física", parent: null },
@@ -168,6 +173,25 @@ describe("BookEditor", () => {
     );
     expect(mocks.refresh).not.toHaveBeenCalled();
     expect(mocks.toast).not.toHaveBeenCalled();
+  });
+
+  it("offers the other books under the same title, and shows why a join was refused", async () => {
+    const listed = { ...book, copyCount: 1 };
+    const other = { ...listed, id: "00000000-0000-4000-8000-000000000004", code: "MC03" };
+    const page = { items: [listed, other], total: 2, page: 1, pageSize: 24 };
+    mocks.getBooks.mockResolvedValue({ ok: true, value: page });
+    mocks.joinBooks.mockResolvedValue(refusal("Una persona pidió los dos libros."));
+    render(<BookEditor facets={facets} book={book} canDelete={false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Unir" }));
+    // The book that is open is not offered, so one row is left.
+    fireEvent.click(await screen.findByRole("button", { name: "Mecánica" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unir libros" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Una persona pidió");
+    expect(mocks.getBooks).toHaveBeenCalledWith({ search: "Mecánica" });
+    expect(mocks.joinBooks).toHaveBeenCalledWith({ bookId: book.id, repeatedId: other.id });
+    expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   it("shows a refused book deletion in the delete section and stays on the page", async () => {

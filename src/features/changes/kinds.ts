@@ -34,6 +34,7 @@ export const KINDS: Record<EventKind, Kind> = {
   "book.edited": { area: "catalogo", did: "editó el libro" },
   "book.archived": { area: "catalogo", did: "retiró del catálogo el libro" },
   "book.deleted": { area: "catalogo", did: "eliminó el libro" },
+  "book.joined": { area: "catalogo", did: "unió un libro repetido con" },
   "photo.added": { area: "catalogo", did: "agregó una foto a" },
   "photo.removed": { area: "catalogo", did: "quitó una foto de" },
   "photo.cover": { area: "catalogo", did: "cambió la portada de" },

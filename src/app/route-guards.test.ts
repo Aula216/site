@@ -211,6 +211,7 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/books/actions.ts#deleteBookImage": "staff",
   "features/books/actions.ts#deleteCopy": "staff",
   "features/books/actions.ts#getBooks": "public",
+  "features/books/actions.ts#joinBooks": "staff",
   "features/books/actions.ts#setCoverImage": "staff",
   "features/books/actions.ts#setHeart": "authenticated",
   "features/books/actions.ts#updateBook": "staff",

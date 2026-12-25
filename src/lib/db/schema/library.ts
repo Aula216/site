@@ -73,12 +73,17 @@ export const books = sqliteTable(
     nextCopy: integer("next_copy").default(1).notNull(),
     /** Set when the title left the catalogue; its loans stay on record. */
     archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+    /** The title this one was joined with. An archived row stays, so its old address leads there. */
+    mergedInto: text("merged_into").references((): AnySQLiteColumn => books.id, {
+      onDelete: "cascade",
+    }),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
   },
   (table) => [
     index("books_category_idx").on(table.categoryId),
     index("books_title_key_idx").on(table.titleKey, table.code),
+    index("books_merged_idx").on(table.mergedInto),
   ],
 );
 
@@ -112,7 +117,8 @@ export const donors = sqliteTable("donors", {
 
 /**
  * One physical item with one code, one place and one state. `pieces` counts the parts under the
- * code, such as a two-volume set. `code` is the book's code, a dot and `number`.
+ * code, such as a two-volume set. `code` is the code of the title it was registered under, a dot and
+ * a number. It is on the label, so it stays when the copy moves to another title. `number` does not.
  */
 export const copies = sqliteTable(
   "copies",
