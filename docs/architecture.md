@@ -51,6 +51,7 @@ Tests may cross.
 | `src/app/(site)/books/[id]/`       | Book detail page with its own components.                                                                                  |
 | `src/app/(own)/`                   | A person's own pages. The layout frames them with the panel for the staff and with the site for a reader.                  |
 | `src/app/(own)/profile/`           | "Mis libros": the person's current loans, favorites and past loans.                                                        |
+| `src/app/(own)/reservar/`          | "Reservar la sala": the room for a study group.                                                                            |
 | `src/app/(own)/account/`           | "Mi cuenta": name, email, password, passkeys, linked WhatsApp and open sessions. See [accounts](auth.md#mi-cuenta).        |
 | `src/app/(simple)/auth/`           | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
 | `src/app/(simple)/`                | Short pages under the slim footer: the auth pages, `about`, `horario`, and `privacy` and `terms`, which are MDX.           |
@@ -66,6 +67,7 @@ Tests may cross.
 | `src/app/api/bot/`                 | The two routes that the bot calls.                                                                                         |
 | `bot/`                             | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
 | `src/features/calendar/`           | Shifts, terms, closures, attendance and the open sign. See [calendar](calendar.md).                                        |
+| `src/features/groups/`             | Study groups that book the room. See [calendar](calendar.md#study-groups).                                                 |
 | `src/features/auth/`               | Sessions, passwords, passkeys, one-time codes, rate limits. See [accounts and roles](auth.md).                             |
 | `src/features/books/`              | Titles, copies, locations, categories, images, search and filters, favorites, collection counts and the staff forms.       |
 | `src/features/books/search.ts`     | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |

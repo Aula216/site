@@ -64,7 +64,8 @@ included. The [calendar](calendar.md#loan-dates) has the exact dates.
 requests wait. Under the title it says whether the room is open, and the button
 beside it [opens or closes it](calendar.md#attendance). Then comes the search
 that [lends and receives](#prestar-y-recibir), the lists of what the day asks
-for, and the shifts of today. An empty list is not shown:
+for, and the shifts of today. The [study groups](calendar.md#study-groups) that
+have the room today come first. An empty list is not shown:
 
 - **Por preparar**: waiting requests, oldest first, with the copy to fetch (the
   lowest-numbered lendable one, with its code, volume and place). A choice
@@ -216,5 +217,7 @@ revisión_), the copies set aside (_Listo para recoger_, with the last day), the
 books on loan with the day to return them or the days overdue, and a request
 that was refused in the last 14 days with its reason. **Guardados** lists the
 favorites. **Anteriores** (ended loans, and requests that were refused earlier
-or not collected) is closed until opened. A list with nothing in it says so and
-offers one next step. The account itself is on [**Mi cuenta**](auth.md#roles).
+or not collected) is closed until opened. A
+[booking of the room](calendar.md#study-groups) comes first while it is ahead. A
+list with nothing in it says so and offers one next step. The account itself is
+on [**Mi cuenta**](auth.md#roles).
