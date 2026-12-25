@@ -3,9 +3,11 @@ import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { limaMoment, parseIsoDay } from "@/lib/lima";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
+import { listTerms } from "./repository";
 import {
   addClosureService,
   addSlotService,
+  addTermService,
   assignShiftService,
   correctStayService,
   endClosureService,
@@ -19,7 +21,9 @@ import {
   listClosuresAhead,
   offerShiftService,
   openRoomService,
+  removeTermService,
   takeShiftService,
+  updateTermService,
 } from "./service";
 
 // Revalidation needs a Next.js request.
@@ -29,6 +33,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 const MONDAY = parseIsoDay("2027-01-04")!;
 const at = (day: number, hour: number) => limaMoment(day, hour * 60);
 const now = at(MONDAY, 9);
+const TERM = { id: crypto.randomUUID(), name: "2027-I", fromDay: MONDAY, untilDay: MONDAY + 100 };
 
 let testDb: TestDatabase;
 
@@ -58,6 +63,8 @@ beforeEach(async () => {
   const db = await getDb();
   await db.batch([
     db.delete(schema.weeklySlots),
+    db.delete(schema.terms),
+    db.insert(schema.terms).values(TERM),
     db.delete(schema.closures),
     db.delete(schema.attendance),
     db.delete(schema.events),
@@ -145,6 +152,52 @@ describe("shifts", () => {
     await endSlotService(slotId, "jefa", now);
     expect(await (await getDb()).select().from(schema.weeklySlots)).toEqual([]);
     expect(await kinds()).toEqual(["week.added", "week.ended"]);
+  });
+});
+
+describe("terms", () => {
+  const next = { name: "2027-II", fromDay: MONDAY + 140, untilDay: MONDAY + 240 };
+
+  it("ends the turns with the term and tells when the next one begins", async () => {
+    const shift = await mondayShift(null);
+    const { name, fromDay } = TERM;
+    await updateTermService(TERM.id, { name, fromDay, untilDay: MONDAY + 6 }, "jefa");
+    await addTermService(next, "jefa");
+
+    const later = { ...shift, day: MONDAY + 7 };
+    await expect(takeShiftService(later, "ana", now)).rejects.toThrow("ya no está libre");
+    await takeShiftService(shift, "ana", now);
+    expect(await getOpenDays(now)).toEqual([MONDAY]);
+
+    const { sign } = await getSchedule(at(MONDAY + 7, 9));
+    expect(sign.openings).toEqual([]);
+    expect(sign.terms).toMatchObject([{ from: at(next.fromDay, 0).getTime() }]);
+    expect(await kinds()).toEqual(["week.added", "term.edited", "term.added", "shift.changed"]);
+  });
+
+  it("refuses days of another term, an end before the beginning and a wrong year", async () => {
+    const crossing = { ...next, fromDay: TERM.untilDay };
+    await expect(addTermService(crossing, "jefa")).rejects.toThrow("se cruzan");
+    await expect(addTermService({ ...next, untilDay: MONDAY }, "jefa")).rejects.toThrow(
+      "termina antes",
+    );
+    await expect(addTermService({ ...next, untilDay: MONDAY + 500 }, "jefa")).rejects.toThrow(
+      "ocho meses",
+    );
+
+    await addTermService(next, "jefa");
+    const [added] = await listTerms();
+    await expect(updateTermService(added.id, crossing, "jefa")).rejects.toThrow("se cruzan");
+    expect(await kinds()).toEqual(["term.added"]);
+  });
+
+  it("removes only a term that has not begun", async () => {
+    await addTermService(next, "jefa");
+    const [added] = await listTerms();
+    await removeTermService(added.id, "jefa", now);
+    await expect(removeTermService(TERM.id, "jefa", now)).rejects.toThrow("ya empezó");
+    expect(await listTerms()).toEqual([TERM]);
+    expect(await kinds()).toEqual(["term.added", "term.removed"]);
   });
 });
 

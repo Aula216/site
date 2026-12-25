@@ -1,12 +1,34 @@
-import { and, asc, eq, gt, gte, inArray, isNull, lt, lte, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { rolesWith } from "@/features/auth/permissions";
 import { getDb, type Database } from "@/lib/db";
 import { recordBefore, recordEdit, recordEvent, rowAsJson } from "@/lib/db/events";
-import { attendance, closures, events, shiftChanges, user, weeklySlots } from "@/lib/db/schema";
+import {
+  attendance,
+  closures,
+  events,
+  shiftChanges,
+  terms,
+  user,
+  weeklySlots,
+} from "@/lib/db/schema";
 import { outer } from "@/lib/db/qualified";
 import { inList } from "@/lib/db/schema/columns";
 import { endOfDay, limaDay, limaMoment, weekdayOf } from "@/lib/lima";
-import type { CalendarRows, Closure, Hours, Person, Stay } from "./types";
+import type { CalendarRows, Closure, Hours, Person, Stay, Term } from "./types";
 
 /** Who can have a shift. A person who stops being one leaves their shifts without anybody. */
 const isStaff = sql`(${inList(user.role, rolesWith("shift.take"))} AND ${user.suspendedAt} IS NULL)`;
@@ -24,7 +46,12 @@ export async function getCalendarRows(
 ): Promise<CalendarRows> {
   const db = await getDb();
   // Not a batch: D1 returns the rows of one by column name, and a slot and its person both have `id`.
-  const [slots, changes, closed] = await Promise.all([
+  const [termsAhead, slots, changes, closed] = await Promise.all([
+    db
+      .select({ fromDay: terms.fromDay, untilDay: terms.untilDay })
+      .from(terms)
+      .where(gte(terms.untilDay, fromDay))
+      .orderBy(asc(terms.fromDay)),
     db
       .select({
         id: weeklySlots.id,
@@ -59,7 +86,7 @@ export async function getCalendarRows(
       .where(and(gte(closures.untilDay, fromDay), lte(closures.fromDay, untilDay)))
       .orderBy(asc(closures.fromDay)),
   ]);
-  return { slots, changes, closures: closed };
+  return { terms: termsAhead, slots, changes, closures: closed };
 }
 
 /** The same rows with the turns of people who are no longer staff, for a look at the past. */
@@ -126,6 +153,9 @@ export async function setShiftPerson(
     AND "weekly_slots"."weekday" = ${weekdayOf(day)}
     AND "weekly_slots"."from_day" <= ${day}
     AND ("weekly_slots"."until_day" IS NULL OR "weekly_slots"."until_day" >= ${day})
+    AND EXISTS (
+      SELECT 1 FROM "terms"
+      WHERE "terms"."from_day" <= ${day} AND "terms"."until_day" >= ${day})
     AND NOT EXISTS (
       SELECT 1 FROM "closures"
       WHERE "closures"."from_day" <= ${day} AND "closures"."until_day" >= ${day})
@@ -207,6 +237,64 @@ export async function endSlotRecord(slotId: string, day: number, actorId: string
     db
       .delete(weeklySlots)
       .where(and(eq(weeklySlots.id, slotId), lt(weeklySlots.untilDay, weeklySlots.fromDay))),
+  ]);
+  return rows.length > 0;
+}
+
+/** Every term, the latest first. */
+export async function listTerms(): Promise<Term[]> {
+  const db = await getDb();
+  return db.select().from(terms).orderBy(desc(terms.fromDay));
+}
+
+/** Whether no other term has one of those days. */
+const isFree = ({ fromDay, untilDay }: Omit<Term, "id">, termId: string) =>
+  sql`NOT EXISTS (SELECT 1 FROM "terms" AS "other"
+    WHERE "other"."id" <> ${termId}
+      AND "other"."from_day" <= ${untilDay} AND "other"."until_day" >= ${fromDay})`;
+
+/** Returns false when another term has one of those days. */
+export async function addTermRecord(term: Omit<Term, "id">, actorId: string) {
+  const db = await getDb();
+  const id = crypto.randomUUID();
+  const [rows] = await db.batch([
+    db
+      .insert(terms)
+      .select(
+        sql`SELECT ${id}, ${term.name}, ${term.fromDay}, ${term.untilDay} WHERE ${isFree(term, id)}`,
+      )
+      .returning({ id: terms.id }),
+    recordEvent(db, { actorId, kind: "term.added", subjectId: id, detail: { ...term } }),
+  ]);
+  return rows.length > 0;
+}
+
+/** Returns false when the term is gone or another one has some of those days. */
+export async function updateTermRecord(termId: string, term: Omit<Term, "id">, actorId: string) {
+  const db = await getDb();
+  const where = and(eq(terms.id, termId), isFree(term, termId));
+  const [, rows] = await db.batch([
+    recordEdit(
+      db,
+      { actorId, kind: "term.edited", subjectId: termId },
+      { table: terms, where, set: { ...term } },
+    ),
+    db.update(terms).set(term).where(where).returning({ id: terms.id }),
+  ]);
+  return rows.length > 0;
+}
+
+/** Deletes a term that had not begun on `day`. A begun one explains the weeks that passed. */
+export async function deleteTermRecord(termId: string, day: number, actorId: string) {
+  const db = await getDb();
+  const where = and(eq(terms.id, termId), gt(terms.fromDay, day));
+  const [, rows] = await db.batch([
+    recordBefore(
+      db,
+      { actorId, kind: "term.removed", subjectId: termId },
+      { table: terms, where, detail: rowAsJson(terms, ["name", "fromDay", "untilDay"]) },
+    ),
+    db.delete(terms).where(where).returning({ id: terms.id }),
   ]);
   return rows.length > 0;
 }

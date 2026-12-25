@@ -4,14 +4,22 @@ import type { CalendarRows, Hours, PlannedDay, Shift } from "./types";
 /** A search for the next open day stops here, in the longest holiday or an empty calendar. */
 export const PLAN_AHEAD_DAYS = 120;
 
-/** The shifts of each day, from the usual week, the changes of single dates and the closures. */
+const OUT_OF_TERM = "Fuera de ciclo";
+
+/**
+ * The shifts of each day, from the usual week, the changes of single dates and the closures. A day
+ * outside the terms has none, so nothing is promised until somebody enters the next term.
+ */
 export function planDays(rows: CalendarRows, fromDay: number, untilDay: number): PlannedDay[] {
   const changes = new Map(
     rows.changes.map((change) => [`${change.slotId} ${change.day}`, change.person]),
   );
   return Array.from({ length: untilDay - fromDay + 1 }, (_, index) => {
     const day = fromDay + index;
-    const closure = rows.closures.find((each) => each.fromDay <= day && day <= each.untilDay);
+    const hasDay = (each: { fromDay: number; untilDay: number }) =>
+      each.fromDay <= day && day <= each.untilDay;
+    const inTerm = rows.terms.some(hasDay);
+    const closedFor = rows.closures.find(hasDay)?.reason ?? (inTerm ? null : OUT_OF_TERM);
     const shifts = rows.slots
       .filter(
         (slot) =>
@@ -31,7 +39,7 @@ export function planDays(rows: CalendarRows, fromDay: number, untilDay: number):
         };
       })
       .toSorted((a, b) => a.startsAt - b.startsAt || a.endsAt - b.endsAt);
-    return { day, closedFor: closure?.reason ?? null, shifts: closure ? [] : shifts };
+    return { day, inTerm, closedFor, shifts: closedFor === null ? shifts : [] };
   });
 }
 

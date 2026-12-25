@@ -1,12 +1,14 @@
 import { revalidatePath } from "next/cache";
 import { UserError } from "@/lib/action";
-import { limaDay, limaMinute, limaMoment, mondayOf } from "@/lib/lima";
+import { endOfDay, limaDay, limaMinute, limaMoment, mondayOf } from "@/lib/lima";
 import { nextOpenings, openDays, openHours, PLAN_AHEAD_DAYS, planDays, shiftEnd } from "./plan";
 import {
   addClosureRecord,
   addSlotRecord,
+  addTermRecord,
   arriveRecord,
   correctStayRecord,
+  deleteTermRecord,
   endClosureRecord,
   endSlotRecord,
   getCalendarRows,
@@ -18,8 +20,9 @@ import {
   listStaff,
   listStays,
   setShiftPerson,
+  updateTermRecord,
 } from "./repository";
-import type { Closure, Hours, RoomDesk, RoomSign } from "./types";
+import type { Closure, Hours, RoomDesk, RoomSign, Term } from "./types";
 
 const OPENINGS_SHOWN = 12;
 /** More than the page shows, so a page read from the cache days later is still full. */
@@ -27,6 +30,8 @@ const DAYS_PUBLISHED = 21;
 /** Someone who opens outside a shift is expected to stay this long, until they say otherwise. */
 const VISIT_MINUTES = 120;
 const LAST_MINUTE = 23 * 60 + 59;
+/** A longer one is a wrong year. */
+const TERM_DAYS = 240;
 
 const CALENDAR_PAGES = [
   "/",
@@ -35,6 +40,7 @@ const CALENDAR_PAGES = [
   "/profile",
   "/admin/shifts",
   "/admin/shifts/usual",
+  "/admin/terms",
   "/admin/closures",
   "/admin/attendance",
 ];
@@ -46,26 +52,32 @@ function revalidateCalendar() {
 async function planAhead(now: Date) {
   const today = limaDay(now);
   const until = today + PLAN_AHEAD_DAYS;
-  return planDays(await getCalendarRows(today, until), today, until);
+  const rows = await getCalendarRows(today, until);
+  return { terms: rows.terms, days: planDays(rows, today, until) };
 }
 
 /** The days on which the room should open, today included. Empty while no week is planned. */
-export const getOpenDays = async (now: Date) => openDays(await planAhead(now));
+export const getOpenDays = async (now: Date) => openDays((await planAhead(now)).days);
 
 /**
  * What the door says, and the hours of the days ahead without a name in them. The visitor's clock
  * decides which part is true when they read it, since the page may come from the cache.
  */
 export async function getSchedule(now: Date) {
-  const [days, present] = await Promise.all([planAhead(now), listPresent(now)]);
+  const [{ terms, days }, present] = await Promise.all([planAhead(now), listPresent(now)]);
   const sign: RoomSign = {
     openUntil: present[0]?.until.getTime() ?? null,
     openings: nextOpenings(days, now, OPENINGS_SHOWN),
+    terms: terms.map(({ fromDay, untilDay }) => ({
+      from: limaMoment(fromDay).getTime(),
+      until: endOfDay(untilDay).getTime(),
+    })),
   };
   return {
     sign,
     days: days.slice(0, DAYS_PUBLISHED).map((planned) => ({
       day: planned.day,
+      inTerm: planned.inTerm,
       closedFor: planned.closedFor,
       hours: openHours(planned),
     })),
@@ -214,6 +226,36 @@ export async function addSlotService(
 export async function endSlotService(slotId: string, adminId: string, now = new Date()) {
   if (!(await endSlotRecord(slotId, limaDay(now), adminId))) {
     throw new UserError("Ese turno ya no está en la semana.");
+  }
+  revalidateCalendar();
+}
+
+function refuseOddTerm({ fromDay, untilDay }: Omit<Term, "id">) {
+  if (untilDay < fromDay) throw new UserError("El ciclo termina antes de empezar.");
+  if (untilDay - fromDay >= TERM_DAYS) {
+    throw new UserError("Un ciclo no puede pasar de ocho meses. Revisa los años.");
+  }
+}
+
+export async function addTermService(term: Omit<Term, "id">, adminId: string) {
+  refuseOddTerm(term);
+  if (!(await addTermRecord(term, adminId))) {
+    throw new UserError("Esas fechas se cruzan con las de otro ciclo.");
+  }
+  revalidateCalendar();
+}
+
+export async function updateTermService(termId: string, term: Omit<Term, "id">, adminId: string) {
+  refuseOddTerm(term);
+  if (!(await updateTermRecord(termId, term, adminId))) {
+    throw new UserError("Esas fechas se cruzan con las de otro ciclo, o este ya no existe.");
+  }
+  revalidateCalendar();
+}
+
+export async function removeTermService(termId: string, adminId: string, now = new Date()) {
+  if (!(await deleteTermRecord(termId, limaDay(now), adminId))) {
+    throw new UserError("Un ciclo que ya empezó no se quita. Cambia su último día.");
   }
   revalidateCalendar();
 }

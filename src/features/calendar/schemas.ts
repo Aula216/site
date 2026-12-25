@@ -33,6 +33,15 @@ export const AddSlotSchema = z.object({
 
 export const EndSlotSchema = z.object({ slotId: z.uuid() });
 
+export const AddTermSchema = z.object({
+  name: z.string().trim().min(1).max(20),
+  fromDay: DaySchema,
+  untilDay: DaySchema,
+});
+
+export const UpdateTermSchema = AddTermSchema.extend({ termId: z.uuid() });
+export const RemoveTermSchema = z.object({ termId: z.uuid() });
+
 export const AddClosureSchema = z.object({
   fromDay: DaySchema,
   untilDay: DaySchema,

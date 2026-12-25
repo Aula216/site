@@ -12,8 +12,8 @@
    role can do.
 6. [Borrowing](borrowing.md): requests and loans, the "Hoy" page, the loan desk
    and the reader's "Mis libros" page.
-7. [Calendar](calendar.md): shifts, closures, attendance, the open sign and the
-   dates of loans.
+7. [Calendar](calendar.md): shifts, terms, closures, attendance, the open sign
+   and the dates of loans.
 8. [WhatsApp bot](bot.md): linking an account, the commands, the notices, and
    how to run it.
 9. [Reports](reports.md): what each figure counts, and the files.

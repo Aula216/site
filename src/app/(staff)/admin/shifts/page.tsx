@@ -18,6 +18,23 @@ export const metadata: Metadata = { title: "Turnos" };
 /** How far the shifts beside the week look ahead. */
 const DAYS_AHEAD = 13;
 
+function OutOfTerm({ plans }: { plans: boolean }) {
+  return (
+    <Empty
+      title="Semana fuera de ciclo"
+      action={
+        plans && (
+          <Link href="/admin/terms" className={buttonVariants({ variant: "secondary" })}>
+            Ir a Ciclos
+          </Link>
+        )
+      }
+    >
+      Los turnos fijos vuelven con el próximo ciclo de clases.
+    </Empty>
+  );
+}
+
 function NoShifts({ plans }: { plans: boolean }) {
   return (
     <Empty
@@ -54,6 +71,7 @@ export default async function ShiftsPage({
     plans ? listStaff() : Promise.resolve(undefined),
   ]);
   const planned = days.some(({ shifts }) => shifts.length > 0);
+  const Missing = days.some(({ inTerm }) => inTerm) ? NoShifts : OutOfTerm;
 
   return (
     <StaffPage
@@ -65,7 +83,7 @@ export default async function ShiftsPage({
       {planned ? (
         <Week days={days} today={today} selfId={user.id} staff={staff} />
       ) : (
-        <NoShifts plans={plans} />
+        <Missing plans={plans} />
       )}
     </StaffPage>
   );

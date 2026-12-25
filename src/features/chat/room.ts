@@ -10,7 +10,7 @@ import {
   leaveRoomService,
   openRoomService,
 } from "@/features/calendar/service";
-import { readSign } from "@/features/calendar/sign";
+import { isInTerm, readSign } from "@/features/calendar/sign";
 import { listLoansDueBetween } from "@/features/loans/repository/loans";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
 import { getLoanRules } from "@/features/loans/repository/rules";
@@ -28,7 +28,8 @@ const WHERE = "Estamos en el ambiente 216, Facultad de Ciencias Físicas.";
 /** The hours of the coming week, one line for each day that opens or is closed for a reason. */
 export async function weekHours(now: Date) {
   const { days } = await getSchedule(now);
-  return days.slice(0, DAYS_SHOWN).flatMap(({ day, closedFor, hours: openAt }) => {
+  return days.slice(0, DAYS_SHOWN).flatMap(({ day, inTerm, closedFor, hours: openAt }) => {
+    if (!inTerm) return [];
     const name = capitalize(formatWeekday(day));
     if (closedFor) return [`${name}: cerrado (${closedFor})`];
     return openAt.length > 0 ? [`${name}: ${listHours(openAt)}`] : [];
@@ -38,10 +39,11 @@ export async function weekHours(now: Date) {
 export async function hours({ now }: Writer): Promise<Answer> {
   const [{ sign }, week] = await Promise.all([getSchedule(now), weekHours(now)]);
   const state = readSign(sign, now);
+  const missing = isInTerm(sign.terms, now) && "Todavía no hay turnos publicados para esta semana.";
   return say(
     paragraphs(
       state ? `${state.text}.` : "La sala está cerrada ahora.",
-      week.length > 0 ? bullets(week) : "Todavía no hay turnos publicados para esta semana.",
+      week.length > 0 ? bullets(week) : missing,
       WHERE,
     ),
   );

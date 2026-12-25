@@ -43,6 +43,8 @@ beforeEach(async () => {
   const db = await getDb();
   await db.batch([
     db.delete(schema.weeklySlots),
+    db.delete(schema.terms),
+    db.insert(schema.terms).values({ name: "Ciclo", fromDay: MONDAY, untilDay: MONDAY + 100 }),
     db.delete(schema.attendance),
     db.delete(schema.loans),
     db.delete(schema.requests),

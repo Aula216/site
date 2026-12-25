@@ -28,7 +28,17 @@ export interface Closure {
   reason: string;
 }
 
+/** An academic term, both ends included. */
+export interface Term {
+  id: string;
+  name: string;
+  fromDay: number;
+  untilDay: number;
+}
+
 export interface CalendarRows {
+  /** The terms that have not ended on the first day, however far ahead they begin. */
+  terms: Pick<Term, "fromDay" | "untilDay">[];
   slots: WeeklySlot[];
   changes: { slotId: string; day: number; person: Person | null }[];
   closures: Closure[];
@@ -44,15 +54,25 @@ export interface Shift extends Hours {
 
 export interface PlannedDay {
   day: number;
+  /** Whether the day is part of an academic term. No turn applies outside one. */
+  inTerm: boolean;
   /** Why the library is closed that day, or null. */
   closedFor: string | null;
   shifts: Shift[];
 }
 
+/** Two moments in milliseconds. */
+export interface Span {
+  from: number;
+  until: number;
+}
+
 /** Whether the room is open, and when it should open next. Moments in milliseconds. */
 export interface RoomSign {
   openUntil: number | null;
-  openings: { from: number; until: number }[];
+  openings: Span[];
+  /** The term that is on and the ones ahead, in order. */
+  terms: Span[];
 }
 
 export interface Stay {

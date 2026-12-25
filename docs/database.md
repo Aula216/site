@@ -143,7 +143,7 @@ unset. The accounts are created already email-verified.
 | `requests`                                             | Who asked for which title, and the answer.   |
 | `loans`                                                | Which copy each person took and brought.     |
 | `loan_rules`                                           | One row: how long a loan and a wait last.    |
-| `weekly_slots`, `shift_changes`, `closures`            | The [calendar](calendar.md).                 |
+| `weekly_slots`, `shift_changes`, `terms`, `closures`   | The [calendar](calendar.md).                 |
 | `attendance`                                           | When each librarian was in the room.         |
 | `follow_ups`                                           | Contacts with readers about overdue books.   |
 | `reminders`                                            | Emails about due dates, sent or to send.     |
