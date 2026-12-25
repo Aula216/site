@@ -83,6 +83,25 @@ page carries the next openings and the browser picks the sentence by its own
 clock. Every calendar change purges the cache. `/horario` shows the days of the
 next two weeks that are in a term, and never a name.
 
+## Study groups
+
+A person with a verified account can book the room for a study group on
+**Reservar la sala** (`/reservar`): 30 minutes or 1 hour, for 2 to 8 people, on
+a day of the next two weeks. The page offers the times that lie inside the
+opening hours and that no other group has. A booking needs no approval. Each
+person has one booking ahead at a time, and cancels it there or on **Mis
+libros**. The limits are in [`slots.ts`](../src/features/groups/slots.ts), and
+the code is in `src/features/groups/`.
+
+Staff see the groups of the day on `/hoy` and those of the week on **Turnos**,
+with who booked. They cancel a booking with a reason, which the person gets by
+email. `/horario` shows the hours that groups have, without names.
+
+A closure, or a term that is changed or removed, cancels the bookings on the
+days that no longer open, and tells each person by email. When only a shift
+falls free, its bookings stay, and staff see _Sin encargado a esa hora_ beside
+them, because someone else can still take the shift.
+
 ## Loan dates
 
 A loan lasts the days in the [loan rules](borrowing.md#loan-rules). When the
@@ -99,6 +118,7 @@ enters or edits a term, or adds a closure, each open loan due outside the terms
 or in a closure moves to the next open day, and the log of changes says so. A
 date never moves back, and a loan that was due on an open day stays late. In a
 break whose end nobody has entered, a loan keeps its date until the next term
-is, and the [reminders](borrowing.md#reminders) wait. The three actions are in
+is, and the [reminders](borrowing.md#reminders) wait. The actions on terms and
+closures are in
 [`calendar-actions.ts`](../src/features/recovery/calendar-actions.ts), since the
 calendar does not know the loans. A single shift that falls free moves nothing.

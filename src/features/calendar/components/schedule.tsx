@@ -19,6 +19,8 @@ interface Day {
 
 interface ScheduleProps {
   days: Day[];
+  /** The hours that study groups have. */
+  groups: (Hours & { day: number })[];
   sign: RoomSign;
   rendered: number;
 }
@@ -31,8 +33,23 @@ function breakText(terms: RoomSign["terms"], now: Date) {
     : "Publicaremos aquí las fechas del próximo ciclo cuando las tengamos.";
 }
 
+/** Under the hours of a day, when the room is for a study group. */
+function GroupHours({ groups }: { groups: Hours[] }) {
+  if (groups.length === 0) return null;
+  return (
+    <span className="basis-full text-sm text-muted-foreground tabular-nums">
+      Reservado para grupos: {formatOpenHours(groups)}
+    </span>
+  );
+}
+
 /** The hours of the next two weeks, from the day the visitor reads them. */
-export function Schedule({ days, sign: { openUntil, openings, terms }, rendered }: ScheduleProps) {
+export function Schedule({
+  days,
+  groups,
+  sign: { openUntil, openings, terms },
+  rendered,
+}: ScheduleProps) {
   const now = useNow(rendered);
   const today = limaDay(now);
   const window = days.filter(({ day }) => day >= today).slice(0, DAYS_SHOWN);
@@ -72,6 +89,7 @@ export function Schedule({ days, sign: { openUntil, openings, terms }, rendered 
             ) : (
               <span className="text-muted-foreground">{withoutHours(day, closedFor)}</span>
             )}
+            <GroupHours groups={groups.filter((group) => group.day === day)} />
           </CardRow>
         ))}
       </CardList>

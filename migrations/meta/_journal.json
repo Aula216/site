@@ -148,6 +148,13 @@
       "when": 1798190447742,
       "tag": "0020_quick_amphibian",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798193262019,
+      "tag": "0021_group_bookings",
+      "breakpoints": true
     }
   ]
 }

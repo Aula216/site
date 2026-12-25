@@ -39,6 +39,11 @@ vi.mock("@/features/calendar/repository", async (importOriginal) => ({
   listStaff: async () => [],
   listStays: async () => [],
 }));
+vi.mock("@/features/groups/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/groups/repository")>()),
+  listBookings: async () => [],
+  listOwnBookings: async () => [],
+}));
 vi.mock("@/features/loans/service", async () => {
   const actual = await vi.importActual<typeof import("@/features/loans/service")>(
     "@/features/loans/service",
@@ -231,12 +236,14 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/calendar/actions.ts#leaveRoom": "staff",
   "features/calendar/actions.ts#offerShift": "staff",
   "features/calendar/actions.ts#openRoom": "staff",
-  "features/calendar/actions.ts#removeTerm": "admin",
   "features/calendar/actions.ts#takeShift": "staff",
   "features/chat/actions.ts#requestChatCode": "authenticated",
   "features/chat/actions.ts#unlinkChat": "authenticated",
   "features/donors/actions.ts#createDonor": "staff",
   "features/donors/actions.ts#updateDonor": "staff",
+  "features/groups/actions.ts#bookRoom": "authenticated",
+  "features/groups/actions.ts#cancelBooking": "staff",
+  "features/groups/actions.ts#cancelOwnBooking": "authenticated",
   "features/loans/actions.ts#createBorrowRequest": "authenticated",
   "features/loans/actions.ts#lendCopy": "staff",
   "features/loans/actions.ts#refuseRequest": "staff",
@@ -253,6 +260,7 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/recovery/actions.ts#noteContact": "staff",
   "features/recovery/calendar-actions.ts#addClosure": "admin",
   "features/recovery/calendar-actions.ts#addTerm": "admin",
+  "features/recovery/calendar-actions.ts#removeTerm": "admin",
   "features/recovery/calendar-actions.ts#updateTerm": "admin",
   "features/team/actions.ts#leaveTeamPage": "authenticated",
   "features/team/actions.ts#saveTeamProfile": "authenticated",
@@ -397,6 +405,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/media/[...key]": "public",
   "/privacy": "public",
   "/profile": "signed-in",
+  "/reservar": "signed-in",
   "/team": "public",
   "/terms": "public",
 };

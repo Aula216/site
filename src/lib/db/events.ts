@@ -55,6 +55,8 @@ export type EventKind =
   | "term.removed"
   | "closure.added"
   | "closure.removed"
+  | "group.booked"
+  | "group.cancelled"
   | "room.arrived"
   | "room.left"
   | "attendance.corrected";

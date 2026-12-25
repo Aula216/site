@@ -10,7 +10,6 @@ import {
   NothingSchema,
   OpenRoomSchema,
   OwnShiftSchema,
-  RemoveTermSchema,
 } from "./schemas";
 import {
   addSlotService,
@@ -21,12 +20,11 @@ import {
   leaveRoomService,
   offerShiftService,
   openRoomService,
-  removeTermService,
   takeShiftService,
 } from "./service";
 
 // Every change here can move what the sign or the schedule says to visitors. The changes that also
-// move due dates are in `features/recovery/calendar-actions.ts`.
+// move due dates or cancel bookings are in `features/recovery/calendar-actions.ts`.
 
 export const openRoom = publishingAction("shift.take", OpenRoomSchema, ({ until }, { user }) =>
   openRoomService(user.id, until),
@@ -54,10 +52,6 @@ export const addSlot = publishingAction("shift.plan", AddSlotSchema, (slot, { us
 
 export const endSlot = publishingAction("shift.plan", EndSlotSchema, ({ slotId }, { user }) =>
   endSlotService(slotId, user.id),
-);
-
-export const removeTerm = publishingAction("shift.plan", RemoveTermSchema, ({ termId }, { user }) =>
-  removeTermService(termId, user.id),
 );
 
 export const endClosure = publishingAction(

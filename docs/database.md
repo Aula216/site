@@ -145,6 +145,7 @@ unset. The accounts are created already email-verified.
 | `loan_rules`                                           | One row: how long a loan and a wait last.    |
 | `weekly_slots`, `shift_changes`, `terms`, `closures`   | The [calendar](calendar.md).                 |
 | `attendance`                                           | When each librarian was in the room.         |
+| `group_bookings`                                       | Study groups that have the room.             |
 | `follow_ups`                                           | Contacts with readers about overdue books.   |
 | `stock_checks`, `stock_check_marks`                    | Checks of the shelves, and each copy's mark. |
 | `reminders`                                            | Emails about due dates, sent or to send.     |

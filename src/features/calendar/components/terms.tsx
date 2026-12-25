@@ -14,13 +14,13 @@ import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
 import type { ActionResult } from "@/lib/action";
 import { isoDay } from "@/lib/lima";
-import { removeTerm } from "../actions";
 import { formatRange } from "../format";
 import type { AddTermSchema } from "../schemas";
 import type { Term } from "../types";
 
 type TermInput = z.input<typeof AddTermSchema>;
 type UpdateTerm = (term: TermInput & { termId: string }) => Promise<ActionResult<void>>;
+type RemoveTerm = (term: { termId: string }) => Promise<ActionResult<void>>;
 
 function stateOf({ fromDay, untilDay }: Term, today: number) {
   if (untilDay < today) return "Terminó";
@@ -32,10 +32,12 @@ interface TermFormProps {
   term?: Term;
   today: number;
   save: (term: TermInput) => Promise<ActionResult<void>>;
+  /** Only for a term that is already there. */
+  onRemove?: () => Promise<ActionResult<void>>;
   onDone: () => void;
 }
 
-function TermForm({ term, today, save, onDone }: TermFormProps) {
+function TermForm({ term, today, save, onRemove, onDone }: TermFormProps) {
   const { busy, error, run } = useChange();
   const [name, setName] = useState(term?.name ?? "");
   const [from, setFrom] = useState(term ? isoDay(term.fromDay) : "");
@@ -48,7 +50,7 @@ function TermForm({ term, today, save, onDone }: TermFormProps) {
   };
 
   const remove = async () => {
-    if (term && (await run(() => removeTerm({ termId: term.id }), "Ciclo quitado"))) onDone();
+    if (onRemove && (await run(onRemove, "Ciclo quitado"))) onDone();
   };
 
   return (
@@ -99,9 +101,10 @@ interface TermRowProps {
   term: Term;
   today: number;
   updateTerm: UpdateTerm;
+  removeTerm: RemoveTerm;
 }
 
-function TermRow({ term, today, updateTerm }: TermRowProps) {
+function TermRow({ term, today, updateTerm, removeTerm }: TermRowProps) {
   const [editing, setEditing] = useState(false);
   return (
     <ItemRow
@@ -115,6 +118,7 @@ function TermRow({ term, today, updateTerm }: TermRowProps) {
           term={term}
           today={today}
           save={(data) => updateTerm({ termId: term.id, ...data })}
+          onRemove={() => removeTerm({ termId: term.id })}
           onDone={() => setEditing(false)}
         />
       </Dialog>
@@ -127,10 +131,11 @@ interface TermsProps {
   today: number;
   addTerm: (term: TermInput) => Promise<ActionResult<void>>;
   updateTerm: UpdateTerm;
+  removeTerm: RemoveTerm;
 }
 
 /** The academic terms. The room opens inside one, so they decide what visitors are promised. */
-export function Terms({ terms, today, addTerm, updateTerm }: TermsProps) {
+export function Terms({ terms, today, addTerm, updateTerm, removeTerm }: TermsProps) {
   const [adding, setAdding] = useState(false);
   const hasNext = terms.some(({ fromDay }) => fromDay > today);
 
@@ -153,7 +158,13 @@ export function Terms({ terms, today, addTerm, updateTerm }: TermsProps) {
       {terms.length > 0 && (
         <CardList>
           {terms.map((term) => (
-            <TermRow key={term.id} term={term} today={today} updateTerm={updateTerm} />
+            <TermRow
+              key={term.id}
+              term={term}
+              today={today}
+              updateTerm={updateTerm}
+              removeTerm={removeTerm}
+            />
           ))}
         </CardList>
       )}
