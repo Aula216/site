@@ -1,9 +1,10 @@
 # Architecture
 
 216 is a Next.js App Router application. Pages render on the server, and the
-browser calls server actions for every mutation. The only HTTP API is
-`src/app/api/bot/`, for the [WhatsApp bot](bot.md). Cloudflare D1 (SQLite) holds
-the data and Cloudflare R2 holds the images.
+browser calls server actions for every mutation. Two HTTP APIs serve programs:
+`src/app/api/bot/`, for the [WhatsApp bot](bot.md), and `src/app/mcp/`, for
+[AI assistants](mcp.md). Cloudflare D1 (SQLite) holds the data and Cloudflare R2
+holds the images.
 
 ```text
 browser
@@ -38,10 +39,11 @@ See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
 `recovery`, `checks`, `reports`, `chat`, `changes`, then `src/app`. `changes`
-does not use `chat`, and `users` and `team` use only `auth` and `src/lib`. A
-page joins what two features know, as the book page does with a title and the
-reader's request. `.oxlintrc.json` refuses an import that runs the other way.
-Tests may cross.
+does not use `chat`, and `users` and `team` use only `auth` and `src/lib`. `mcp`
+uses only `calendar`, `books`, `loans` and `src/lib`, so it cannot reach an
+account. A page joins what two features know, as the book page does with a title
+and the reader's request. `.oxlintrc.json` refuses an import that runs the other
+way. Tests may cross.
 
 ## Directory map
 
@@ -65,6 +67,7 @@ Tests may cross.
 | `src/features/changes/`            | Reads the log of changes and puts each one in words. See [accounts and roles](auth.md#log-of-changes).                     |
 | `src/features/chat/`               | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
 | `src/app/api/bot/`                 | The two routes that the bot calls.                                                                                         |
+| `src/features/mcp/`                | The read-only tools for AI assistants, served by `src/app/mcp/`. See [MCP server](mcp.md).                                 |
 | `bot/`                             | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
 | `src/features/calendar/`           | Shifts, terms, closures, attendance and the open sign. See [calendar](calendar.md).                                        |
 | `src/features/groups/`             | Study groups that book the room. See [calendar](calendar.md#study-groups).                                                 |
