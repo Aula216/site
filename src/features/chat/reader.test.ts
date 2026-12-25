@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
-import { DAY_MS, limaMoment, parseIsoDay } from "@/lib/lima";
+import { DAY_MS, limaDay, limaMoment, parseIsoDay } from "@/lib/lima";
 import {
   deliver,
   insertPeople,
@@ -31,6 +31,12 @@ beforeAll(async () => {
   optics = await insertBook({ title: "Óptica", author: "Eugene Hecht" });
   mechanics = await insertBook({ title: "Mecánica clásica", author: "Herbert Goldstein" });
   await insertBook({ title: "Mecánica cuántica", author: "David Griffiths" });
+  const day = limaDay(NOON);
+  await (
+    await getDb()
+  )
+    .insert(schema.terms)
+    .values({ name: "2027-0", fromDay: day - 1, untilDay: day + 30 });
 });
 
 afterAll(async () => {

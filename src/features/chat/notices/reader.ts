@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { DAY_MS, endOfDay, limaDay, limaMinute } from "@/lib/lima";
+import { DAY_MS, limaDay, limaMinute } from "@/lib/lima";
 import { relativeDay } from "@/features/calendar/format";
 import { formatDay } from "@/features/loans/format";
 import {
@@ -72,7 +72,7 @@ function dueText(title: string, dueAt: Date, now: Date) {
 
 async function dueNotices(now: Date): Promise<Notice[]> {
   const today = limaDay(now);
-  const due = await listLoansDueBy(endOfDay(today + DAYS_BEFORE));
+  const due = await listLoansDueBy(today + DAYS_BEFORE, today);
   return due
     .filter(({ lentAt }) => limaDay(lentAt) < today)
     .map(({ id, address, title, dueAt }) => {
