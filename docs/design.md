@@ -324,9 +324,12 @@ People call the room _El 216_, so every text does too, never _La 216_.
 
 ## Footer
 
-The footer has three ranks. First what the library is, with its one button:
-_Dona un libro_. Beside it, where to go (_Visita_) and who makes it (_Quiénes la
-hacen_). Last, in a quiet line of its own, the address and the legal pages.
+The footer is the back cover of the library, bound in `cloth-navy` in both
+themes, so every page ends on the same object. It says first what the library
+is, with its one button: _Dona un libro_. Beside it is where to go (_Visita_)
+and who makes it (_Quiénes la hacen_). Below, the number of the room is the
+largest thing on the page (`text-mark`), next to its address. The legal pages
+are the only small links.
 
 ## Admin
 

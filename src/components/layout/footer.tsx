@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 import { Column } from "@/components/ui/column";
-import { LogoMark } from "./logo";
+import { cn } from "@/lib/utils";
 
 const groups = [
   {
     title: "Visita",
     links: [
+      { href: "/", label: "Catálogo" },
       { href: "/horario", label: "Horario" },
       { href: "/about", label: "Cómo funciona" },
     ],
@@ -21,30 +21,31 @@ const groups = [
 ];
 
 const link =
-  "inline-flex min-h-control items-center rounded-sm transition-colors hover:text-foreground";
+  "inline-flex min-h-control items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline-current";
 
-/** What the library is and who makes it, then where to go, and last what the law asks for. */
+/** The back cover of the library: what it is, where it goes on, and the number on the door. */
 export function Footer() {
   return (
-    <footer className="mt-16 border-t text-sm">
-      <Column>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 pt-10 pb-8 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-16">
-          <div className="grid justify-items-start gap-4 max-sm:col-span-2">
-            <p className="flex items-center gap-2 text-base font-semibold">
-              <LogoMark />
-              Biblioteca
-            </p>
-            <p className="max-w-sm text-base text-pretty text-muted-foreground">
-              La abren voluntarios y crece con libros donados.
-            </p>
-            <Link href="/donors#donar" className={buttonVariants()}>
-              Dona un libro
-            </Link>
-          </div>
+    // Clipped, because the line box of the number is taller than its digits.
+    <footer className="relative mt-16 overflow-clip bg-cloth-navy text-cloth-ink before:absolute before:inset-x-0 before:top-2 before:h-1 before:bg-cloth-shade before:content-['']">
+      <Column className="grid gap-x-16 gap-y-12 pt-14 pb-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-y-20">
+        <div>
+          <p className="max-w-measure text-3xl font-semibold text-balance">
+            La abren voluntarios y crece con libros donados
+          </p>
+          <Link
+            href="/donors#donar"
+            className="mt-6 inline-flex h-control items-center rounded-md bg-cloth-label px-4 text-sm font-semibold text-cloth-label-ink transition-[background-color,scale] hover:bg-cloth-ink focus-visible:outline-cloth-ink active:scale-97"
+          >
+            Dona un libro
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-6 lg:gap-x-16">
           {groups.map(({ title, links }) => (
             <nav key={title} aria-label={title}>
-              <p className="font-semibold">{title}</p>
-              <ul className="mt-1 text-muted-foreground">
+              <p className="text-sm text-cloth-ink/75">{title}</p>
+              <ul className="mt-2 text-lg font-semibold">
                 {links.map(({ href, label }) => (
                   <li key={href}>
                     <Link href={href} className={link}>
@@ -56,13 +57,25 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 border-t py-3 text-muted-foreground">
-          <p>Ambiente 216, Facultad de Ciencias Físicas, UNMSM</p>
-          <nav aria-label="Legal" className="flex gap-x-6">
-            <Link href="/privacy" className={link}>
+
+        {/* The address beside it says the number too. Pulled left, so the digit meets the margin. */}
+        <p aria-hidden className="-ml-[0.06em] self-end text-mark font-semibold">
+          216
+        </p>
+
+        <div className="self-end text-sm max-lg:-mt-4">
+          <address className="text-lg font-semibold not-italic">
+            Ambiente 216
+            <br />
+            Facultad de Ciencias Físicas
+            <br />
+            Universidad de San Marcos
+          </address>
+          <nav aria-label="Legal" className="mt-4 flex gap-x-6 text-cloth-ink/75">
+            <Link href="/privacy" className={cn(link, "hover:text-cloth-ink")}>
               Privacidad
             </Link>
-            <Link href="/terms" className={link}>
+            <Link href="/terms" className={cn(link, "hover:text-cloth-ink")}>
               Términos
             </Link>
           </nav>
