@@ -371,10 +371,12 @@ sends a person to the room.
 The footer is the back cover of the library, bound in `cloth` in both themes,
 and every reader page ends on the same one. It says first who keeps the library
 and what makes it grow, with its one button: _Dona un libro_. Beside it are four
-links, and below the address with the legal pages. The number of the room is
-stamped into the cloth behind them (`text-mark` in `cloth-shade`), so it is
-large and takes no height. The footer has to stay low, because some pages hold
-only a few lines: a new link replaces one, or goes elsewhere.
+links in two columns, and below them the legal pages in the same two. The number
+of the room is stamped into the cloth behind them (`text-mark` in
+`cloth-shade`). It rises over the lower edge like something on the horizon: its
+top is always whole, its foot is cut, and it takes no height. The footer has to
+stay low, because some pages hold only a few lines: a new link replaces one, or
+goes elsewhere.
 
 ## Admin
 
