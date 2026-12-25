@@ -91,8 +91,7 @@ Without `--remote` it signs in to the local site, as any of the
 ## Production database
 
 Deploying applies migrations and nothing else. The demo seed never runs in
-production, and the catalogue is loaded by hand (see
-[Load the catalogue](#load-the-catalogue)). To look at the data:
+production. To look at the data:
 
 ```bash
 bunx wrangler d1 execute DB --remote --command "SELECT count(*) FROM books"
