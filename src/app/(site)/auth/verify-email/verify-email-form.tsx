@@ -13,6 +13,7 @@ import {
   sendVerificationCodeAction,
   verifyEmailAction,
 } from "@/features/auth/actions/verify-email";
+import { SCHOOL_EMAIL_HINT } from "@/features/auth/core/email";
 import { isErr } from "@/lib/result";
 import { AuthShell, SubmitButton } from "../auth-shell";
 
@@ -47,7 +48,7 @@ function OtherEmail({ sentTo, onSent }: { sentTo: string; onSent: () => void }) 
 
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <Field label="Correo">
+      <Field label="Correo" hint={SCHOOL_EMAIL_HINT}>
         <Input
           name="email"
           type="email"

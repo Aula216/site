@@ -5,9 +5,10 @@ provider.
 
 ## Sign up and verify
 
-1. `/auth/signup` takes a name, an email and a password of 8 to 255 characters.
-   The password is checked against the Have I Been Pwned range API; a password
-   found in a breach is refused. If that API is unreachable the check passes.
+1. `/auth/signup` takes a name, an [address of the school](#who-can-register)
+   and a password of 8 to 255 characters. The password is checked against the
+   Have I Been Pwned range API; a password found in a breach is refused. If that
+   API is unreachable the check passes.
 2. The account is created, a six-digit code valid for 10 minutes is stored, and
    the code is emailed.
 3. The user is signed in and sent to `/auth/verify-email` to enter the code. It
@@ -18,6 +19,18 @@ provider.
 If the email cannot be sent, the account is deleted, the user is not signed in
 and the form says the email could not be sent. The same address can sign up
 again. A failed resend leaves the previous code valid.
+
+### Who can register
+
+An account takes only an address that ends in `@unmsm.edu.pe`.
+[`email.ts`](../src/features/auth/core/email.ts) holds the rule. It is asked
+wherever an account gets an address: at sign-up, when a person changes theirs,
+when a librarian registers someone at the door or through the bot, and when an
+admin adds or corrects a person. The code sent to the address proves that it
+belongs to them.
+
+An account from before the rule keeps its address and still signs in. A script
+with access to the database may create one with any address.
 
 ## Email
 

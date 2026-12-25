@@ -8,7 +8,7 @@ import {
 } from "@/lib/db/schema";
 import { UserError } from "@/lib/action";
 import { Ok, Err, isErr, type Result } from "@/lib/result";
-import { parseEmail } from "./email";
+import { isSchoolEmail, parseEmail, SCHOOL_EMAIL_ONLY } from "./email";
 import { ExpiringTokenBucket } from "./rate-limit";
 import { generateOTP } from "./otp";
 import { sendVerificationEmail } from "./mailer";
@@ -70,8 +70,9 @@ export async function askForEmail(
 ): Promise<string> {
   const email = parseEmail(typed);
   if (!email) throw new UserError("Ese correo no es válido.");
-  if (email !== user.email && (await isEmailTaken(email))) {
-    throw new UserError("Ese correo ya es de otra cuenta.");
+  if (email !== user.email) {
+    if (!isSchoolEmail(email)) throw new UserError(SCHOOL_EMAIL_ONLY);
+    if (await isEmailTaken(email)) throw new UserError("Ese correo ya es de otra cuenta.");
   }
   if (!(await sendVerificationEmailBucket.consume(user.id))) {
     throw new UserError("Ya enviamos varios códigos. Espera unos minutos para pedir otro.");

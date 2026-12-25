@@ -5,6 +5,7 @@ import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
+import { SCHOOL_EMAIL_HINT } from "@/features/auth/core/email";
 import { findPeople } from "@/features/users/actions";
 import { isErr } from "@/lib/result";
 
@@ -61,7 +62,7 @@ export function PersonPicker({
             onChange={(event) => onChange({ ...person, name: event.target.value })}
           />
         </Field>
-        <Field label="Correo" hint="Ahí llegan los avisos de su préstamo.">
+        <Field label="Correo" hint={SCHOOL_EMAIL_HINT}>
           <Input
             type="email"
             required

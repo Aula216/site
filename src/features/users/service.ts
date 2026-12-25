@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { isSchoolEmail, SCHOOL_EMAIL_ONLY } from "@/features/auth/core/email";
 import { UserError } from "@/lib/action";
 import type { Role } from "@/lib/db/schema";
 import { setUserRole, setUserSuspended, updateUserName, userExists } from "./repository";
@@ -25,6 +26,7 @@ export async function addLibrarianService(
   if (person.email && (await findByEmail(person.email))) {
     throw new UserError("Ese correo ya tiene cuenta. Búscala en la lista y cámbiale el rol.");
   }
+  if (person.email && !isSchoolEmail(person.email)) throw new UserError(SCHOOL_EMAIL_ONLY);
   await addLibrarianRecord(person, actorId);
   revalidatePath("/");
 }
@@ -47,6 +49,8 @@ export async function editPersonService(
       throw new UserError("Esa cuenta ya tiene turnos a las mismas horas. Quita los repetidos.");
     }
     await joinAccountRecord(person, account.id, actorId);
+  } else if (email && email !== person.email && !isSchoolEmail(email)) {
+    throw new UserError(SCHOOL_EMAIL_ONLY);
   } else if (
     !(await editUnclaimedRecord(userId, { name, email: email ?? person.email }, actorId))
   ) {

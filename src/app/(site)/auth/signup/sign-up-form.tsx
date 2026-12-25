@@ -7,6 +7,7 @@ import { FormError } from "@/components/ui/form-error";
 import { LandingInput } from "@/components/ui/landing-input";
 import { PasswordField } from "@/components/ui/password-field";
 import { signUpAction } from "@/features/auth/actions/signup";
+import { SCHOOL_EMAIL_HINT } from "@/features/auth/core/email";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
 
 export function SignUpForm() {
@@ -31,7 +32,7 @@ export function SignUpForm() {
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
-        <Field label="Correo">
+        <Field label="Correo" hint={SCHOOL_EMAIL_HINT}>
           <Input
             name="email"
             type="email"

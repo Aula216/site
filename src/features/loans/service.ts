@@ -1,4 +1,6 @@
 import { revalidatePath } from "next/cache";
+import { isSchoolEmail, SCHOOL_EMAIL_ONLY } from "@/features/auth/core/email";
+import { isEmailTaken } from "@/features/auth/core/email-verification";
 import { getBookById } from "@/features/books/repository/titles";
 import { getOpenDays } from "@/features/calendar/service";
 import { UserError } from "@/lib/action";
@@ -191,6 +193,10 @@ export async function lendCopyService(
   librarianId: string,
   now = new Date(),
 ) {
+  if (input.newName && !isSchoolEmail(input.email) && !(await isEmailTaken(input.email))) {
+    throw new UserError(SCHOOL_EMAIL_ONLY);
+  }
+
   const [{ loanDays }, openDays] = await Promise.all([getLoanRules(), getOpenDays(now)]);
   const dueAt = loanDueAt(now, loanDays, openDays);
   const loanId = await lendCopyRecord({

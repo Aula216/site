@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getClientIp } from "@/features/auth/core/client-ip";
-import { parseEmail } from "@/features/auth/core/email";
+import { isSchoolEmail, parseEmail, SCHOOL_EMAIL_ONLY } from "@/features/auth/core/email";
 import { isEmailTaken } from "@/features/auth/core/email-verification";
 import { refuseNewPassword } from "@/features/auth/core/new-password";
 import { RefillingTokenBucket } from "@/features/auth/core/rate-limit";
@@ -32,6 +32,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
   const email = parseEmail(typedEmail);
   if (!email) return { error: "Ese correo no es válido." };
+  if (!isSchoolEmail(email)) return { error: SCHOOL_EMAIL_ONLY };
 
   const refused = await refuseNewPassword(password);
   if (refused) return { error: refused };
