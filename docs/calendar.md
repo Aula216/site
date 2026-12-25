@@ -66,8 +66,8 @@ happened: `marked`, `unmarked` or `corrected`.
 
 ## The sign
 
-The home page, the title page, "Mis libros" and `/horario` say whether the room
-is open:
+The header of every reader page says whether the room is open in a few words,
+and the title, team and donors pages say it in a sentence:
 
 - _Abierto hasta las 18:00_: somebody is there.
 - _Cerrado. Abre mañana a las 10:00_: nobody is, and this is the next shift.
