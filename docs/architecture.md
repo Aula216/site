@@ -37,10 +37,11 @@ handler runs only after the session, the permission and the Zod parse all pass.
 See [accounts and roles](auth.md#roles) for which action uses which wrapper.
 
 Imports run one way: `src/lib`, `auth`, `donors`, `calendar`, `books`, `loans`,
-`recovery`, `reports`, `chat`, `changes`, then `src/app`. `changes` does not use
-`chat`, and `users` and `team` use only `auth` and `src/lib`. A page joins what
-two features know, as the book page does with a title and the reader's request.
-`.oxlintrc.json` refuses an import that runs the other way. Tests may cross.
+`recovery`, `checks`, `reports`, `chat`, `changes`, then `src/app`. `changes`
+does not use `chat`, and `users` and `team` use only `auth` and `src/lib`. A
+page joins what two features know, as the book page does with a title and the
+reader's request. `.oxlintrc.json` refuses an import that runs the other way.
+Tests may cross.
 
 ## Directory map
 
@@ -56,6 +57,7 @@ two features know, as the book page does with a title and the reader's request.
 | `src/components/staff/`            | The shell of the panel: `nav.ts` lists its pages, and `StaffPage` frames each one. See [design](design.md#admin).          |
 | `src/features/loans/`              | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |
 | `src/features/recovery/`           | Overdue loans: contacts, decisions, missing copies, and the reminder emails. See [borrowing](borrowing.md#por-recuperar).  |
+| `src/features/checks/`             | The check of the shelves, copy by copy. See [borrowing](borrowing.md#revisión).                                            |
 | `src/features/reports/`            | What happened in a period, on pages and in CSV files. See [reports](reports.md).                                           |
 | `src/features/changes/`            | Reads the log of changes and puts each one in words. See [accounts and roles](auth.md#log-of-changes).                     |
 | `src/features/chat/`               | Linked WhatsApp accounts, the commands of the bot and its notices. See [bot](bot.md).                                      |
@@ -148,12 +150,20 @@ loan per request. An insert that loses is ignored and writes no row.
 
 **Copy** (`copies.status`). A librarian sets `present`, `maintenance` or
 `missing` from the title page or the editor. Closing a loan whose book did not
-come back marks it `missing`, and **Apareció** marks it `present`. Whether a
-copy is taken is not stored. It is **lendable** when it is `present`, on no open
-loan, and set aside for nobody with a `held_until` still ahead
+come back marks it `missing`, and **Apareció** marks it `present`. A check of
+the shelves does both, in the batch that writes its mark. Whether a copy is
+taken is not stored. It is **lendable** when it is `present`, on no open loan,
+and set aside for nobody with a `held_until` still ahead
 ([`books/sql.ts`](../src/features/books/sql.ts)). So lending takes the copy and
 returning frees it in the statement that changes the loan, and a set-aside copy
 is free the moment its date passes, before any row says `expired`.
+
+**Check** (`stock_checks.closed_at`, null while it is open, owned by
+`features/checks/repository.ts`). `startCheckRecord` inserts one only when none
+is open, so two people who press **Empezar** share it. A copy has one mark per
+check, `seen` or `missing`. Every mark requires an open check. Only a lendable
+copy without a mark becomes `missing`, so a book that was lent or read while the
+list was on screen keeps its state.
 
 **Title** (`books.archived_at`, owned by `removeBookRecord`). Removing a title
 deletes it when it was never lent and archives it otherwise, in one batch. An

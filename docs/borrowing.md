@@ -147,6 +147,30 @@ email of the reader, the copy and the day to write again.
 the last person who had them. Whoever finds a book looks for it by title or
 code, and **Apareció** makes it `present` again.
 
+## Revisión
+
+`/admin/check` is the check of the shelves, to find which books are missing. One
+is open at a time and everyone on staff works on the same one, each on a
+different shelf. It can take several days. The list has every bay in the order
+one walks them, and last the copies without a place.
+
+In a bay, **Escanear** keeps the camera open and reads the
+[labels](catalogue.md#labels) of the spines, many in one pass. The tone differs
+for a book that does not belong to the bay. A code can be typed too, and
+**Está** marks a book whose label cannot be read. The codes are sent while the
+person goes on. If the connection fails they wait in the open page until
+**Reintentar**.
+
+- **Avisos** lists what does not match: a book of another place, one that is on
+  loan or set aside, or an unknown code. **Recibir** ends the loan, and **Queda
+  aquí** makes this bay the place of the copy.
+- **Ya no hay más** marks the books that were not seen as `missing`, after a
+  dialog that names them. They go to **Perdidos**. Reading one later makes it
+  `present` again.
+- Books on loan, set aside or in repair are not expected on the shelf.
+
+**Terminar** closes the check. The bays nobody visited stay as they were.
+
 ## Loan desk
 
 **Préstamos** (`/admin/loans`) lists every copy that is out by due date, so the
