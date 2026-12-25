@@ -14,6 +14,11 @@ job has to create them. Only what differs from the usual week has a row:
 - `shift_changes` says who has a turn on one date, or that it is free.
 - `closures` are days without shifts, with the reason that visitors read.
 
+Turns apply only inside a **term** (`terms`), the _ciclo_ of San Marcos, because
+nobody opens the room in the break. A day outside every term has no shifts and
+no opening hours. Two terms never share a day. An admin enters the dates once
+the university publishes them. Until then the site says no date.
+
 A turn is never edited. Removing one ends it yesterday, and changing one is
 removing it and adding another, so the weeks that passed stay as they were. A
 turn that never applied is deleted.
@@ -32,7 +37,7 @@ they touch. A free shift does not open the room.
 | Who       | Can                                                                      |
 | --------- | ------------------------------------------------------------------------ |
 | Librarian | Open and close the room, take a free shift, give up their own.           |
-| Admin     | Also give a shift to anyone, edit the usual week, add closures, correct. |
+| Admin     | Also give a shift to anyone, edit the week, terms and closures, correct. |
 
 **Turnos** (`/admin/shifts`) shows one week, chosen by `?week=`: a row for each
 day, with the hours across and each shift as long as it lasts. **Turnos fijos**
@@ -41,9 +46,9 @@ opens on a press. There a librarian presses **Tomar** or **No puedo**, and an
 admin chooses the person. When two press **Tomar**, the first one has the shift
 and the other reads that it is taken.
 
-An admin has three more pages: **Turnos fijos** (`/admin/shifts/usual`) for the
-usual week, **Cierres** (`/admin/closures`) and **Asistencia**
-(`/admin/attendance`), where the stays of a week are corrected.
+An admin has four more pages: **Turnos fijos** (`/admin/shifts/usual`) for the
+usual week, **Ciclos** (`/admin/terms`), **Cierres** (`/admin/closures`) and
+**Asistencia** (`/admin/attendance`), where the stays of a week are corrected.
 
 Librarians can do the same from WhatsApp, through the [bot](bot.md).
 
@@ -68,12 +73,15 @@ is open:
 - _Cerrado. Abre mañana a las 10:00_: nobody is, and this is the next shift.
 - _Cerrado por ahora. Horario de hoy: 10:00 a 12:00_: the shift began and nobody
   has opened. The page gives the hours and does not promise a time.
-- Nothing, when nobody is there and no shift is ahead.
+- _Cerrado. El próximo ciclo empieza el lunes 15 de marzo_: no term is on. It
+  gives no hour, since a new term rarely keeps the turns of the last one.
+- _Cerrado hasta el próximo ciclo_: nobody has entered the next term.
+- Nothing, when a term is on, nobody is there and no shift is ahead in it.
 
 Public pages come from [a cache](architecture.md#the-public-page-cache), so a
 page carries the next openings and the browser picks the sentence by its own
-clock. Every calendar change purges the cache. `/horario` shows the next two
-weeks, and never a name.
+clock. Every calendar change purges the cache. `/horario` shows the days of the
+next two weeks that are in a term, and never a name.
 
 ## Loan dates
 
