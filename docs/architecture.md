@@ -130,14 +130,15 @@ copy is out). Only `features/loans/repository/` and
 | `waiting`, `set_aside` | `collected` | `lendCopyRecord`      | In the batch that writes the loan                                                |
 | `set_aside`            | `expired`   | `expireHolds`         | `held_until` has passed                                                          |
 
-| Loan from  | To                    | Owner              | Condition                                                                      |
-| ---------- | --------------------- | ------------------ | ------------------------------------------------------------------------------ |
-| (none)     | open                  | `lendCopyRecord`   | The copy is lendable to that reader, who is not suspended and has no late book |
-| open       | `returned`            | `returnLoanRecord` | Still open                                                                     |
-| `returned` | open                  | `reopenLoanRecord` | The copy is on no other loan and set aside for nobody                          |
-| open       | open, later date      | `renewLoanRecord`  | The reader's own, not renewed or late, and no waiting reader needs the copy    |
-| open       | open, later date      | `extendLoanRecord` | Still open, and the new date is later                                          |
-| open       | `lost`, `written_off` | `closeLoanRecord`  | Still open. Marks the copy `missing` in the same batch                         |
+| Loan from  | To                    | Owner               | Condition                                                                      |
+| ---------- | --------------------- | ------------------- | ------------------------------------------------------------------------------ |
+| (none)     | open                  | `lendCopyRecord`    | The copy is lendable to that reader, who is not suspended and has no late book |
+| open       | `returned`            | `returnLoanRecord`  | Still open                                                                     |
+| `returned` | open                  | `reopenLoanRecord`  | The copy is on no other loan and set aside for nobody                          |
+| open       | open, later date      | `renewLoanRecord`   | The reader's own, not renewed or late, and no waiting reader needs the copy    |
+| open       | open, later date      | `extendLoanRecord`  | Still open, and the new date is later                                          |
+| open       | open, later date      | `extendLoanRecords` | The same, for the loans due while the library is closed                        |
+| open       | `lost`, `written_off` | `closeLoanRecord`   | Still open. Marks the copy `missing` in the same batch                         |
 
 Unique partial indexes stop the races: `requests_open_idx` allows one open
 request per user and book, `requests_held_copy_idx` one set-aside request per
