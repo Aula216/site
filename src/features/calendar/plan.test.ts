@@ -161,9 +161,11 @@ describe("the sign", () => {
       terms: [term(MONDAY, MONDAY), inMarch],
     };
     expect(readSign(between, at(MONDAY, 13))).toBeNull();
-    expect(readSign(between, at(MONDAY + 1, 9))?.text).toBe(
-      "Cerrado. El próximo ciclo empieza el lunes 15 de marzo",
-    );
+    expect(readSign(between, at(MONDAY + 1, 9))).toEqual({
+      open: false,
+      text: "Cerrado. El próximo ciclo empieza el lunes 15 de marzo",
+      short: "Cerrado hasta el 15 de marzo",
+    });
     expect(readSign(between, at(MONDAY + 70, 9))?.text).toBe("Cerrado. Abre hoy a las 10:00");
 
     const unknown = { openUntil: null, openings: [], terms: [term(MONDAY, MONDAY)] };

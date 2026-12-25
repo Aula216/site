@@ -5,10 +5,14 @@ import { usePathname } from "next/navigation";
 import { CircleUser } from "lucide-react";
 import { PendingCount } from "@/components/staff/pending-count";
 import { Column } from "@/components/ui/column";
-import { cn } from "@/lib/utils";
+import { HeaderSign } from "@/features/calendar/components/open-sign";
+import type { RoomSign } from "@/features/calendar/types";
 import { Logo } from "./logo";
 
 interface HeaderClientProps {
+  sign: RoomSign;
+  /** When the server read the sign, in milliseconds. */
+  rendered: number;
   signedIn: boolean;
   /** What waits on the staff pages. Undefined for whoever cannot open them. */
   pending?: number;
@@ -17,7 +21,7 @@ interface HeaderClientProps {
 const link =
   "inline-flex h-control items-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground sm:px-3 aria-[current=page]:text-foreground";
 
-export function HeaderClient({ signedIn, pending }: HeaderClientProps) {
+export function HeaderClient({ sign, rendered, signedIn, pending }: HeaderClientProps) {
   const pathname = usePathname() ?? "";
   const to = (href: string) => ({
     href,
@@ -26,8 +30,16 @@ export function HeaderClient({ signedIn, pending }: HeaderClientProps) {
 
   return (
     <header className="border-b">
-      <Column className="flex items-center gap-x-1 py-2">
-        <Logo href="/" destination="catálogo" className="mr-auto" />
+      <Column className="flex items-center gap-x-3 py-1 sm:py-2">
+        {/* On a phone the two links share the height of the bar, and each reaches its edge. */}
+        <div className="mr-auto flex min-w-0 max-sm:flex-col sm:items-center sm:gap-x-5">
+          <Logo href="/" destination="catálogo" className="max-sm:min-h-8" />
+          <HeaderSign
+            sign={sign}
+            rendered={rendered}
+            className="rounded-sm text-muted-foreground transition-colors hover:text-foreground max-sm:min-h-8 max-sm:text-xs sm:min-h-control sm:text-sm"
+          />
+        </div>
         <nav aria-label="Principal" className="-mr-2 flex items-center sm:-mr-3">
           {pending !== undefined && (
             <Link {...to("/hoy")} className={link}>
@@ -35,10 +47,6 @@ export function HeaderClient({ signedIn, pending }: HeaderClientProps) {
               <PendingCount count={pending} />
             </Link>
           )}
-          {/* The footer has it too, so a phone gives the room to what only the header has. */}
-          <Link {...to("/horario")} className={cn(link, signedIn && "max-sm:hidden")}>
-            Horario
-          </Link>
           {signedIn && (
             <>
               <Link {...to("/profile")} className={link}>
