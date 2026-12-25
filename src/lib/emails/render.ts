@@ -1,6 +1,4 @@
-import type { ClothName } from "@/components/catalogue/cloth";
 import { siteConfig } from "@/config/site";
-import { clothHex } from "./cloth";
 import * as templates from "./templates";
 
 interface Slots {
@@ -36,15 +34,10 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (character) => ENT
  * Fills a template. `{{#x}}…{{/x}}` stays when `x` has a value and `{{^x}}…{{/x}}` when it has none.
  * Every value is text: a title or a name with markup in it shows as typed.
  */
-export function renderEmail<Name extends keyof Slots>(
-  name: Name,
-  cloth: ClothName,
-  values: Slots[Name],
-): string {
+export function renderEmail<Name extends keyof Slots>(name: Name, values: Slots[Name]): string {
   const all: Record<string, string | null> = {
     ...values,
     site: siteConfig.url,
-    cloth: clothHex[cloth],
   };
   return templates[name]
     .replace(

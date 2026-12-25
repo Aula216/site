@@ -25,7 +25,7 @@ it("has templates.ts compiled from the current .mjml files", async () => {
 });
 
 it("fills every slot, and shows markup and `$` in a value as typed", () => {
-  const html = renderEmail("loan", "forest", loan);
+  const html = renderEmail("loan", loan);
 
   expect(html).toContain("Hola, &lt;b&gt;Ana&lt;/b&gt; &amp; co:");
   expect(html).toContain("«Cálculo $&amp; $1»");
@@ -37,6 +37,6 @@ it("fills every slot, and shows markup and `$` in a value as typed", () => {
 it("shows the photo of the book, or its binding when it has none", () => {
   const photo = "https://x.test/covers/A.webp";
 
-  expect(renderEmail("loan", "forest", { ...loan, photo })).toContain(`src="${photo}"`);
-  expect(renderEmail("loan", "forest", loan)).not.toContain("<img");
+  expect(renderEmail("loan", { ...loan, photo })).toContain(`src="${photo}"`);
+  expect(renderEmail("loan", loan)).not.toContain("<img");
 });

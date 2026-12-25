@@ -2,10 +2,10 @@ import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { normalizeSearch } from "@/lib/search-text";
 import { getDb, type Database } from "@/lib/db";
-import { books, categories, copies, loans, requests, user } from "@/lib/db/schema";
+import { books, copies, loans, requests, user } from "@/lib/db/schema";
 import { holdsName, holdsText } from "@/lib/db/text";
 import type { DeskCopy } from "../types";
-import { deskBookColumns } from "./columns";
+import { bookSummaryColumns } from "@/features/books/repository/titles";
 
 const DESK_MATCHES = 8;
 
@@ -36,14 +36,13 @@ const deskCopiesQuery = (db: Database, query: string, now: Date) =>
       code: copies.code,
       volume: copies.volume,
       status: copies.status,
-      book: deskBookColumns,
+      book: bookSummaryColumns,
       loan: { id: loans.id, dueAt: loans.dueAt },
       borrower: { name: borrower.name, email: borrower.email },
       holder: { name: holder.name, email: holder.email },
     })
     .from(copies)
     .innerJoin(books, eq(copies.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .leftJoin(loans, and(eq(loans.copyId, copies.id), isNull(loans.outcome)))
     .leftJoin(borrower, eq(borrower.id, loans.userId))
     .leftJoin(

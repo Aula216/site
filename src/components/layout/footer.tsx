@@ -19,7 +19,7 @@ const link =
 /** The back cover of the library, low enough to close a page that has little on it. */
 export function Footer() {
   return (
-    <footer className="relative mt-16 overflow-clip bg-cloth-navy text-cloth-ink before:absolute before:inset-x-0 before:top-2 before:h-1 before:bg-cloth-shade before:content-['']">
+    <footer className="relative mt-16 overflow-clip bg-cloth text-cloth-ink before:absolute before:inset-x-0 before:top-2 before:h-1 before:bg-cloth-shade before:content-['']">
       <Column className="relative grid gap-x-16 gap-y-6 pt-10 pb-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:pt-12">
         {/* Stamped into the cloth without ink. The address says the number too. */}
         <p

@@ -1,6 +1,7 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./auth";
 import { timestampNow } from "./columns";
+import type { Figure } from "./figure";
 
 /**
  * What a volunteer says on the public page of the team, where whoever has turns appears. Only they
@@ -13,6 +14,8 @@ export const teamProfiles = sqliteTable("team_profiles", {
   /** What they say about themselves, in their own words. */
   line: text("line"),
   sinceYear: integer("since_year"),
+  /** The drawn person that stands for them. They choose it, and nobody guesses it. */
+  figure: text("figure").$type<Figure>(),
   hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
   createdAt: timestampNow("created_at"),
 });

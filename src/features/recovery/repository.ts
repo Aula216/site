@@ -1,11 +1,10 @@
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { deskBookColumns } from "@/features/loans/repository/columns";
+import { bookSummaryColumns } from "@/features/books/repository/titles";
 import { getDb, type Database } from "@/lib/db";
 import { recordEdit, recordEvent } from "@/lib/db/events";
 import {
   books,
-  categories,
   copies,
   followUps,
   loans,
@@ -34,14 +33,13 @@ export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
         dueAt: loans.dueAt,
         lentAt: loans.lentAt,
         lentBy: sql<string>`${lender.name}`.as("lender_name"),
-        book: deskBookColumns,
+        book: bookSummaryColumns,
         copy: { code: copies.code, volume: copies.volume },
         reader: { name: user.name, email: user.email },
         follower: { id: follower.id, name: follower.name },
       })
       .from(loans)
       .innerJoin(books, eq(loans.bookId, books.id))
-      .innerJoin(categories, eq(books.categoryId, categories.id))
       .innerJoin(copies, eq(loans.copyId, copies.id))
       .innerJoin(user, eq(loans.userId, user.id))
       .innerJoin(lender, eq(loans.lentBy, lender.id))
@@ -91,7 +89,7 @@ export async function listMissingCopies(checkId?: string): Promise<MissingCopy[]
       id: copies.id,
       code: copies.code,
       volume: copies.volume,
-      book: deskBookColumns,
+      book: bookSummaryColumns,
       location: { cabinet: locations.cabinet, shelf: locations.shelf, bay: locations.bay },
       lastReader: sql<string | null>`(
         SELECT "reader"."name" FROM "loans" INNER JOIN "user" AS "reader" ON "reader"."id" = "loans"."user_id"
@@ -100,7 +98,6 @@ export async function listMissingCopies(checkId?: string): Promise<MissingCopy[]
     })
     .from(copies)
     .innerJoin(books, eq(copies.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .leftJoin(locations, eq(copies.locationId, locations.id))
     .where(
       and(

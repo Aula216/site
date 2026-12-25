@@ -9,6 +9,8 @@ import { BookLink } from "./book-link";
 interface ShelfBook extends PressedBook {
   /** Set only where the shelf says which titles are out. */
   out?: "lent" | "empty";
+  /** How many copies one person gave, on the shelf of a donor. */
+  given?: number;
 }
 
 const columns = {
@@ -41,7 +43,6 @@ export function BookShelf({
             <BookCover
               title={book.title}
               author={book.author}
-              categoryCode={book.categoryCode}
               code={book.code}
               imageUrl={book.imageUrl}
               priority={index < priority}
@@ -57,12 +58,14 @@ export function BookShelf({
                 title: book.title,
                 author: book.author,
                 imageUrl: book.imageUrl,
-                categoryCode: book.categoryCode,
               }}
             />
           </Heading>
           {book.author && (
             <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{book.author}</p>
+          )}
+          {(book.given ?? 0) > 1 && (
+            <p className="mt-1 text-sm text-muted-foreground">{book.given} ejemplares</p>
           )}
           {book.out && (
             <p className="mt-1 text-sm font-semibold text-warning">

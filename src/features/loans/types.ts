@@ -1,9 +1,7 @@
 import type { BookSummary } from "@/features/books/types";
 import type { CopyStatus, LoanOutcome, RequestStatus } from "@/lib/db/schema";
 
-export type DeskBook = Pick<BookSummary, "id" | "code" | "title" | "author" | "imageUrl"> & {
-  categoryCode: string;
-};
+export type DeskBook = Pick<BookSummary, "id" | "code" | "title" | "author" | "imageUrl"> & {};
 
 interface Reader {
   name: string;

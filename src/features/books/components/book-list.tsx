@@ -75,7 +75,6 @@ export function BookList({ result, filters }: BookListProps) {
       <BookShelf
         books={items.map((book) => ({
           ...book,
-          categoryCode: book.category.code,
           out: book.copyCount === 0 ? "empty" : book.lendableCount === 0 ? "lent" : undefined,
         }))}
         priority={4}

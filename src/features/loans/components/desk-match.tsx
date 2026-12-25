@@ -67,13 +67,7 @@ export function DeskMatch({
       onClick={onChoose}
       className="grid cursor-pointer grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 rounded-md px-3 py-2 active:bg-pressed aria-disabled:cursor-default aria-selected:bg-sunken"
     >
-      <BookCover
-        title={copy.book.title}
-        categoryCode={copy.book.categoryCode}
-        imageUrl={copy.book.imageUrl}
-        size="row"
-        decorative
-      />
+      <BookCover title={copy.book.title} imageUrl={copy.book.imageUrl} size="row" decorative />
       <span className="grid min-w-0">
         <span className="flex min-w-0 items-baseline gap-x-2 max-sm:flex-wrap">
           <span className="min-w-0 font-semibold max-sm:line-clamp-2 sm:truncate">

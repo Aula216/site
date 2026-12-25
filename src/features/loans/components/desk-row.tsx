@@ -8,20 +8,8 @@ import type { DeskBook } from "../types";
 const DESK_COLUMNS =
   "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 sm:items-center sm:gap-x-4";
 
-export function RowCover({
-  book,
-}: {
-  book: Pick<DeskBook, "title" | "imageUrl" | "categoryCode">;
-}) {
-  return (
-    <BookCover
-      title={book.title}
-      categoryCode={book.categoryCode}
-      imageUrl={book.imageUrl}
-      size="row"
-      decorative
-    />
-  );
+export function RowCover({ book }: { book: Pick<DeskBook, "title" | "imageUrl"> }) {
+  return <BookCover title={book.title} imageUrl={book.imageUrl} size="row" decorative />;
 }
 
 /** Text of a row where a long name gives way to the columns beside it. */

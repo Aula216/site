@@ -130,13 +130,13 @@ describe("donors page", () => {
 describe("page of a donor", () => {
   const page = (id: string) => html(DonorPage({ params: Promise.resolve({ id }) }));
 
-  it("gives the element of their number of copies and one spine for each", async () => {
+  it("gives the element of their number of copies and says how many of a title they gave", async () => {
     const markup = await page("donor-deep");
 
     expect(markup).toContain("Donó 2 libros a la Biblioteca 216");
     expect(markup).toContain("Por qué Helio");
-    expect(markup).toContain('aria-label="Cuatro, ejemplar 1"');
-    expect(markup).toContain('aria-label="Cuatro, ejemplar 2"');
+    expect(markup).toContain("Cuatro");
+    expect(markup).toContain("2 ejemplares");
     expect(markup).not.toContain("Uno");
   });
 

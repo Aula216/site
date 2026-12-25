@@ -110,12 +110,11 @@ change either of its tokens.
 
 #### Bookcloth
 
-Each subject has one of ten cloths (`cloth-navy`, `cloth-oxblood` and so on),
-listed by category code in [`cloth.ts`](../src/components/catalogue/cloth.ts). A
-subcategory wears the cloth of its subject. The cloth is the binding of a book
-without a photo and the swatch in the list of subjects. With 26 subjects some
-share a cloth, so the name of the subject is always written beside it. A book is
-the same object in either theme, so the cloths do not change with it.
+The library has one cloth (`cloth`, with `cloth-shade` and `cloth-ink`). It is
+the binding of a book without a photo
+([`cloth.ts`](../src/components/catalogue/cloth.ts)) and of the footer, so the
+photos of the covers bring the colour. A book is the same object in either
+theme, so the cloth does not change with it.
 
 ### Space, shape and elevation
 
@@ -222,9 +221,9 @@ that is out is marked, in words, so the exceptions stand out.
 [`BookCover`](../src/components/catalogue/book-cover.tsx) keeps a fixed 2:3
 ratio (`aspect-cover`). A stored image has a faint line inside its edge
 (`photo-edge`), so a white cover keeps its shape. Without one it draws a binding
-in the cloth of the subject: a groove beside the spine, the title, the author
-and the spine code on a label. As a small thumbnail it shows only the title's
-first letter.
+in the library's cloth: a groove beside the spine, the title, the author and the
+spine code on a label. As a small thumbnail it shows only the title's first
+letter.
 
 ## Patterns
 
@@ -256,10 +255,10 @@ first letter.
 The page opens on the search. The header already names the library and the list
 marks the open subject, so the title is only for screen readers. Then comes the
 shelf: two covers in a row on a phone and more as the page widens. On a computer
-a list of subjects stands beside the shelf, each with its cloth and its number
-of titles, and the open subject shows its divisions. On a narrower screen a
-select does the same job, because the list would push the shelf off the screen.
-Staff also see the spine code under each title.
+a list of subjects stands beside the shelf, each with its number of titles, and
+the open subject shows its divisions. On a narrower screen a select does the
+same job, because the list would push the shelf off the screen. Staff also see
+the spine code under each title.
 
 ## Book page
 
@@ -290,8 +289,11 @@ it, and a donor lands there to find their name.
 
 1. The title counts the donated books. The share of the collection is under it,
    next to the invitation to give one and its button.
-2. The donated books stand on a shelf as spines, in the cloth of their subject
-   with the start of their code. The donors are mixed, so nobody owns a stretch.
+2. The donated books lie on a table seen from above
+   ([`gift-table.tsx`](../src/features/donors/components/gift-table.tsx)). Those
+   with a photo of their cover go first, and the donors are mixed, so nobody
+   owns a stretch. Each book leads to its title. One place is empty, for the
+   reader's own book, and leads to how to give.
 3. Three steps say how to give, with the sign that says when the room is open.
    There is no form: a donor row holds no contact data, so the book comes first.
 4. The donors come last, grouped by element.
@@ -302,28 +304,35 @@ number of copies they gave, so one more book always earns the next one. All the
 names have the same size, because the page thanks people and does not rank them.
 
 `/donors/<id>` is the page a donor can share: the badge, the line they left, how
-often their books were borrowed, and the books as spines that lead to each
+often their books were borrowed, and the covers of the books, which lead to each
 title. The page of a donated book names its donor and links back. Search engines
 are asked to leave a donor page out, since it holds a person's name.
 
-With no donor the title says that the room grows with donated books, and the
-shelf and the list are absent.
+With no donor the title says that the room grows with donated books, the table
+has only its empty place, and the list is absent.
 
 ## Team page
 
 `/team` honours the volunteers who open the room, so it starts with them. Each
-is a book bound in cloth, and the name is its title. The last place is empty and
-leads to how to join, like the gap on the shelf of the donors. Then a week of
-classes is drawn with one block for each turn, without names, since who is in
-the room at what hour is not for everyone. Last comes how to join.
+is a drawn person who stands over their name. The last place is an outline and
+leads to how to join, like the empty place on the table of the donors. Then a
+week of classes is drawn with one block for each turn, without names, since who
+is in the room at what hour is not for everyone. Last comes how to join.
 
 Whoever has, or had, a turn appears with their first name and the initial of
 their surname. An account that never opens the room, such as the automatic one,
 stays out until its owner fills in the profile. In Mi cuenta each person can add
-a line and the year they started, or take themselves off. Who left the team
-stays under _También fueron parte_, and a suspended person is not shown. The
-page has to read well with no name and with no usual week, so each part is
-absent when it is empty.
+a line and the year they started, choose their figure, or take themselves off.
+Who left the team stays under _También fueron parte_, and a suspended person is
+not shown. The page has to read well with no name and with no usual week, so
+each part is absent when it is empty.
+
+Nobody guesses how a volunteer looks. Until a person chooses a figure
+([`figure-picker.tsx`](../src/features/team/components/figure-picker.tsx)), they
+appear as a reader in a hat behind an open book. The figures are WebP files of
+406 by 560 pixels in `public/figures/`, one for each name in
+[`figure.ts`](../src/lib/db/schema/figure.ts). They share a scale and a ground
+line, and their clothes keep to navy, cream, grey, camel and ink.
 
 People call the room _El 216_, so every text does too, never _La 216_.
 
@@ -351,13 +360,13 @@ sends a person to the room.
 
 ## Footer
 
-The footer is the back cover of the library, bound in `cloth-navy` in both
-themes, and every reader page ends on the same one. It says first who keeps the
-library and what makes it grow, with its one button: _Dona un libro_. Beside it
-are four links, and below the address with the legal pages. The number of the
-room is stamped into the cloth behind them (`text-mark` in `cloth-shade`), so it
-is large and takes no height. The footer has to stay low, because some pages
-hold only a few lines: a new link replaces one, or goes elsewhere.
+The footer is the back cover of the library, bound in `cloth` in both themes,
+and every reader page ends on the same one. It says first who keeps the library
+and what makes it grow, with its one button: _Dona un libro_. Beside it are four
+links, and below the address with the legal pages. The number of the room is
+stamped into the cloth behind them (`text-mark` in `cloth-shade`), so it is
+large and takes no height. The footer has to stay low, because some pages hold
+only a few lines: a new link replaces one, or goes elsewhere.
 
 ## Admin
 
@@ -426,7 +435,7 @@ label and the title) and `footer.mjml`.
 - `loan.mjml` is about one book, which has a row like the ones in _Mis libros_:
   its cover, its title and when it is due. The reminders and the answer to a
   request use it, through `bookMessage`. A book without a photo gets its
-  generated binding, in the cloth of its subject.
+  generated binding.
 
 `renderEmail` fills them. It replaces `{{name}}` with the escaped value, and
 keeps a `{{#name}}…{{/name}}` block only when there is a value (`{{^name}}` when
@@ -436,7 +445,7 @@ there is none).
 Worker. Run it after editing a `.mjml` file and commit both; a test fails when
 they differ.
 
-`head.mjml` and `cloth.ts` repeat the colours of `globals.css` as hex, because
+`head.mjml` and `loan.mjml` repeat the colours of `globals.css` as hex, because
 mail clients read neither variables nor OKLCH. The emails name the font of the
 site and load none, so most readers see Helvetica or Arial in its place. The
 only thing an email loads is the photo of the book, from the site.

@@ -1,6 +1,6 @@
 import { and, eq, isNull, lt, lte, sql } from "drizzle-orm";
 import type { Database } from "@/lib/db";
-import { books, categories, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
+import { books, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
 import { endOfDay, limaDay } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
 import { hasTermBetween } from "@/features/calendar/sql";
@@ -91,7 +91,6 @@ export async function sendReminders(
       bookId: books.id,
       title: books.title,
       author: books.author,
-      categoryCode: categories.code,
       imageUrl: books.imageUrl,
       reader: user.name,
       email: user.email,
@@ -100,7 +99,6 @@ export async function sendReminders(
     .from(reminders)
     .innerJoin(loans, and(eq(reminders.loanId, loans.id), eq(reminders.dueAt, loans.dueAt)))
     .innerJoin(books, eq(loans.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(user, eq(loans.userId, user.id))
     .where(
       and(

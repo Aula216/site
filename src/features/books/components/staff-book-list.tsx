@@ -69,13 +69,7 @@ function copiesLabel({ copyCount, lendableCount }: BookListItem) {
 function BookRow({ book }: { book: BookListItem }) {
   return (
     <CardRow className="grid grid-cols-[2rem_minmax(0,1fr)_1rem] items-center gap-x-3 sm:grid-cols-[2rem_minmax(0,1fr)_7rem_8rem_1rem] sm:gap-x-4">
-      <BookCover
-        title={book.title}
-        categoryCode={book.category.code}
-        imageUrl={book.imageUrl}
-        size="row"
-        decorative
-      />
+      <BookCover title={book.title} imageUrl={book.imageUrl} size="row" decorative />
       <div className="min-w-0 sm:contents">
         <div className="min-w-0">
           <Link

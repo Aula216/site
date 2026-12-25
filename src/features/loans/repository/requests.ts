@@ -2,10 +2,10 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Database } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
 import { outer } from "@/lib/db/qualified";
-import { books, categories, copies, requests, user } from "@/lib/db/schema";
+import { books, copies, requests, user } from "@/lib/db/schema";
 import { copyIsLendable } from "@/features/books/sql";
 import type { HeldRequest, LendableCopy, WaitingRequest } from "../types";
-import { deskBookColumns } from "./columns";
+import { bookSummaryColumns } from "@/features/books/repository/titles";
 import { readerIsLate } from "./sql";
 
 const isWaiting = eq(requests.status, "waiting");
@@ -55,13 +55,12 @@ export const waitingRequestsQuery = (db: Database, limit: number) =>
       id: requests.id,
       requestedAt: requests.requestedAt,
       note: requests.note,
-      book: deskBookColumns,
+      book: bookSummaryColumns,
       reader: { name: user.name, email: user.email },
       lendableCopies: lendableCopiesOfRequest,
     })
     .from(requests)
     .innerJoin(books, eq(requests.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(user, eq(requests.userId, user.id))
     .where(isWaiting)
     .orderBy(asc(requests.requestedAt), asc(requests.id))
@@ -79,13 +78,12 @@ export async function listHeldRequests(now: Date, limit: number): Promise<HeldRe
     .select({
       id: requests.id,
       heldUntil: requests.heldUntil,
-      book: deskBookColumns,
+      book: bookSummaryColumns,
       copyCode: copies.code,
       reader: { name: user.name, email: user.email },
     })
     .from(requests)
     .innerJoin(books, eq(requests.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(copies, eq(requests.copyId, copies.id))
     .innerJoin(user, eq(requests.userId, user.id))
     .where(and(isSetAside, sql`${requests.heldUntil} > ${now.getTime()}`))
@@ -105,13 +103,11 @@ export async function getDecidedRequest(requestId: string) {
       title: books.title,
       author: books.author,
       imageUrl: books.imageUrl,
-      categoryCode: categories.code,
       reader: user.name,
       email: user.email,
     })
     .from(requests)
     .innerJoin(books, eq(requests.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(user, eq(requests.userId, user.id))
     .where(and(eq(requests.id, requestId), inArray(requests.status, ["set_aside", "refused"])));
   return row;

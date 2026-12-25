@@ -104,7 +104,6 @@ export default async function BookPage({ params }: BookPageProps) {
                 images={detail.images}
                 title={detail.title}
                 author={detail.author}
-                categoryCode={detail.category.code}
                 code={detail.code}
               />
             </ViewTransition>

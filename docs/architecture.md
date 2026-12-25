@@ -90,6 +90,7 @@ Tests may cross.
 | `src/lib/emails/`                  | The MJML sources of the emails and `renderEmail()`. See [design](design.md#emails).                                        |
 | `src/lib/storage.ts`               | R2 helpers over the `_216_storage` binding, and the `/media/` URL of an object.                                            |
 | `public/covers/`                   | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
+| `public/figures/`                  | The people of the team page. See [design](design.md#team-page).                                                            |
 | `scripts/cover.ts`                 | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
 | `src/app/media/`                   | Route that serves R2 objects at `/media/<key>`.                                                                            |
 | `src/app/C/[code]/`                | Where the QR on a book leads. See [catalogue](catalogue.md#labels).                                                        |

@@ -6,12 +6,9 @@ import { getLibraryCounts } from "@/features/books/repository/counts";
 import { OpenSign } from "@/features/calendar/components/open-sign";
 import { getRoomSign } from "@/features/calendar/service";
 import { DonorsByElement } from "@/features/donors/components/donors-by-element";
-import { GiftShelf } from "@/features/donors/components/gift-shelf";
+import { GiftTable, TABLE_BOOKS } from "@/features/donors/components/gift-table";
 import { listDonorGifts } from "@/features/donors/repository";
-import { mixGifts } from "@/features/donors/shelf";
-
-/** Enough to reach the edge of a wide screen. */
-const SPINES = 80;
+import { tableBooks } from "@/features/donors/table-books";
 
 const steps = [
   {
@@ -70,7 +67,7 @@ export default async function DonorsPage() {
           ¿Terminaste la carrera o tienes libros que ya no usas? Aquí le servirán a otro estudiante.
         </p>
       </Hero>
-      <GiftShelf books={mixGifts(donors, SPINES)} />
+      <GiftTable books={tableBooks(donors, TABLE_BOOKS)} />
 
       <Chapter id="donar" title="Cómo donar">
         <Steps steps={steps} />
