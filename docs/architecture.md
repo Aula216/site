@@ -167,10 +167,12 @@ check, `seen` or `missing`. Every mark requires an open check. Only a lendable
 copy without a mark becomes `missing`, so a book that was lent or read while the
 list was on screen keeps its state.
 
-**Title** (`books.archived_at`, owned by `removeBookRecord`). Removing a title
-deletes it when it was never lent and archives it otherwise, in one batch. An
-archived title is out of every list and page. A title with an open loan or
-request stays.
+**Title** (`books.archived_at`, owned by `removeBookRecord` and
+`joinBooksRecord`). Removing a title deletes it when it was never lent and
+archives it otherwise, in one batch. An archived title is out of every list and
+page. A title with an open loan or request stays. Joining two titles archives
+one and sets its `merged_into`, which never names another archived title, see
+[Repeated books](catalogue.md#repeated-books).
 
 **Codes** (`categories.next_number`, `books.next_copy`). A new book code or copy
 number is taken by one `UPDATE ... RETURNING` on the counter, so two requests

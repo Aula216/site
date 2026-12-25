@@ -31,19 +31,19 @@ this?" is about a copy, "who likes this?" is about a title.
 
 `copies`:
 
-| Column                                    | Meaning                                                     |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| `book_id`, `number`                       | The title and the copy number; unique together              |
-| `code`                                    | `books.code` + `.` + `number`; unique; printed on the spine |
-| `origin`                                  | `original` or `copy` (photocopy)                            |
-| `volume`                                  | Free text such as `1`, `1-2`; null when the title has none  |
-| `pieces`                                  | Physical pieces under the code; at least 1                  |
-| `edition`, `year`, `country`, `publisher` | The imprint of this copy                                    |
-| `location_id`, `donor_id`                 | Where it stands and who gave it; both nullable              |
-| `status`                                  | `present`, `maintenance` or `missing`                       |
-| `condition`                               | `good`, `fair` or `poor`; null when unknown                 |
-| `labelled`                                | Whether the code is physically on the spine                 |
-| `notes`                                   | Free text, kept verbatim from the register                  |
+| Column                                    | Meaning                                                    |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `book_id`, `number`                       | The title and the copy number; unique together             |
+| `code`                                    | A book code + `.` + a number; unique; printed on the spine |
+| `origin`                                  | `original` or `copy` (photocopy)                           |
+| `volume`                                  | Free text such as `1`, `1-2`; null when the title has none |
+| `pieces`                                  | Physical pieces under the code; at least 1                 |
+| `edition`, `year`, `country`, `publisher` | The imprint of this copy                                   |
+| `location_id`, `donor_id`                 | Where it stands and who gave it; both nullable             |
+| `status`                                  | `present`, `maintenance` or `missing`                      |
+| `condition`                               | `good`, `fair` or `poor`; null when unknown                |
+| `labelled`                                | Whether the code is physically on the spine                |
+| `notes`                                   | Free text, kept verbatim from the register                 |
 
 - The imprint is on the copy. The register writes edition, year, country and
   publisher next to each code, and two copies of one title often differ. The
@@ -66,6 +66,22 @@ this?" is about a copy, "who likes this?" is about a title.
   has an open request is not removed. A copy that a loan or a request has named
   cannot be deleted; mark it `missing` instead.
 
+## Repeated books
+
+The register gave some books two codes, in two categories. _Unir con un libro
+repetido_, in the editor of a book, finds the other entry and joins it to the
+open one. A librarian can do it, and it cannot be undone.
+
+The open book stays, with its title, category and cover. It receives the copies
+of the other with their loans, requests, saves, watches and photos, and takes
+its author, ISBN, description and cover where it had none. The other row is
+archived with `books.merged_into`, and its page leads to the book that stayed.
+When one reader has an open request on both, the join is refused until staff
+close one of them.
+
+`joinBooksRecord()` in [`joins.ts`](../src/features/books/repository/joins.ts)
+does it in one batch.
+
 ## Codes
 
 A book code is `CA`, the category code and a number. Categories with
@@ -78,6 +94,9 @@ counters, each advanced by one `UPDATE ... RETURNING` statement:
 
 - `categories.next_number` for the next book number in a leaf category;
 - `books.next_copy` for the next copy number of a title.
+
+A copy keeps its code when its title is [joined](#repeated-books) with another,
+so a book can hold copies of two codes. `copies.number` then only orders them.
 
 A failed insert leaves a gap. A moved title keeps its code, so the code stays
 the label on the spine and the category stays the shelf logic.
