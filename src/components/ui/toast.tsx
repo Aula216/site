@@ -96,8 +96,8 @@ export function Toaster() {
       )}
       <Radix.Viewport
         label="Avisos ({hotkey})"
-        // On a phone the buttons of a sheet are at the bottom, so the toast goes to the top.
-        className="fixed inset-x-0 bottom-0 z-100 flex h-fit max-h-dvh flex-col gap-2 p-4 sm:left-auto sm:max-w-sm [body:has([data-sheet])_&]:max-sm:top-0 [body:has([data-tab-bar])_&]:max-lg:bottom-tab-bar"
+        // Where the buttons are at the bottom of a phone, the toast goes to the top.
+        className="fixed inset-x-0 bottom-0 z-100 flex h-fit max-h-dvh flex-col gap-2 p-4 sm:left-auto sm:max-w-sm [body:has([data-bottom-actions])_&]:max-sm:top-0 [body:has([data-tab-bar])_&]:max-lg:bottom-tab-bar"
       />
     </Radix.Provider>
   );

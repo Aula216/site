@@ -5,6 +5,7 @@ import {
   BookOpen,
   BookUp,
   CalendarDays,
+  CircleHelp,
   CircleUser,
   ClipboardList,
   Clock,
@@ -168,6 +169,11 @@ const AREAS: NavArea<StaffNavPage>[] = [
         permission: "log.read",
       },
     ],
+  },
+  {
+    label: "Guía",
+    icon: CircleHelp,
+    pages: [{ href: "/guia", label: "Guía", icon: CircleHelp, permission: "loan.handle" }],
   },
 ];
 

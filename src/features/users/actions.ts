@@ -1,8 +1,10 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { protectedAction, publishingAction } from "@/features/auth/protected-action";
 import { Role } from "@/lib/db/schema";
+import { sendLibrarianWelcome } from "./librarian-mail";
 import { searchPeople } from "./repository";
 import {
   addLibrarianService,
@@ -50,19 +52,29 @@ export const updateUserProfile = publishingAction(null, ProfileUpdateSchema, ({ 
   updateUserProfileService(user.id, name),
 );
 
-export const addLibrarian = protectedAction("people.manage", PersonSchema, (person, { user }) =>
-  addLibrarianService(user.id, person),
+/** Writes to whoever just became a librarian, once the admin has their answer. */
+function welcome(librarianId: string | null) {
+  if (librarianId) after(() => sendLibrarianWelcome(librarianId));
+}
+
+export const addLibrarian = protectedAction(
+  "people.manage",
+  PersonSchema,
+  async (person, { user }) => welcome(await addLibrarianService(user.id, person)),
 );
 
 /** What follows can leave a turn without a person, and visitors read the opening hours. */
-export const editPerson = publishingAction("people.manage", PersonEditSchema, (person, { user }) =>
-  editPersonService(user.id, person),
+export const editPerson = publishingAction(
+  "people.manage",
+  PersonEditSchema,
+  async (person, { user }) => welcome(await editPersonService(user.id, person)),
 );
 
 export const updateUserRole = publishingAction(
   "people.manage",
   RoleUpdateSchema,
-  async ({ userId, newRole }, session) => updateUserRoleService(session.user.id, userId, newRole),
+  async ({ userId, newRole }, session) =>
+    welcome(await updateUserRoleService(session.user.id, userId, newRole)),
 );
 
 export const setUserSuspended = publishingAction(

@@ -58,9 +58,11 @@ const sometimes = () => Math.random() < 0.25;
 
 /** Where a person starts, so the site never guesses how they look. */
 export function randomFigure(): Figure {
+  // A hijab says something about a person, so they choose it themselves.
+  const heads = HEADS.filter((head) => head !== "hijab");
   return {
     skin: oneOf(SKINS),
-    head: oneOf(HEADS),
+    head: oneOf(heads),
     hair: oneOf(HAIR_COLOURS),
     cover: oneOf(CLOTHES),
     glasses: sometimes() ? oneOf(GLASSES) : "none",

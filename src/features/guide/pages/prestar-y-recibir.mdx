@@ -1,0 +1,59 @@
+import { Case, Cases, Careful, IfRenewable, LoanDays, TryIt } from "../article/parts";
+
+En [Hoy](/hoy), el buscador **Prestar o recibir** sirve para las dos cosas. En una computadora también se abre con Ctrl K desde cualquier página.
+
+## Prestar
+
+1. Escribe el código del lomo o el título, o escanea el QR de la etiqueta con tu celular.
+2. En **¿Quién se lo lleva?**, busca a la persona por su nombre o su correo.
+3. Revisa la fecha de devolución y confirma. El préstamo dura <LoanDays />.
+
+## Recibir
+
+1. Busca el libro igual que para prestarlo.
+2. Presiona **Recibir** y devuélvelo a su estante. El sitio te dice cuál es.
+
+<TryIt what="desk" />
+
+<Careful>
+  Registra el préstamo antes de que la persona se vaya. Un libro que sale sin registro es casi
+  siempre un libro perdido.
+</Careful>
+
+## Casos
+
+<Cases>
+  <Case when="Es su primera vez">
+
+Elige **Persona nueva** y escribe su nombre y su correo de San Marcos (@unmsm.edu.pe). No necesita crear una cuenta para llevarse el libro.
+
+  </Case>
+  <Case when="Tiene un libro vencido">
+
+El sitio no deja prestarle otro. Primero debe devolver el que tiene.
+
+  </Case>
+  <Case when="Su cuenta está suspendida">
+
+No se le puede prestar. Pídele que hable con quien coordina.
+
+  </Case>
+  <Case when="Alguien espera el libro">
+
+Al recibirlo verás **Devuelto. Alguien lo espera**. No lo guardes: apártalo para esa persona desde [Hoy](/hoy).
+
+  </Case>
+  <Case when="Solo lo leerá en la sala">
+
+No hace falta registrarlo. Pídele que lo deje en su estante antes de irse.
+
+  </Case>
+</Cases>
+
+<IfRenewable>
+
+## Renovar
+
+Cada lector renueva desde **Mis libros** una sola vez, antes de que venza el plazo. Tú no tienes que hacer nada.
+
+</IfRenewable>

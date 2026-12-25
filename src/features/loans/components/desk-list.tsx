@@ -31,7 +31,7 @@ export function DeskList({
       tabIndex={-1}
       aria-label={label}
       onKeyDown={walk}
-      className="focus-visible:outline-none"
+      className="@container focus-visible:outline-none"
     >
       {children}
     </CardList>

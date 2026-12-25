@@ -221,28 +221,32 @@ export function FigureBuilder({ value, onChange }: FigureBuilderProps) {
   const { Panel } = PARTS.find((part) => part.value === open) ?? PARTS[0];
 
   return (
-    <div className="grid gap-4">
-      <div className="relative rounded-md bg-sunken py-3">
-        <PersonFigure figure={value} className="mx-auto w-36" />
-        <Button
-          type="button"
-          className="absolute right-3 bottom-3"
-          onClick={() => onChange(randomFigure())}
-        >
-          <Shuffle aria-hidden />
-          Al azar
-        </Button>
-      </div>
-      <Segmented
-        label="Qué cambiar"
-        className="justify-self-start"
-        value={open}
-        options={PARTS}
-        onChange={setOpen}
-      />
-      {/* As tall as the tallest part, so the buttons under it stay in place. */}
-      <div className="grid min-h-72 content-start gap-4">
-        <Panel figure={value} onChange={(change) => onChange({ ...value, ...change })} />
+    <div className="@container">
+      <div className="grid gap-4 @measure:grid-cols-[15rem_minmax(0,1fr)] @measure:gap-6">
+        <div className="relative flex items-center rounded-md bg-sunken py-3">
+          <PersonFigure figure={value} className="mx-auto w-36" />
+          <Button
+            type="button"
+            className="absolute right-3 bottom-3"
+            onClick={() => onChange(randomFigure())}
+          >
+            <Shuffle aria-hidden />
+            Al azar
+          </Button>
+        </div>
+        <div className="grid min-w-0 content-start gap-4">
+          <Segmented
+            label="Qué cambiar"
+            className="justify-self-start"
+            value={open}
+            options={PARTS}
+            onChange={setOpen}
+          />
+          {/* As tall as the tallest part, so the buttons under it stay in place. */}
+          <div className="grid min-h-72 content-start gap-4">
+            <Panel figure={value} onChange={(change) => onChange({ ...value, ...change })} />
+          </div>
+        </div>
       </div>
     </div>
   );

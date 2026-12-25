@@ -1,0 +1,31 @@
+import { Case, Cases, HoldDays, TryIt } from "../article/parts";
+
+Un pedido es un libro que alguien quiere recoger. Lo hace desde el sitio y aparece en [Hoy](/hoy), en **Por preparar**.
+
+1. Busca el libro en su estante. La ubicación está junto al título.
+2. Presiona **Apartar** y pon el libro aparte, donde nadie lo tome. La persona recibe un correo para que venga.
+3. Cuando llegue, busca su nombre en **Para recoger** y presiona **Entregar**. Ahí empieza el préstamo.
+
+El libro apartado espera <HoldDays />. Los días en que la sala no abre no cuentan.
+
+<TryIt what="request" />
+
+## Casos
+
+<Cases>
+  <Case when="El libro no está">
+
+Búscalo en los estantes de al lado. Si no aparece, presiona **Rechazar** y escribe el motivo.
+
+  </Case>
+  <Case when="No se puede prestar">
+
+Presiona **Rechazar**. Escribe el motivo con amabilidad: la persona lo lee tal como lo escribes.
+
+  </Case>
+  <Case when="No vino a recogerlo">
+
+Cuando pasa el plazo, el pedido se cancela solo. Devuelve el libro a su estante.
+
+  </Case>
+</Cases>

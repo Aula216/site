@@ -1,5 +1,6 @@
 import { BackLink } from "@/components/ui/back-link";
 import { Column } from "@/components/ui/column";
+import { GuideLink } from "@/features/guide/components/guide-link";
 import { AreaPanel } from "./area-panel";
 import { StaffHeading } from "./staff-heading";
 
@@ -50,7 +51,9 @@ export function StaffPage({
                 <StaffHeading>{title}</StaffHeading>
                 {action && <div className="shrink-0 print:hidden">{action}</div>}
               </div>
-              <p className="mt-1 text-pretty text-muted-foreground">{description}</p>
+              <p className="mt-1 text-pretty text-muted-foreground">
+                <span className="mr-2">{description}</span> <GuideLink />
+              </p>
             </header>
 
             {toolbar && <div className="mt-6 print:hidden">{toolbar}</div>}

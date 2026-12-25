@@ -53,6 +53,7 @@ beforeAll(async () => {
       createdAt: new Date(),
     })),
   );
+  await db.insert(schema.onboarding).values({ userId: "lib" });
 }, 120_000);
 
 afterAll(async () => {

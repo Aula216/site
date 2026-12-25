@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { toast, toastActionError } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
-import { reopenLoan } from "../actions";
 import type { Received } from "../types";
+import { useDeskActions } from "./desk-actions";
 
 const UNDO_MS = 8000;
 
@@ -14,6 +14,7 @@ const UNDO_MS = 8000;
  */
 export function useReceived() {
   const router = useRouter();
+  const { reopenLoan } = useDeskActions();
 
   return ({ loanId, title, reader, wanted }: Received) => {
     const undo = async () => {

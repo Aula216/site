@@ -155,6 +155,13 @@
       "when": 1798193262019,
       "tag": "0021_group_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1798225941291,
+      "tag": "0022_onboarding",
+      "breakpoints": true
     }
   ]
 }

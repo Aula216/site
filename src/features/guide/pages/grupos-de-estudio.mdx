@@ -1,0 +1,29 @@
+import { Case, Cases } from "../article/parts";
+
+Un grupo reserva un espacio de la sala desde el sitio. Nadie tiene que aprobarlo: la reserva queda hecha y aparece en el horario.
+
+- Son de 2 a 8 personas.
+- Reservan 30 minutos o 1 hora, para que alcance para todos.
+- Pueden hacerlo hasta con dos semanas de anticipación.
+
+Cuando llegue el grupo, muéstrale su mesa. Pueden conversar, siempre en voz baja: el resto de la sala sigue estudiando.
+
+## Casos
+
+<Cases>
+  <Case when="La sala no abrirá">
+
+En [Turnos](/admin/shifts), busca la reserva en **Grupos de estudio**, presiona **Cancelar reserva** y escribe el motivo. Se lo enviamos por correo.
+
+  </Case>
+  <Case when="El grupo no llega">
+
+Deja que otros usen la mesa. Si llegan tarde, su hora termina igual.
+
+  </Case>
+  <Case when="Quieren quedarse más">
+
+Pueden seguir si nadie más reservó ese espacio.
+
+  </Case>
+</Cases>

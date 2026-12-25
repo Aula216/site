@@ -139,6 +139,7 @@ unset. The accounts are created already email-verified.
 | `locations`                                            | Bays of cabinets, where copies stand.        |
 | `donors`                                               | Credit lines for the people who gave books.  |
 | `team_profiles`                                        | What a volunteer says on the team page.      |
+| `onboarding`                                           | When a librarian finished the welcome.       |
 | `user_book_hearts`                                     | Favorites.                                   |
 | `requests`                                             | Who asked for which title, and the answer.   |
 | `loans`                                                | Which copy each person took and brought.     |

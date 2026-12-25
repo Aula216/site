@@ -33,6 +33,7 @@ export { followUps, reminders, ContactChannel, type ReminderKind } from "./recov
 export { stockChecks, stockCheckMarks, type CheckResult } from "./checks";
 export { bookWatches, chatAccounts, chatCodes, notices } from "./chat";
 export { teamProfiles } from "./team";
+export { onboarding } from "./onboarding";
 export { groupBookings } from "./groups";
 export { events } from "./events";
 export { rateLimit } from "./rate-limit";

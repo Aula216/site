@@ -1,0 +1,36 @@
+import { Case, Cases } from "../article/parts";
+
+En [Turnos](/admin/shifts) está la semana de todos. Los tuyos resaltan y los que nadie tiene dicen **Libre**.
+
+## Tomar un turno
+
+1. Abre un **Turno libre**.
+2. Presiona **Tomar el turno**.
+
+Vale solo para esa fecha. Los turnos que se repiten cada semana los pone quien coordina.
+
+## Si no puedes ir
+
+1. Abre tu turno.
+2. Presiona **No puedo ir**. Queda libre para que alguien más lo tome.
+3. Avisa en el grupo de encargados, con el día y la hora.
+
+## Casos
+
+<Cases>
+  <Case when="No podrás ir nunca más">
+
+Habla con quien coordina para cambiar tu turno fijo.
+
+  </Case>
+  <Case when="Llegas tarde">
+
+Marca tu llegada cuando entres. Si eres la única persona, avisa en el grupo.
+
+  </Case>
+  <Case when="Un día sin clases">
+
+Los feriados y cierres ya están en la semana. Esos días no hay turnos.
+
+  </Case>
+</Cases>

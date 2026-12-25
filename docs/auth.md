@@ -242,8 +242,11 @@ reads that as no address.
 Later the admin writes the address. If nobody uses it, the person takes the
 account over with a password reset. If it belongs to an account, that account
 gets the turns, the past changes and the role, and the added person is deleted.
-The two cannot be joined while their turns collide. Once somebody has a
-password, only they can change their name.
+Whoever becomes a librarian and has an address gets an email that leads to the
+[welcome](design.md#guide), or first to a password
+([`librarian-mail.ts`](../src/features/users/librarian-mail.ts)). The two cannot
+be joined while their turns collide. Once somebody has a password, only they can
+change their name.
 
 ## Log of changes
 

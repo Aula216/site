@@ -34,7 +34,7 @@ export function MissingList({ missing }: { missing: MissingCopy[] }) {
       {shown.length === 0 ? (
         <p className="py-3 text-muted-foreground">Ningún perdido coincide con esa búsqueda.</p>
       ) : (
-        <CardList>
+        <CardList className="@container">
           {shown.map((copy) => (
             <MissingRow key={copy.id} copy={copy} />
           ))}

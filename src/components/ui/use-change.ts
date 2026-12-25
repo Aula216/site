@@ -12,7 +12,7 @@ export function useChange() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (change: () => Promise<ActionResult<unknown>>, done: string) => {
+  const run = async (change: () => Promise<ActionResult<unknown>>, done?: string) => {
     setBusy(true);
     setError(null);
     const result = await change();
@@ -22,7 +22,7 @@ export function useChange() {
       setError(result.error.message);
       return false;
     }
-    toast({ title: done });
+    if (done) toast({ title: done });
     return true;
   };
 

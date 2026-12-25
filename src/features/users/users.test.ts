@@ -4,6 +4,7 @@ import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
+import { sendLibrarianWelcome } from "./librarian-mail";
 import { listUsers, searchPeople } from "./repository";
 import { addSlotService } from "@/features/calendar/service";
 import {
@@ -158,6 +159,42 @@ describe("a librarian added by name", () => {
     await expect(
       editPersonService("admin", { userId: "omar", name: "X", email: null }),
     ).rejects.toThrow("ya usa su cuenta");
+  });
+});
+
+describe("the welcome of a librarian", () => {
+  async function mailTo(userId: string | null) {
+    const send = vi.fn();
+    if (userId) await sendLibrarianWelcome(userId, { sender: { send }, production: true });
+    return send.mock.calls.map(([message]) => `${message.to} ${message.text.split(" ").at(-1)}`);
+  }
+
+  it("goes once to a reader who becomes one, and not to a person with no address", async () => {
+    const db = await getDb();
+    await db.insert(schema.user).values({
+      id: "ines",
+      email: "ines@x.test",
+      name: "Inés",
+      passwordHash: "hash-of-ines",
+      createdAt: new Date(),
+    });
+    const promote = (role: "librarian" | "admin") => updateUserRoleService("admin", "ines", role);
+
+    expect(await mailTo(await promote("librarian"))).toEqual([
+      expect.stringMatching(/^ines@x\.test .*\/bienvenida$/),
+    ]);
+    expect(await promote("admin")).toBeNull();
+    expect(await addLibrarianService("admin", { name: "Pía", email: null })).toBeNull();
+  });
+
+  it("sends somebody with no password to create one, when their address is known", async () => {
+    const pia = (await listUsers()).find(({ name }) => name === "Pía")!;
+    const known = { userId: pia.id, name: "Pía", email: "pia@unmsm.edu.pe" };
+
+    expect(await mailTo(await editPersonService("admin", known))).toEqual([
+      expect.stringMatching(/^pia@unmsm\.edu\.pe .*\/auth\/reset-password$/),
+    ]);
+    expect(await editPersonService("admin", { ...known, name: "Pía Luna" })).toBeNull();
   });
 });
 
