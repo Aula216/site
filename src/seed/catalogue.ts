@@ -73,11 +73,8 @@ export async function runCatalogueSeed(db: Database, data: Register = register a
   await db.batch((await catalogueStatements(db, data)) as never);
 }
 
-/**
- * The inserts of the register in dependency order. `db` only builds them: the local seed runs
- * them and `db:seed:sql` renders them, so both load the same rows.
- */
-export async function catalogueStatements(
+/** The inserts of the register in dependency order. */
+async function catalogueStatements(
   db: Database,
   data: Register = register as Register,
 ): Promise<SeedStatement[]> {

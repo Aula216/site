@@ -1,7 +1,7 @@
 import { and, eq, isNull, lt, lte, sql } from "drizzle-orm";
 import type { Database } from "@/lib/db";
 import { books, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
-import { endOfDay, limaDay } from "@/lib/lima";
+import { endOfDay, limaDay, limaMoment } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
 import { hasTermBetween } from "@/features/calendar/sql";
 import { bookMessage, mailDay, OPENING_HOURS, type MailedBook } from "@/features/loans/book-mail";
@@ -62,10 +62,28 @@ const kindToday = (today: number) =>
     WHEN "loans"."due_at" <= ${endOfDay(today - 1).getTime()} THEN 'overdue'
     ELSE 'due_soon' END`;
 
+/** The loan of each reminder. The join drops one whose loan got another date. */
+export const loanOfReminder = and(eq(reminders.loanId, loans.id), eq(reminders.dueAt, loans.dueAt));
+
 /**
- * Writes down the reminders that today calls for and sends the ones not sent yet. Running it again
- * sends nothing twice. A run that dies between a send and its mark repeats that one email. In the
- * break between terms nobody can receive a book, so nothing is sent until its last days.
+ * The reminders that hold today, by email or by WhatsApp: the book is still out, and there is no
+ * newer reminder. In the break between terms nobody can receive a book, so none holds until its
+ * last days.
+ */
+export function holdsToday(now: Date) {
+  const today = limaDay(now);
+  return and(
+    isNull(loans.outcome),
+    lte(loans.dueAt, endOfDay(today + DAYS_BEFORE)),
+    sql`${reminders.kind} = ${kindToday(today)}`,
+    hasTermBetween(today, today + DAYS_BEFORE),
+  );
+}
+
+/**
+ * Writes down the reminders that today calls for and emails the ones not sent yet. A loan of today
+ * waits for tomorrow: its reader just heard the date. Running it again sends nothing twice. A run
+ * that dies between a send and its mark repeats that one email.
  */
 export async function sendReminders(
   db: Database,
@@ -78,11 +96,11 @@ export async function sendReminders(
     .select(
       sql`SELECT "loans"."id", "loans"."due_at", ${kindToday(today)}, 0, NULL FROM "loans"
         WHERE "loans"."outcome" IS NULL
+          AND "loans"."lent_at" < ${limaMoment(today).getTime()}
           AND "loans"."due_at" <= ${endOfDay(today + DAYS_BEFORE).getTime()}`,
     )
     .onConflictDoNothing();
 
-  // The join drops a reminder that no longer holds: the book came back, or its date moved.
   const pending = await db
     .select({
       loanId: reminders.loanId,
@@ -97,19 +115,10 @@ export async function sendReminders(
       renewable: loanIsRenewable(now).mapWith(Boolean),
     })
     .from(reminders)
-    .innerJoin(loans, and(eq(reminders.loanId, loans.id), eq(reminders.dueAt, loans.dueAt)))
+    .innerJoin(loans, loanOfReminder)
     .innerJoin(books, eq(loans.bookId, books.id))
     .innerJoin(user, eq(loans.userId, user.id))
-    .where(
-      and(
-        isNull(reminders.sentAt),
-        lt(reminders.attempts, MAX_ATTEMPTS),
-        isNull(loans.outcome),
-        lte(loans.dueAt, endOfDay(today + DAYS_BEFORE)),
-        sql`${reminders.kind} = ${kindToday(today)}`,
-        hasTermBetween(today, today + DAYS_BEFORE),
-      ),
-    )
+    .where(and(isNull(reminders.sentAt), lt(reminders.attempts, MAX_ATTEMPTS), holdsToday(now)))
     .orderBy(reminders.attempts, reminders.dueAt)
     .limit(PER_RUN);
 

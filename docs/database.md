@@ -13,8 +13,6 @@ schema is defined in `src/lib/db/schema/`. The SQL that creates it is in
 | `bun run db:generate`           | Write a new migration from the difference to the schema files.     |
 | `bun run db:seed`               | Add the demo accounts, catalogue and covers to the local database. |
 | `bun run db:reset`              | Delete the local data, then migrate and seed.                      |
-| `bun run db:seed:sql`           | Write the catalogue and covers as `catalogue.sql`.                 |
-| `bun run db:seed:production`    | Write `catalogue.sql` and apply it to production.                  |
 | `bun run account`               | Create an account or set its role. `--remote` targets production.  |
 
 `bun run dev` runs `db:migrate` first. The local database lives in
@@ -35,10 +33,6 @@ each file once, in order. A migration that fails is rolled back.
 4. Commit the schema change with the migration. Never edit a migration that has
    been applied in production; add a new one.
 
-Migrations change structure. The categories and the rest of the catalogue come
-from the seed below; production gets them as
-[a SQL file](deployment.md#load-the-catalogue).
-
 ## Seeds
 
 [`run.ts`](../src/seed/run.ts) is the entry point of `bun run db:seed`. It runs
@@ -55,46 +49,11 @@ an edit.
   so every host gets the same rows. D1 allows 100 bound parameters per
   statement, so the inserts are chunked to stay under it.
 - [`covers.ts`](../src/seed/covers.ts) gives each file in `public/covers/` to
-  the title with that code. A title that has a cover keeps it. See
-  [design](design.md#committed-covers).
+  the title with that code. A title that has a cover keeps it.
 
-The catalogue seed reads [`catalogue.json`](../src/seed/catalogue.json), a
-normalised copy of the register, so no host needs the workbook or Python.
-Regenerate it, and read the review file, when the librarians change the
-register:
-
-```bash
-python3 -I scripts/convert-register.py "<path to the register>.xlsx"
-```
-
-[`convert-register.py`](../scripts/convert-register.py) uses the Python standard
-library and writes `catalogue.json` and
-[`catalogue.review.csv`](../src/seed/catalogue.review.csv). The converter:
-
-- reads each sheet's header row, so column order does not matter, and each block
-  (`COPIAS`, `PERDIDOS`, `metadata`) separately;
-- skips the superseded `Matemática Básica` and `Matemática Básica 1` sheets;
-- trims text and repairs the spellings it knows (`tipo`, donors, accents);
-- drops blank rows, placeholder codes (`CALB00.1`), repeated rows and rows with
-  no title, and gives uncoded rows a new code from the category counter;
-- repairs codes whose subcategory disagrees with the subcategory column;
-- applies a small table of per-row overrides for what a rule cannot fix (title
-  and author swapped, a publisher in the donor column).
-
-The review file has one row per decision: `kind`, `sheet`, `row`, `code`, `what`
-and `detail`. The kinds are `skipped sheet`, `dropped`, `repaired`, `merged`,
-`guess`, `condition`, `proposal` and `check`. The librarians read it to confirm
-the guesses and the subcategory names.
-
-### Seeding production
-
-`bun run db:seed:sql` writes the catalogue and cover seeds, and no accounts, to
-the git-ignored `catalogue.sql` ([`sql.ts`](../src/seed/sql.ts)). It builds the
-statements with the same code as `db:seed` and writes their values into the SQL,
-because `wrangler d1 execute --file` takes no bound parameters. A test applies
-the file to an empty database with Wrangler and checks that it holds the same
-rows as `db:seed`. The commands to apply it are in
-[deployment](deployment.md#load-the-catalogue).
+The register is the spreadsheet the librarians kept, as
+[`catalogue.json`](../src/seed/catalogue.json). It is demo data now: production
+is the register, and nothing loads this file there.
 
 ### Demo data
 

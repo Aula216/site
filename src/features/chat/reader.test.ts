@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { DAY_MS, limaDay, limaMoment, parseIsoDay } from "@/lib/lima";
+import { sendReminders } from "@/features/recovery/reminders";
 import {
   connectBot,
   deliver,
@@ -229,6 +230,7 @@ describe("the date of a loan", () => {
     ["2026-12-28", "overdue_week"],
   ])("is reminded when it is %s", async (day, kind) => {
     const { id } = await lendTo("lector", dueOn(day), lentBefore);
+    await sendReminders(await getDb(), async () => {}, NOON);
     const [reminder] = await notices("due:");
     expect(reminder.key).toBe(`due:${id}:${dueOn(day).getTime()}:${kind}`);
     expect(reminder.to).toBe(phoneOf("lector"));
@@ -236,7 +238,19 @@ describe("the date of a loan", () => {
 
   it("is reminded only by day", async () => {
     await lendTo("lector", dueOn("2027-01-04"), lentBefore);
+    await sendReminders(await getDb(), async () => {}, NOON);
     vi.setSystemTime(limaMoment(parseIsoDay("2027-01-05")!, 8 * 60 + 59));
+    expect(await notices("due:")).toEqual([]);
+  });
+
+  it("is not reminded once the book is back", async () => {
+    const { id } = await lendTo("lector", dueOn("2027-01-04"), lentBefore);
+    await sendReminders(await getDb(), async () => {}, NOON);
+    await testDb.query(
+      "UPDATE loans SET outcome = 'returned', ended_at = ?, ended_by = 'ana' WHERE id = ?",
+      NOON.getTime(),
+      id,
+    );
     expect(await notices("due:")).toEqual([]);
   });
 });

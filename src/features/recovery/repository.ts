@@ -14,6 +14,7 @@ import {
   type ContactChannel,
   type LoanOutcome,
 } from "@/lib/db/schema";
+import { loanOfReminder } from "./reminders";
 import type { MissingCopy, RecoveryCase } from "./types";
 
 const isOpen = isNull(loans.outcome);
@@ -63,7 +64,7 @@ export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
     db
       .select({ loanId: reminders.loanId, sentAt: reminders.sentAt })
       .from(reminders)
-      .innerJoin(loans, and(eq(reminders.loanId, loans.id), eq(reminders.dueAt, loans.dueAt)))
+      .innerJoin(loans, loanOfReminder)
       .where(and(overdue, sql`${reminders.sentAt} IS NOT NULL`))
       .orderBy(asc(reminders.sentAt)),
   ]);

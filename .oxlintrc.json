@@ -15,9 +15,10 @@
     "next-env.d.ts",
     "src/lib/emails/templates.ts"
   ],
-  "jsPlugins": ["./lint/design-tokens.js"],
+  "jsPlugins": ["./lint/design-tokens.js", "./lint/layers.js"],
   "rules": {
     "design-tokens/no-raw-values": "error",
+    "layers/one-way": "error",
     "no-array-constructor": "error",
     "no-underscore-dangle": ["error", { "allow": ["_216_storage"] }],
     "no-unused-expressions": "warn",
@@ -76,117 +77,10 @@
         "no-await-in-loop": "off"
       }
     },
-    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, `recovery`, `checks`, `reports`, `chat`, `changes`, then `app`.
-    // Tests may cross.
     {
-      "files": ["src/lib/**", "src/components/ui/**", "src/components/catalogue/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "files": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "@/features/**"] }]
-      }
-    },
-    {
-      "files": ["src/features/{auth,donors,team,users}/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              "@/app/**",
-              "**/{books,calendar,changes,chat,checks,loans,recovery,reports}/**"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/calendar/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          { "patterns": ["@/app/**", "**/{books,changes,chat,checks,loans,recovery,reports}/**"] }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/books/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,checks,loans,recovery,reports}/**"] }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/loans/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,checks,recovery,reports}/**"] }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/recovery/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,checks,reports}/**"] }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/checks/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,reports}/**"] }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/reports/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,checks,recovery}/**"] }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/chat/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{changes,checks}/**"] }]
-      }
-    },
-    {
-      "files": ["src/features/mcp/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              "@/app/**",
-              "**/{auth,changes,chat,checks,donors,recovery,reports,team,users}/**"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/features/changes/**"],
-      "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/chat/**"] }]
+        "layers/one-way": "off"
       }
     },
     {
