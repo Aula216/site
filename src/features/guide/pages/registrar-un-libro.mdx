@@ -1,0 +1,38 @@
+import { Case, Cases, Careful } from "../article/parts";
+
+Cada libro del 216 tiene un código en el lomo. Un libro sin código todavía no está en el catálogo.
+
+1. En [Libros](/admin/books), presiona **Registrar libro**.
+2. Escribe el título y el autor como están en la portada interior. Si aparece en **¿Ya está en el catálogo?**, ábrelo y usa **Agregar ejemplar**.
+3. Escribe en el lomo el código que te da el sitio.
+4. Entra a **Ubicación y fotos** y di en qué mueble, estante y tramo queda. Agrega una foto de la portada.
+5. Imprime su etiqueta desde [Etiquetas](/admin/labels).
+
+<Careful>
+  Imprime las etiquetas al 100 %. Si la hoja se ajusta al papel, el QR queda pequeño y no se puede
+  escanear.
+</Careful>
+
+## Pegar la etiqueta
+
+Corta por las líneas y pégala en el lomo. Si no cabe, pégala atrás, junto al lomo.
+
+## Casos
+
+<Cases>
+  <Case when="Es una donación">
+
+En su ejemplar, escribe el nombre en **Donante**. Aparece en la [página de donantes](/donors). Si prefiere que no, deja el campo vacío.
+
+  </Case>
+  <Case when="Está dos veces">
+
+Abre uno de los dos y usa **Unir con un libro repetido**. Los ejemplares y su historia pasan al que se queda.
+
+  </Case>
+  <Case when="Está dañado">
+
+Abre el libro, entra a su ejemplar y elige **En reparación** en **Estado**. Así nadie lo pide desde el sitio.
+
+  </Case>
+</Cases>

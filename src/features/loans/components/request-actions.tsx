@@ -9,10 +9,10 @@ import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
 import { locationLabel } from "@/features/books/labels";
-import { refuseRequest, setAside } from "../actions";
 import { formatDay } from "../format";
 import { RefusalReasonSchema } from "../schemas";
 import type { LendableCopy } from "../types";
+import { useDeskActions } from "./desk-actions";
 import { resumeDesk } from "./resume-desk";
 
 const copyOption = (copy: LendableCopy) =>
@@ -37,6 +37,7 @@ export function RequestActions({
   copies: LendableCopy[];
 }) {
   const router = useRouter();
+  const { refuseRequest, setAside } = useDeskActions();
   const root = useRef<HTMLDivElement>(null);
   const reasonInput = useRef<HTMLInputElement>(null);
   const refuseButton = useRef<HTMLButtonElement>(null);
@@ -94,7 +95,7 @@ export function RequestActions({
 
   if (refusing) {
     return (
-      <div ref={root} className="max-sm:col-span-2 max-sm:col-start-2 sm:w-80">
+      <div ref={root} className="@max-measure:col-span-2 @max-measure:col-start-2 @measure:w-80">
         <form onSubmit={refuse} className="grid gap-3">
           <Field label="Motivo" hint="Lo ve el lector." error={error ?? undefined}>
             <Input
@@ -122,13 +123,13 @@ export function RequestActions({
   return (
     <div
       ref={root}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:col-span-2 max-sm:col-start-2 sm:flex-nowrap"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 @max-measure:col-span-2 @max-measure:col-start-2 @measure:flex-nowrap"
     >
       {!chosen ? (
-        <p className="text-sm text-muted-foreground sm:w-56">Sin ejemplares libres</p>
+        <p className="text-sm text-muted-foreground @measure:w-56">Sin ejemplares libres</p>
       ) : copies.length > 1 ? (
         <Select
-          className="max-sm:w-full sm:w-56"
+          className="@max-measure:w-full @measure:w-56"
           aria-label={`Ejemplar para ${reader}`}
           value={copyId}
           onChange={(event) => setCopyId(event.target.value)}
@@ -140,7 +141,7 @@ export function RequestActions({
           ))}
         </Select>
       ) : (
-        <p className="text-sm text-muted-foreground sm:w-56">{copyOption(chosen)}</p>
+        <p className="text-sm text-muted-foreground @measure:w-56">{copyOption(chosen)}</p>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">

@@ -1,0 +1,37 @@
+import { Case, Cases } from "../article/parts";
+
+El sitio escribe solo a quien tiene un libro: 2 días antes de que venza, al día siguiente y a los 7 días. Si aun así no vuelve, toca hablarle.
+
+1. En [Por recuperar](/admin/recovery), busca un caso que diga **Nadie a cargo** y presiona **Tomar el caso**.
+2. Escríbele o llámale. Casi siempre es un olvido, así que empieza con amabilidad.
+3. Presiona **Anotar contacto**: por dónde fue, qué respondió y cuándo volver a escribirle.
+4. Vuelve a intentarlo ese día. La lista muestra la fecha de cada caso.
+
+## Un mensaje que funciona
+
+> Hola, te escribo de la biblioteca 216. Tienes prestado «Física Conceptual» y el plazo ya venció. ¿Qué día puedes traerlo? Si necesitas más tiempo, dime y lo vemos.
+
+## Casos
+
+<Cases>
+  <Case when="Necesita más tiempo">
+
+Anota hasta cuándo y avisa a quien coordina, que puede **dar más tiempo**.
+
+  </Case>
+  <Case when="Dice que lo perdió">
+
+Anótalo tal como te lo dijo. Quien coordina habla con la persona y decide.
+
+  </Case>
+  <Case when="Pasaron 30 días">
+
+El caso dice **Falta decidir**. Ya no depende de ti: lo cierra quien coordina.
+
+  </Case>
+  <Case when="Trajo el libro">
+
+Recíbelo desde [Hoy](/hoy). El caso se cierra solo.
+
+  </Case>
+</Cases>

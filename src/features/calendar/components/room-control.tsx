@@ -11,13 +11,18 @@ import { leaveRoom, openRoom } from "../actions";
 import { formatMinute, formatTime } from "../format";
 import type { RoomDesk } from "../types";
 
+const ON_THE_SERVER = { openRoom, leaveRoom };
+
+export type RoomActions = typeof ON_THE_SERVER;
+
 /** Asks until when the person stays, which opens the room or changes their hour. */
 function StayForm({
+  openRoom: open,
   initial,
   action,
   done,
   onClose,
-}: {
+}: Pick<RoomActions, "openRoom"> & {
   initial: string;
   action: string;
   done: string;
@@ -28,7 +33,7 @@ function StayForm({
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (await run(() => openRoom({ until }), done)) onClose();
+    if (await run(() => open({ until }), done)) onClose();
   };
 
   return (
@@ -51,8 +56,14 @@ function StayForm({
   );
 }
 
+interface RoomControlProps {
+  desk: RoomDesk;
+  /** The guide gives a practice room, where nothing is saved. */
+  actions?: RoomActions;
+}
+
 /** Opening the room and leaving it, which is also how attendance is marked. */
-export function RoomControl({ desk }: { desk: RoomDesk }) {
+export function RoomControl({ desk, actions = ON_THE_SERVER }: RoomControlProps) {
   const { present, suggestedUntil, selfId } = desk;
   const { busy, error, run } = useChange();
   const [asking, setAsking] = useState(false);
@@ -74,7 +85,7 @@ export function RoomControl({ desk }: { desk: RoomDesk }) {
         )}
         <Button
           disabled={busy}
-          onClick={() => (self ? void run(() => leaveRoom({}), departed) : setAsking(true))}
+          onClick={() => (self ? void run(() => actions.leaveRoom({}), departed) : setAsking(true))}
         >
           {self ? departure : arrival}
         </Button>
@@ -83,6 +94,7 @@ export function RoomControl({ desk }: { desk: RoomDesk }) {
 
       <Dialog open={asking} onOpenChange={setAsking} title={self ? "Cambiar la hora" : arrival}>
         <StayForm
+          openRoom={actions.openRoom}
           initial={self ? formatTime(self.until) : formatMinute(suggestedUntil)}
           action={self ? "Guardar" : arrival}
           done={self ? "Hora cambiada" : arrived}

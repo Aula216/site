@@ -8,8 +8,8 @@ import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { toast } from "@/components/ui/toast";
 import { isErr } from "@/lib/result";
-import { lendCopy } from "../actions";
 import type { DeskCopy } from "../types";
+import { useDeskActions } from "./desk-actions";
 import { PersonPicker, type Person } from "./person-picker";
 
 /** The second half of a loan: the copy is known, and this asks who takes it. */
@@ -23,6 +23,7 @@ export function LendForm({
   onLent: () => void;
 }) {
   const router = useRouter();
+  const { lendCopy } = useDeskActions();
   const [person, setPerson] = useState<Person | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

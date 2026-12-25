@@ -44,6 +44,20 @@ vi.mock("@/features/groups/repository", async (importOriginal) => ({
   listBookings: async () => [],
   listOwnBookings: async () => [],
 }));
+// Vitest does not read MDX.
+vi.mock("@/features/guide/contents", () => ({
+  CONTENTS: { pedidos: async () => ({ default: () => null }) },
+}));
+vi.mock("@/features/guide/repository", () => ({
+  getOnboardingRecord: async () => ({
+    welcomed: true,
+    stepsHidden: true,
+    figure: true,
+    shift: true,
+    opened: true,
+    lent: true,
+  }),
+}));
 vi.mock("@/features/loans/service", async () => {
   const actual = await vi.importActual<typeof import("@/features/loans/service")>(
     "@/features/loans/service",
@@ -146,6 +160,7 @@ vi.mock("@/features/reports/service", () => ({
 }));
 vi.mock("@/features/team/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/team/repository")>()),
+  listTeam: async () => [],
   getTeamEntry: async () => ({ line: null, sinceYear: null, shown: false, known: false }),
 }));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
@@ -244,6 +259,8 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/groups/actions.ts#bookRoom": "authenticated",
   "features/groups/actions.ts#cancelBooking": "staff",
   "features/groups/actions.ts#cancelOwnBooking": "authenticated",
+  "features/guide/actions.ts#finishWelcome": "staff",
+  "features/guide/actions.ts#hideSteps": "staff",
   "features/loans/actions.ts#createBorrowRequest": "authenticated",
   "features/loans/actions.ts#lendCopy": "staff",
   "features/loans/actions.ts#refuseRequest": "staff",
@@ -396,9 +413,12 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/auth/signin": "public",
   "/auth/signup": "public",
   "/auth/verify-email": "public",
+  "/bienvenida": "staff",
   "/books/[id]": "public",
   "/donors": "public",
   "/donors/[id]": "public",
+  "/guia": "staff",
+  "/guia/[slug]": "staff",
   "/horario": "public",
   "/hoy": "staff",
   "/": "public",
@@ -434,7 +454,7 @@ describe("page guards", () => {
   const routes = Object.keys(routeLoaders).map((path) => [routeOf(path), path] as const);
 
   const redirectError = { digest: expect.stringContaining("NEXT_REDIRECT") };
-  const props = { params: Promise.resolve({ id: PAGE_ID }) };
+  const props = { params: Promise.resolve({ id: PAGE_ID, slug: "pedidos" }) };
   const redirecting = routes.filter(([route]) => !["public", "bot"].includes(pagePolicies[route]));
 
   for (const { label, role, verified, suspended = false } of callers) {

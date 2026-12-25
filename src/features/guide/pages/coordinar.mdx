@@ -1,0 +1,46 @@
+import { Case, Cases, HoldDays, LoanDays } from "../article/parts";
+
+Esta página es solo para quien coordina. Sigue el orden de un ciclo.
+
+## Antes de que empiecen las clases
+
+1. En [Ciclos](/admin/terms), usa **Agregar ciclo** con el primer y el último día. Fuera de esas fechas la sala aparece cerrada.
+2. En [Cierres](/admin/closures), agrega los feriados y los días sin atención. Los visitantes leen el motivo.
+3. En [Turnos fijos](/admin/shifts/usual), pon quién atiende cada día. Deja **Libre** lo que falte cubrir.
+
+## Sumar a una persona
+
+1. En [Personas](/admin/people), presiona **Agregar bibliotecario** y búscala por su nombre o su correo.
+2. Le llega un correo que lleva a la bienvenida, donde aprende lo básico en unos minutos. Si la agregaste sin correo, escríbelo después en [Personas](/admin/people).
+3. Acompáñala en su primer turno.
+
+Cuando alguien deja de atender, cambia su rol a lector. Su historia se conserva.
+
+## Durante el ciclo
+
+<Cases>
+  <Case when="Un libro no vuelve">
+
+En [Por recuperar](/admin/recovery), presiona **Decidir**: dar más tiempo, anotar que el lector lo perdió o que no se pudo recuperar.
+
+  </Case>
+  <Case when="Un lector no cumple">
+
+En [Personas](/admin/people) puedes suspender su cuenta. No podrá pedir ni llevarse libros hasta que la reactives.
+
+  </Case>
+  <Case when="Alguien olvidó marcar">
+
+Corrige la hora en [Asistencia](/admin/attendance).
+
+  </Case>
+  <Case when="Quieres saber quién lo hizo">
+
+El [Registro de cambios](/admin/changes) dice quién hizo cada cosa y cuándo.
+
+  </Case>
+</Cases>
+
+## Reglas de préstamo
+
+Hoy un préstamo dura <LoanDays /> y un libro apartado espera <HoldDays />. Se cambian en [Reglas de préstamo](/admin/loan-rules). El sitio, los correos y esta guía muestran el cambio al instante.

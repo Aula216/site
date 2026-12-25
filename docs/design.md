@@ -401,9 +401,9 @@ The staff pages have a shell of their own
 header and footer. Each page does one job, and its name is the same in the
 navigation and in its title.
 
-- [`nav.ts`](../src/components/staff/nav.ts) groups the pages into six areas:
-  _Hoy_, _Préstamos_, _Turnos_, _Catálogo_, _Reportes_ and _Gestión_. A role
-  sees the areas where it may open a page.
+- [`nav.ts`](../src/components/staff/nav.ts) groups the pages into seven areas:
+  _Hoy_, _Préstamos_, _Turnos_, _Catálogo_, _Reportes_, _Gestión_ and _Guía_. A
+  role sees the areas where it may open a page.
 - From the `lg` breakpoint there are three levels, from left to right. The rail
   shows each area as an icon, with its name in a tooltip and a dot when
   something waits in it. The panel starts with _Prestar o recibir_, then lists
@@ -444,6 +444,37 @@ The loans desk is built for the keyboard; its shortcuts are in
 [borrowing](borrowing.md#loan-desk). Keyboard hints appear only where a keyboard
 exists. Intake remembers the librarian's last category in the browser. After a
 book is saved, a card shows the spine code and puts focus on _Registrar otro_.
+
+## Guide
+
+[`src/features/guide/`](../src/features/guide) teaches a librarian the work in
+three steps, each one smaller than the last.
+
+1. The welcome (`/bienvenida`) opens on the first visit to _Hoy_. Each step asks
+   the person to do one thing in a practice panel, and the last one draws their
+   figure for the team page. It can be skipped, and opened again from the guide.
+2. The first steps on _Hoy_ are the same things done for real. The site marks
+   each one from its own data, and the list goes away when all are done.
+3. The guide (`/guia`) has a page for each job, for the day it is needed. A
+   staff page links to the page that explains it.
+
+The practice is the real interface. The components of the desk and of the room
+take their actions from a context (`DeskActions`) or a prop (`RoomActions`), so
+the guide gives them actions that change a desk in memory. A change to the real
+component changes the practice too, and nothing in it reaches the database. Its
+readers have addresses that cannot exist.
+
+[`pages.ts`](../src/features/guide/pages.ts) lists the pages in reading order,
+with who may read each and which staff pages it explains. The text is
+`pages/{slug}.mdx`. To add a page, write the file and add it to `pages.ts` and
+`contents.ts`; a test compares the three. In the text:
+
+- Start with the steps, then a practice, then the cases (`Cases`, `Case`): what
+  can happen and what to do.
+- Name a button with its exact words, in bold.
+- Never write a number that an admin can change. `LoanDays` and `HoldDays` read
+  the loan rules.
+- The repository is public. Leave out keys, phone numbers and names.
 
 ## Emails
 

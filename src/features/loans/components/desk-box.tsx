@@ -9,8 +9,8 @@ import { toast } from "@/components/ui/toast";
 import { codeFromLabel } from "@/features/books/label-code";
 import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
-import { lendCopy, returnLoan, searchDesk } from "../actions";
 import type { DeskCopy } from "../types";
+import { useDeskActions } from "./desk-actions";
 import { DeskMatch, isUsable } from "./desk-match";
 import { LendForm } from "./lend-form";
 import { useReceived } from "./use-received";
@@ -18,7 +18,7 @@ import { useReceived } from "./use-received";
 const SEARCH_DELAY_MS = 180;
 const MIN_QUERY = 2;
 
-interface Found {
+export interface Found {
   query: string;
   copies: DeskCopy[];
   at: Date;
@@ -29,10 +29,18 @@ const firstUsable = (copies: DeskCopy[]) => Math.max(0, copies.findIndex(isUsabl
 /**
  * The whole work of the door in one field. The desk knows where each copy is, so a librarian names
  * the book or the reader and the match itself says what is next: receive it, hand it over or lend it.
- * `initial` is a search already made, for whoever arrives from the QR of a book.
+ * `initial` is a search already made, for whoever arrives from the QR of a book. With `focused` the
+ * field starts ready for Enter.
  */
-export function DeskBox({ initial = null }: { initial?: Found | null }) {
+export function DeskBox({
+  initial = null,
+  focused = false,
+}: {
+  initial?: Found | null;
+  focused?: boolean;
+}) {
   const router = useRouter();
+  const { lendCopy, returnLoan, searchDesk } = useDeskActions();
   const received = useReceived();
   const listId = useId();
   const field = useRef<HTMLInputElement>(null);
@@ -159,6 +167,8 @@ export function DeskBox({ initial = null }: { initial?: Found | null }) {
         />
         <input
           ref={field}
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- A press that made the search led here.
+          autoFocus={focused}
           type="text"
           role="combobox"
           aria-label="Código, título o lector"

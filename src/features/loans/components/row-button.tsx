@@ -7,7 +7,7 @@ import { FormError } from "@/components/ui/form-error";
 import { toast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
-import { lendCopy, returnLoan } from "../actions";
+import { useDeskActions } from "./desk-actions";
 import { resumeDesk } from "./resume-desk";
 import { useReceived } from "./use-received";
 
@@ -68,6 +68,7 @@ export function ReturnButton({
   title: string;
   reader: string;
 }) {
+  const { returnLoan } = useDeskActions();
   const received = useReceived();
   return (
     <RowButton
@@ -90,6 +91,7 @@ export function HandOverButton({
   title: string;
   reader: { name: string; email: string };
 }) {
+  const { lendCopy } = useDeskActions();
   return (
     <RowButton
       label={`Entregar ${title} a ${reader.name}`}

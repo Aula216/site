@@ -6,7 +6,7 @@ import type { DeskBook } from "../types";
 
 /** The columns that every list of books in the panel shares, so covers and titles line up. */
 const DESK_COLUMNS =
-  "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 sm:items-center sm:gap-x-4";
+  "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 @measure:items-center @measure:gap-x-4";
 
 export function RowCover({ book }: { book: Pick<DeskBook, "title" | "imageUrl"> }) {
   return <BookCover title={book.title} imageUrl={book.imageUrl} size="row" decorative />;
@@ -49,12 +49,13 @@ export function DeskRow({ book, repeated, detail, when, children, className }: D
       className={cn(
         DESK_COLUMNS,
         // The last track holds the widest button, so the dates of every list line up.
-        when && "sm:grid-cols-[2rem_minmax(0,1fr)_11rem_5.5rem] sm:[&>button]:justify-self-end",
+        when &&
+          "@measure:grid-cols-[2rem_minmax(0,1fr)_11rem_5.5rem] @measure:[&>button]:justify-self-end",
         className,
       )}
     >
       {repeated ? <span /> : <RowCover book={book} />}
-      <div className="grid min-w-0 sm:contents">
+      <div className="grid min-w-0 @measure:contents">
         <div className="min-w-0">
           <p className={cn(repeated && "sr-only")}>
             <Link

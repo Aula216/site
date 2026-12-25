@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { SCHOOL_EMAIL_HINT } from "@/features/auth/core/email";
-import { findPeople } from "@/features/users/actions";
 import { PersonMatches } from "@/features/users/components/person-matches";
 import { isErr } from "@/lib/result";
+import { useDeskActions } from "./desk-actions";
 
 const SEARCH_DELAY_MS = 250;
 const MIN_QUERY = 2;
@@ -21,6 +21,7 @@ export function PersonPicker({
   person: Person | null;
   onChange: (person: Person | null) => void;
 }) {
+  const { findPeople } = useDeskActions();
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; people: Omit<Person, "isNew">[] } | null>(
     null,

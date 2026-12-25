@@ -1,0 +1,31 @@
+import { Case, Cases } from "../article/parts";
+
+La revisión compara los estantes con el catálogo. Sirve para encontrar libros perdidos y libros fuera de lugar. Se hace por tramos, así que puedes avanzar uno en cada turno.
+
+1. En tu celular, abre [Revisión](/admin/check) y elige un tramo.
+2. Presiona **Escanear** y pasa la cámara por los lomos. Cada libro sale de **Por revisar**.
+3. Atiende los **Avisos**. Si un libro es de otro lugar, llévalo allí, o presiona **Queda aquí** si este será su sitio.
+4. Cuando no quede ninguno, presiona **Ya no hay más**.
+5. Sigue con el **Siguiente tramo** o presiona **Terminar la revisión**.
+
+Los que faltan pasan a [Perdidos](/admin/missing).
+
+## Casos
+
+<Cases>
+  <Case when="La etiqueta no se lee">
+
+Escribe el código a mano. Luego imprime otra etiqueta desde [Etiquetas](/admin/labels).
+
+  </Case>
+  <Case when="Aparece un libro perdido">
+
+Búscalo en [Perdidos](/admin/missing) y presiona **Apareció**. Vuelve al catálogo.
+
+  </Case>
+  <Case when="El libro está prestado">
+
+Si está en el estante, alguien lo devolvió sin avisar. Recíbelo desde [Hoy](/hoy).
+
+  </Case>
+</Cases>

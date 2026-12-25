@@ -71,6 +71,7 @@ way. Tests may cross.
 | `bot/`                             | The WhatsApp bot, a Go program. It runs on a server of its own and is not part of the Worker.                              |
 | `src/features/calendar/`           | Shifts, terms, closures, attendance and the open sign. See [calendar](calendar.md).                                        |
 | `src/features/groups/`             | Study groups that book the room. See [calendar](calendar.md#study-groups).                                                 |
+| `src/features/guide/`              | The welcome, first steps and guide of the librarians. See [design](design.md#guide).                                       |
 | `src/features/auth/`               | Sessions, passwords, passkeys, one-time codes, rate limits. See [accounts and roles](auth.md).                             |
 | `src/features/books/`              | Titles, copies, locations, categories, images, search and filters, favorites, collection counts and the staff forms.       |
 | `src/features/books/search.ts`     | Search text normalisation and code detection. `sql.ts` holds the shared SQL fragments.                                     |

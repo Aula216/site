@@ -1,0 +1,67 @@
+/* The text of the guide, which comes from Markdown and has no classes of its own. */
+.article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  font-size: var(--text-lg);
+  line-height: 1.75;
+}
+
+.article h2 {
+  margin-top: 1.5rem;
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+  scroll-margin-top: 1.5rem;
+}
+
+.article > h2:first-child {
+  margin-top: 0;
+}
+
+.article strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.article ol {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.article ol > li {
+  position: relative;
+  padding-left: 2.75rem;
+  counter-increment: step;
+}
+
+.article ol > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--sunken);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The practice is a piece of the panel, so it keeps the sizes of the panel. */
+.article figure {
+  margin-block: 0.5rem;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+.article blockquote {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+}

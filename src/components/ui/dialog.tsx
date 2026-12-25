@@ -39,7 +39,7 @@ export function Dialog({
         <Radix.Overlay className="fixed inset-0 z-50 bg-scrim data-[state=open]:animate-fade-in" />
         <Radix.Content
           // The toast reads this to keep clear of its buttons.
-          data-sheet={search ? undefined : ""}
+          data-bottom-actions={search ? undefined : ""}
           // Radix asks for a description, or for this to say there is none.
           {...(description ? {} : { "aria-describedby": undefined })}
           // The dialog takes the focus, not its close button. A field would open the keyboard.

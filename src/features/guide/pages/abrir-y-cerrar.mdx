@@ -1,0 +1,42 @@
+import { Case, Cases, TryIt } from "../article/parts";
+
+El sitio dice si la sala está abierta. Lo sabe por ti, así que marca tu llegada apenas entres.
+
+## Al llegar
+
+1. Revisa que todo esté en su lugar y limpia las mesas si hace falta.
+2. En [Hoy](/hoy), presiona **Abrir la sala**.
+3. Elige hasta qué hora te quedas y confirma.
+
+<TryIt what="room" />
+
+## Al irte
+
+1. Pide a quienes no se llevan su libro que lo devuelvan al estante.
+2. Presiona **Cerrar la sala**. Si queda otra persona encargada, el botón dice **Marcar mi salida** y la sala sigue abierta.
+3. Apaga las luces, desenchufa lo que usaste y cierra la puerta.
+
+## Casos
+
+<Cases>
+  <Case when="Te quedas más tiempo">
+
+Presiona **Cambiar hora**. El sitio muestra la nueva hora al instante.
+
+  </Case>
+  <Case when="Ya hay alguien a cargo">
+
+Presiona **Marcar mi llegada**. Así también queda tu asistencia.
+
+  </Case>
+  <Case when="Olvidaste cerrar">
+
+El sitio cierra solo a la hora que dijiste. Tu asistencia queda como «Salida sin marcar» y quien coordina puede corregirla.
+
+  </Case>
+  <Case when="No es tu turno">
+
+Puedes abrir igual. La sala abre siempre que haya una persona encargada dentro.
+
+  </Case>
+</Cases>

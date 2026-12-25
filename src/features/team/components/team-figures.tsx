@@ -30,11 +30,14 @@ export function TeamFigures({
   );
 }
 
+/** The outline of a person who has no figure yet. */
+export const FigureOutline = () => <span aria-hidden className={styles.outline} />;
+
 /** The outline of whoever comes next. */
 export function YourPlace({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} className={styles.yours}>
-      <span aria-hidden className={styles.outline} />
+      <FigureOutline />
       <span className="mt-3 block text-xl font-semibold underline decoration-1 underline-offset-4">
         {children}
       </span>

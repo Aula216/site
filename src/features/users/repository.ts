@@ -45,10 +45,10 @@ export async function searchPeople(query: string) {
     .limit(PEOPLE_FOUND);
 }
 
-export async function userExists(userId: string) {
+export async function findRole(userId: string) {
   const db = await getDb();
-  const [row] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId)).limit(1);
-  return row !== undefined;
+  const [row] = await db.select({ role: user.role }).from(user).where(eq(user.id, userId)).limit(1);
+  return row?.role;
 }
 
 export async function updateUserName(userId: string, name?: string) {
