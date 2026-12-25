@@ -301,6 +301,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-synthesis: none;
+
+    /* An open dialog hides the scrollbar and adds its width here, but the gutter still holds it. */
+    &[data-scroll-locked] {
+      margin-right: 0 !important;
+    }
   }
 
   h1,
