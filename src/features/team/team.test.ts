@@ -5,11 +5,17 @@ import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { listTeam } from "./repository";
-import { getTeamChoice, leaveTeamPageService, saveTeamProfileService } from "./service";
+import { randomFigure } from "./figure";
+import {
+  getTeamChoice,
+  leaveTeamPageService,
+  saveFigureService,
+  saveTeamProfileService,
+} from "./service";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const profile = { line: "Abro los martes", sinceYear: 2024, figure: "curls" as const };
+const profile = { line: "Abro los martes", sinceYear: 2024 };
 
 let testDb: TestDatabase;
 
@@ -59,7 +65,21 @@ describe("the page of the team", () => {
 
     await leaveTeamPageService(ana);
     expect(await listTeam()).toEqual([]);
-    expect(await getTeamChoice(ana)).toEqual({ ...profile, shown: false });
+    expect(await getTeamChoice(ana)).toEqual({ ...profile, figure: null, shown: false });
+  });
+
+  it("draws the figure a person builds, which does not bring back whoever left", async () => {
+    const ana = await person("ana", "librarian");
+    await giveTurn("ana");
+    const figure = randomFigure();
+
+    await saveFigureService(ana, figure);
+    expect(await listTeam()).toMatchObject([{ id: "ana", figure }]);
+
+    await leaveTeamPageService(ana);
+    await saveFigureService(ana, null);
+    expect(await listTeam()).toEqual([]);
+    expect(await getTeamChoice(ana)).toMatchObject({ figure: null, shown: false });
   });
 
   it("shows staff without turns only once they fill in their profile", async () => {
@@ -77,6 +97,7 @@ describe("the page of the team", () => {
 
     expect(await getTeamChoice(reader)).toBeNull();
     await expect(saveTeamProfileService(reader, profile)).rejects.toThrow(refusal);
+    await expect(saveFigureService(reader, randomFigure())).rejects.toThrow(refusal);
     await expect(leaveTeamPageService(reader)).rejects.toThrow(refusal);
     expect(await listTeam()).toEqual([]);
   });

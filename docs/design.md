@@ -325,17 +325,22 @@ is in the room at what hour is not for everyone. Last comes how to join.
 Whoever has, or had, a turn appears with their first name and the initial of
 their surname. An account that never opens the room, such as the automatic one,
 stays out until its owner fills in the profile. In Mi cuenta each person can add
-a line and the year they started, choose their figure, or take themselves off.
+a line and the year they started, build their figure, or take themselves off.
 Who left the team stays under _También fueron parte_, and a suspended person is
 not shown. The page has to read well with no name and with no usual week, so
 each part is absent when it is empty.
 
-Nobody guesses how a volunteer looks. Until a person chooses a figure
-([`figure-picker.tsx`](../src/features/team/components/figure-picker.tsx)), they
-appear as a reader in a hat behind an open book. The figures are WebP files of
-406 by 560 pixels in `public/figures/`, one for each name in
-[`figure.ts`](../src/lib/db/schema/figure.ts). They share a scale and a ground
-line, and their clothes keep to navy, cream, grey, camel and ink.
+Nobody guesses how a volunteer looks. Until a person builds a figure, they
+appear as a reader in a hat behind an open book. In Mi cuenta they build one
+([`figure-builder.tsx`](../src/features/team/components/figure-builder.tsx)):
+skin, hair, face, clothes and pose. Every choice goes with every other, none is
+labelled for women or men, and the builder opens with a random figure.
+
+A figure is a stack of WebP pictures of 406 by 560 pixels in `public/figures/`,
+which share a scale and a ground line. Their names come from the choices in
+[`schema/figure.ts`](../src/lib/db/schema/figure.ts), and
+[`figure.ts`](../src/features/team/figure.ts) orders them from back to front.
+Clothes keep to navy, cream, grey, camel and ink.
 
 People call the room _El 216_, so every text does too, never _La 216_.
 

@@ -1,0 +1,58 @@
+/* The colours of the drawn clothes, hair and skin, as they look in the pictures. */
+.swatch {
+  display: block;
+  border: 1px solid var(--input);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.navy {
+  --swatch: #23458c;
+}
+.cream {
+  --swatch: #eeece8;
+}
+.grey {
+  --swatch: #9aa3b3;
+}
+.camel {
+  --swatch: #d9b07c;
+}
+.ink {
+  --swatch: #35373c;
+}
+
+.hair-black {
+  --swatch: #2e2c2b;
+}
+.hair-brown {
+  --swatch: #59453d;
+}
+.hair-copper {
+  --swatch: #b85c38;
+}
+.hair-blond {
+  --swatch: #d9b878;
+}
+.hair-silver {
+  --swatch: #b5b5b6;
+}
+.hair-blue {
+  --swatch: #3b7cc0;
+}
+
+.skin-light {
+  --swatch: #ecd3c5;
+}
+.skin-tan {
+  --swatch: #dfa985;
+}
+.skin-bronze {
+  --swatch: #c27b4c;
+}
+.skin-brown {
+  --swatch: #a55a30;
+}
+.skin-deep {
+  --swatch: #6b3a24;
+}

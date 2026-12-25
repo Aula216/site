@@ -23,7 +23,7 @@
   display: block;
   aspect-ratio: 406 / 560;
   background: var(--border);
-  mask: url("/figures/short.webp") center / contain no-repeat;
+  mask: url("/figures/outline.webp") center / contain no-repeat;
   transition: background-color var(--default-transition-duration);
 }
 

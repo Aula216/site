@@ -10,6 +10,7 @@ import { requireVerifiedPage } from "@/features/auth/protected-action";
 import { ChatLink } from "@/features/chat/components/chat-link";
 import { getChatLink } from "@/features/chat/service";
 import { formatDay } from "@/features/loans/format";
+import { FigureRow } from "@/features/team/components/figure-row";
 import { TeamRow } from "@/features/team/components/team-row";
 import { getTeamChoice } from "@/features/team/service";
 import { publicName } from "@/lib/person-name";
@@ -47,6 +48,7 @@ export default async function AccountPage() {
           <EmailRow email={user.email} />
           {chat && <ChatLink linked={chat.linked} />}
           {team && <TeamRow name={publicName(user.name)} entry={team} />}
+          {team?.shown && <FigureRow figure={team.figure} />}
         </CardList>
       </section>
       <section aria-labelledby="entrar" className="grid gap-2">
