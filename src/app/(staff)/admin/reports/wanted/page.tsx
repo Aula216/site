@@ -4,6 +4,7 @@ import { ReportFrame } from "@/features/reports/components/report-frame";
 import { WantedTitles } from "@/features/reports/components/wanted-titles";
 import { readPeriod } from "@/features/reports/period-query";
 import { getWantedReport } from "@/features/reports/service";
+import { limaDay } from "@/lib/lima";
 
 export const metadata: Metadata = { title: "Libros más pedidos" };
 
@@ -14,17 +15,19 @@ export default async function WantedReportPage({
 }) {
   await requirePermissionPage("report.read");
   // oxlint-disable-next-line react/purity -- A server component renders once per request.
-  const period = readPeriod((await searchParams) ?? {}, new Date());
-  const titles = await getWantedReport(period);
+  const now = new Date();
+  const period = readPeriod((await searchParams) ?? {}, now);
+  const report = await getWantedReport(period);
 
   return (
     <ReportFrame
       title="Más pedidos"
-      description="Los títulos que más se pidieron, para saber de cuáles faltan ejemplares."
+      description="De qué libros conviene conseguir más ejemplares."
       path="/admin/reports/wanted"
       period={period}
+      today={limaDay(now)}
     >
-      <WantedTitles titles={titles} />
+      <WantedTitles report={report} />
     </ReportFrame>
   );
 }

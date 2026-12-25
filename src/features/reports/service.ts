@@ -41,7 +41,27 @@ export async function getLoansReport(period: Period, now: Date) {
   return { loans, requests, movement: movementIn(period, byDay) };
 }
 
-export const getWantedReport = (period: Period) => listWantedTitles(period, TITLES_SHOWN);
+export type LoansReport = Awaited<ReturnType<typeof getLoansReport>>;
+
+/**
+ * A title is short of copies when more people wanted it than there are copies. Those come first,
+ * so the few titles shown are the ones to get.
+ */
+export async function getWantedReport(period: Period) {
+  const wanted = (await listWantedTitles(period)).map((title) => ({
+    ...title,
+    isShort: title.people > title.copies,
+  }));
+  const short = wanted.filter(({ isShort }) => isShort);
+  const enough = wanted.filter(({ isShort }) => !isShort);
+  return {
+    total: wanted.length,
+    short: short.length,
+    titles: [...short, ...enough].slice(0, TITLES_SHOWN),
+  };
+}
+
+export type WantedReport = Awaited<ReturnType<typeof getWantedReport>>;
 
 const ENDINGS: Record<AttendanceEnd, string> = {
   marked: "Marcada",

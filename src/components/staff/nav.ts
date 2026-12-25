@@ -82,10 +82,10 @@ const AREAS: NavArea[] = [
     label: "Reportes",
     icon: BarChart3,
     pages: [
-      { href: "/admin/reports", label: "Préstamos", permission: "report.read", keeps: PERIOD },
+      { href: "/admin/reports", label: "Movimiento", permission: "report.read", keeps: PERIOD },
       {
         href: "/admin/reports/attendance",
-        label: "Asistencia",
+        label: "Horario cumplido",
         permission: "report.read",
         keeps: PERIOD,
       },
