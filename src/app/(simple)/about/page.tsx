@@ -87,7 +87,7 @@ export default async function AboutPage() {
           libros, ver cuáles están disponibles y decirte el horario. No ve cuentas ni préstamos de
           nadie, y no puede pedir un libro por ti.
         </p>
-        <code className="mt-3 block w-fit max-w-full rounded-md bg-muted px-3 py-2 font-mono text-sm break-all select-all">
+        <code className="mt-3 block w-fit max-w-full rounded-md border bg-surface px-3 py-2 font-mono text-sm break-all select-all">
           {siteConfig.url}/mcp
         </code>
       </section>
