@@ -79,6 +79,7 @@ const FIELDS: Record<string, { label: string; read: Read }> = {
   day: { label: "Día", read: weekdayAndDate },
   startsAt: { label: "Desde", read: minute },
   endsAt: { label: "Hasta", read: minute },
+  people: { label: "Personas", read: plain },
   userId: { label: "Encargado", read: named("Nadie") },
   fromDay: { label: "Desde el", read: weekdayAndDate },
   untilDay: { label: "Hasta el", read: weekdayAndDate },

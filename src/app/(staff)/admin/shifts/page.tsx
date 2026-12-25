@@ -11,7 +11,9 @@ import { WeekNav } from "@/features/calendar/components/week-nav";
 import { listStaff } from "@/features/calendar/repository";
 import { WeekQuerySchema } from "@/features/calendar/schemas";
 import { getShiftsAhead, getWeek } from "@/features/calendar/service";
-import { limaDay, mondayOf } from "@/lib/lima";
+import { StaffBookings } from "@/features/groups/components/staff-bookings";
+import { getBookings } from "@/features/groups/service";
+import { limaDay, limaMinute, mondayOf } from "@/lib/lima";
 
 export const metadata: Metadata = { title: "Turnos" };
 
@@ -65,9 +67,10 @@ export default async function ShiftsPage({
   const today = limaDay(now);
   const { week } = WeekQuerySchema.parse((await searchParams) ?? {});
   const monday = mondayOf(week ?? today);
-  const [days, shiftsAhead, staff] = await Promise.all([
+  const [days, shiftsAhead, groups, staff] = await Promise.all([
     getWeek(monday),
     getShiftsAhead(now, DAYS_AHEAD),
+    getBookings(monday, monday + 6),
     plans ? listStaff() : Promise.resolve(undefined),
   ]);
   const planned = days.some(({ shifts }) => shifts.length > 0);
@@ -85,6 +88,12 @@ export default async function ShiftsPage({
       ) : (
         <Missing plans={plans} />
       )}
+      <StaffBookings
+        title="Grupos de estudio"
+        bookings={groups}
+        today={today}
+        minute={limaMinute(now)}
+      />
     </StaffPage>
   );
 }

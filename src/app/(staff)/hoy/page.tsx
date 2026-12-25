@@ -4,12 +4,14 @@ import { requirePermissionPage } from "@/features/auth/protected-action";
 import { RoomDay } from "@/features/calendar/components/room-day";
 import { capitalize, formatWeekday } from "@/features/calendar/format";
 import { getRoomDesk } from "@/features/calendar/service";
+import { StaffBookings } from "@/features/groups/components/staff-bookings";
+import { getBookingsToday } from "@/features/groups/service";
 import { DeskBox } from "@/features/loans/components/desk-box";
 import { TodayLists } from "@/features/loans/components/today-lists";
 import { searchDeskCopies } from "@/features/loans/repository/desk";
 import { DeskSearchSchema } from "@/features/loans/schemas";
 import { getTodayService } from "@/features/loans/service";
-import { limaDay } from "@/lib/lima";
+import { limaDay, limaMinute } from "@/lib/lima";
 
 export const metadata: Metadata = { title: "Hoy" };
 
@@ -28,10 +30,11 @@ export default async function TodayPage({
 }) {
   const { user } = await requirePermissionPage("loan.handle");
   const code = (await searchParams)?.code;
-  const [today, desk, scanned] = await Promise.all([
+  const [today, desk, scanned, groups] = await Promise.all([
     getTodayService(),
     getRoomDesk(user.id),
     searchScanned(code),
+    getBookingsToday(new Date()),
   ]);
 
   return (
@@ -43,6 +46,12 @@ export default async function TodayPage({
       <section aria-label="Prestar o recibir">
         <DeskBox key={scanned?.query} initial={scanned} />
       </section>
+      <StaffBookings
+        title="Grupos de estudio"
+        bookings={groups}
+        today={limaDay(today.now)}
+        minute={limaMinute(today.now)}
+      />
       <TodayLists today={today} />
     </StaffPage>
   );

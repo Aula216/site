@@ -69,13 +69,21 @@ export const KINDS: Record<EventKind, Kind> = {
   "term.removed": { area: "turnos", did: "quitó un ciclo", own: true },
   "closure.added": { area: "turnos", did: "agregó un cierre", own: true },
   "closure.removed": { area: "turnos", did: "quitó un cierre", own: true },
+  "group.booked": { area: "turnos", did: "reservó la sala para un grupo", own: true },
+  "group.cancelled": { area: "turnos", did: "canceló la reserva de un grupo", own: true },
   "room.arrived": { area: "turnos", did: "llegó a la sala", own: true },
   "room.left": { area: "turnos", did: "salió de la sala", own: true },
   "attendance.corrected": { area: "turnos", did: "corrigió la asistencia de" },
 };
 
 /** What a reader does alone. It keeps readers out of the list of people to filter by. */
-export const READER_KINDS: EventKind[] = ["loan.renewed", "chat.linked", "chat.unlinked"];
+export const READER_KINDS: EventKind[] = [
+  "loan.renewed",
+  "chat.linked",
+  "chat.unlinked",
+  "group.booked",
+  "group.cancelled",
+];
 
 export const kindsOf = (area: Area) =>
   (Object.keys(KINDS) as EventKind[]).filter((kind) => KINDS[kind].area === area);

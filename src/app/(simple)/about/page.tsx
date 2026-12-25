@@ -66,6 +66,17 @@ export default async function AboutPage() {
           </li>
         ))}
       </ol>
+      <section aria-labelledby="grupos">
+        <h2 id="grupos" className="text-xl font-semibold">
+          Para estudiar en grupo
+        </h2>
+        <p className="mt-1 max-w-measure text-pretty text-muted-foreground">
+          <Link href="/reservar" className={link}>
+            Reserva la sala
+          </Link>{" "}
+          hasta 1 hora, en las horas en que está abierta. Es para grupos de 2 a 8 personas.
+        </p>
+      </section>
     </ReaderPage>
   );
 }
