@@ -67,6 +67,8 @@ const FIELDS: Record<string, { label: string; read: Read }> = {
     read: (value) => (String(value).includes("@") ? String(value) : "Sin correo"),
   },
   motivation: { label: "Mensaje", read: plain },
+  line: { label: "Presentación", read: plain },
+  sinceYear: { label: "En el equipo desde", read: plain },
   role: { label: "Rol", read: oneOf(ROLE_LABELS) },
   loanDays: { label: "Días de préstamo", read: days },
   renewable: { label: "Renovación", read: yesNo },

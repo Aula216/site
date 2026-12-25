@@ -28,6 +28,8 @@ export const KINDS: Record<EventKind, Kind> = {
   "person.joined": { area: "personas", did: "unió con sus turnos la cuenta de" },
   "chat.linked": { area: "personas", did: "vinculó su WhatsApp", own: true },
   "chat.unlinked": { area: "personas", did: "desvinculó su WhatsApp", own: true },
+  "team.shown": { area: "personas", did: "se presentó en la página del equipo", own: true },
+  "team.hidden": { area: "personas", did: "se retiró de la página del equipo", own: true },
   "book.added": { area: "catalogo", did: "agregó el libro" },
   "book.edited": { area: "catalogo", did: "editó el libro" },
   "book.archived": { area: "catalogo", did: "retiró del catálogo el libro" },

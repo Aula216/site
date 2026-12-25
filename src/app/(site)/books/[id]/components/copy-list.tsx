@@ -60,7 +60,7 @@ export function CopyList({
               {editionOf(copy) && (
                 <p className="text-sm text-muted-foreground">{editionOf(copy)}</p>
               )}
-              {staff && copy.donor && (
+              {copy.donor && (
                 <p className="text-sm text-muted-foreground">Donado por {copy.donor.name}</p>
               )}
             </div>

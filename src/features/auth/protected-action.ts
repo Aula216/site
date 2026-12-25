@@ -102,7 +102,7 @@ export function protectedAction<TInput extends z.ZodTypeAny, TOutput>(
 
 /** For a change every visitor can see: each success also drops the cached public pages. */
 export function publishingAction<TInput extends z.ZodTypeAny, TOutput>(
-  permission: Permission,
+  permission: Permission | null,
   schema: TInput,
   handler: Handler<TInput, TOutput>,
 ) {

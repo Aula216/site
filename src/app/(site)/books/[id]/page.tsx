@@ -16,6 +16,7 @@ import { listRelatedBooks } from "@/features/books/repository/titles";
 import { getBookByIdService } from "@/features/books/service/titles";
 import { OpenSign } from "@/features/calendar/components/open-sign";
 import { getRoomSign } from "@/features/calendar/service";
+import { DonorCredit } from "@/features/donors/components/donor-credit";
 import { daysOverdue, formatDay } from "@/features/loans/format";
 import { getReaderHold } from "@/features/loans/repository/reader";
 import { isErr } from "@/lib/result";
@@ -176,6 +177,21 @@ export default async function BookPage({ params }: BookPageProps) {
             {detail.description && (
               <p className="mt-8 max-w-measure text-base text-pretty">{detail.description}</p>
             )}
+
+            <div className="mt-6 grid gap-1">
+              <DonorCredit donors={detail.copies.map(({ donor }) => donor)} />
+              {detail.lendableCount === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  ¿Tienes uno en casa?{" "}
+                  <Link
+                    href="/donors#donar"
+                    className="font-semibold text-foreground underline underline-offset-4"
+                  >
+                    Dónalo a la sala
+                  </Link>
+                </p>
+              )}
+            </div>
 
             <Disclosure
               title="Ejemplares"

@@ -1,7 +1,8 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /** The pages and photos whose response is the same for every visitor who has no session. */
-const PUBLIC_PAGE = /^\/(?:$|books\/[^/]+$|donors$|horario$|about$|privacy$|terms$)/;
+const PUBLIC_PAGE =
+  /^\/(?:$|books\/[^/]+$|donors(?:\/[^/]+)?$|team$|horario$|about$|privacy$|terms$)/;
 const MEDIA = /^\/media\//;
 
 const SESSION_COOKIE = /(?:^|;\s*)session=[^;]/;
