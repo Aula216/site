@@ -35,7 +35,8 @@ page and signs in.
 - Arguments outside the schema are refused, and so is a request over 16 KB.
 - Each network can make about 60 calls in a minute. The limit is the `MCP_CALLS`
   [binding](configuration.md#cloudflare-bindings), which counts in each
-  Cloudflare location. An IPv6 network is a /64.
+  Cloudflare location. It reacts some seconds late, so a short burst can pass.
+  An IPv6 network is a /64.
 - A page of another site cannot call it: [`middleware.ts`](../src/middleware.ts)
   refuses its `Origin`. A program that sends no `Origin` passes, on this path
   only.
