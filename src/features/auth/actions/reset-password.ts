@@ -7,6 +7,7 @@ import { sendAccountNotice } from "@/features/auth/core/mailer";
 import { refuseNewPassword } from "@/features/auth/core/new-password";
 import { claimPasswordReset, deletePasswordResetCookie } from "@/features/auth/core/password-reset";
 import { startSession, updateUserPassword } from "@/features/auth/core/session";
+import { returnPath } from "@/features/auth/return-path";
 import { isErr } from "@/lib/result";
 
 type FormState = { error: string } | null;
@@ -45,5 +46,5 @@ export async function resetPasswordAction(
   await deletePasswordResetCookie();
   await startSession(id);
   after(() => sendAccountNotice(email, { kind: "password" }));
-  redirect("/");
+  redirect(returnPath(formData.get("next")));
 }

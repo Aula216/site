@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, useActionState, useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Field } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { LandingInput } from "@/components/ui/landing-input";
@@ -10,11 +9,7 @@ import { PasswordField } from "@/components/ui/password-field";
 import { signInAction } from "@/features/auth/actions/signin";
 import { PasskeySignIn } from "@/features/auth/components/passkey-sign-in";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
-
-/** Reads the URL behind its own Suspense boundary, so the rest of the page stays static. */
-function NextField() {
-  return <input type="hidden" name="next" value={useSearchParams().get("next") ?? ""} />;
-}
+import { NextField } from "../next-field";
 
 export function SignInForm() {
   const [state, formAction] = useActionState(signInAction, null);
@@ -24,9 +19,7 @@ export function SignInForm() {
   return (
     <AuthShell title="Iniciar sesión">
       <form action={formAction} className="grid gap-4">
-        <Suspense>
-          <NextField />
-        </Suspense>
+        <NextField />
         <FormError message={state?.error} />
         <Field label="Correo">
           <LandingInput
