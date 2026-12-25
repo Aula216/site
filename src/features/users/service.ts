@@ -24,7 +24,7 @@ export async function addLibrarianService(
   person: { name: string; email: string | null },
 ) {
   if (person.email && (await findByEmail(person.email))) {
-    throw new UserError("Ese correo ya tiene cuenta. Búscala en la lista y cámbiale el rol.");
+    throw new UserError("Ese correo ya tiene cuenta. Vuelve a buscar y elige a esa persona.");
   }
   if (person.email && !isSchoolEmail(person.email)) throw new UserError(SCHOOL_EMAIL_ONLY);
   await addLibrarianRecord(person, actorId);
