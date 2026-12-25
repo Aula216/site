@@ -1,0 +1,86 @@
+.story {
+  --stop: 2.25rem;
+  --line: 2px;
+
+  display: grid;
+}
+
+/* On a phone the line runs down between the figures and the words. */
+.keeper {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.5rem var(--stop) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--foreground);
+}
+
+/* The first stop holds the key. */
+.keeper:first-child .stop {
+  width: var(--stop);
+  height: var(--stop);
+  color: var(--background);
+}
+
+/* The line, from the middle of a stop to the next one. */
+.keeper:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(6.5rem + (var(--stop) - var(--line)) / 2);
+  width: var(--line);
+  height: 100%;
+  background: var(--border);
+}
+
+/* With room, they stand side by side on the line. */
+@media (width >= 48rem) {
+  .story {
+    --gap: 2rem;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  .keeper {
+    grid-template: "figure" auto "stop" var(--stop) "words" 1fr / minmax(0, 1fr);
+    row-gap: 1rem;
+    align-items: start;
+    padding-block: 0;
+  }
+
+  .figure {
+    grid-area: figure;
+    width: 9rem;
+    /* Their shoes almost touch the line, which is in the middle of the next row. */
+    margin-bottom: -1.75rem;
+  }
+
+  .stop {
+    grid-area: stop;
+    place-self: center start;
+  }
+
+  .words {
+    grid-area: words;
+  }
+
+  .keeper:not(:last-child)::before {
+    position: static;
+    grid-area: stop;
+    align-self: center;
+    width: calc(100% + var(--gap));
+    height: var(--line);
+  }
+}

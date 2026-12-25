@@ -50,7 +50,6 @@ export default async function DonorsPage() {
         }
       >
         <p>
-          Muchos vienen del antiguo Centro Federado y de estudiantes cuyos nombres nadie anotó.
           ¿Terminaste la carrera o tienes libros que ya no usas? Aquí le servirán a otro estudiante.
         </p>
       </Hero>
@@ -61,21 +60,6 @@ export default async function DonorsPage() {
         <OpenSign sign={sign} rendered={now.getTime()} className="mt-6" />
       </Chapter>
 
-      <Chapter id="historia" title="De dónde vienen los libros">
-        <div className="grid max-w-measure gap-4 text-lg text-pretty">
-          <p>
-            Durante años el ambiente 216 pasó de mano en mano entre estudiantes. Gran parte de los
-            libros viene del Centro Federado, que ya no existe, y no quedó escrito quién donó cada
-            uno.
-          </p>
-          <p>
-            Alrededor de 2023 el CAE Física se hizo cargo, abrió la sala a todos los estudiantes y
-            empezó a registrar las donaciones.
-          </p>
-          <p>¿Donaste un libro y no estás en la lista? Avísanos en la sala y te agregamos.</p>
-        </div>
-      </Chapter>
-
       {donors.length > 0 && (
         <Chapter
           id="donantes"
@@ -83,6 +67,9 @@ export default async function DonorsPage() {
           lead={`Sabemos quién donó ${totalCopies} de los ${copyCount} libros. Cada donante recibe un elemento de la tabla periódica, y el número atómico es la cantidad de libros que donó.`}
         >
           <DonorsByElement donors={donors} />
+          <p className="mt-10 max-w-measure text-base text-pretty text-muted-foreground">
+            ¿Donaste un libro y no estás en la lista? Avísanos en la sala y te agregamos.
+          </p>
         </Chapter>
       )}
     </>

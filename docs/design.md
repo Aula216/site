@@ -299,10 +299,8 @@ it, and a donor lands there to find their name.
    give.
 3. Three steps say how to give, with the sign that says when the room is open.
    There is no form: a donor row holds no contact data, so the book comes first.
-4. A short history says where the books came from, why many have no donor, and
-   what to do if a name is missing.
-5. The donors come last, grouped by element, under how many of the books have a
-   known donor.
+4. The donors come last, grouped by element, under how many of the books have a
+   known donor. After them it says what to do if a name is missing.
 
 Each donor has an element of the periodic table as a badge
 ([`elements.ts`](../src/features/donors/elements.ts)). Its atomic number is the
@@ -323,7 +321,11 @@ is a drawn person who stands over their name. The last place is an outline and
 leads to how to join, like the empty place on the table of the donors. Then a
 week of classes is drawn with the timeline of the panel. Turns that touch are
 one block, with its hours and the number of turns and without names, since who
-is in the room at what hour is not for everyone. Last comes how to join.
+is in the room at what hour is not for everyone. After it, a short story says
+why the room is open to everyone and who has been in charge of it, as a key that
+passes along a line of people
+([`room-story.tsx`](../src/features/team/components/room-story.tsx)). Their
+names are in the code, because most have no account. Last comes how to join.
 
 Whoever has, or had, a turn appears with their first name and the initial of
 their surname. An account that never opens the room, such as the automatic one,

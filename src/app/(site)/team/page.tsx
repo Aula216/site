@@ -4,6 +4,7 @@ import { Chapter, Hero } from "@/components/ui/hero";
 import { OpenSign } from "@/features/calendar/components/open-sign";
 import { OpenWeek } from "@/features/calendar/components/open-week";
 import { getRoomSign, getUsualTurns } from "@/features/calendar/service";
+import { RoomStory } from "@/features/team/components/room-story";
 import { TeamFigures, YourPlace } from "@/features/team/components/team-figures";
 import { listTeam } from "@/features/team/repository";
 import { plural } from "@/lib/plural";
@@ -46,6 +47,26 @@ export default async function TeamPage() {
           <OpenWeek turns={turns} />
         </Chapter>
       )}
+
+      <Chapter
+        id="historia"
+        title="Una sala abierta a todos"
+        lead={
+          <>
+            Alrededor de 2023,{" "}
+            <a
+              href="https://www.instagram.com/caefisica/"
+              className="text-foreground underline decoration-1 underline-offset-4"
+            >
+              @caefisica
+            </a>{" "}
+            se hizo cargo del 216 para abrirlo a todos los estudiantes y animarlos a donar libros.
+            Desde entonces, la llave ha pasado por estas manos.
+          </>
+        }
+      >
+        <RoomStory />
+      </Chapter>
 
       {former.length > 0 && (
         <Chapter id="antes" title="También fueron parte">
