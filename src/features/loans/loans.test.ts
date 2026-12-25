@@ -66,8 +66,12 @@ afterAll(async () => {
   await testDb?.drop();
 });
 
+/** The mails, which outside production are printed. */
+const mailed = () => vi.mocked(console.log).mock.calls.map(([line]) => String(line));
+
 beforeEach(async () => {
   caller.id = "lib";
+  vi.spyOn(console, "log").mockReset();
   await testDb.db.batch(
     ["loans", "requests", "events"].map((table) => testDb.db.prepare(`DELETE FROM ${table}`)),
   );
@@ -171,6 +175,9 @@ describe("setting a copy aside", () => {
     expect(await requestsFor(book.id)).toMatchObject([
       { status: "set_aside", copy_id: book.copies[0].id, decided_by: "lib" },
     ]);
+    expect(mailed()).toEqual([
+      expect.stringMatching(/To ana@x\.test: Hola, Lector ana:[^]*Apartado para ti hasta el/),
+    ]);
     await expect(createBorrowRequestService(book.id, "ben", null)).rejects.toThrow(
       "El libro no está disponible.",
     );
@@ -234,6 +241,9 @@ describe("setting a copy aside", () => {
       failure("ya fue atendido"),
     );
 
+    expect(mailed().slice(1)).toEqual([
+      expect.stringMatching(/To ana@x\.test:[^]*Pedido rechazado[^]*Motivo: Solo en sala/),
+    ]);
     expect((await getReaderActivityService("ana")).past).toMatchObject([
       { status: "refused", reason: "Solo en sala", book: { title: "Rechazado" } },
     ]);

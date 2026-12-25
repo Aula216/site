@@ -1,13 +1,10 @@
 import { and, eq, isNull, lt, lte, sql } from "drizzle-orm";
-import { clothNameFor, coverInitial } from "@/components/catalogue/cloth";
-import { siteConfig } from "@/config/site";
 import type { Database } from "@/lib/db";
 import { books, categories, loans, reminders, user, type ReminderKind } from "@/lib/db/schema";
-import { renderEmail } from "@/lib/emails/render";
 import { endOfDay, limaDay } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
-import { formatWeekday } from "@/features/calendar/format";
 import { hasTermBetween } from "@/features/calendar/sql";
+import { bookMessage, mailDay, OPENING_HOURS, type MailedBook } from "@/features/loans/book-mail";
 import { daysOverdue, overdueLabel } from "@/features/loans/format";
 import { loanIsRenewable } from "@/features/loans/repository/sql";
 
@@ -17,25 +14,17 @@ const WEEK = 7;
 const PER_RUN = 50;
 /** An address that refuses this many times is wrong, and a librarian writes instead. */
 const MAX_ATTEMPTS = 5;
-const OPENING_HOURS = { action: "Ver el horario de la sala", path: "/horario" };
 
-interface Reminder {
+interface Reminder extends MailedBook {
   kind: ReminderKind;
-  bookId: string;
-  title: string;
-  author: string | null;
-  categoryCode: string;
-  imageUrl: string | null;
-  reader: string;
-  email: string;
   dueAt: Date;
   renewable: boolean;
 }
 
 export function reminderMessage(reminder: Reminder, now: Date): Message {
-  const { title, author, dueAt } = reminder;
-  const day = formatWeekday(limaDay(dueAt)).replace(",", "");
-  const { subject, message, hint, action, path } = {
+  const day = mailDay(reminder.dueAt);
+  const late = daysOverdue(reminder.dueAt, now);
+  const words = {
     due_soon: {
       subject: `Tu préstamo vence el ${day}`,
       message: "Puedes devolverlo hasta ese día en el ambiente 216.",
@@ -60,33 +49,11 @@ export function reminderMessage(reminder: Reminder, now: Date): Message {
       ...OPENING_HOURS,
     },
   }[reminder.kind];
-  const greeting = `Hola, ${reminder.reader}:`;
-  const late = daysOverdue(dueAt, now);
-  const due = `${late === null ? "Vence" : "Venció"} el ${day}`;
-  const url = `${siteConfig.url}${path}`;
-  const book = author ? `${title}, de ${author}` : title;
-  return {
-    to: reminder.email,
-    subject: `${subject}: ${title}`,
-    text: [greeting, `${book}\n${due}`, message, hint, `${action}: ${url}`, siteConfig.name].join(
-      "\n\n",
-    ),
-    html: renderEmail("loan", clothNameFor(reminder.categoryCode), {
-      title: subject,
-      greeting,
-      book: title,
-      bookUrl: `${siteConfig.url}/books/${reminder.bookId}`,
-      photo: reminder.imageUrl && new URL(reminder.imageUrl, siteConfig.url).href,
-      initial: coverInitial(title),
-      author,
-      due,
-      late: late === null ? null : overdueLabel(late),
-      message,
-      hint,
-      action,
-      url,
-    }),
-  };
+  return bookMessage(reminder, {
+    ...words,
+    state: `${late === null ? "Vence" : "Venció"} el ${day}`,
+    late: late === null ? null : overdueLabel(late),
+  });
 }
 
 /** The reminder a loan calls for today, from its due date. */

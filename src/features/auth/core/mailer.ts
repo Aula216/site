@@ -1,13 +1,6 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { siteConfig } from "@/config/site";
 import { renderEmail } from "@/lib/emails/render";
-import { sendAsLibrary, type Message, type Sender } from "@/lib/mail";
-
-interface MailOptions {
-  /** Defaults to the `EMAIL` binding. */
-  sender?: Sender;
-  production?: boolean;
-}
+import { sendMail, type MailOptions } from "@/lib/mail";
 
 export function sendVerificationEmail(
   email: string,
@@ -126,13 +119,4 @@ function sendCode({ to, code, title, intro, ignore }: CodeEmail, options?: MailO
     },
     options,
   );
-}
-
-async function sendMail(message: Message, options: MailOptions = {}): Promise<void> {
-  if (!(options.production ?? process.env.NODE_ENV === "production")) {
-    console.log(`[email] To ${message.to}: ${message.text}`);
-    return;
-  }
-  const sender = options.sender ?? (await getCloudflareContext({ async: true })).env.EMAIL;
-  await sendAsLibrary(sender, message);
 }

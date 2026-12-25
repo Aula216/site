@@ -32,6 +32,7 @@ import {
   refuseRequestRecord,
   setRequestAside,
 } from "./repository/requests";
+import { mailDecision } from "./request-mail";
 import { getLoanRules, updateLoanRulesRecord } from "./repository/rules";
 import { LOANS_PAGE_SIZE, type LoanRules } from "./schemas";
 import type { LoanList, ReaderActivity, ReaderItem, Received, Today } from "./types";
@@ -162,6 +163,7 @@ export async function setAsideService(
   if (!(await setRequestAside(requestId, copyId, { by: librarianId, at: now, heldUntil }))) {
     throw await closedRequest(requestId, "Ese ejemplar ya no está disponible. Elige otro.");
   }
+  await mailDecision(requestId);
   revalidateLoanViews();
   return { heldUntil };
 }
@@ -170,6 +172,7 @@ export async function refuseRequestService(requestId: string, reason: string, li
   if (!(await refuseRequestRecord(requestId, { by: librarianId, reason, at: new Date() }))) {
     throw await closedRequest(requestId, "El pedido ya fue atendido.");
   }
+  await mailDecision(requestId);
   revalidateLoanViews();
 }
 

@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Database } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
 import { outer } from "@/lib/db/qualified";
@@ -92,6 +92,29 @@ export async function listHeldRequests(now: Date, limit: number): Promise<HeldRe
     .orderBy(asc(requests.heldUntil), asc(requests.id))
     .limit(limit);
   return rows.map((row) => ({ ...row, heldUntil: row.heldUntil! }));
+}
+
+/** A request the librarians answered, as the mail to its reader needs it. */
+export async function getDecidedRequest(requestId: string) {
+  const db = await getDb();
+  const [row] = await db
+    .select({
+      heldUntil: requests.heldUntil,
+      refusalReason: requests.refusalReason,
+      bookId: books.id,
+      title: books.title,
+      author: books.author,
+      imageUrl: books.imageUrl,
+      categoryCode: categories.code,
+      reader: user.name,
+      email: user.email,
+    })
+    .from(requests)
+    .innerJoin(books, eq(requests.bookId, books.id))
+    .innerJoin(categories, eq(books.categoryId, categories.id))
+    .innerJoin(user, eq(requests.userId, user.id))
+    .where(and(eq(requests.id, requestId), inArray(requests.status, ["set_aside", "refused"])));
+  return row;
 }
 
 export async function getRequestStatus(requestId: string) {
