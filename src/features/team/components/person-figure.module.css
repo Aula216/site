@@ -1,0 +1,9 @@
+/* The pieces are pictures of one size, so they fit when they lie on each other. */
+.pieces {
+  display: grid;
+  overflow: hidden;
+}
+
+.pieces > * {
+  grid-area: 1 / 1;
+}

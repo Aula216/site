@@ -4,6 +4,7 @@ import { getDb, type Database } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
 import { attendance, shiftChanges, teamProfiles, user, weeklySlots } from "@/lib/db/schema";
 import { inList } from "@/lib/db/schema/columns";
+import type { Figure } from "@/lib/db/schema/figure";
 import { publicName } from "@/lib/person-name";
 import type { TeamProfile } from "./schemas";
 
@@ -79,6 +80,18 @@ export async function saveTeamProfileRecord(userId: string, profile: TeamProfile
       subjectId: userId,
       detail: { ...profile },
     }),
+  ]);
+}
+
+/** The figure alone changes, so whoever left the page stays off it. */
+export async function saveFigureRecord(userId: string, figure: Figure | null) {
+  const db = await getDb();
+  await db.batch([
+    db
+      .insert(teamProfiles)
+      .values({ userId, figure })
+      .onConflictDoUpdate({ target: teamProfiles.userId, set: { figure } }),
+    recordEvent(db, { actorId: userId, kind: "team.figure", subjectId: userId }),
   ]);
 }
 

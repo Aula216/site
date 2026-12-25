@@ -2,7 +2,13 @@ import { revalidatePath } from "next/cache";
 import type { AuthUser } from "@/features/auth/core/session";
 import { can } from "@/features/auth/permissions";
 import { UserError } from "@/lib/action";
-import { getTeamEntry, hideTeamProfileRecord, saveTeamProfileRecord } from "./repository";
+import type { Figure } from "@/lib/db/schema/figure";
+import {
+  getTeamEntry,
+  hideTeamProfileRecord,
+  saveFigureRecord,
+  saveTeamProfileRecord,
+} from "./repository";
 import type { TeamProfile } from "./schemas";
 
 function revalidateTeam() {
@@ -25,6 +31,12 @@ async function requirePlace(user: AuthUser) {
 export async function saveTeamProfileService(user: AuthUser, profile: TeamProfile) {
   await requirePlace(user);
   await saveTeamProfileRecord(user.id, profile);
+  revalidateTeam();
+}
+
+export async function saveFigureService(user: AuthUser, figure: Figure | null) {
+  await requirePlace(user);
+  await saveFigureRecord(user.id, figure);
   revalidateTeam();
 }
 

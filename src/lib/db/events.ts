@@ -16,6 +16,7 @@ export type EventKind =
   | "chat.unlinked"
   | "team.shown"
   | "team.hidden"
+  | "team.figure"
   | "book.added"
   | "book.edited"
   | "book.archived"
