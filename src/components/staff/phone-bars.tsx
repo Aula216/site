@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeftRight, CalendarDays, ClipboardList, Menu, Sun } from "lucide-react";
-import { Logo } from "@/components/layout/logo";
+import { LogoMark } from "@/components/layout/logo";
 import { useOpenDesk } from "./desk-dialog";
 import { PendingCount } from "./pending-count";
 import { usePageHref, useStaffNav } from "./staff-nav";
@@ -21,7 +21,13 @@ const TAB_AREAS = [...BEFORE_DESK, ...AFTER_DESK].map(({ area }) => area);
 export function TopBar() {
   return (
     <header className="flex items-center justify-between border-b px-4 py-1 sm:px-6 lg:hidden print:hidden">
-      <Logo href="/hoy" destination="hoy" />
+      <Link
+        href="/hoy"
+        aria-label="Panel del 216, hoy"
+        className="inline-flex min-h-control items-center rounded-md"
+      >
+        <LogoMark />
+      </Link>
       <Link
         href="/"
         className="inline-flex min-h-control items-center rounded-md text-sm font-semibold underline-offset-4 hover:underline"

@@ -13,6 +13,16 @@ interface OpenSignProps {
   className?: string;
 }
 
+/** Full while the room is open, hollow while it is closed. */
+function Lamp({ open }: { open: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("size-2 shrink-0 rounded-full border border-current", open && "bg-current")}
+    />
+  );
+}
+
 /** Whether the room is open now, with the way to the whole schedule. */
 export function OpenSign({ sign, rendered, className }: OpenSignProps) {
   const says = readSign(sign, useNow(rendered));
@@ -25,15 +35,19 @@ export function OpenSign({ sign, rendered, className }: OpenSignProps) {
         className,
       )}
     >
-      {/* Full while the room is open, hollow while it is closed. */}
-      <span
-        aria-hidden
-        className={cn(
-          "size-2 shrink-0 rounded-full border border-current",
-          says.open && "bg-current",
-        )}
-      />
+      <Lamp open={says.open} />
       {says.text}
+    </Link>
+  );
+}
+
+/** The same in a few words. It is the way from the header to the schedule, so it is never empty. */
+export function HeaderSign({ sign, rendered, className }: OpenSignProps) {
+  const says = readSign(sign, useNow(rendered));
+  return (
+    <Link href="/horario" className={cn("flex min-w-0 items-center gap-2", className)}>
+      {says && <Lamp open={says.open} />}
+      <span className="truncate">{says?.short ?? "Horario"}</span>
     </Link>
   );
 }

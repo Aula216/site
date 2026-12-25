@@ -253,12 +253,13 @@ first letter.
 
 ## Catalogue
 
-The title is the open subject, or _Catálogo_, with the search under it. Then
-comes the shelf: two covers in a row on a phone and more as the page widens. On
-a computer a list of subjects stands beside the shelf, each with its cloth and
-its number of titles, and the open subject shows its divisions. On a narrower
-screen a select does the same job, because the list would push the shelf off the
-screen. Staff also see the spine code under each title.
+The page opens on the search. The header already names the library and the list
+marks the open subject, so the title is only for screen readers. Then comes the
+shelf: two covers in a row on a phone and more as the page widens. On a computer
+a list of subjects stands beside the shelf, each with its cloth and its number
+of titles, and the open subject shows its divisions. On a narrower screen a
+select does the same job, because the list would push the shelf off the screen.
+Staff also see the spine code under each title.
 
 ## Book page
 
@@ -339,18 +340,24 @@ for the library, short and literal. Each thing has one name on every page:
 | Going in and out of account | _iniciar_ and _cerrar sesión_ | _salir de la cuenta_        |
 | Adding something            | _agregar_                     | _añadir_                    |
 
+## Header
+
+The brand reads _Biblioteca 216_, with the number as the label of a spine. The
+staff pages show the label alone. Beside the brand, and under it on a phone, are
+a few words about the room: _Abre mañana a las 10:00_. They lead to `/horario`,
+so the menu has no other link to it. The page of a book, the team page and the
+donors page keep [the whole sentence](calendar.md#the-sign) at the step that
+sends a person to the room.
+
 ## Footer
 
 The footer is the back cover of the library, bound in `cloth-navy` in both
-themes. It says first who keeps the library and what makes it grow, with its one
-button: _Dona un libro_. Beside it is where to go (_Visita_) and who is behind
-it (_Quiénes somos_). Below, the number of the room is the largest thing on the
-page (`text-mark`), next to its address. The legal pages are the only small
-links.
-
-It is taller than some pages. A short page ends on `FooterStrip` instead: one
-line in the same cloth with the address and the few links it needs. The pages in
-`(simple)`, the pages in `(own)` and the 404 use it.
+themes, and every reader page ends on the same one. It says first who keeps the
+library and what makes it grow, with its one button: _Dona un libro_. Beside it
+are four links, and below the address with the legal pages. The number of the
+room is stamped into the cloth behind them (`text-mark` in `cloth-shade`), so it
+is large and takes no height. The footer has to stay low, because some pages
+hold only a few lines: a new link replaces one, or goes elsewhere.
 
 ## Admin
 

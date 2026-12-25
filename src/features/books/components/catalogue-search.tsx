@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Column } from "@/components/ui/column";
 import { Select } from "@/components/ui/field";
-import { Page, PageTitle } from "@/components/ui/page";
+import { Page } from "@/components/ui/page";
 import { SearchBox } from "@/components/ui/search-box";
 import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
@@ -16,8 +16,6 @@ import { SubjectNav } from "./subject-nav";
 interface CatalogueSearchProps {
   filters: BookFilters;
   categories: CategoryNode[];
-  /** Beside the title: whether the room is open. */
-  sign?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -40,7 +38,7 @@ const AVAILABILITY = [
  * The URL is the state. Navigation preserves the list for the back button, shared links, and
  * reloads. The server renders the list as `children`.
  */
-export function CatalogueSearch({ filters, categories, sign, children }: CatalogueSearchProps) {
+export function CatalogueSearch({ filters, categories, children }: CatalogueSearchProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -89,13 +87,9 @@ export function CatalogueSearch({ filters, categories, sign, children }: Catalog
 
   return (
     <>
-      <Column className="pt-6 sm:pt-12">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6">
-          <PageTitle className="min-w-0 hyphens-auto break-words">
-            {subject?.name ?? "Catálogo"}
-          </PageTitle>
-          {sign}
-        </div>
+      <Column className="pt-4 sm:pt-8">
+        {/* The header names the library, and the list of subjects marks the open one. */}
+        <h1 className="sr-only">{subject?.name ?? "Catálogo"}</h1>
         <form
           role="search"
           aria-label="Catálogo"

@@ -27,8 +27,8 @@ export function Logo({ href, destination, className }: LogoProps) {
         className,
       )}
     >
-      <LogoMark />
       Biblioteca
+      <LogoMark />
     </Link>
   );
 }
