@@ -24,6 +24,16 @@ const HANGS_BEHIND: readonly Figure["head"][] = [
 
 export const isCover = (head: Figure["head"]) => COVERS.some((cover) => cover === head);
 
+/** The closed eyes of a head, in `public/figures/moving`. */
+export const lidsOf = (skin: Figure["skin"]) => `lids-${skin}`;
+
+/** Whoever has no figure hides behind a book, since nobody guesses what a volunteer looks like. */
+export const READERS = 5;
+
+/** The readers in turn. Each row of five starts with another one. */
+export const readerAt = (place: number) =>
+  `reader-${((place + 2 * Math.floor(place / READERS)) % READERS) + 1}`;
+
 /** The pictures of a figure, from the back to the front. Each is in `public/figures`. */
 export function figurePieces(figure: Figure) {
   const { skin, head, hair, top, topColour, pose } = figure;

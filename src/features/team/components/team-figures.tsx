@@ -1,5 +1,5 @@
 import type { TeamMember } from "../repository";
-import { PersonFigure } from "./person-figure";
+import { MovingFigure } from "./moving-figure";
 import styles from "./team-figures.module.css";
 
 /** The volunteers as people who stand side by side, each over their name. */
@@ -16,7 +16,7 @@ export function TeamFigures({
       {members.map(({ id, name, line, sinceYear, figure }, place) => (
         <li key={id} className="min-w-0 text-center">
           <div className={styles.ground}>
-            <PersonFigure figure={figure} place={place} />
+            <MovingFigure figure={figure} place={place} />
           </div>
           <p className="mt-3 text-xl font-semibold wrap-anywhere">{name}</p>
           {sinceYear && (

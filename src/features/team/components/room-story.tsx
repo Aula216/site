@@ -1,5 +1,5 @@
 import { KeyRound } from "lucide-react";
-import { PersonFigure } from "./person-figure";
+import { MovingFigure } from "./moving-figure";
 import styles from "./room-story.module.css";
 
 /** Who has kept the key of the room, in turn. */
@@ -34,7 +34,7 @@ export function RoomStory() {
     <ol className={styles.story}>
       {KEEPERS.map(({ name, text, href }, turn) => (
         <li key={name} className={styles.keeper}>
-          <PersonFigure figure={null} place={FIRST_PLACE + turn} className={styles.figure} />
+          <MovingFigure figure={null} place={FIRST_PLACE + turn} className={styles.figure} />
           <span aria-hidden className={styles.stop}>
             {turn === 0 && <KeyRound className="size-4" />}
           </span>

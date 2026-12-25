@@ -4,36 +4,33 @@ import { cn } from "@/lib/utils";
 import { figurePieces } from "../figure";
 import styles from "./person-figure.module.css";
 
-/** In hats and behind their books, since nobody guesses what a volunteer looks like. */
-const READERS = 5;
-
-/** The readers in turn. Each row of five starts with another one. */
-const readerAt = (place: number) =>
-  `reader-${((place + 2 * Math.floor(place / READERS)) % READERS) + 1}`;
-
-interface PersonFigureProps {
-  /** Null until they build one. */
-  figure: Figure | null;
-  /** Where they stand, so readers side by side differ. */
-  place?: number;
+interface PieceProps {
+  /** A picture in `public/figures`, without its extension. */
+  name: string;
   className?: string;
+  onAnimationEnd?: () => void;
 }
 
-/** The person who stands for a volunteer. All share one scale and one ground, so they line up. */
-export function PersonFigure({ figure, place = 0, className }: PersonFigureProps) {
-  const pieces = figure ? figurePieces(figure) : [readerAt(place)];
+/** One picture of a figure. They all have the same size. */
+export function Piece({ name, className, onAnimationEnd }: PieceProps) {
+  return (
+    <Image
+      src={`/figures/${name}.webp`}
+      alt=""
+      width={406}
+      height={560}
+      className={cn("w-full", className)}
+      onAnimationEnd={onAnimationEnd}
+    />
+  );
+}
 
+/** A figure that stands still. All share one scale and one ground, so they line up. */
+export function PersonFigure({ figure, className }: { figure: Figure; className?: string }) {
   return (
     <span className={cn(styles.pieces, className)}>
-      {pieces.map((piece) => (
-        <Image
-          key={piece}
-          src={`/figures/${piece}.webp`}
-          alt=""
-          width={406}
-          height={560}
-          className="w-full"
-        />
+      {figurePieces(figure).map((piece) => (
+        <Piece key={piece} name={piece} />
       ))}
     </span>
   );
