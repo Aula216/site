@@ -123,11 +123,11 @@ vi.mock("@/features/reports/service", () => ({
     people: [],
   }),
   getLoansReport: async () => ({
-    loans: { lent: 0, readers: 0, returned: 0, lost: 0, due: 0, late: 0, recovered: 0, pending: 0 },
+    loans: { lent: 0, readers: 0, returned: 0, due: 0, onTime: 0, late: 0, out: 0, lost: 0 },
     requests: { asked: 0, refused: 0, expired: 0 },
     movement: [],
   }),
-  getWantedReport: async () => [],
+  getWantedReport: async () => ({ total: 0, short: 0, titles: [] }),
 }));
 vi.mock("@/features/team/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/team/repository")>()),

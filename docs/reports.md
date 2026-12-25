@@ -1,17 +1,38 @@
 # Reports
 
-**Reportes** (`/admin/reports`) tells an admin how the room and the loans went
+**Reportes** (`/admin/reports`) tells an admin how the loans and the room went
 over a period, and gives the rows behind it as files. Only the `report.read`
 [permission](auth.md#roles) opens it, because it names each librarian.
 
-It is three pages behind tabs: **Préstamos** (`/admin/reports`), **Asistencia**
-(`/admin/reports/attendance`) and **Más pedidos** (`/admin/reports/wanted`). The
-period stays when the tab changes.
+Each page answers one question, and opens with the answer:
 
-Each page starts on the current month and steps by months. **Elegir fechas**
-asks for any other period of up to 366 days, such as a term. The dates are in
-the URL, so a report can be bookmarked. Dates that cannot be shown give the
-current month.
+| Page                 | Address                     | Question                                        |
+| -------------------- | --------------------------- | ----------------------------------------------- |
+| **Movimiento**       | `/admin/reports`            | How many books went out, and how they came back |
+| **Horario cumplido** | `/admin/reports/attendance` | Whether the room was open when it promised      |
+| **Más pedidos**      | `/admin/reports/wanted`     | Which titles need more copies                   |
+
+## The period
+
+A page starts on the current month and steps by months. **Elegir fechas** asks
+for any other period of up to 366 days, such as a term. The dates are in the
+URL, so a report can be bookmarked, and they stay when the page changes. Dates
+that cannot be shown give the current month.
+
+The first two pages compare the period with the one before it
+([`comparison.ts`](../src/features/reports/comparison.ts)). A month is compared
+with the previous month, and other dates with as many days before them. While a
+period lasts, only the days that have passed count on both sides, so half a
+month is never set against a whole one.
+
+## Loans
+
+- **Préstamos** counts the loans made in the period, and the chart shows them by
+  day, or by week when the period is longer than 45 days.
+- **A tiempo** and the counts under it are about the loans whose date fell in
+  the period and has passed. Each is in one of four: it came back on time, it
+  came back late, it is still out, or it was closed as lost. The ones still out
+  lead to [Por recuperar](borrowing.md#por-recuperar).
 
 ## The room
 
@@ -21,31 +42,30 @@ The plan is compared with the [stays](calendar.md#attendance)
 - **Horario cumplido** is the time of the shifts that somebody had, and the part
   of it with anybody in the room. When a librarian covers for another without
   changing the shift, the room still counts as open.
-- **Tiempo abierta en total** also counts the time outside shifts. Two people at
+- The time the room was open also counts what is outside shifts. Two people at
   once count once.
-- **Turnos sin nadie** are the shifts that nobody had.
-- **Por persona** gives the shifts in which each one came at some moment, and
-  their time in the room.
+- **Turnos sin encargado** are the shifts that nobody had. They lead to
+  [Turnos fijos](calendar.md), where a turn gets its person.
+- Each person has the shifts in which they came at some moment, and their time
+  in the room. They are in the order of their names, because volunteers are not
+  ranked.
 
 A shift counts once it has ended. A stay under a minute is a mistake and does
 not count. A person who left the team keeps the shifts from before that day, and
 the later ones are nobody's.
 
-## Loans
+## The titles
 
-- **Devueltos a tiempo** is taken from the loans that were due in the period and
-  whose date has passed.
-- **Atrasados recuperados** is taken from the late ones among them. A book is
-  recovered when it comes back within 30 days of its date. A loan still inside
-  those days is counted apart, until it is known.
-- **Libros más pedidos** adds the requests of a title and the loans made at the
-  desk without one.
+A title is wanted by whoever requested it, and by whoever took it at the desk
+without a request. Each person counts once. A title is short of copies when more
+people wanted it than it has copies in the room or on loan. A copy in repair or
+lost serves nobody, so it does not count. The titles that are short come first.
 
 ## Files
 
-**Descargar** gives a CSV with a row for each stay or each loan made in the
-period. It opens in Excel with its accents. A cell that starts like a formula
-gets an apostrophe before it, since titles and names are typed by people
+**Excel** gives a CSV with a row for each stay or each loan made in the period.
+It opens in Excel with its accents. A cell that starts like a formula gets an
+apostrophe before it, since titles and names are typed by people
 ([`csv.ts`](../src/features/reports/csv.ts)). The file has names of readers:
 keep it as you would the list itself.
 

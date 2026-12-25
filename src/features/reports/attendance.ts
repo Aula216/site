@@ -52,6 +52,10 @@ export interface AttendanceReport {
   people: PersonAttendance[];
 }
 
+/** The part of the plan that was kept, from 0 to 1, or null when there was no plan. */
+export const attendanceShare = ({ plannedMinutes, coveredMinutes }: AttendanceReport) =>
+  plannedMinutes === 0 ? null : coveredMinutes / plannedMinutes;
+
 /** Compares the plan with who came. A shift counts once it has ended. */
 export function compareAttendance(days: PlannedDay[], stays: Stay[], now: Date): AttendanceReport {
   const shifts = days

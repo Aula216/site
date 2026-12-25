@@ -6,7 +6,7 @@ import { openHours } from "@/features/calendar/plan";
 import type { PlannedDay, Stay } from "@/features/calendar/types";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
 import { getDeskCounts } from "@/features/loans/service";
-import { formatDuration } from "@/features/reports/format";
+import { formatHoursSpent } from "@/features/reports/format";
 import { periodQuery, type Period } from "@/features/reports/period";
 import { getAttendanceReport, getLoansReport } from "@/features/reports/service";
 import { describeShift, firstName, joinWords, listHours, shiftCommand } from "../format";
@@ -144,8 +144,8 @@ async function weeklyText(week: Period, now: Date) {
   return [
     `Semana del ${formatRange(week.fromDay, week.untilDay)}:`,
     plannedMinutes > 0
-      ? `- Horario cumplido: ${formatDuration(coveredMinutes)} de ${formatDuration(plannedMinutes)}`
-      : `- Sala abierta: ${formatDuration(openMinutes)}`,
+      ? `- Horario cumplido: ${formatHoursSpent(coveredMinutes)} de ${formatHoursSpent(plannedMinutes)}`
+      : `- Sala abierta: ${formatHoursSpent(openMinutes)}`,
     ...(emptyShifts > 0 ? [`- Turnos sin nadie: ${emptyShifts}`] : []),
     `- Préstamos: ${loans.lent}. Devoluciones: ${loans.returned}`,
     `- Vencidos hoy: ${overdue}`,

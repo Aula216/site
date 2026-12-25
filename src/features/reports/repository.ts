@@ -6,10 +6,6 @@ import { books, categories, copies, loans, requests, user } from "@/lib/db/schem
 import { DAY_MS, endOfDay, limaMoment } from "@/lib/lima";
 import type { Period } from "./period";
 
-/** A book counts as recovered when it comes back within this many days of its date. */
-export const RECOVERY_DAYS = 30;
-const RECOVERY_MS = RECOVERY_DAYS * 24 * 60 * 60 * 1000;
-
 const inPeriod = (column: SQL | typeof loans.lentAt, { fromDay, untilDay }: Period) =>
   sql`${column} BETWEEN ${limaMoment(fromDay).getTime()} AND ${endOfDay(untilDay).getTime()}`;
 
@@ -21,8 +17,7 @@ export async function countLoans(period: Period, now: Date) {
   const lent = inPeriod(loans.lentAt, period);
   const ended = inPeriod(sql`${loans.endedAt}`, period);
   const due = sql`(${inPeriod(sql`${loans.dueAt}`, period)} AND ${loans.dueAt} < ${now.getTime()})`;
-  const late = sql`(${due} AND (${loans.endedAt} IS NULL OR ${loans.endedAt} > ${loans.dueAt}))`;
-  const limit = sql`${loans.dueAt} + ${RECOVERY_MS}`;
+  const cameBack = sql`(${due} AND ${loans.outcome} = 'returned')`;
   const [row] = await db
     .select({
       lent: countIf(lent),
@@ -30,43 +25,31 @@ export async function countLoans(period: Period, now: Date) {
         Number,
       ),
       returned: countIf(sql`${loans.outcome} = 'returned' AND ${ended}`),
-      lost: countIf(sql`${loans.outcome} IN ('lost', 'written_off') AND ${ended}`),
+      /** The loans whose date passed in the period. The four counts below add up to it. */
       due: countIf(due),
-      late: countIf(late),
-      recovered: countIf(
-        sql`${late} AND ${loans.outcome} = 'returned' AND ${loans.endedAt} <= ${limit}`,
-      ),
-      /** Late, and still inside the days in which it can count as recovered. */
-      pending: countIf(sql`${late} AND ${loans.outcome} IS NULL AND ${limit} >= ${now.getTime()}`),
+      onTime: countIf(sql`${cameBack} AND ${loans.endedAt} <= ${loans.dueAt}`),
+      late: countIf(sql`${cameBack} AND ${loans.endedAt} > ${loans.dueAt}`),
+      out: countIf(sql`${due} AND ${loans.outcome} IS NULL`),
+      lost: countIf(sql`${due} AND ${loans.outcome} IN ('lost', 'written_off')`),
     })
     .from(loans);
   return row;
 }
 
-/** The day of Lima that holds a stored moment, as `limaDay` counts it. */
-const dayOf = (column: SQL | typeof loans.lentAt) =>
-  sql<number>`CAST((${column} - ${limaMoment(0).getTime()}) / ${DAY_MS} AS INTEGER)`.mapWith(
-    Number,
-  );
+/** The day of Lima of each loan, as `limaDay` counts it. */
+const lentDay = sql<number>`CAST((${loans.lentAt} - ${limaMoment(0).getTime()}) / ${DAY_MS} AS INTEGER)`;
 
-/** How many books went out and came back on each day that had any. */
+/** How many books went out on each day that had any. */
 export async function countLoansByDay(period: Period) {
   const db = await getDb();
-  const times = sql<number>`count(*)`.mapWith(Number);
-  const endedAt = sql`${loans.endedAt}`;
-  const [lent, returned] = await db.batch([
-    db
-      .select({ day: dayOf(loans.lentAt).as("lent_day"), times })
-      .from(loans)
-      .where(inPeriod(loans.lentAt, period))
-      .groupBy(sql`lent_day`),
-    db
-      .select({ day: dayOf(endedAt).as("returned_day"), times })
-      .from(loans)
-      .where(and(eq(loans.outcome, "returned"), inPeriod(endedAt, period)))
-      .groupBy(sql`returned_day`),
-  ]);
-  return { lent, returned };
+  return db
+    .select({
+      day: lentDay.mapWith(Number).as("lent_day"),
+      times: sql<number>`count(*)`.mapWith(Number),
+    })
+    .from(loans)
+    .where(inPeriod(loans.lentAt, period))
+    .groupBy(sql`lent_day`);
 }
 
 export async function countRequests(period: Period) {
@@ -82,29 +65,36 @@ export async function countRequests(period: Period) {
   return row;
 }
 
-/** The titles people wanted: each request, and each loan made at the desk without one. */
-export async function listWantedTitles(period: Period, limit: number) {
+/** How many people wanted each title: by a request, or by a loan made at the desk without one. */
+export async function listWantedTitles(period: Period) {
   const db = await getDb();
   const wanted = db
-    .select({ bookId: requests.bookId })
+    .select({ bookId: requests.bookId, userId: requests.userId })
     .from(requests)
     .where(inPeriod(sql`${requests.requestedAt}`, period))
     .unionAll(
       db
-        .select({ bookId: loans.bookId })
+        .select({ bookId: loans.bookId, userId: loans.userId })
         .from(loans)
         .where(and(sql`${loans.requestId} IS NULL`, inPeriod(loans.lentAt, period))),
     )
     .as("wanted");
-  const times = sql<number>`count(*)`.mapWith(Number);
+  const people = sql<number>`count(DISTINCT ${wanted.userId})`.mapWith(Number);
   return db
-    .select({ book: deskBookColumns, times })
+    .select({
+      book: deskBookColumns,
+      people,
+      /** Those that can be lent at some time. One in repair or lost serves nobody. */
+      copies:
+        sql<number>`(SELECT count(*) FROM ${copies} WHERE ${copies.bookId} = ${books.id} AND ${copies.status} = 'present')`.mapWith(
+          Number,
+        ),
+    })
     .from(wanted)
     .innerJoin(books, eq(books.id, wanted.bookId))
     .innerJoin(categories, eq(categories.id, books.categoryId))
     .groupBy(books.id)
-    .orderBy(desc(times), asc(books.title))
-    .limit(limit);
+    .orderBy(desc(people), asc(books.title));
 }
 
 /** Every loan made in the period, for the file. */

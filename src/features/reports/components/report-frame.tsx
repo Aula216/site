@@ -4,21 +4,28 @@ import { buttonVariants } from "@/components/ui/button";
 import { StepNav } from "@/components/ui/step-nav";
 import { capitalize } from "@/features/calendar/format";
 import { isoDay } from "@/lib/lima";
-import { nextMonth, periodName, periodQuery, previousMonth, type Period } from "../period";
+import { monthOf, nextMonth, periodName, periodQuery, previousMonth, type Period } from "../period";
 import type { ReportFile } from "../schemas";
 import { PeriodDialog } from "./period-dialog";
 
-interface ReportFrameProps {
-  title: string;
-  description: string;
+interface PeriodPickerProps {
   path: "/admin/reports" | "/admin/reports/attendance" | "/admin/reports/wanted";
   period: Period;
+  today: number;
+}
+
+interface ReportFrameProps extends PeriodPickerProps {
+  title: string;
+  description: string;
   /** The rows behind the figures, for a spreadsheet. */
   file?: ReportFile;
   children: React.ReactNode;
 }
 
-function PeriodPicker({ path, period, query }: { path: string; period: Period; query: string }) {
+function PeriodPicker({ path, period, today }: PeriodPickerProps) {
+  const query = periodQuery(period);
+  const isThisMonth = query === periodQuery(monthOf(today));
+
   return (
     <div className="flex items-center justify-between gap-2">
       <StepNav
@@ -29,6 +36,7 @@ function PeriodPicker({ path, period, query }: { path: string; period: Period; q
           label: "Mes anterior",
         }}
         next={{ href: `${path}?${periodQuery(nextMonth(period))}`, label: "Mes siguiente" }}
+        today={isThisMonth ? undefined : { href: path, label: "Este mes" }}
       />
       <PeriodDialog key={query} from={isoDay(period.fromDay)} until={isoDay(period.untilDay)} />
     </div>
@@ -41,11 +49,10 @@ export function ReportFrame({
   description,
   path,
   period,
+  today,
   file,
   children,
 }: ReportFrameProps) {
-  const query = periodQuery(period);
-
   return (
     <StaffPage
       title={title}
@@ -54,15 +61,16 @@ export function ReportFrame({
         file && (
           // A plain link, since the router cannot follow one to a file.
           <a
-            href={`/admin/reports/csv?file=${file}&${query}`}
-            className={buttonVariants({ variant: "primary" })}
+            href={`/admin/reports/csv?file=${file}&${periodQuery(period)}`}
+            className={buttonVariants()}
           >
             <Download aria-hidden />
-            Descargar para Excel
+            Excel
+            <span className="sr-only">: descargar las filas de este reporte</span>
           </a>
         )
       }
-      toolbar={<PeriodPicker path={path} period={period} query={query} />}
+      toolbar={<PeriodPicker path={path} period={period} today={today} />}
     >
       {children}
     </StaffPage>

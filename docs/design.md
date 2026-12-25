@@ -26,7 +26,8 @@ page knows where to look on the next.
   toolbar, the content.
 - The action of the page is a `primary` button at the right of the title, on
   phones too. A page whose only action would be a link to another page has none,
-  since the navigation already holds it.
+  since the navigation already holds it. A report is opened to be read, so the
+  button for its file is `secondary`.
 - The toolbar holds what changes the view: tabs first, then a search or the
   arrows of a week or a month. A search or a filter applies by itself, with no
   button.
@@ -43,6 +44,9 @@ page knows where to look on the next.
   the one that saves is the last. A dialog closes with its cross and has no
   second button for it.
 - An empty list leaves a sentence in its place.
+- A report opens with its answer as one large sentence with a number, compared
+  with the period before. A chart or a section under it says what it found in
+  its title. What needs a person has a colour and leads to where it is solved.
 
 [`StaffPage`](../src/components/staff/staff-page.tsx) and
 [`ReaderPage`](../src/components/layout/reader-page.tsx) set this frame. A page

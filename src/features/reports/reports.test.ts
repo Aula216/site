@@ -5,6 +5,7 @@ import * as schema from "@/lib/db/schema";
 import { limaMoment, parseIsoDay } from "@/lib/lima";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
+import { compareCounts, comparisonOf } from "./comparison";
 import { toCsv } from "./csv";
 import { movementIn } from "./movement";
 import { choosePeriod, monthOf, nextMonth, periodName, previousMonth } from "./period";
@@ -146,9 +147,9 @@ describe("attendance", () => {
 });
 
 describe("loans", () => {
-  it("counts what was lent, late and recovered in the period", async () => {
+  it("counts what was lent, and what became of the books due in the period", async () => {
     const { id: bookId, copies } = await insertBook({ title: "Óptica", copies: 5 });
-    const other = await insertBook({ title: "Álgebra" });
+    const other = await insertBook({ title: "Cálculo" });
     const returned = (endedAt: Date) => ({
       outcome: "returned" as const,
       endedBy: "ana",
@@ -157,13 +158,13 @@ describe("loans", () => {
     const lent = { lentAt: at(10), dueAt: at(23, 7), lentBy: "ana" };
     await insertLoan(copies[0], "lector", { ...lent, ...returned(at(9, 7)) });
     await insertLoan(copies[1], "lector", { ...lent, ...returned(at(9, 20)) });
-    // Late by less than thirty days on 10 February, so it can still come back in time.
     await insertLoan(copies[2], "ben", { ...lent, dueAt: at(23, 20) });
+    // Known to be lost before its date, which is not a book that came back on time.
     await insertLoan(copies[3], "ben", {
       ...lent,
       outcome: "lost",
       endedBy: "jefa",
-      endedAt: at(9, 25),
+      endedAt: at(9, 5),
     });
     await insertLoan(copies[4], "ben", { ...lent, lentAt: at(10, -30) });
     const db = await getDb();
@@ -177,26 +178,87 @@ describe("loans", () => {
       lent: 4,
       readers: 2,
       returned: 2,
-      lost: 1,
       due: 5,
-      late: 4,
-      recovered: 1,
-      pending: 1,
+      onTime: 1,
+      late: 1,
+      out: 2,
+      lost: 1,
     });
     expect(report.requests).toEqual({ asked: 1, refused: 0, expired: 0 });
     expect(
       report.movement
-        .filter(({ lent: out, returned: back }) => out + back > 0)
-        .map(({ fromDay, lent: out, returned: back }) => [fromDay - MONDAY, out, back]),
+        .filter(({ lent: out }) => out > 0)
+        .map(({ fromDay, lent: out }) => [fromDay - MONDAY, out]),
+    ).toEqual([[0, 4]]);
+  });
+
+  it("finds the titles that more people wanted than there are copies", async () => {
+    const optics = await insertBook({ title: "Óptica", copies: 2 });
+    const algebra = await insertBook({ title: "Álgebra", copies: 2 });
+    const db = await getDb();
+    await db
+      .update(schema.copies)
+      .set({ status: "maintenance" })
+      .where(eq(schema.copies.id, optics.copies[1].id));
+    const asked = (userId: string, bookId: string, offset: number) => ({
+      userId,
+      bookId,
+      requestedAt: at(9, offset),
+      status: "expired" as const,
+    });
+    await db.insert(schema.requests).values([
+      asked("ana", optics.id, 0),
+      asked("ben", optics.id, 0),
+      // Asking again does not make one person two.
+      asked("ben", optics.id, 3),
+      asked("ana", algebra.id, 1),
+    ]);
+    await insertLoan(algebra.copies[0], "ben", { lentAt: at(10), dueAt: at(23, 7), lentBy: "ana" });
+
+    const report = await getWantedReport(january);
+    expect(report).toMatchObject({ total: 2, short: 1 });
+    expect(
+      report.titles.map(({ book, people, copies, isShort }) => [
+        book.title,
+        people,
+        copies,
+        isShort,
+      ]),
     ).toEqual([
-      [0, 4, 0],
-      [7, 0, 1],
-      [20, 0, 1],
+      ["Óptica", 2, 1, true],
+      ["Álgebra", 2, 2, false],
     ]);
-    expect((await getWantedReport(january)).map(({ book, times }) => [book.title, times])).toEqual([
-      ["Óptica", 4],
-      ["Álgebra", 1],
-    ]);
+  });
+});
+
+describe("the dates a report is compared with", () => {
+  it("are the month before, or as many days before", () => {
+    const today = day("2027-03-10");
+    expect(comparisonOf(january, today)).toEqual({
+      period: monthOf(MONDAY - 30),
+      where: "En diciembre",
+    });
+    expect(comparisonOf({ fromDay: MONDAY, untilDay: MONDAY + 6 }, today)).toEqual({
+      period: { fromDay: MONDAY - 7, untilDay: MONDAY - 1 },
+      where: "En los 7 días anteriores",
+    });
+    expect(comparisonOf(monthOf(day("2027-04-01")), today)).toBeNull();
+  });
+
+  it("stop at the same day while the month lasts, and at the end of a shorter one", () => {
+    const march = monthOf(day("2027-03-01"));
+    const untilOf = (iso: string) => comparisonOf(march, day(iso))?.period.untilDay;
+    expect(comparisonOf(march, day("2027-03-10"))?.where).toBe("En los mismos días de febrero");
+    expect(untilOf("2027-03-10")).toBe(day("2027-02-10"));
+    expect(untilOf("2027-03-30")).toBe(day("2027-02-28"));
+  });
+
+  it("say the difference in words", () => {
+    const december = comparisonOf(january, MONDAY + 60)!;
+    expect(compareCounts(12, 4, december)).toBe("8 más que en diciembre.");
+    expect(compareCounts(4, 12, december)).toBe("8 menos que en diciembre.");
+    expect(compareCounts(4, 4, december)).toBe("Igual que en diciembre.");
+    expect(compareCounts(4, 0, december)).toBe("En diciembre no hubo.");
   });
 });
 
@@ -204,25 +266,25 @@ describe("the movement of a period", () => {
   const counts = (...days: [number, number][]) => days.map(([on, times]) => ({ day: on, times }));
 
   it("has a column for each day of a month, with the empty ones", () => {
-    const columns = movementIn(january, { lent: counts([MONDAY, 3]), returned: [] });
+    const columns = movementIn(january, counts([MONDAY, 3]));
 
     expect(columns).toHaveLength(31);
-    expect(columns[3]).toMatchObject({ fromDay: MONDAY, lent: 3, returned: 0 });
-    expect(columns[4]).toMatchObject({ lent: 0, returned: 0 });
+    expect(columns[3]).toMatchObject({ fromDay: MONDAY, lent: 3 });
+    expect(columns[4]).toMatchObject({ lent: 0 });
   });
 
   it("adds up whole weeks from Monday when the period is long", () => {
     // 2 January is a Saturday, so the first week starts on 28 December.
     const period = { fromDay: day("2027-01-02"), untilDay: day("2027-06-30") };
-    const columns = movementIn(period, {
-      lent: counts([day("2027-01-02"), 1], [MONDAY, 2], [MONDAY + 6, 4]),
-      returned: counts([MONDAY + 7, 5]),
-    });
+    const columns = movementIn(
+      period,
+      counts([day("2027-01-02"), 1], [MONDAY, 2], [MONDAY + 6, 4], [MONDAY + 7, 5]),
+    );
 
     expect(columns.slice(0, 3)).toMatchObject([
-      { fromDay: MONDAY - 7, lent: 1, returned: 0 },
-      { fromDay: MONDAY, lent: 6, returned: 0 },
-      { fromDay: MONDAY + 7, lent: 0, returned: 5 },
+      { fromDay: MONDAY - 7, lent: 1 },
+      { fromDay: MONDAY, lent: 6 },
+      { fromDay: MONDAY + 7, lent: 5 },
     ]);
   });
 });

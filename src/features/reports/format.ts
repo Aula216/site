@@ -1,7 +1,6 @@
-/** `42 h`, `1 h 30 min`, `25 min`. */
-export function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
-}
+/**
+ * Time in the room, as `42 h` or `25 min`. The minutes of a long time do not change a report.
+ * The space does not break, so a number is never left without its unit.
+ */
+export const formatHoursSpent = (minutes: number) =>
+  minutes < 60 ? `${minutes}\u00a0min` : `${Math.round(minutes / 60)}\u00a0h`;

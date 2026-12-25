@@ -263,7 +263,7 @@ describe("notices", () => {
     const [report, ...others] = await notices("week:");
     expect(others).toEqual([]);
     expect(report.to).toBe(phoneOf("luis"));
-    expect(report.text).toContain("Horario cumplido: 2 h de 4 h");
+    expect(report.text).toContain("Horario cumplido: 2\u00a0h de 4\u00a0h");
     expect(report.text).toContain("Turnos sin nadie: 1");
     await deliver(report.key);
     expect(await notices("week:")).toEqual([]);

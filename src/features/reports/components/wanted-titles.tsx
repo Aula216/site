@@ -1,43 +1,50 @@
 import Link from "next/link";
-import { CardList, CardRow, rowLink } from "@/components/ui/card";
+import { CardList, rowLink } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
 import { RowCover } from "@/features/loans/components/desk-row";
-import type { listWantedTitles } from "../repository";
+import { plural } from "@/lib/plural";
+import type { WantedReport } from "../service";
+import { Lead } from "./lead";
+import { MeasuredRow } from "./measured-row";
 
-/** The titles people asked for, each with a bar as long as its share of the first one. */
-export function WantedTitles({ titles }: { titles: Awaited<ReturnType<typeof listWantedTitles>> }) {
+function Copies({ copies, isShort }: { copies: number; isShort: boolean }) {
+  if (copies === 0) return <span className="text-warning">Sin ejemplares</span>;
+  const count = plural(copies, "ejemplar", "ejemplares");
+  return isShort ? <span className="text-warning">Solo {count}</span> : count;
+}
+
+/** The titles most people asked for, against the copies the room has of each. */
+export function WantedTitles({ report }: { report: WantedReport }) {
+  const { titles, total, short } = report;
   if (titles.length === 0) return <Empty title="Nadie pidió libros en estas fechas" />;
-  const most = titles[0].times;
+  const title =
+    short === 0
+      ? "Los ejemplares alcanzaron"
+      : `Faltan ejemplares de ${plural(short, "título", "títulos")}`;
 
   return (
-    <CardList>
-      {titles.map(({ book, times }) => (
-        <CardRow
-          key={book.id}
-          className="grid grid-cols-[2rem_minmax(0,1fr)_4rem] items-center gap-x-3 sm:grid-cols-[2rem_minmax(0,1fr)_12rem_4rem] sm:gap-x-4"
-        >
-          <RowCover book={book} />
-          <div className="min-w-0">
-            <Link
-              href={`/books/${book.id}`}
-              {...rowLink}
-              className={`line-clamp-2 font-semibold ${rowLink.className}`}
-            >
-              {book.title}
-            </Link>
-            <p className="truncate text-sm text-muted-foreground">{book.author}</p>
-          </div>
-          <div aria-hidden className="h-2 rounded-full bg-sunken max-sm:hidden">
-            <div
-              className="h-full rounded-full bg-foreground"
-              style={{ width: `${(times / most) * 100}%` }}
-            />
-          </div>
-          <span className="text-right text-sm tabular-nums">
-            {times} {times === 1 ? "vez" : "veces"}
-          </span>
-        </CardRow>
-      ))}
-    </CardList>
+    <>
+      <Lead title={title}>
+        {short === 0 && "Ningún título tuvo más interesados que ejemplares. "}
+        {short === 1 && "Tuvo más interesados que ejemplares. "}
+        {short > 1 && "Tuvieron más interesados que ejemplares. "}
+        En total se {total === 1 ? "pidió" : "pidieron"} {plural(total, "título", "títulos")}.
+      </Lead>
+      <CardList>
+        {titles.map(({ book, people, copies, isShort }) => (
+          <MeasuredRow
+            key={book.id}
+            picture={<RowCover book={book} />}
+            title={
+              <Link href={`/books/${book.id}`} {...rowLink}>
+                {book.title}
+              </Link>
+            }
+            detail={<Copies copies={copies} isShort={isShort} />}
+            value={plural(people, "persona", "personas")}
+          />
+        ))}
+      </CardList>
+    </>
   );
 }
