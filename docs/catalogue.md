@@ -51,9 +51,8 @@ this?" is about a copy, "who likes this?" is about a title.
 - A volume set is one copy. A two-volume set under one code is one copy with
   `pieces = 2`, and a loan covers all its pieces. A title that the register
   lists as separate codes per volume stays separate titles.
-- Editions are not a table. A new edition of a textbook is a different object on
-  the shelf with its own code, so it is a different book. Two copies of one
-  edition share a book.
+- Editions are not a table. Copies of different editions share a book, and each
+  copy says its own edition and year.
 - `pieces` is not a stock count. The laboratory sheet lists uncoded handouts
   with up to 16 pieces. They are one copy with `pieces = 16`, which the loan and
   availability rules treat as one unit.

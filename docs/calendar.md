@@ -87,9 +87,12 @@ next two weeks that are in a term, and never a name.
 
 A loan lasts the days in the [loan rules](borrowing.md#loan-rules). When the
 calendar has no opening on the last one, it is due the next open day. A copy set
-aside waits through the open days that the rules give. The calendar is read 120
-days ahead. When it has too few open days, a loan keeps its days and a copy
-waits that many weekdays ([`dates.ts`](../src/features/loans/dates.ts)).
+aside waits through the open days that the rules give, or through the last one
+when fewer are planned. The calendar is read 120 days ahead. With no open day in
+it, as between terms, a loan keeps its days and a copy cannot be set aside: the
+request waits, and the copy can still be lent to a reader who comes. Before the
+usual week is entered, a copy waits that many weekdays
+([`dates.ts`](../src/features/loans/dates.ts)).
 
 A loan is never due on a day when nobody can receive the book. When an admin
 enters or edits a term, or adds a closure, each open loan due outside the terms
