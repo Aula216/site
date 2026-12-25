@@ -49,8 +49,9 @@ Tests may cross.
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/(site)/`                  | The readers' site: `/` is the catalogue. Its layout has the header and the footer.                                         |
 | `src/app/(site)/books/[id]/`       | Book detail page with its own components.                                                                                  |
-| `src/app/(site)/profile/`          | "Mis libros": the reader's current loans, favorites and past loans.                                                        |
-| `src/app/(site)/account/`          | "Mi cuenta": name, email, password, passkeys, linked WhatsApp and open sessions. See [accounts](auth.md#mi-cuenta).        |
+| `src/app/(own)/`                   | A person's own pages. The layout frames them with the panel for the staff and with the site for a reader.                  |
+| `src/app/(own)/profile/`           | "Mis libros": the person's current loans, favorites and past loans.                                                        |
+| `src/app/(own)/account/`           | "Mi cuenta": name, email, password, passkeys, linked WhatsApp and open sessions. See [accounts](auth.md#mi-cuenta).        |
 | `src/app/(site)/auth/`             | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
 | `src/app/(site)/` (the rest)       | `horario`, `about`, `donors` and `team` query D1 at render. `privacy` and `terms` are MDX.                                 |
 | `src/app/(staff)/`                 | The panel: `/hoy` and one page per job under `/admin`. Each page checks its permission.                                    |

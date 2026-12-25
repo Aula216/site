@@ -346,12 +346,20 @@ navigation and in its title.
   _Hoy_, _Préstamos_, _Turnos_, _Catálogo_, _Reportes_ and _Gestión_. A role
   sees the areas where it may open a page.
 - From the `lg` breakpoint there are three levels, from left to right. The rail
-  lists the areas. The panel lists the pages of the open one, and below them
-  what a page keeps in view: the room on _Hoy_, your next shifts on _Turnos_, or
-  the other late loans beside the open one. The page comes last.
+  shows each area as an icon, with its name in a tooltip and a dot when
+  something waits in it. The panel starts with _Prestar o recibir_, then lists
+  the pages of the open area by icon and name, and below them what a page keeps
+  in view: the room on _Hoy_, your next shifts on _Turnos_, or the other late
+  loans beside the open one. The page comes last.
+- The initials at the foot of the rail open the menu of the person: their
+  account, their books, the readers' site and the way out.
 - Below it, a bar at the bottom holds _Hoy_, _Préstamos_, _Turnos_, the button
   that lends or receives, and _Menú_ (`/admin`), an index of all the pages. The
   pages of the open area are tabs at the top.
+
+_Mi cuenta_ and _Mis libros_ have one address for everyone. The staff see them
+inside the panel and a reader inside the site, because the layout of
+[`src/app/(own)/`](<../src/app/(own)>) picks the shell by permission.
 
 On paper the theme is the light one and the navigation goes away. An element
 with `data-sheet`, such as the [labels](catalogue.md#labels), takes the title
