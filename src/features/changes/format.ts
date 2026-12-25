@@ -62,6 +62,7 @@ const FIELDS: Record<string, { label: string; read: Read }> = {
   labelled: { label: "Rotulado", read: yesNo },
   notes: { label: "Notas", read: plain },
   name: { label: "Nombre", read: plain },
+  phone: { label: "Número", read: plain },
   email: {
     label: "Correo",
     // Whoever has no address yet keeps their id in its place.

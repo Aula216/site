@@ -1,4 +1,5 @@
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { check, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { user } from "./auth";
 import { timestampNow, uuidPrimaryKey } from "./columns";
 import { books } from "./library";
@@ -12,6 +13,23 @@ export const chatAccounts = sqliteTable("chat_accounts", {
     .references(() => user.id, { onDelete: "cascade" }),
   linkedAt: timestampNow("linked_at"),
 });
+
+/** The one bot of the library, in one row that its migration writes. See docs/bot.md. */
+export const bot = sqliteTable(
+  "bot",
+  {
+    id: integer("id").primaryKey(),
+    /** SHA-256 of its key. Without one, no bot is let in. */
+    tokenHash: text("token_hash"),
+    /** Without a number nobody is offered to link their WhatsApp. */
+    phone: text("phone"),
+    /** Where only the team reads. */
+    staffGroup: text("staff_group"),
+    publicGroup: text("public_group"),
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [check("bot_one_row_check", sql`${table.id} = 1`)],
+);
 
 /** The code a person sends to the bot to link their chat. A new one replaces the last. */
 export const chatCodes = sqliteTable("chat_codes", {

@@ -56,17 +56,18 @@ export async function saveCode(userId: string, code: string, expiresAt: Date) {
 
 /**
  * Gives the address to the account that asked for the code, and spends the code. Whatever the
- * address or the account was linked to before is replaced. Returns false for a code that is wrong,
- * spent or expired.
+ * address or the account was linked to before is replaced. Returns the email of the account, or null
+ * for a code that is wrong, spent or expired.
  */
 export async function linkRecord(address: string, code: string, now: Date) {
   const db = await getDb();
   const [owner] = await db
-    .select({ userId: chatCodes.userId })
+    .select({ userId: chatCodes.userId, email: user.email })
     .from(chatCodes)
+    .innerJoin(user, eq(user.id, chatCodes.userId))
     .where(and(eq(chatCodes.code, code), gt(chatCodes.expiresAt, now)))
     .limit(1);
-  if (!owner) return false;
+  if (!owner) return null;
   const valid = sql`"chat_codes"."code" = ${code} AND "chat_codes"."expires_at" > ${now.getTime()}`;
   const [, linked] = await db.batch([
     db
@@ -86,7 +87,7 @@ export async function linkRecord(address: string, code: string, now: Date) {
     recordEvent(db, { actorId: owner.userId, kind: "chat.linked", subjectId: owner.userId }),
     db.delete(chatCodes).where(eq(chatCodes.code, code)),
   ]);
-  return linked.length > 0;
+  return linked.length > 0 ? owner.email : null;
 }
 
 export async function unlinkRecord(userId: string) {
@@ -97,6 +98,9 @@ export async function unlinkRecord(userId: string) {
   ]);
 }
 
+/** One parameter however many keys there are, since D1 allows a hundred. */
+const among = (keys: string[]) => sql`SELECT "value" FROM json_each(${JSON.stringify(keys)})`;
+
 /** Which of the keys the bot has delivered. */
 export async function listSent(keys: string[]) {
   if (keys.length === 0) return new Set<string>();
@@ -104,16 +108,20 @@ export async function listSent(keys: string[]) {
   const rows = await db
     .select({ key: notices.key })
     .from(notices)
-    .where(inArray(notices.key, keys));
+    .where(sql`${notices.key} IN (${among(keys)})`);
   return new Set(rows.map(({ key }) => key));
 }
 
-/** Records that the bot said it. A book somebody waited for is then no longer waited for. */
-export async function markSent(key: string) {
+/** Records that the bot said them. A book somebody waited for is then no longer waited for. */
+export async function markSent(keys: string[]) {
   const db = await getDb();
   await db.batch([
-    db.insert(notices).values({ key }).onConflictDoNothing(),
-    db.delete(bookWatches).where(sql`'watch:' || ${bookWatches.id} = ${key}`),
+    // Without a WHERE, SQLite reads the ON CONFLICT as part of the join.
+    db
+      .insert(notices)
+      .select(sql`SELECT "value", ${Date.now()} FROM json_each(${JSON.stringify(keys)}) WHERE true`)
+      .onConflictDoNothing(),
+    db.delete(bookWatches).where(sql`'watch:' || ${bookWatches.id} IN (${among(keys)})`),
   ]);
 }
 

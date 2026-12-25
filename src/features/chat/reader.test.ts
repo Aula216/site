@@ -3,11 +3,12 @@ import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { DAY_MS, limaDay, limaMoment, parseIsoDay } from "@/lib/lima";
 import {
+  connectBot,
   deliver,
+  GROUPS,
   insertPeople,
   notices,
   phoneOf,
-  setTokenHash,
   write,
   writeIn,
 } from "@/testing/bot";
@@ -26,7 +27,7 @@ let mechanics: Awaited<ReturnType<typeof insertBook>>;
 
 beforeAll(async () => {
   testDb = await createTestDatabase();
-  await setTokenHash();
+  await connectBot();
   await insertPeople();
   optics = await insertBook({ title: "Óptica", author: "Eugene Hecht" });
   mechanics = await insertBook({ title: "Mecánica clásica", author: "Herbert Goldstein" });
@@ -76,7 +77,7 @@ describe("somebody without an account", () => {
     "!libro CATT1",
     "!óptica de Hecht",
   ])("asks for a book as they would at the desk: %s", async (text) => {
-    const { ok, text: answer } = await writeIn("public", "nadie", text);
+    const { ok, text: answer } = await writeIn(GROUPS.public, "nadie", text);
     expect(ok).toBe(true);
     expect(answer).toContain("Óptica");
     expect(answer).toContain("Eugene Hecht");
@@ -91,14 +92,14 @@ describe("somebody without an account", () => {
   });
 
   it("reads the books of an area", async () => {
-    const { text, options } = await writeIn("public", "nadie", "!temas");
+    const { text, options } = await writeIn(GROUPS.public, "nadie", "!temas");
     expect(text).toContain("Test category (3)");
-    expect((await writeIn("public", "nadie", options[0])).text).toContain("3 libros");
+    expect((await writeIn(GROUPS.public, "nadie", options[0])).text).toContain("3 libros");
   });
 
   it("learns when a lent book should be back, and not who has it", async () => {
     await lendTo("lector", limaMoment(parseIsoDay("2027-01-06")!, 23 * 60));
-    const { text } = await writeIn("public", "nadie", "!libro optica");
+    const { text } = await writeIn(GROUPS.public, "nadie", "!libro optica");
     expect(text).toContain("Debe volver mañana");
     expect(text).not.toContain("Lector");
   });
@@ -115,7 +116,7 @@ describe("somebody without an account", () => {
     ["¿Cómo hago para prestarme un libro?", "El préstamo dura"],
     ["¿Puedo sacar libros si soy de otra facultad?", "El préstamo dura"],
     ["¿Qué pasa con mis libros?", "Vincular WhatsApp"],
-    ["Hola", "Soy el bot"],
+    ["Hola", "Soy Sam, el bot del 216"],
   ])("gets an answer to %s", async (text, expected) => {
     expect((await write("nadie", text)).text).toContain(expected);
   });
@@ -127,7 +128,7 @@ describe("somebody without an account", () => {
 
 describe("a reader", () => {
   it("asks for a book and reads its state, only in private", async () => {
-    expect(await writeIn("public", "lector", "!pedir optica")).toMatchObject({ ok: false });
+    expect(await writeIn(GROUPS.public, "lector", "!pedir optica")).toMatchObject({ ok: false });
     expect((await write("lector", "!pedir optica")).text).toContain("Pedido: **Óptica**");
     expect((await write("lector", "mis libros")).text).toContain("falta que lo preparen");
     expect((await write("lector", "!pedir optica")).ok).toBe(false);
@@ -187,7 +188,7 @@ describe("the desk", () => {
   it("offers the only copy to one of the two who wait for it", async () => {
     await write("lector", "!pedir optica");
     await write("ana", "!pedir optica");
-    const { text, options } = await writeIn("staff", "ana", "!pendientes");
+    const { text, options } = await writeIn(GROUPS.staff, "ana", "!pendientes");
     expect(options).toEqual([`!apartar ${optics.copies[0].code}`]);
     expect(text).toContain("Pedidos sin ejemplar libre: 1");
   });
@@ -195,7 +196,7 @@ describe("the desk", () => {
   it("names readers in private and never in the group", async () => {
     await write("lector", "!pedir optica");
     expect((await write("ana", "!pendientes")).text).toContain("Lector Uno");
-    expect((await writeIn("staff", "ana", "!pendientes")).text).not.toContain("Lector");
+    expect((await writeIn(GROUPS.staff, "ana", "!pendientes")).text).not.toContain("Lector");
   });
 
   it("asks which book came back unless it has the whole code", async () => {
@@ -207,7 +208,7 @@ describe("the desk", () => {
 
   it("lends to someone by email, only in private", async () => {
     const message = `!prestar ${optics.copies[0].code} lector@x.test`;
-    expect((await writeIn("staff", "ana", message)).ok).toBe(false);
+    expect((await writeIn(GROUPS.staff, "ana", message)).ok).toBe(false);
     expect((await write("ana", message)).text).toContain("Prestado: **Óptica** (Lector Uno)");
   });
 

@@ -4,6 +4,7 @@ import {
   BookMarked,
   BookOpen,
   BookUp,
+  Bot,
   CalendarDays,
   CircleHelp,
   CircleUser,
@@ -162,6 +163,7 @@ const AREAS: NavArea<StaffNavPage>[] = [
         icon: SlidersHorizontal,
         permission: "loan.rules",
       },
+      { href: "/admin/bot", label: "Sam", icon: Bot, permission: "bot.manage" },
       {
         href: "/admin/changes",
         label: "Registro de cambios",

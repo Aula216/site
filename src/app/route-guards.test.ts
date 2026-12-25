@@ -138,6 +138,16 @@ vi.mock("@/features/checks/repository", async (importOriginal) => ({
   ],
   listBayCopies: async () => [],
 }));
+vi.mock("@/features/chat/bot-repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/chat/bot-repository")>()),
+  getBot: async () => ({
+    tokenHash: null,
+    phone: null,
+    staffGroup: null,
+    publicGroup: null,
+    lastSeenAt: null,
+  }),
+}));
 vi.mock("@/features/chat/service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/chat/service")>()),
   getChatLink: async () => null,
@@ -252,7 +262,11 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/calendar/actions.ts#offerShift": "staff",
   "features/calendar/actions.ts#openRoom": "staff",
   "features/calendar/actions.ts#takeShift": "staff",
+  "features/chat/actions.ts#createBotKey": "admin",
+  "features/chat/actions.ts#disconnectBot": "admin",
+  "features/chat/actions.ts#removeBotGroup": "admin",
   "features/chat/actions.ts#requestChatCode": "authenticated",
+  "features/chat/actions.ts#setBotPhone": "admin",
   "features/chat/actions.ts#unlinkChat": "authenticated",
   "features/donors/actions.ts#createDonor": "staff",
   "features/donors/actions.ts#updateDonor": "staff",
@@ -384,6 +398,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin": "staff",
   "/admin/attendance": "admin",
   "/admin/books": "staff",
+  "/admin/bot": "admin",
   "/admin/books/[id]": "staff",
   "/admin/books/create": "staff",
   "/admin/changes": "admin",

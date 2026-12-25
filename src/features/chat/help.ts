@@ -43,7 +43,7 @@ export async function help(_: string, { user, place }: Writer): Promise<Answer> 
   }
   return say(
     paragraphs(
-      "Soy el bot de la Biblioteca 216. Escríbeme un título, un autor o un tema y te digo si está.",
+      "Soy Sam, el bot del 216. Escríbeme un título, un autor o un tema y te digo si está.",
       bullets(SEARCH),
       user
         ? `Tus libros:\n${bullets(OWN)}`

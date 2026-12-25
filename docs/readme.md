@@ -14,8 +14,8 @@
    and the reader's "Mis libros" page.
 7. [Calendar](calendar.md): shifts, terms, closures, attendance, the open sign
    and the dates of loans.
-8. [WhatsApp bot](bot.md): linking an account, the commands, the notices, and
-   how to run it.
+8. [Sam, the WhatsApp bot](bot.md): what Sam answers and where, linking an
+   account, and how to set Sam up.
 9. [Reports](reports.md): what each figure counts, and the files.
 10. [MCP server](mcp.md): what an AI assistant can read, and its limits.
 11. [Design](design.md): the interface tokens, primitives, patterns and covers.

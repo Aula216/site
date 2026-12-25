@@ -1,18 +1,23 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/risinghq/botkit/botkittest"
+	"github.com/risinghq/botkit/messaging"
 )
 
 const (
 	token = "secret"
 	// group is the only group of the test room.
-	group = "general"
+	group = messaging.Address("general")
 )
 
 // fakeSite answers the bot as the library does.
@@ -20,9 +25,9 @@ type fakeSite struct {
 	messages []message
 	answer   reply
 	due      []notice
-	// failConfirm makes the site lose that many confirmations.
-	failConfirm int
-	down        bool
+	// failSaid makes that many calls with something said fail.
+	failSaid int
+	down     bool
 }
 
 func (f *fakeSite) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -37,28 +42,21 @@ func (f *fakeSite) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewDecoder(r.Body).Decode(&got)
 		f.messages = append(f.messages, got)
 		_ = json.NewEncoder(w).Encode(f.answer)
-	case r.Method == http.MethodGet:
-		_ = json.NewEncoder(w).Encode(f.due)
-	case f.failConfirm > 0:
-		f.failConfirm--
-
-		w.WriteHeader(http.StatusInternalServerError)
 	default:
-		var got struct{ Key string }
+		var got struct{ Said []string }
 
 		_ = json.NewDecoder(r.Body).Decode(&got)
 
-		var left []notice
+		if len(got.Said) > 0 && f.failSaid > 0 {
+			f.failSaid--
 
-		for _, each := range f.due {
-			if each.Key != got.Key {
-				left = append(left, each)
-			}
+			w.WriteHeader(http.StatusInternalServerError)
+
+			return
 		}
 
-		f.due = left
-
-		w.WriteHeader(http.StatusNoContent)
+		f.due = slices.DeleteFunc(f.due, func(each notice) bool { return slices.Contains(got.Said, each.Key) })
+		_ = json.NewEncoder(w).Encode(f.due)
 	}
 }
 
@@ -72,9 +70,8 @@ func (f *fakeSite) last(t *testing.T) message {
 	return f.messages[len(f.messages)-1]
 }
 
-// open starts the bot in a group that has the given setting, such as
-// LIBRARY_GROUP.
-func open(t *testing.T, fake *fakeSite, setting string) *botkittest.Room {
+// open starts the bot in a group.
+func open(t *testing.T, fake *fakeSite) *botkittest.Room {
 	t.Helper()
 
 	server := httptest.NewServer(fake)
@@ -82,42 +79,48 @@ func open(t *testing.T, fake *fakeSite, setting string) *botkittest.Room {
 
 	return botkittest.NewGroup(t, newBot(),
 		botkittest.Setting("LIBRARY_URL", server.URL+"/"),
-		botkittest.Setting("LIBRARY_TOKEN", token),
-		botkittest.Setting(setting, group))
+		botkittest.Setting("LIBRARY_TOKEN", token))
 }
 
-func TestMessagesReachTheSiteWithTheirWriterAndPlace(t *testing.T) {
+func TestMessagesReachTheSiteWithTheirWriterAndGroup(t *testing.T) {
 	fake := &fakeSite{answer: reply{OK: true, Text: "Listo, 100% tuyo."}}
-	staff := open(t, fake, "LIBRARY_GROUP")
-	public := open(t, fake, "LIBRARY_PUBLIC_GROUP")
+	room := open(t, fake)
 
-	cases := map[string]struct {
-		write func(from, text string) botkittest.Answer
-		text  string
-		want  message
+	cases := []struct {
+		write      func(from, text string) botkittest.Answer
+		text, want string
+		inGroup    bool
 	}{
-		"librarians": {staff.Write, "!cubro jueves 14:00", message{"ana", placeStaff, "!cubro jueves 14:00"}},
-		"public":     {public.Write, "!libro óptica", message{"ana", placePublic, "!libro óptica"}},
-		"private":    {public.WriteDirect, "¿tienen óptica?", message{"ana", placeDirect, "¿tienen óptica?"}},
+		{room.Write, "!cubro jueves 14:00", "!cubro jueves 14:00", true},
+		{room.WriteDirect, "¿tienen óptica?", "¿tienen óptica?", false},
+		{room.Write, "Sam, ¿tienen óptica?", "¿tienen óptica?", true},
+		{room.Write, "hola sam", "!ayuda", true},
 	}
 
-	for name, each := range cases {
+	for _, each := range cases {
 		got := each.write("ana", each.text)
 		if got.Text() != "Listo, 100% tuyo." || got.Reaction != "" {
-			t.Errorf("%s: the bot said %q and reacted %q", name, got.Text(), got.Reaction)
+			t.Errorf("%s: the bot said %q and reacted %q", each.text, got.Text(), got.Reaction)
 		}
 
-		if sent := fake.last(t); sent != each.want {
-			t.Errorf("%s: the site got %+v", name, sent)
+		sent := fake.last(t)
+		if sent.From != "ana" || sent.Text != each.want {
+			t.Errorf("%s: the site got %+v", each.text, sent)
+		}
+
+		if inGroup := sent.Group != nil && *sent.Group == group; inGroup != each.inGroup {
+			t.Errorf("%s: the site got the group %v", each.text, sent.Group)
 		}
 	}
 }
 
 func TestTalkBetweenMembersStaysInTheGroup(t *testing.T) {
 	fake := &fakeSite{answer: reply{OK: true, Text: "Hola."}}
-	room := open(t, fake, "LIBRARY_PUBLIC_GROUP")
+	room := open(t, fake)
 
 	room.Write("ana", "¿alguien va hoy?")
+	room.Write("ana", "creo que sam lo sabe")
+	room.Write("ana", "samuel va hoy")
 	room.Write("ana", "2")
 
 	if len(fake.messages) != 0 {
@@ -134,7 +137,7 @@ func TestTalkBetweenMembersStaysInTheGroup(t *testing.T) {
 
 func TestANumberPicksFromTheListOfWhoeverAsked(t *testing.T) {
 	fake := &fakeSite{answer: reply{OK: true, Text: "1. Óptica\n2. Mecánica", Options: []string{"!libro A", "!libro B"}}}
-	room := open(t, fake, "LIBRARY_PUBLIC_GROUP")
+	room := open(t, fake)
 
 	room.Write("ana", "!libro x")
 
@@ -157,7 +160,7 @@ func TestANumberPicksFromTheListOfWhoeverAsked(t *testing.T) {
 
 func TestRefusalSilenceAndAnUnreachableSite(t *testing.T) {
 	fake := &fakeSite{answer: reply{Text: "Ese turno ya no está libre."}}
-	room := open(t, fake, "LIBRARY_GROUP")
+	room := open(t, fake)
 
 	got := room.Write("ana", "!cubro")
 	if got.Text() != "Ese turno ya no está libre." || got.Reaction != refused {
@@ -179,44 +182,77 @@ func TestRefusalSilenceAndAnUnreachableSite(t *testing.T) {
 	}
 }
 
-func TestNoticesAreSaidOnce(t *testing.T) {
-	fake := &fakeSite{
-		due: []notice{
-			{Key: "late", To: placeStaff, Text: "La sala sigue cerrada."},
-			{Key: "shift", To: "ana", Text: "Tu turno."},
-		},
-		failConfirm: 1,
-	}
-	room := open(t, fake, "LIBRARY_GROUP")
+// line is a transport that notes who got a text, and refuses some of them.
+type line struct {
+	messaging.Transport
 
-	got := room.Advance(askEvery)
-	if len(got.Messages) != 2 || got.Messages[0].To != group || got.Messages[1].To != "ana" {
+	refuses messaging.Address
+	reached []messaging.Address
+}
+
+var errRefused = errors.New("refused")
+
+func (l *line) SendText(_ context.Context, to messaging.Address, _ string) (messaging.Sent, error) {
+	if to == l.refuses {
+		return messaging.Sent{}, errRefused
+	}
+
+	l.reached = append(l.reached, to)
+
+	return messaging.Sent{}, nil
+}
+
+func TestNoticesAreSaidOnce(t *testing.T) {
+	fake := &fakeSite{due: []notice{
+		{Key: "late", To: group, Text: "La sala sigue cerrada."},
+		{Key: "shift", To: "ana", Text: "Tu turno."},
+	}}
+	room := open(t, fake)
+
+	got := room.Advance(3 * askEvery)
+	if len(got.Messages) != 2 || got.Messages[0].To != string(group) || got.Messages[1].To != "ana" {
 		t.Fatalf("the bot sent %+v", got.Messages)
 	}
 
-	if len(fake.due) != 1 {
-		t.Fatalf("%d notices are left", len(fake.due))
-	}
-
-	got = room.Advance(3 * askEvery)
-	if len(got.Messages) != 0 || len(fake.due) != 0 {
-		t.Errorf("the bot repeated %+v, and %d notices are left", got.Messages, len(fake.due))
+	if len(fake.due) != 0 {
+		t.Errorf("%d notices are left", len(fake.due))
 	}
 }
 
-func TestNoticesForAGroupWaitForItsAddress(t *testing.T) {
-	fake := &fakeSite{due: []notice{
-		{Key: "late", To: placeStaff, Text: "La sala sigue cerrada."},
-		{Key: "open", To: placePublic, Text: "La sala está abierta."},
-	}}
-	room := open(t, fake, "LIBRARY_PUBLIC_GROUP")
+func TestNoticesAreNotRepeatedWhenTheSiteFails(t *testing.T) {
+	fake := &fakeSite{due: []notice{{Key: "shift", To: "ana"}}, failSaid: 1}
+	server := httptest.NewServer(fake)
+	t.Cleanup(server.Close)
 
-	got := room.Advance(askEvery)
-	if len(got.Messages) != 1 || got.Messages[0].Text != "La sala está abierta." {
-		t.Errorf("the bot sent %+v", got.Messages)
+	lib := &library{site: newSite(server.URL, token)}
+	phone := &line{}
+
+	if err := lib.tell(t.Context(), phone, time.Now()); err == nil {
+		t.Error("the failure of the site is not reported")
 	}
 
-	if len(fake.due) != 1 || fake.due[0].Key != "late" {
-		t.Errorf("the site is left with %+v", fake.due)
+	if err := lib.tell(t.Context(), phone, time.Now()); err != nil {
+		t.Error(err)
+	}
+
+	if len(phone.reached) != 1 || len(fake.due) != 0 {
+		t.Errorf("the bot wrote to %v, and %d notices are left", phone.reached, len(fake.due))
+	}
+}
+
+func TestANoticeThatCannotBeSentStaysDue(t *testing.T) {
+	fake := &fakeSite{due: []notice{{Key: "late", To: group}, {Key: "shift", To: "ana"}}}
+	server := httptest.NewServer(fake)
+	t.Cleanup(server.Close)
+
+	lib := &library{site: newSite(server.URL, token)}
+	phone := &line{refuses: group}
+
+	if err := lib.tell(t.Context(), phone, time.Now()); !errors.Is(err, errRefused) {
+		t.Errorf("the bot reported %v", err)
+	}
+
+	if len(phone.reached) != 1 || len(fake.due) != 1 || fake.due[0].Key != "late" {
+		t.Errorf("the bot wrote to %v, and the site is left with %+v", phone.reached, fake.due)
 	}
 }

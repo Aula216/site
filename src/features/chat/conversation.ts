@@ -5,9 +5,9 @@ import { refusal } from "@/features/auth/protected-action";
 import { plainWords, subjectWords } from "@/features/books/words";
 import { areas, isInCatalogue, search } from "./catalogue";
 import * as desk from "./desk";
+import { chooseGroup } from "./groups";
 import { help } from "./help";
 import * as reader from "./reader";
-import { getUserByAddress } from "./repository";
 import { say, type Answer, type Member, type Place, type Writer } from "./reply";
 import * as room from "./room";
 import * as shifts from "./shifts";
@@ -99,6 +99,7 @@ const COMMANDS = new Map<string, Command>(
     entregar: forMember("loan.handle", TEAM, desk.handOver),
     recibir,
     prestar: forMember("loan.handle", PRIVATE, desk.lend),
+    grupo: forMember("bot.manage", EVERYWHERE, chooseGroup),
   }),
 );
 
@@ -188,14 +189,10 @@ function answer(text: string, writer: Writer): Promise<Answer> | null {
   return command.run(rest, writer);
 }
 
-/** Answers a message with the permissions of whoever is linked to its address. */
-export async function converse(
-  { from, place, text }: { from: string; place: Place; text: string },
-  now = new Date(),
-): Promise<Reply> {
+/** Answers a message with the permissions of its writer, who has an account when `user` is not null. */
+export async function converse(text: string, writer: Writer): Promise<Reply> {
   try {
-    const user = (await getUserByAddress(from)) ?? null;
-    const said = await answer(text, { address: from, user, place, now });
+    const said = await answer(text, writer);
     return { ok: true, text: said?.text ?? null, options: said?.options ?? [] };
   } catch (error) {
     if (error instanceof UserError) return { ok: false, text: error.message, options: [] };

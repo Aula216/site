@@ -4,14 +4,16 @@ import type { AuthUser } from "@/features/auth/core/session";
  * Where a message was written. In `staff` only librarians read; in `public` anyone does. Both are
  * groups, so an answer there never names a reader.
  */
-export const Place = ["direct", "staff", "public"] as const;
-export type Place = (typeof Place)[number];
+export type Place = "direct" | "staff" | "public";
+export type Group = Exclude<Place, "direct">;
 
 /** Who wrote, and where. `user` is null while the address is linked to no account. */
 export interface Writer {
   address: string;
   user: AuthUser | null;
   place: Place;
+  /** The address of the group, or null in a private chat. */
+  group: string | null;
   now: Date;
 }
 
