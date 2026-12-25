@@ -123,7 +123,7 @@ describe("donors page", () => {
       "Hondo",
     ]);
     expect(markup).not.toContain("Vacio");
-    expect(markup).toContain("Nos han donado 5 libros");
+    expect(markup).toContain("Sabemos quién donó 5 de los");
   });
 });
 

@@ -25,18 +25,6 @@ const steps = [
   },
 ];
 
-function headline(copies: number) {
-  if (copies === 0) return "Esta biblioteca crece con libros donados";
-  if (copies === 1) return "Nos han donado un libro";
-  return `Nos han donado ${copies} libros`;
-}
-
-function whoGave(donors: number, share: number) {
-  if (donors === 0) return "";
-  const who = donors === 1 ? "Los donó una persona" : `Los donaron ${donors} personas`;
-  return share > 0 ? `${who} y son el ${share}\u00a0% de la colección. ` : `${who}. `;
-}
-
 export const metadata: Metadata = {
   title: "Donantes",
   description: "Quiénes donaron libros a la Biblioteca 216 y cómo donar los tuyos.",
@@ -50,12 +38,11 @@ export default async function DonorsPage() {
     getLibraryCounts(),
     getRoomSign(now),
   ]);
-  const share = copyCount > 0 ? Math.round((totalCopies / copyCount) * 100) : 0;
 
   return (
     <>
       <Hero
-        title={headline(totalCopies)}
+        title="Esta biblioteca se hizo con libros donados"
         action={
           <a href="#donar" className={buttonVariants({ variant: "primary" })}>
             Dona un libro
@@ -63,7 +50,7 @@ export default async function DonorsPage() {
         }
       >
         <p>
-          {whoGave(donors.length, share)}
+          Muchos vienen del antiguo Centro Federado y de estudiantes cuyos nombres nadie anotó.
           ¿Terminaste la carrera o tienes libros que ya no usas? Aquí le servirán a otro estudiante.
         </p>
       </Hero>
@@ -74,11 +61,26 @@ export default async function DonorsPage() {
         <OpenSign sign={sign} rendered={now.getTime()} className="mt-6" />
       </Chapter>
 
+      <Chapter id="historia" title="De dónde vienen los libros">
+        <div className="grid max-w-measure gap-4 text-lg text-pretty">
+          <p>
+            Durante años el ambiente 216 pasó de mano en mano entre estudiantes. Gran parte de los
+            libros viene del Centro Federado, que ya no existe, y no quedó escrito quién donó cada
+            uno.
+          </p>
+          <p>
+            Alrededor de 2023 el CAE Física se hizo cargo, abrió la sala a todos los estudiantes y
+            empezó a registrar las donaciones.
+          </p>
+          <p>¿Donaste un libro y no estás en la lista? Avísanos en la sala y te agregamos.</p>
+        </div>
+      </Chapter>
+
       {donors.length > 0 && (
         <Chapter
           id="donantes"
           title="Nuestros donantes"
-          lead="Cada donante recibe un elemento de la tabla periódica. El número atómico es la cantidad de libros que donó."
+          lead={`Sabemos quién donó ${totalCopies} de los ${copyCount} libros. Cada donante recibe un elemento de la tabla periódica, y el número atómico es la cantidad de libros que donó.`}
         >
           <DonorsByElement donors={donors} />
         </Chapter>
