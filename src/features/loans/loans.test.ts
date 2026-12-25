@@ -127,7 +127,7 @@ describe("asking for a title", () => {
 
     expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
     await expect(createBorrowRequestService(book.id, "ana", null)).rejects.toThrow(
-      "Ya tienes una solicitud abierta",
+      "Ya tienes un pedido abierto",
     );
     await createBorrowRequestService(book.id, "ben", null);
     expect(await requestsFor(book.id)).toHaveLength(2);
@@ -231,7 +231,7 @@ describe("setting a copy aside", () => {
     });
     expect(await refuseRequest({ requestId, reason: " Solo en sala " })).toMatchObject(succeeded);
     expect(await refuseRequest({ requestId, reason: "Otra vez" })).toEqual(
-      failure("ya fue atendida"),
+      failure("ya fue atendido"),
     );
 
     expect((await getReaderActivityService("ana")).past).toMatchObject([

@@ -12,7 +12,7 @@ const groups = [
     ],
   },
   {
-    title: "Quiénes la hacen",
+    title: "Quiénes somos",
     links: [
       { href: "/team", label: "El equipo" },
       { href: "/donors", label: "Donantes" },
@@ -31,7 +31,7 @@ export function Footer() {
       <Column className="grid gap-x-16 gap-y-12 pt-14 pb-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-y-20">
         <div>
           <p className="max-w-measure text-3xl font-semibold text-balance">
-            La abren voluntarios y crece con libros donados
+            Voluntarios la mantienen. Tus libros la hacen crecer.
           </p>
           <Link
             href="/donors#donar"

@@ -238,7 +238,7 @@ first letter.
   toast with _Deshacer_ for eight seconds. Deleting a book or a copy, which
   cannot be reversed, asks first.
 - Detail that few readers need sits one step away: the note on a request behind
-  _Añadir una nota_, past loans.
+  _Agregar una nota_, past loans.
 - An empty list says why and offers the next step, never more than one.
 - Errors stay next to the thing that failed. A toast confirms what happened. A
   refused name, reason, book, copy, donor, location, photo, role or return shows
@@ -247,9 +247,9 @@ first letter.
   a return, whose row is already gone. A page that fails to load shows an
   `Empty` with _Reintentar_.
 - A request or loan shows its state as a badge with the sentence for the next
-  step under it: _Esperando respuesta_ (warning, clock), _Listo para recoger_
-  (success, check), _No aprobado_ and a loan's days overdue (destructive, X or
-  alert). A loan that is on time has no badge, only the day to return it.
+  step under it: _En revisión_ (warning, clock), _Listo para recoger_ (success,
+  check), _No aprobado_ and a loan's days overdue (destructive, X or alert). A
+  loan that is on time has no badge, only the day to return it.
 
 ## Catalogue
 
@@ -320,20 +320,33 @@ Whoever has, or had, a turn appears with their first name and the initial of
 their surname. An account that never opens the room, such as the automatic one,
 stays out until its owner fills in the profile. In Mi cuenta each person can add
 a line and the year they started, or take themselves off. Who left the team
-stays under _Estuvieron antes_, and a suspended person is not shown. The page
-has to read well with no name and with no usual week, so each part is absent
-when it is empty.
+stays under _También fueron parte_, and a suspended person is not shown. The
+page has to read well with no name and with no usual week, so each part is
+absent when it is empty.
 
 People call the room _El 216_, so every text does too, never _La 216_.
+
+## Words
+
+A text sounds like a volunteer talking at the desk: _tú_ for the reader, _we_
+for the library, short and literal. Each thing has one name on every page:
+
+| Thing                       | Name                          | Never                       |
+| --------------------------- | ----------------------------- | --------------------------- |
+| Asking for a book           | _pedido_                      | _solicitud_                 |
+| A copy nobody can find      | _perdido_                     | _extraviado_                |
+| A phone or a computer       | _dispositivo_                 | _equipo_, which is the team |
+| Going in and out of account | _iniciar_ and _cerrar sesión_ | _salir de la cuenta_        |
+| Adding something            | _agregar_                     | _añadir_                    |
 
 ## Footer
 
 The footer is the back cover of the library, bound in `cloth-navy` in both
-themes, so every page ends on the same object. It says first what the library
-is, with its one button: _Dona un libro_. Beside it is where to go (_Visita_)
-and who makes it (_Quiénes la hacen_). Below, the number of the room is the
-largest thing on the page (`text-mark`), next to its address. The legal pages
-are the only small links.
+themes. It says first who keeps the library and what makes it grow, with its one
+button: _Dona un libro_. Beside it is where to go (_Visita_) and who is behind
+it (_Quiénes somos_). Below, the number of the room is the largest thing on the
+page (`text-mark`), next to its address. The legal pages are the only small
+links.
 
 ## Admin
 

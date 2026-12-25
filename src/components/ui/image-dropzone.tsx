@@ -18,7 +18,7 @@ export function ImageDropzone({
   onDrop,
   onRejection,
   className,
-  label = "Añadir fotos",
+  label = "Agregar fotos",
   accept = IMAGE_TYPES,
   maxSize = 25 * 1024 * 1024,
   multiple = true,

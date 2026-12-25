@@ -42,7 +42,7 @@ export default async function RecoveryCasePage({ params }: { params: Promise<{ i
       <CaseFacts item={item} now={now} selfId={user.id} canDecide={can(user, "loan.write_off")} />
       <section aria-labelledby="historia">
         <SectionTitle id="historia" className="mb-4">
-          Lo que pasó
+          Historial
         </SectionTitle>
         <CaseTimeline events={caseTimeline(item)} />
       </section>

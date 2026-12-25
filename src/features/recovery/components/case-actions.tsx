@@ -38,7 +38,10 @@ export function TakeCase({ loanId }: { loanId: string }) {
   const { busy, error, run } = useChange();
   return (
     <>
-      <Button disabled={busy} onClick={() => run(() => followLoan({ loanId }), "El caso es tuyo")}>
+      <Button
+        disabled={busy}
+        onClick={() => run(() => followLoan({ loanId }), "Ahora te encargas de este caso")}
+      >
         Tomar el caso
       </Button>
       <FormError message={error} />

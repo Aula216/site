@@ -10,7 +10,7 @@ import { plural } from "@/lib/plural";
 
 export const metadata: Metadata = {
   title: "El equipo",
-  description: "Quiénes abren y cuidan la biblioteca del ambiente 216.",
+  description: "Los voluntarios que atienden la biblioteca del ambiente 216.",
 };
 
 export default async function TeamPage() {
@@ -26,8 +26,8 @@ export default async function TeamPage() {
 
   return (
     <>
-      <Hero title="El 216 lo abren voluntarios">
-        <p>Dan parte de su semana para que encuentres un libro.</p>
+      <Hero title="El 216 funciona gracias a sus voluntarios">
+        <p>Cada semana dedican unas horas a abrir la sala y prestar los libros.</p>
       </Hero>
       {current.length > 0 && (
         <Column className="pb-10 sm:pb-14">
@@ -41,22 +41,22 @@ export default async function TeamPage() {
         <Chapter
           id="semana"
           title="Una semana de clases"
-          lead={`Entre todos toman ${plural(turns.length, "turno", "turnos")} y dan ${plural(hours, "hora", "horas")}.`}
+          lead={`Entre todos cubren ${plural(turns.length, "turno", "turnos")}, ${plural(hours, "hora", "horas")} en total.`}
         >
           <TurnsPicture turns={turns} />
         </Chapter>
       )}
 
       {former.length > 0 && (
-        <Chapter id="antes" title="Estuvieron antes">
+        <Chapter id="antes" title="También fueron parte">
           <TeamCovers members={former} />
         </Chapter>
       )}
 
       <Chapter
         id="ayudar"
-        title="¿Quieres abrir la sala?"
-        lead="Ven al ambiente 216 y pregunta a quien esté de turno."
+        title="Únete al equipo"
+        lead="Ven al ambiente 216 y habla con quien esté de turno."
       >
         <OpenSign sign={sign} rendered={now.getTime()} />
       </Chapter>

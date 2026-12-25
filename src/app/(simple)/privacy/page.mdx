@@ -1,0 +1,34 @@
+import MdxLayout from "../../../components/mdx-layout";
+
+export const metadata = {
+  title: "Privacidad",
+  description: "Qué datos guarda la biblioteca y para qué",
+};
+
+## Qué guardamos
+
+Con tu cuenta guardamos tu nombre, tu correo y tu contraseña (cifrada, nunca en claro). Mientras usas la biblioteca guardamos tus libros favoritos y tu historial de préstamos. Si un libro se vence, el equipo anota cuándo te contactó y qué respondiste. Si eres parte del equipo, guardamos un registro de los cambios que haces.
+
+Si atiendes la sala, tu nombre y la inicial de tu apellido aparecen en [El equipo](/team), como "Rosa Q.". Puedes quitarlos cuando quieras en Mi cuenta. Si donas libros, tu nombre aparece en [Donantes](/donors) y en la página de esos libros. Si prefieres no aparecer, avísanos cuando quieras.
+
+Si entras con huella, rostro o PIN, guardamos una llave pública y el tipo de dispositivo, como "iPhone". Tu huella, tu rostro y tu PIN nunca salen de él.
+
+Si vinculas tu WhatsApp, guardamos ese número hasta que lo desvincules. También guardamos los avisos que pediste hasta que te los enviamos. El bot te escribe en privado sobre tus préstamos y pedidos. No guardamos lo que le escribes.
+
+## Para qué lo usamos
+
+- Tu correo sirve para confirmar tu cuenta, recuperar tu contraseña y avisarte cuando cambia algo de tu cuenta o cuando un préstamo está por vencer o ya venció.
+- Tu historial de préstamos lo ve el equipo de la biblioteca para saber quién tiene cada ejemplar y cuándo debe volver.
+- No usamos tus datos para publicidad. Tu correo pasa por Cloudflare, el servicio que envía esos mensajes, y no lo compartimos con nadie más.
+
+## Cookies
+
+Usamos solo cookies necesarias. La de sesión evita que tengas que entrar cada vez. Mientras entras con huella, rostro o PIN, o recuperas tu contraseña, usamos además una cookie temporal. No usamos cookies de seguimiento.
+
+## Tus datos
+
+En [Mi cuenta](/account) puedes cambiar tu nombre, tu correo y tu contraseña, y quitar tus llaves de acceso. Para borrar tu cuenta, pídelo al equipo en el ambiente 216.
+
+export default function MDXPage({ children }) {
+  return <MdxLayout title="Privacidad">{children}</MdxLayout>;
+}

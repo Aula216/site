@@ -39,7 +39,7 @@ export default async function AccountPage() {
   ]);
 
   return (
-    <OwnPage title="Mi cuenta" description="Tus datos y cómo entras.">
+    <OwnPage title="Mi cuenta" description="Tus datos y la seguridad de tu cuenta.">
       <section aria-labelledby="datos" className="grid gap-2">
         <SectionTitle id="datos">Tus datos</SectionTitle>
         <CardList>
@@ -50,21 +50,21 @@ export default async function AccountPage() {
         </CardList>
       </section>
       <section aria-labelledby="entrar" className="grid gap-2">
-        <SectionTitle id="entrar">Cómo entras</SectionTitle>
+        <SectionTitle id="entrar">Inicio de sesión</SectionTitle>
         <CardList>
           <PasswordRow email={user.email} />
           <PasskeyRows passkeys={passkeys.map(passkeyItem)} />
         </CardList>
       </section>
       <section aria-labelledby="sesiones" className="grid gap-2">
-        <SectionTitle id="sesiones">Dónde está abierta</SectionTitle>
+        <SectionTitle id="sesiones">Sesiones abiertas</SectionTitle>
         <CardList>
           <ItemRow
-            title="Este equipo"
-            detail="Sal si lo usan otras personas."
+            title="Este dispositivo"
+            detail="Cierra la sesión si otras personas lo usan."
             action={
               <form action={signOutAction}>
-                <Button type="submit">Salir de la cuenta</Button>
+                <Button type="submit">Cerrar sesión</Button>
               </form>
             }
           />

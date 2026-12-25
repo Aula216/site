@@ -89,7 +89,7 @@ export function RequestActions({
     }
     setBusy(true);
     setError(null);
-    finish(await refuseRequest({ requestId, reason: reason.data }), () => "Solicitud rechazada");
+    finish(await refuseRequest({ requestId, reason: reason.data }), () => "Pedido rechazado");
   };
 
   if (refusing) {

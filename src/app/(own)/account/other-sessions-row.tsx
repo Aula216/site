@@ -7,19 +7,22 @@ import { closeOtherSessions } from "@/features/auth/actions/account";
 
 export function OtherSessionsRow({ count }: { count: number }) {
   const { busy, error, run } = useChange();
-  const places = count === 1 ? "otro equipo o navegador" : `otros ${count} equipos o navegadores`;
+  const places =
+    count === 1 ? "otro dispositivo o navegador" : `otros ${count} dispositivos o navegadores`;
 
   return (
     <ItemRow
-      title="Otros equipos"
-      detail={`Tu cuenta está abierta en ${places}.`}
+      title="Otros dispositivos"
+      detail={`Tienes la sesión abierta en ${places}.`}
       error={error}
       action={
         <Button
           disabled={busy}
-          onClick={() => run(() => closeOtherSessions({}), "Cuenta cerrada en los demás equipos")}
+          onClick={() =>
+            run(() => closeOtherSessions({}), "Sesión cerrada en los demás dispositivos")
+          }
         >
-          Cerrar en todos
+          Cerrar sesión en todos
         </Button>
       }
     />

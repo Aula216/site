@@ -49,9 +49,9 @@ export function BorrowCard({ book, reader, hold, sign, now, className }: BorrowC
           )}
           {!hold && book.lendableCount === 0 && (
             <p className="text-sm text-muted-foreground">
-              ¿Tienes uno en casa?{" "}
+              ¿Tienes uno que ya no usas?{" "}
               <Link href="/donors#donar" className={link}>
-                Dónalo a la sala
+                Dónalo a la biblioteca
               </Link>
             </p>
           )}
@@ -62,7 +62,7 @@ export function BorrowCard({ book, reader, hold, sign, now, className }: BorrowC
         <OpenSign sign={sign} rendered={now.getTime()} className="text-muted-foreground" />
         {canAsk && reader === "verified" && !isInTerm(sign.terms, now) && (
           <p className="pb-2 text-sm text-muted-foreground">
-            Puedes pedirlo desde ahora. Te responderemos cuando la sala vuelva a abrir.
+            Puedes pedirlo ahora. Lo prepararemos cuando la sala vuelva a abrir.
           </p>
         )}
       </div>

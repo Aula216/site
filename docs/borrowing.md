@@ -9,7 +9,7 @@ their states are described in [catalogue](catalogue.md).
 ## Flow
 
 1. A signed-in reader with a verified email opens a title with a lendable copy
-   and presses **Solicitar préstamo**, optionally with a note. The request is
+   and presses **Pedir prestado**, optionally with a note. The request is
    `waiting`.
 2. A librarian takes the copy off the shelf and presses **Apartar** on
    [Hoy](#hoy). The request becomes `set_aside`: the copy waits for that reader
@@ -208,11 +208,10 @@ heart is on the title page. The saved titles are listed under **Guardados** on
 
 ## Mis libros
 
-`/profile` is the reader's page. **Ahora** lists the requests that wait
-(_Esperando respuesta_), the copies set aside (_Listo para recoger_, with the
-last day), the books on loan with the day to return them or the days overdue,
-and a request that was refused in the last 14 days with its reason.
-**Guardados** lists the favorites. **Anteriores** (ended loans, and requests
-that were refused earlier or not collected) is closed until opened. A list with
-nothing in it says so and offers one next step. The account itself is on
-[**Mi cuenta**](auth.md#roles).
+`/profile` is the reader's page. **Ahora** lists the requests that wait (_En
+revisión_), the copies set aside (_Listo para recoger_, with the last day), the
+books on loan with the day to return them or the days overdue, and a request
+that was refused in the last 14 days with its reason. **Guardados** lists the
+favorites. **Anteriores** (ended loans, and requests that were refused earlier
+or not collected) is closed until opened. A list with nothing in it says so and
+offers one next step. The account itself is on [**Mi cuenta**](auth.md#roles).

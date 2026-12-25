@@ -8,7 +8,7 @@ export function GiftShelf({ books }: { books: SpineBook[] }) {
   return (
     <div
       role="img"
-      aria-label="Un estante con libros donados y un hueco para el tuyo"
+      aria-label="Un estante con libros donados y un espacio para el tuyo"
       className="flex h-shelf items-end gap-px overflow-hidden border-b-2 border-foreground pl-4 sm:h-shelf-tall sm:pl-6"
     >
       {books.slice(0, GAP_AFTER).map((book) => (

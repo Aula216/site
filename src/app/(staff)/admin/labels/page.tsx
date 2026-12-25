@@ -43,7 +43,7 @@ export default async function LabelsPage({ searchParams }: LabelsPageProps) {
       {sheets.length > 0 ? (
         <LabelSheets sheets={sheets} />
       ) : (
-        <Empty title="No hay etiquetas">Los ejemplares perdidos no llevan una.</Empty>
+        <Empty title="No hay etiquetas">No se imprimen etiquetas de los ejemplares perdidos.</Empty>
       )}
     </StaffPage>
   );

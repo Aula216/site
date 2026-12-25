@@ -13,7 +13,7 @@ export default async function LoanRulesPage() {
   return (
     <StaffPage
       title="Reglas de préstamo"
-      description="Valen para los próximos préstamos. Los libros ya prestados conservan su fecha."
+      description="Se aplican a los préstamos nuevos. Los libros ya prestados conservan su fecha."
     >
       <LoanRulesSettings rules={rules} />
     </StaffPage>

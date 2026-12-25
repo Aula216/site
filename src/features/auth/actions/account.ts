@@ -96,7 +96,7 @@ export const finishAddPasskey = authenticatedAction(
       throw new UserError(
         added.error === "expired"
           ? "Pasó mucho tiempo. Inténtalo otra vez."
-          : "No pudimos comprobar la llave de este equipo.",
+          : "No pudimos comprobar la llave de este dispositivo.",
       );
     }
     after(() => sendAccountNotice(user.email, { kind: "passkey", device: name }));

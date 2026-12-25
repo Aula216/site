@@ -126,7 +126,7 @@ export function Closures({ closures, today, addClosure }: ClosuresProps) {
           ))}
         </CardList>
       ) : (
-        <Empty title="Sin cierres por delante">
+        <Empty title="No hay cierres programados">
           Agrega los feriados, los exámenes y las vacaciones.
         </Empty>
       )}

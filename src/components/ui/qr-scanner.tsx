@@ -16,7 +16,7 @@ const CAMERA: MediaStreamConstraints = {
 const PROBLEMS: Record<string, string> = {
   NotAllowedError:
     "El navegador no tiene permiso para usar la cámara. Actívalo en los ajustes de la página y prueba otra vez.",
-  NotFoundError: "Este equipo no tiene cámara.",
+  NotFoundError: "Este dispositivo no tiene cámara.",
   NotReadableError: "Otra aplicación está usando la cámara. Ciérrala y prueba otra vez.",
 };
 const NO_CAMERA_ACCESS =

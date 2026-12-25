@@ -19,7 +19,7 @@ const passkeyIpBucket = new RefillingTokenBucket("passkey-ip", 30, 1);
 
 const REFUSALS = {
   expired: "Pasó mucho tiempo. Inténtalo otra vez.",
-  unknown: "Esa llave ya no abre ninguna cuenta. Entra con tu contraseña.",
+  unknown: "Esa llave ya no está en ninguna cuenta. Entra con tu contraseña.",
   invalid: "No pudimos comprobar esa llave. Entra con tu contraseña.",
 } as const;
 

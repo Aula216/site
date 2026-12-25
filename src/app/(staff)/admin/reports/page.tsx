@@ -28,7 +28,7 @@ export default async function LoansReportPage({
   return (
     <ReportFrame
       title="Movimiento"
-      description="Cuántos libros salieron y cómo volvieron."
+      description="Cuántos libros se prestaron y si se devolvieron a tiempo."
       path="/admin/reports"
       period={period}
       today={today}

@@ -162,7 +162,9 @@ function understand(text: string, writer: Writer): Promise<Answer> | null {
 /** In a group people put the `!` before the book itself. A mistyped command names none. */
 async function searchMarked(text: string, writer: Writer): Promise<Answer> {
   if ((await booksNamed(text)).total > 0) return libro.run(text, writer);
-  throw new UserError("No conozco esa orden ni encuentro ese libro. Con `!ayuda` ves qué hago.");
+  throw new UserError(
+    "No entendí, y tampoco encuentro un libro con ese nombre. Con `!ayuda` ves lo que puedo hacer.",
+  );
 }
 
 /** Whether a word without `!` is this person's command, and not the start of a question. */
@@ -181,7 +183,7 @@ function answer(text: string, writer: Writer): Promise<Answer> | null {
   }
   if (!command) return searchMarked(`${name} ${rest}`, writer);
   if (!command.places.includes(writer.place)) {
-    throw new UserError("Eso lo vemos en privado. Escríbeme por interno.");
+    throw new UserError("Eso lo vemos por privado. Escríbeme al interno.");
   }
   return command.run(rest, writer);
 }

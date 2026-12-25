@@ -29,8 +29,8 @@ function readHold(hold: ReaderHold, now: Date): Standing {
     case "waiting":
       return {
         tone: "wait",
-        title: "Solicitud enviada",
-        detail: "Un bibliotecario la revisará.",
+        title: "Pedido enviado",
+        detail: "Te avisaremos cuando esté listo para recoger.",
       };
   }
 }
@@ -42,10 +42,10 @@ function whenItReturns({ copies }: BookDetailed, now: Date) {
     .filter((date) => daysOverdue(date, now) === null)
     .sort((a, b) => a.getTime() - b.getTime());
 
-  if (back) return `Vuelve hacia el ${formatDay(back)}.`;
-  if (dates.length > 0) return "Está prestado y aún no tiene fecha de vuelta.";
+  if (back) return `Debería volver el ${formatDay(back)}.`;
+  if (dates.length > 0) return "Está prestado y todavía no lo han devuelto.";
   if (copies.some(({ held }) => held)) return "Está apartado para otra persona.";
-  return "Por ahora no está en circulación.";
+  return "Por ahora no se puede prestar.";
 }
 
 /** What a reader needs first: whether they can take the book, and where it is or when it returns. */

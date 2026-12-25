@@ -61,7 +61,7 @@ function dueText(title: string, dueAt: Date, now: Date) {
   if (late > 0) {
     return {
       kind: "overdue",
-      text: `**${title}** venció el ${formatDay(dueAt)}. Devuélvelo en el ambiente 216. Mientras lo tengas no puedes pedir otro.`,
+      text: `**${title}** venció el ${formatDay(dueAt)}. Devuélvelo en el ambiente 216. Hasta que lo devuelvas no podrás pedir otro.`,
     };
   }
   return {

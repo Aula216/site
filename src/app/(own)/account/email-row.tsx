@@ -100,7 +100,7 @@ export function EmailRow({ email }: { email: string }) {
         title={sentTo ? "Confirma tu correo nuevo" : "Cambiar el correo"}
         description={
           sentTo
-            ? `Enviamos un código de 6 dígitos a ${sentTo}. Hasta que lo escribas, sigues con el correo de antes.`
+            ? `Enviamos un código de 6 dígitos a ${sentTo}. Tu correo cambiará cuando lo escribas.`
             : "Te enviaremos un código al correo nuevo."
         }
       >

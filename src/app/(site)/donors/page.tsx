@@ -15,34 +15,34 @@ const SPINES = 80;
 
 const steps = [
   {
-    title: "Tráelo a la sala",
-    text: "Llévalo al ambiente 216 cuando esté abierta. Sirve con notas al margen y con años encima.",
+    title: "Tráelo",
+    text: "Ven al ambiente 216 cuando la sala esté abierta. No importa si está usado o tiene notas.",
   },
   {
-    title: "Lo registramos",
-    text: "El equipo le pone su código en el lomo. Desde ese día cualquiera puede pedirlo.",
+    title: "Entra al catálogo",
+    text: "Le asignamos un código y lo registramos. Desde ese día cualquiera puede pedirlo.",
   },
   {
-    title: "Tu nombre se queda",
-    text: "Entras en esta lista, con una frase tuya si quieres. Si prefieres no aparecer, dilo al dejarlo.",
+    title: "Reconocemos tu aporte",
+    text: "Tu nombre aparece en esta página, con un mensaje tuyo si quieres. Si prefieres no aparecer, avísanos.",
   },
 ];
 
 function headline(copies: number) {
-  if (copies === 0) return "Esta sala crece con libros donados";
-  if (copies === 1) return "Un libro de esta sala fue un regalo";
-  return `${copies} libros de esta sala fueron un regalo`;
+  if (copies === 0) return "Esta biblioteca crece con libros donados";
+  if (copies === 1) return "Nos han donado un libro";
+  return `Nos han donado ${copies} libros`;
 }
 
 function whoGave(donors: number, share: number) {
   if (donors === 0) return "";
-  const who = donors === 1 ? "Los dejó una persona" : `Los dejaron ${donors} personas`;
-  return share > 0 ? `${who}: el ${share}\u00a0% de la colección. ` : `${who}. `;
+  const who = donors === 1 ? "Los donó una persona" : `Los donaron ${donors} personas`;
+  return share > 0 ? `${who} y son el ${share}\u00a0% de la colección. ` : `${who}. `;
 }
 
 export const metadata: Metadata = {
   title: "Donantes",
-  description: "Los libros que la Biblioteca 216 recibió de regalo, y cómo donar el tuyo.",
+  description: "Quiénes donaron libros a la Biblioteca 216 y cómo donar los tuyos.",
 };
 
 export default async function DonorsPage() {
@@ -67,7 +67,7 @@ export default async function DonorsPage() {
       >
         <p>
           {whoGave(donors.length, share)}
-          ¿Terminas la carrera, o tienes libros que ya no abres? Aquí alguien los va a leer.
+          ¿Terminaste la carrera o tienes libros que ya no usas? Aquí le servirán a otro estudiante.
         </p>
       </Hero>
       <GiftShelf books={mixGifts(donors, SPINES)} />
@@ -80,8 +80,8 @@ export default async function DonorsPage() {
       {donors.length > 0 && (
         <Chapter
           id="donantes"
-          title="Quiénes donaron"
-          lead="Cada donante recibe un elemento de la tabla periódica: su número atómico es el número de libros que dejó."
+          title="Nuestros donantes"
+          lead="Cada donante recibe un elemento de la tabla periódica. El número atómico es la cantidad de libros que donó."
         >
           <DonorsByElement donors={donors} />
         </Chapter>

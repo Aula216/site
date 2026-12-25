@@ -41,7 +41,7 @@ export function reminderMessage(reminder: Reminder, now: Date): Message {
       message: "Puedes devolverlo hasta ese día en el ambiente 216.",
       ...(reminder.renewable
         ? {
-            hint: "Si lo necesitas más tiempo, renuévalo una vez desde Mis libros.",
+            hint: "Si necesitas más tiempo, puedes renovarlo una vez desde Mis libros.",
             action: "Ir a Mis libros",
             path: "/profile",
           }
@@ -49,13 +49,13 @@ export function reminderMessage(reminder: Reminder, now: Date): Message {
     },
     overdue: {
       subject: "Tu préstamo está vencido",
-      message: "Devuélvelo en el ambiente 216. Mientras lo tengas no podrás pedir otro libro.",
-      hint: "Si tienes algún problema para devolverlo, cuéntaselo a quien esté en la sala.",
+      message: "Devuélvelo en el ambiente 216. Hasta que lo devuelvas no podrás pedir otro.",
+      hint: "Si tienes algún problema para devolverlo, avísanos en la sala.",
       ...OPENING_HOURS,
     },
     overdue_week: {
       subject: "Todavía tienes un libro de la biblioteca",
-      message: "Devuélvelo en el ambiente 216. Alguien del equipo se comunicará contigo.",
+      message: "Devuélvelo en el ambiente 216. Una persona del equipo se comunicará contigo.",
       hint: "Si lo perdiste, avísanos en el ambiente 216 para cerrar el préstamo.",
       ...OPENING_HOURS,
     },

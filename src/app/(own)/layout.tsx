@@ -9,6 +9,6 @@ export default async function OwnLayout({ children }: { children: React.ReactNod
   return can(user, "loan.handle") ? (
     <StaffShell user={user}>{children}</StaffShell>
   ) : (
-    <SiteShell>{children}</SiteShell>
+    <SiteShell footer="strip">{children}</SiteShell>
   );
 }

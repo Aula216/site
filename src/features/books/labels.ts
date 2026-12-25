@@ -14,8 +14,8 @@ export const ORIGIN_LABELS: Record<CopyOrigin, string> = {
 
 export const STATUS_LABELS: Record<CopyStatus, string> = {
   present: "En estante",
-  maintenance: "En mantenimiento",
-  missing: "Extraviado",
+  maintenance: "En reparación",
+  missing: "Perdido",
 };
 
 export const CONDITION_LABELS: Record<CopyCondition, string> = {

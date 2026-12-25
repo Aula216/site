@@ -42,7 +42,7 @@ function Nothing({ list }: { list: LoanList }) {
 
 /** How many copies are out, and the way to the late ones. */
 export function LoanCounts({ counts: { open, overdue } }: { counts: LoanList["counts"] }) {
-  if (open === 0) return "Los libros que están fuera de la sala.";
+  if (open === 0) return "Los libros prestados y cuándo vencen.";
   return (
     <span className="tabular-nums">
       {open === 1 ? "1 libro fuera" : `${open} libros fuera`}
