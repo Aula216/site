@@ -1,0 +1,100 @@
+/* A whole number, so a transition only ever stops on a step of the strip. */
+@property --step {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* One step of the strip shows at a time. */
+.window {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 406 / 560;
+}
+
+.strip {
+  --step: 0;
+
+  width: 800%;
+  max-width: none;
+  transform: translateX(calc(var(--step) * -12.5%));
+  transition: --step 380ms var(--ease-out);
+}
+
+.looking .strip {
+  --step: 6;
+
+  animation: close-eyes 120ms 750ms step-end;
+}
+
+@keyframes close-eyes {
+  from,
+  to {
+    --step: 7;
+  }
+}
+
+/* Not cut at its edges, because a tilted head can reach over them. */
+.person {
+  display: grid;
+}
+
+.person > * {
+  grid-area: 1 / 1;
+}
+
+/* The neck. */
+.head {
+  transform-origin: 48% 50%;
+}
+
+.lids {
+  opacity: 0;
+}
+
+.looking .lids {
+  animation: blink 120ms 750ms step-end;
+}
+
+@keyframes blink {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+/* The wrist of the raised hand. The two cuts share no pixel. */
+.hand {
+  clip-path: inset(0 0 40% 60%);
+  transform-origin: 88% 48%;
+}
+
+.handAtRest {
+  clip-path: inset(60% 40% 0 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .head {
+    transition: rotate 280ms var(--ease-out);
+  }
+
+  .looking .head {
+    rotate: 3deg;
+  }
+
+  .waving {
+    animation: wave 1100ms ease-in-out;
+  }
+}
+
+@keyframes wave {
+  20%,
+  60% {
+    rotate: 16deg;
+  }
+
+  40%,
+  80% {
+    rotate: -10deg;
+  }
+}

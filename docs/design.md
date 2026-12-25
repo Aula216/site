@@ -347,6 +347,16 @@ which share a scale and a ground line. Their names come from the choices in
 [`figure.ts`](../src/features/team/figure.ts) orders them from back to front.
 Clothes keep to navy, cream, grey, camel and ink.
 
+The figures notice the visitor and are still the rest of the time
+([`moving-figure.tsx`](../src/features/team/components/moving-figure.tsx)). Each
+looks up once on coming into view, and again under the mouse or on a tap. A
+reader looks over the book, which still covers half of the face. A built figure
+tilts the head and blinks, and waves if that is its pose. The steps of a reader
+lie side by side in one picture in `public/figures/moving/`, four times as heavy
+as the still one, so it is fetched after the page has loaded and only for who is
+on the screen. With reduced motion nobody moves on arrival. In the builder the
+figures are always still.
+
 People call the room _El 216_, so every text does too, never _La 216_.
 
 ## Words

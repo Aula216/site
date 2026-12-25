@@ -11,7 +11,7 @@ import {
   TOPS,
   type Figure,
 } from "@/lib/db/schema/figure";
-import { figurePieces } from "./figure";
+import { figurePieces, lidsOf, readerAt, READERS } from "./figure";
 
 const plain: Figure = {
   skin: "tan",
@@ -49,6 +49,14 @@ const figures: Figure[] = [
 it("has a picture for every choice", () => {
   const pieces = new Set(figures.flatMap(figurePieces));
   const missing = [...pieces].filter((piece) => !existsSync(`public/figures/${piece}.webp`));
+
+  expect(missing).toEqual([]);
+});
+
+it("has the pictures that make every figure move", () => {
+  const readers = Array.from({ length: READERS }, (_, place) => readerAt(place));
+  const moving = [...readers, ...SKINS.map(lidsOf)];
+  const missing = moving.filter((name) => !existsSync(`public/figures/moving/${name}.webp`));
 
   expect(missing).toEqual([]);
 });
