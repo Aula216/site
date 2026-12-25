@@ -2,9 +2,7 @@
 
 import { publishingAction } from "@/features/auth/protected-action";
 import {
-  AddClosureSchema,
   AddSlotSchema,
-  AddTermSchema,
   AssignShiftSchema,
   CorrectStaySchema,
   EndClosureSchema,
@@ -13,12 +11,9 @@ import {
   OpenRoomSchema,
   OwnShiftSchema,
   RemoveTermSchema,
-  UpdateTermSchema,
 } from "./schemas";
 import {
-  addClosureService,
   addSlotService,
-  addTermService,
   assignShiftService,
   correctStayService,
   endClosureService,
@@ -28,10 +23,10 @@ import {
   openRoomService,
   removeTermService,
   takeShiftService,
-  updateTermService,
 } from "./service";
 
-// Every change here can move what the sign or the schedule says to visitors.
+// Every change here can move what the sign or the schedule says to visitors. The changes that also
+// move due dates are in `features/recovery/calendar-actions.ts`.
 
 export const openRoom = publishingAction("shift.take", OpenRoomSchema, ({ until }, { user }) =>
   openRoomService(user.id, until),
@@ -61,22 +56,8 @@ export const endSlot = publishingAction("shift.plan", EndSlotSchema, ({ slotId }
   endSlotService(slotId, user.id),
 );
 
-export const addTerm = publishingAction("shift.plan", AddTermSchema, (term, { user }) =>
-  addTermService(term, user.id),
-);
-
-export const updateTerm = publishingAction(
-  "shift.plan",
-  UpdateTermSchema,
-  ({ termId, ...term }, { user }) => updateTermService(termId, term, user.id),
-);
-
 export const removeTerm = publishingAction("shift.plan", RemoveTermSchema, ({ termId }, { user }) =>
   removeTermService(termId, user.id),
-);
-
-export const addClosure = publishingAction("shift.plan", AddClosureSchema, (closure, { user }) =>
-  addClosureService(closure, user.id),
 );
 
 export const endClosure = publishingAction(

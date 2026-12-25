@@ -51,8 +51,8 @@ in the one row of `loan_rules`:
 | Open days a copy waits | 1 to 14     | 2        |
 
 A loan of 0 days is due the day it is lent and has no renewal. A change applies
-to what is lent, renewed or set aside from then on, and no date already given
-moves. The site says the current rule wherever it explains loans, the terms
+to what is lent, renewed or set aside from then on, and moves no date already
+given. The site says the current rule wherever it explains loans, the terms
 included. The [calendar](calendar.md#loan-dates) has the exact dates.
 
 ## Hoy
@@ -117,7 +117,8 @@ in `reminders`, keyed by loan, due date and kind, so an hour that runs twice
 sends nothing twice. A reminder that was not sent is dropped when the book comes
 back or its date moves, and a new date starts again. A run sends 50 emails and
 leaves the rest for the next hour. An address that refuses five times is left to
-the librarians.
+the librarians. In the break between [terms](calendar.md#loan-dates) nothing is
+sent until two days before the next one, on WhatsApp either.
 
 ## Por recuperar
 

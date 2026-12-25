@@ -1,7 +1,9 @@
 import { and, eq, gt, gte, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { bookWatches, books, chatAccounts, loans, requests } from "@/lib/db/schema";
+import { endOfDay } from "@/lib/lima";
 import { hasLendableCopy } from "@/features/books/sql";
+import { hasTermBetween } from "@/features/calendar/sql";
 
 // Events are read from `linkedAt` on: what happened before a person linked their chat is not news.
 const { address, linkedAt, userId } = chatAccounts;
@@ -58,9 +60,11 @@ export const listReturnedLoans = (since: Date) =>
     and(eq(loans.outcome, "returned"), gte(loans.endedAt, since), gte(loans.endedAt, linkedAt)),
   );
 
-/** Open loans due by a moment, those already late included. */
-export const listLoansDueBy = (moment: Date) =>
-  listLinkedLoans(and(isNull(loans.outcome), lte(loans.dueAt, moment)));
+/** Open loans due by the end of `day`, late ones included. None while no term is on by then. */
+export const listLoansDueBy = (day: number, today: number) =>
+  listLinkedLoans(
+    and(isNull(loans.outcome), lte(loans.dueAt, endOfDay(day)), hasTermBetween(today, day)),
+  );
 
 /** What people asked to be told about and can be lent now. */
 export async function listReadyWatches() {

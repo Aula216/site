@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { z } from "zod";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
@@ -11,10 +12,14 @@ import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
+import type { ActionResult } from "@/lib/action";
 import { isoDay } from "@/lib/lima";
-import { addClosure, endClosure } from "../actions";
+import { endClosure } from "../actions";
 import { formatRange } from "../format";
+import type { AddClosureSchema } from "../schemas";
 import type { Closure } from "../types";
+
+type AddClosure = (closure: z.input<typeof AddClosureSchema>) => Promise<ActionResult<void>>;
 
 function ClosureRow({ closure, today }: { closure: Closure; today: number }) {
   const { busy, error, run } = useChange();
@@ -37,7 +42,13 @@ function ClosureRow({ closure, today }: { closure: Closure; today: number }) {
   );
 }
 
-function AddClosureForm({ today, onAdded }: { today: number; onAdded: () => void }) {
+interface AddClosureFormProps {
+  today: number;
+  addClosure: AddClosure;
+  onAdded: () => void;
+}
+
+function AddClosureForm({ today, addClosure, onAdded }: AddClosureFormProps) {
   const { busy, error, run } = useChange();
   const [from, setFrom] = useState("");
   const [until, setUntil] = useState("");
@@ -88,14 +99,20 @@ function AddClosureForm({ today, onAdded }: { today: number; onAdded: () => void
   );
 }
 
+interface ClosuresProps {
+  closures: Closure[];
+  today: number;
+  addClosure: AddClosure;
+}
+
 /** Holidays, exams and any other days without shifts. */
-export function Closures({ closures, today }: { closures: Closure[]; today: number }) {
+export function Closures({ closures, today, addClosure }: ClosuresProps) {
   const [adding, setAdding] = useState(false);
 
   return (
     <StaffPage
       title="Cierres"
-      description="Días sin turnos. Un préstamo nuevo que vencería en uno de ellos vence el siguiente día abierto."
+      description="Días sin turnos. Los préstamos que vencen en uno de ellos pasan al siguiente día abierto."
       action={
         <Button variant="primary" onClick={() => setAdding(true)}>
           Agregar cierre
@@ -114,7 +131,7 @@ export function Closures({ closures, today }: { closures: Closure[]; today: numb
         </Empty>
       )}
       <Dialog open={adding} onOpenChange={setAdding} title="Agregar cierre">
-        <AddClosureForm today={today} onAdded={() => setAdding(false)} />
+        <AddClosureForm today={today} addClosure={addClosure} onAdded={() => setAdding(false)} />
       </Dialog>
     </StaffPage>
   );

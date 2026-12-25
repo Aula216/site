@@ -89,6 +89,13 @@ A loan lasts the days in the [loan rules](borrowing.md#loan-rules). When the
 calendar has no opening on the last one, it is due the next open day. A copy set
 aside waits through the open days that the rules give. The calendar is read 120
 days ahead. When it has too few open days, a loan keeps its days and a copy
-waits that many weekdays. The dates are set when the book is lent or set aside,
-and a later change of the calendar does not move them
-([`dates.ts`](../src/features/loans/dates.ts)).
+waits that many weekdays ([`dates.ts`](../src/features/loans/dates.ts)).
+
+A loan is never due on a day when nobody can receive the book. When an admin
+enters or edits a term, or adds a closure, each open loan due outside the terms
+or in a closure moves to the next open day, and the log of changes says so. A
+date never moves back, and a loan that was due on an open day stays late. In a
+break whose end nobody has entered, a loan keeps its date until the next term
+is, and the [reminders](borrowing.md#reminders) wait. The three actions are in
+[`calendar-actions.ts`](../src/features/recovery/calendar-actions.ts), since the
+calendar does not know the loans. A single shift that falls free moves nothing.

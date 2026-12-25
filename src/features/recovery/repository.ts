@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { deskBookColumns } from "@/features/loans/repository/columns";
-import { getDb } from "@/lib/db";
+import { getDb, type Database } from "@/lib/db";
 import { recordEdit, recordEvent } from "@/lib/db/events";
 import {
   books,
@@ -164,18 +164,39 @@ export async function addContactRecord(contact: NewContact) {
   return rows.length > 0;
 }
 
-export async function extendLoanRecord(loanId: string, dueAt: Date, actorId: string) {
+interface DueDate {
+  loanId: string;
+  dueAt: Date;
+}
+
+export async function listDueDates(): Promise<DueDate[]> {
   const db = await getDb();
+  return db.select({ loanId: loans.id, dueAt: loans.dueAt }).from(loans).where(isOpen);
+}
+
+/** Logs a later date of an open loan and sets it. */
+function extension(db: Database, { loanId, dueAt }: DueDate, actorId: string) {
   const where = and(eq(loans.id, loanId), isOpen, lt(loans.dueAt, dueAt));
-  const [, rows] = await db.batch([
+  return [
     recordEdit(
       db,
       { actorId, kind: "loan.extended", subjectId: loanId },
       { table: loans, where, set: { dueAt: dueAt.getTime() } },
     ),
     db.update(loans).set({ dueAt }).where(where).returning({ id: loans.id }),
-  ]);
+  ] as const;
+}
+
+export async function extendLoanRecord(later: DueDate, actorId: string) {
+  const db = await getDb();
+  const [, rows] = await db.batch(extension(db, later, actorId));
   return rows.length > 0;
+}
+
+export async function extendLoanRecords(later: DueDate[], actorId: string) {
+  const db = await getDb();
+  const [first, ...rest] = later.flatMap((each) => extension(db, each, actorId));
+  if (first) await db.batch([first, ...rest]);
 }
 
 /** Ends an open loan whose book did not come back, and marks its copy missing. */

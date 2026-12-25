@@ -7,6 +7,7 @@ import { renderEmail } from "@/lib/emails/render";
 import { endOfDay, limaDay } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
 import { formatWeekday } from "@/features/calendar/format";
+import { hasTermBetween } from "@/features/calendar/sql";
 import { daysOverdue, overdueLabel } from "@/features/loans/format";
 import { loanIsRenewable } from "@/features/loans/repository/sql";
 
@@ -96,7 +97,8 @@ const kindToday = (today: number) =>
 
 /**
  * Writes down the reminders that today calls for and sends the ones not sent yet. Running it again
- * sends nothing twice. A run that dies between a send and its mark repeats that one email.
+ * sends nothing twice. A run that dies between a send and its mark repeats that one email. In the
+ * break between terms nobody can receive a book, so nothing is sent until its last days.
  */
 export async function sendReminders(
   db: Database,
@@ -140,6 +142,7 @@ export async function sendReminders(
         isNull(loans.outcome),
         lte(loans.dueAt, endOfDay(today + DAYS_BEFORE)),
         sql`${reminders.kind} = ${kindToday(today)}`,
+        hasTermBetween(today, today + DAYS_BEFORE),
       ),
     )
     .orderBy(reminders.attempts, reminders.dueAt)

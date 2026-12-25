@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { z } from "zod";
 import { StaffPage } from "@/components/staff/staff-page";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card";
@@ -11,10 +12,15 @@ import { FormActions } from "@/components/ui/form-actions";
 import { FormError } from "@/components/ui/form-error";
 import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
+import type { ActionResult } from "@/lib/action";
 import { isoDay } from "@/lib/lima";
-import { addTerm, removeTerm, updateTerm } from "../actions";
+import { removeTerm } from "../actions";
 import { formatRange } from "../format";
+import type { AddTermSchema } from "../schemas";
 import type { Term } from "../types";
+
+type TermInput = z.input<typeof AddTermSchema>;
+type UpdateTerm = (term: TermInput & { termId: string }) => Promise<ActionResult<void>>;
 
 function stateOf({ fromDay, untilDay }: Term, today: number) {
   if (untilDay < today) return "Terminó";
@@ -25,22 +31,20 @@ interface TermFormProps {
   /** The term to edit, or nothing to add one. */
   term?: Term;
   today: number;
+  save: (term: TermInput) => Promise<ActionResult<void>>;
   onDone: () => void;
 }
 
-function TermForm({ term, today, onDone }: TermFormProps) {
+function TermForm({ term, today, save, onDone }: TermFormProps) {
   const { busy, error, run } = useChange();
   const [name, setName] = useState(term?.name ?? "");
   const [from, setFrom] = useState(term ? isoDay(term.fromDay) : "");
   const [until, setUntil] = useState(term ? isoDay(term.untilDay) : "");
 
-  const save = async (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const data = { name, fromDay: from, untilDay: until };
-    const saved = term
-      ? await run(() => updateTerm({ termId: term.id, ...data }), "Ciclo guardado")
-      : await run(() => addTerm(data), "Ciclo agregado");
-    if (saved) onDone();
+    if (await run(() => save(data), term ? "Ciclo guardado" : "Ciclo agregado")) onDone();
   };
 
   const remove = async () => {
@@ -48,7 +52,7 @@ function TermForm({ term, today, onDone }: TermFormProps) {
   };
 
   return (
-    <form onSubmit={save} className="grid gap-4">
+    <form onSubmit={submit} className="grid gap-4">
       <Field label="Nombre" hint="Como lo llama San Marcos, por ejemplo 2027-I.">
         <Input
           required
@@ -91,7 +95,13 @@ function TermForm({ term, today, onDone }: TermFormProps) {
   );
 }
 
-function TermRow({ term, today }: { term: Term; today: number }) {
+interface TermRowProps {
+  term: Term;
+  today: number;
+  updateTerm: UpdateTerm;
+}
+
+function TermRow({ term, today, updateTerm }: TermRowProps) {
   const [editing, setEditing] = useState(false);
   return (
     <ItemRow
@@ -101,14 +111,26 @@ function TermRow({ term, today }: { term: Term; today: number }) {
       onOpen={() => setEditing(true)}
     >
       <Dialog open={editing} onOpenChange={setEditing} title={`Ciclo ${term.name}`}>
-        <TermForm term={term} today={today} onDone={() => setEditing(false)} />
+        <TermForm
+          term={term}
+          today={today}
+          save={(data) => updateTerm({ termId: term.id, ...data })}
+          onDone={() => setEditing(false)}
+        />
       </Dialog>
     </ItemRow>
   );
 }
 
+interface TermsProps {
+  terms: Term[];
+  today: number;
+  addTerm: (term: TermInput) => Promise<ActionResult<void>>;
+  updateTerm: UpdateTerm;
+}
+
 /** The academic terms. The room opens inside one, so they decide what visitors are promised. */
-export function Terms({ terms, today }: { terms: Term[]; today: number }) {
+export function Terms({ terms, today, addTerm, updateTerm }: TermsProps) {
   const [adding, setAdding] = useState(false);
   const hasNext = terms.some(({ fromDay }) => fromDay > today);
 
@@ -124,19 +146,19 @@ export function Terms({ terms, today }: { terms: Term[]; today: number }) {
     >
       {!hasNext && (
         <Empty title="Falta el próximo ciclo">
-          Agrega sus fechas cuando San Marcos las publique. Así los lectores sabrán cuándo vuelve a
-          abrir la sala.
+          Agrega sus fechas cuando San Marcos las publique. Los lectores sabrán cuándo vuelve a
+          abrir la sala, y los préstamos que vencen en vacaciones pasarán al primer día abierto.
         </Empty>
       )}
       {terms.length > 0 && (
         <CardList>
           {terms.map((term) => (
-            <TermRow key={term.id} term={term} today={today} />
+            <TermRow key={term.id} term={term} today={today} updateTerm={updateTerm} />
           ))}
         </CardList>
       )}
       <Dialog open={adding} onOpenChange={setAdding} title="Agregar ciclo">
-        <TermForm today={today} onDone={() => setAdding(false)} />
+        <TermForm today={today} save={addTerm} onDone={() => setAdding(false)} />
       </Dialog>
     </StaffPage>
   );

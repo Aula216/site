@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { endOfDay, isoDay, limaDay, limaMoment } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
@@ -6,6 +7,7 @@ import * as schema from "@/lib/db/schema";
 import { createTestDatabase, type TestDatabase } from "@/testing/database";
 import { insertBook, insertLoan } from "@/testing/fixtures";
 import { lendCopy, renewLoan } from "@/features/loans/actions";
+import { addClosure, addTerm } from "./calendar-actions";
 import { closeLoan, extendLoan, followLoan, markFound, noteContact } from "./actions";
 import { sendReminders } from "./reminders";
 import { listMissingCopies, listOverdueCases } from "./repository";
@@ -66,11 +68,26 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await testDb.db.batch(
-    ["reminders", "follow_ups", "loans", "requests", "events"].map((table) =>
-      testDb.db.prepare(`DELETE FROM ${table}`),
-    ),
+    [
+      "reminders",
+      "follow_ups",
+      "loans",
+      "requests",
+      "events",
+      "terms",
+      "closures",
+      "weekly_slots",
+    ].map((table) => testDb.db.prepare(`DELETE FROM ${table}`)),
   );
 });
+
+/** A term between two days counted from today. */
+async function insertTerm(from: number, until: number) {
+  const db = await getDb();
+  await db
+    .insert(schema.terms)
+    .values({ name: "Ciclo", fromDay: today + from, untilDay: today + until });
+}
 
 const eventKinds = async (subjectId: string) =>
   (
@@ -132,6 +149,8 @@ describe("renewing", () => {
 });
 
 describe("reminders", () => {
+  beforeEach(() => insertTerm(-20, 20));
+
   async function run(now: Date, send?: (message: Message) => Promise<void>) {
     const sent: Message[] = [];
     const result = await sendReminders(
@@ -208,6 +227,71 @@ describe("reminders", () => {
 
     expect((await run(morning())).sent).toEqual([]);
     expect((await run(morning(8))).sent.map(({ to }) => to)).toEqual(["ben@x.test"]);
+  });
+});
+
+describe("while the library is closed", () => {
+  beforeEach(async () => {
+    const db = await getDb();
+    await db.update(schema.user).set({ role: "librarian" }).where(eq(schema.user.id, "lib"));
+    await db.insert(schema.weeklySlots).values(
+      Array.from({ length: 7 }, (_, weekday) => ({
+        weekday,
+        startsAt: 600,
+        endsAt: 720,
+        userId: "lib",
+        fromDay: today - 60,
+      })),
+    );
+  });
+
+  const lendDueIn = async (days: number[]) => {
+    const { copies } = await insertBook({ copies: days.length });
+    const lent = await Promise.all(
+      days.map((day, index) => insertLoan(copies[index], "ana", dueIn(day))),
+    );
+    return lent.map(({ id }) => id);
+  };
+  const dueDays = (ids: string[]) =>
+    Promise.all(ids.map(async (id) => limaDay(new Date((await loanRow(id)).due_at)) - today));
+
+  it("moves what is due in the break to the first open day when the next term is entered", async () => {
+    await insertTerm(-60, -10);
+    const ids = await lendDueIn([-12, -3, 5, 45]);
+
+    const next = { name: "Próximo", fromDay: isoDay(today + 40), untilDay: isoDay(today + 140) };
+    expect(await as("coord", () => addTerm(next))).toMatchObject(succeeded);
+
+    expect(await dueDays(ids)).toEqual([-12, 40, 40, 45]);
+    expect(await Promise.all(ids.map(eventKinds))).toEqual([
+      [],
+      ["loan.extended"],
+      ["loan.extended"],
+      [],
+    ]);
+  });
+
+  it("moves what is due in a new closure to the day after it", async () => {
+    await insertTerm(-20, 100);
+    const ids = await lendDueIn([3, 5]);
+
+    const holiday = { fromDay: isoDay(today + 4), untilDay: isoDay(today + 6), reason: "Feriado" };
+    expect(await as("coord", () => addClosure(holiday))).toMatchObject(succeeded);
+
+    expect(await dueDays(ids)).toEqual([3, 7]);
+  });
+
+  it("writes about no loan in the break until two days before classes begin", async () => {
+    await insertTerm(-20, 0);
+    await insertTerm(10, 100);
+    await lendDueIn([-1]);
+
+    const sentOn: number[] = [];
+    for (const day of [1, 5, 7, 8]) {
+      await sendReminders(await getDb(), async () => void sentOn.push(day), morning(day));
+    }
+
+    expect(sentOn).toEqual([8]);
   });
 });
 

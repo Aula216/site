@@ -13,6 +13,18 @@ const openDayFrom = (day: number, openDays: readonly number[]) =>
 export const loanDueAt = (lentAt: Date, loanDays: number, openDays: readonly number[]) =>
   endOfDay(openDayFrom(limaDay(lentAt) + loanDays, openDays));
 
+/** The loans due on a closed day, each with the next open day. One with none ahead is left out. */
+export const movedDueDates = <Loan extends { dueAt: Date }>(
+  loans: Loan[],
+  closedDays: ReadonlySet<number>,
+  openDays: readonly number[],
+) =>
+  loans.flatMap((loan) => {
+    const day = limaDay(loan.dueAt);
+    const next = closedDays.has(day) ? openDays.find((open) => open > day) : undefined;
+    return next === undefined ? [] : [{ ...loan, dueAt: endOfDay(next) }];
+  });
+
 /**
  * A copy waits for its reader through the next `holdDays` open days, today not counted. Without a
  * calendar that reaches them, weekdays count as open.
