@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormError } from "@/components/ui/form-error";
 import { isErr } from "@/lib/result";
-import { addCopy, getBooks } from "../actions";
+import { addCopy } from "../actions";
 import { draftToInput, emptyDraft } from "../copy-draft";
 import { defaultLocation } from "../location";
 import type { BookListItem, LocationOption } from "../types";
+import { useBookSearch } from "./use-book-search";
 
-const SEARCH_DELAY_MS = 250;
-const SHORTEST_TITLE = 3;
 const MOST_MATCHES = 5;
 
 interface TitleMatchesProps {
@@ -24,22 +23,10 @@ interface TitleMatchesProps {
 
 /** Books already in the catalogue under a similar title, so a second copy is not a second book. */
 export function TitleMatches({ title, locations }: TitleMatchesProps) {
-  const [found, setFound] = useState<{ title: string; items: BookListItem[] }>({
-    title: "",
-    items: [],
-  });
+  const search = useBookSearch(title);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [added, setAdded] = useState<{ id: string; code: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (title.length < SHORTEST_TITLE) return;
-    const timer = setTimeout(async () => {
-      const result = await getBooks({ search: title });
-      if (!isErr(result)) setFound({ title, items: result.value.items.slice(0, MOST_MATCHES) });
-    }, SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [title]);
 
   const addTo = async (book: BookListItem) => {
     setAddingId(book.id);
@@ -52,14 +39,13 @@ export function TitleMatches({ title, locations }: TitleMatchesProps) {
     else setAdded({ id: book.id, code: result.value.code });
   };
 
-  // Show results only for the title they were fetched for.
-  if (found.title !== title || found.items.length === 0) return null;
+  if (search.status !== "found" || search.items.length === 0) return null;
 
   return (
     <Card>
       <p className="px-4 pt-3 text-sm font-semibold">¿Ya está en el catálogo?</p>
       <ul className="mt-1 divide-y">
-        {found.items.map((book) => (
+        {search.items.slice(0, MOST_MATCHES).map((book) => (
           <li
             key={book.id}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"

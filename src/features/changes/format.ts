@@ -37,6 +37,7 @@ const moment: Read = (value) => {
 
 /** Every field the log can hold, in the order it is read. */
 const FIELDS: Record<string, { label: string; read: Read }> = {
+  code: { label: "Código", read: plain },
   title: { label: "Título", read: plain },
   author: { label: "Autor", read: plain },
   isbn: { label: "ISBN", read: plain },

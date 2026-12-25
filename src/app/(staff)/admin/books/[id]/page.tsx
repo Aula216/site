@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { StaffPage } from "@/components/staff/staff-page";
 import { can } from "@/features/auth/permissions";
 import { requirePermissionPage } from "@/features/auth/protected-action";
 import { BookEditor } from "@/features/books/components/book-editor";
+import { findJoinedInto } from "@/features/books/repository/joins";
 import { getBookByIdService, getFacetsService } from "@/features/books/service/titles";
 import { isErr } from "@/lib/result";
 
@@ -14,7 +15,11 @@ export default async function EditBookPage({ params }: { params: Promise<{ id: s
   const { user } = await requirePermissionPage("catalogue.edit");
   const { id } = await params;
   const [facets, result] = await Promise.all([getFacetsService(), getBookByIdService(id)]);
-  if (isErr(result)) notFound();
+  if (isErr(result)) {
+    const joinedInto = await findJoinedInto(id);
+    if (joinedInto) permanentRedirect(`/admin/books/${joinedInto}`);
+    notFound();
+  }
   const book = result.value;
 
   return (

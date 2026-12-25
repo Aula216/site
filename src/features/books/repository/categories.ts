@@ -52,7 +52,7 @@ export async function listCategoryTree(): Promise<CategoryNode[]> {
     .select({
       ...getTableColumns(categories),
       bookCount:
-        sql<number>`(SELECT count(*) FROM "books" WHERE "books"."category_id" = ${outer("categories", "id")})`.mapWith(
+        sql<number>`(SELECT count(*) FROM "books" WHERE "books"."category_id" = ${outer("categories", "id")} AND "books"."archived_at" IS NULL)`.mapWith(
           Number,
         ),
     })

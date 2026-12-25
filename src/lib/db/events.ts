@@ -20,6 +20,7 @@ export type EventKind =
   | "book.edited"
   | "book.archived"
   | "book.deleted"
+  | "book.joined"
   | "photo.added"
   | "photo.removed"
   | "photo.cover"
