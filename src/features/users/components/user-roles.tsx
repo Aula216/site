@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CardList } from "@/components/ui/card";
 import { ItemRow } from "@/components/ui/item-row";
 import { SearchBox } from "@/components/ui/search-box";
+import { normalizeSearch } from "@/lib/search-text";
 import { ROLE_LABELS } from "../labels";
 import type { User } from "../types";
 import { UserDialog } from "./user-dialog";
@@ -12,12 +13,12 @@ import { UserDialog } from "./user-dialog";
 const SEARCH_FROM = 8;
 
 const matches = (user: User, needle: string) =>
-  user.name.toLowerCase().includes(needle) || (user.email ?? "").includes(needle);
+  normalizeSearch(`${user.name} ${user.email ?? ""}`).includes(needle);
 
 export function UserRoles({ users, selfId }: { users: User[]; selfId: string }) {
   const [query, setQuery] = useState("");
   const [openUser, setOpenUser] = useState<User | null>(null);
-  const needle = query.trim().toLowerCase();
+  const needle = normalizeSearch(query);
   const shown = users.filter((user) => matches(user, needle));
 
   return (

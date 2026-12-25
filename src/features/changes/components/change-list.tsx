@@ -19,11 +19,11 @@ const yearOf = (date: Date) =>
 
 function Values({ values }: { values: ChangedValue[] }) {
   return (
-    <dl className="mt-1 grid gap-1 text-sm">
+    <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {values.map(({ label, before, after }) => (
-        <div key={label} className="flex flex-wrap gap-x-2">
-          <dt className="text-muted-foreground">{label}:</dt>
-          <dd className="min-w-0 break-words">
+        <div key={label} className="max-w-full min-w-0 break-words">
+          <dt className="inline text-muted-foreground">{label}:</dt>{" "}
+          <dd className="inline">
             {before !== undefined && (
               <>
                 <span className="sr-only">antes </span>
