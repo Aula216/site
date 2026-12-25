@@ -9,17 +9,17 @@ import { FormError } from "@/components/ui/form-error";
 import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
 import { leaveTeamPage, saveTeamProfile } from "../actions";
-import { FIRST_YEAR, LINE_LENGTH, type TeamProfile } from "../schemas";
+import { FIRST_YEAR, LINE_LENGTH, type TeamEntry } from "../schemas";
 
 function yearsBack() {
   const thisYear = new Date().getFullYear();
   return Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, back) => thisYear - back);
 }
 
-function TeamForm({ profile, onDone }: { profile: TeamProfile | null; onDone: () => void }) {
+function TeamForm({ entry, onDone }: { entry: TeamEntry; onDone: () => void }) {
   const { busy, error, run } = useChange();
-  const [line, setLine] = useState(profile?.line ?? "");
-  const [year, setYear] = useState(String(profile?.sinceYear ?? ""));
+  const [line, setLine] = useState(entry.line ?? "");
+  const [year, setYear] = useState(String(entry.sinceYear ?? ""));
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -51,40 +51,40 @@ function TeamForm({ profile, onDone }: { profile: TeamProfile | null; onDone: ()
       </Field>
       <FormError message={error} />
       <FormActions>
-        {profile && (
+        {entry.shown && (
           <Button type="button" variant="quiet" disabled={busy} onClick={leave}>
             Dejar de aparecer
           </Button>
         )}
         <Button type="submit" variant="primary" disabled={busy}>
-          {profile ? "Guardar" : "Aparecer"}
+          {entry.shown ? "Guardar" : "Aparecer"}
         </Button>
       </FormActions>
     </form>
   );
 }
 
-/** Lets a volunteer put their own name on the page of the team, and take it off. */
-export function TeamRow({ name, profile }: { name: string; profile: TeamProfile | null }) {
+/** Lets a volunteer add to what the page of the team says of them, leave it or come back. */
+export function TeamRow({ name, entry }: { name: string; entry: TeamEntry }) {
   const [open, setOpen] = useState(false);
 
   return (
     <ItemRow
       title="Página del equipo"
-      detail={profile ? "Tu nombre aparece ahí." : "Tu nombre no aparece."}
+      detail={entry.shown ? `Apareces como ${name}` : "No apareces."}
       action={
         <Button onClick={() => setOpen(true)} aria-label="Cambiar si apareces en El equipo">
-          {profile ? "Cambiar" : "Aparecer"}
+          {entry.shown ? "Cambiar" : "Aparecer"}
         </Button>
       }
     >
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Aparecer en El equipo"
+        title="Página del equipo"
         description={`Cualquiera que visite el sitio verá «${name}» y lo que escribas aquí.`}
       >
-        <TeamForm profile={profile} onDone={() => setOpen(false)} />
+        <TeamForm entry={entry} onDone={() => setOpen(false)} />
       </Dialog>
     </ItemRow>
   );

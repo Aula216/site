@@ -9,7 +9,8 @@ import { getDeskCounts } from "@/features/loans/service";
 import { formatHoursSpent } from "@/features/reports/format";
 import { periodQuery, type Period } from "@/features/reports/period";
 import { getAttendanceReport, getLoansReport } from "@/features/reports/service";
-import { describeShift, firstName, joinWords, listHours, shiftCommand } from "../format";
+import { firstName } from "@/lib/person-name";
+import { describeShift, joinWords, listHours, shiftCommand } from "../format";
 import { listAddresses, listAddressesWith, listSent } from "../repository";
 import type { Notice } from "./notice";
 

@@ -120,6 +120,13 @@
       "when": 1798164599445,
       "tag": "0016_heavy_captain_flint",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798165967506,
+      "tag": "0017_talented_phalanx",
+      "breakpoints": true
     }
   ]
 }

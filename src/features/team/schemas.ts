@@ -14,3 +14,8 @@ export const TeamProfileSchema = z.object({
 });
 
 export type TeamProfile = z.output<typeof TeamProfileSchema>;
+
+/** A profile, and whether the page of the team shows it. */
+export interface TeamEntry extends TeamProfile {
+  shown: boolean;
+}

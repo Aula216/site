@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import type { AuthUser } from "@/features/auth/core/session";
 import { can } from "@/features/auth/permissions";
 import { UserError } from "@/lib/action";
-import { deleteTeamProfileRecord, getTeamProfile, saveTeamProfileRecord } from "./repository";
+import { getTeamEntry, hideTeamProfileRecord, saveTeamProfileRecord } from "./repository";
 import type { TeamProfile } from "./schemas";
 
 function revalidateTeam() {
@@ -10,20 +10,26 @@ function revalidateTeam() {
   revalidatePath("/account");
 }
 
-/** What a person can do about the page of the team. Whoever left can still edit what it says. */
+/** What the page of the team says of a person, or null for someone it has no place for. */
 export async function getTeamChoice(user: AuthUser) {
-  const profile = await getTeamProfile(user.id);
-  return { profile, eligible: profile !== null || can(user, "shift.take") };
+  const { known, ...entry } = await getTeamEntry(user.id);
+  return known || can(user, "shift.take") ? entry : null;
+}
+
+async function requirePlace(user: AuthUser) {
+  if (!(await getTeamChoice(user))) {
+    throw new UserError("Esta página es de quienes abren la sala.");
+  }
 }
 
 export async function saveTeamProfileService(user: AuthUser, profile: TeamProfile) {
-  const { eligible } = await getTeamChoice(user);
-  if (!eligible) throw new UserError("Esta página es de quienes abren la sala.");
+  await requirePlace(user);
   await saveTeamProfileRecord(user.id, profile);
   revalidateTeam();
 }
 
-export async function leaveTeamPageService(userId: string) {
-  await deleteTeamProfileRecord(userId);
+export async function leaveTeamPageService(user: AuthUser) {
+  await requirePlace(user);
+  await hideTeamProfileRecord(user.id);
   revalidateTeam();
 }

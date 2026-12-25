@@ -132,7 +132,7 @@ vi.mock("@/features/reports/service", () => ({
 }));
 vi.mock("@/features/team/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/team/repository")>()),
-  getTeamProfile: async () => null,
+  getTeamEntry: async () => ({ line: null, sinceYear: null, shown: false, known: false }),
 }));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),

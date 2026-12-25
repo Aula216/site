@@ -13,6 +13,7 @@ import { getChatLink } from "@/features/chat/service";
 import { formatDay } from "@/features/loans/format";
 import { TeamRow } from "@/features/team/components/team-row";
 import { getTeamChoice } from "@/features/team/service";
+import { publicName } from "@/lib/person-name";
 import { VisitAside } from "../visit-aside";
 import { EmailRow } from "./email-row";
 import { NameRow } from "./name-row";
@@ -46,7 +47,7 @@ export default async function AccountPage() {
           <NameRow name={user.name} />
           <EmailRow email={user.email} />
           {chat && <ChatLink linked={chat.linked} />}
-          {team.eligible && <TeamRow name={user.name} profile={team.profile} />}
+          {team && <TeamRow name={publicName(user.name)} entry={team} />}
         </CardList>
       </section>
       <section aria-labelledby="entrar" className="grid gap-2">

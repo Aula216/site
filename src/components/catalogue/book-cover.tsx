@@ -1,13 +1,6 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { clothFor, coverInitial } from "./cloth";
-
-// The shadow's hairline keeps a white or pale cover from melting into the page.
-const frame = "relative aspect-cover w-full overflow-hidden rounded-sm shadow-raised";
-
-// The groove beside the spine of a cloth binding.
-const hinge =
-  "before:pointer-events-none before:absolute before:inset-y-0 before:left-2 before:w-1 before:bg-cloth-shade before:content-['']";
+import { boundCover, clothFor, coverFrame, coverInitial } from "./cloth";
 
 const sizes = {
   row: "32px",
@@ -45,7 +38,7 @@ export function BookCover({
 }: BookCoverProps) {
   if (imageUrl) {
     return (
-      <div className={cn(frame, "bg-sunken", className)}>
+      <div className={cn(coverFrame, "bg-sunken", className)}>
         <Image
           src={imageUrl}
           alt={decorative ? "" : `Portada de ${title}`}
@@ -62,10 +55,10 @@ export function BookCover({
 
   // In a row of a staff list there is no room for the groove or a legible initial, only the cloth.
   if (size === "row") {
-    return <div aria-hidden className={cn(frame, clothFor(categoryCode), className)} />;
+    return <div aria-hidden className={cn(coverFrame, clothFor(categoryCode), className)} />;
   }
 
-  const cloth = cn(frame, hinge, "text-cloth-ink", clothFor(categoryCode), className);
+  const cloth = cn(boundCover, clothFor(categoryCode), className);
 
   if (size === "thumb") {
     return (
