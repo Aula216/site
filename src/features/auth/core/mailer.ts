@@ -89,7 +89,7 @@ export async function sendAccountNotice(
         to: email,
         subject: notice.title,
         text: `${notice.message}\n\n${notice.hint}\n\n${notice.action}: ${notice.url}`,
-        html: renderEmail("notice", "navy", notice),
+        html: renderEmail("notice", notice),
       },
       options,
     );
@@ -115,7 +115,7 @@ function sendCode({ to, code, title, intro, ignore }: CodeEmail, options?: MailO
       // Gmail threads equal subjects and folds the text two emails share, such as the expiry.
       subject: `${code} · ${title}`,
       text: `${intro} ${code}. ${expiry}\n\n${ignore}`,
-      html: renderEmail("code", "navy", { title, intro, code, expiry, ignore }),
+      html: renderEmail("code", { title, intro, code, expiry, ignore }),
     },
     options,
   );

@@ -4,7 +4,6 @@ export interface PressedBook {
   title: string;
   author: string | null;
   imageUrl: string | null;
-  categoryCode: string;
 }
 
 let pressed: PressedBook | undefined;

@@ -9,11 +9,10 @@ interface BookGalleryProps {
   images: { id: string; imageUrl: string }[];
   title: string;
   author: string | null;
-  categoryCode: string;
   code: string;
 }
 
-export function BookGallery({ images, title, author, categoryCode, code }: BookGalleryProps) {
+export function BookGallery({ images, title, author, code }: BookGalleryProps) {
   const [current, setCurrent] = useState(0);
 
   return (
@@ -21,7 +20,6 @@ export function BookGallery({ images, title, author, categoryCode, code }: BookG
       <BookCover
         title={title}
         author={author}
-        categoryCode={categoryCode}
         code={code}
         size="page"
         imageUrl={images[current]?.imageUrl}

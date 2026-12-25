@@ -1,0 +1,95 @@
+/* The rows run past both edges. The table scrolls sideways, for a finger and for the focus. */
+.table {
+  --book: max(7rem, 9.5vw);
+  --thickness: calc(var(--book) * 0.07);
+
+  overflow: auto hidden;
+  padding-block: calc(var(--book) * 0.14) calc(var(--book) * 0.45);
+  scrollbar-width: none;
+}
+
+.back,
+.front {
+  display: flex;
+  width: max-content;
+}
+
+.back {
+  margin-left: calc(var(--book) * -0.7);
+}
+
+/* In front of the row behind, whose lower half it covers. */
+.front {
+  position: relative;
+  margin-left: calc(var(--book) * -0.3);
+}
+
+.back + .front {
+  margin-top: calc(var(--book) * -0.75);
+}
+
+.place {
+  flex: none;
+  width: var(--book);
+  margin-right: calc(var(--book) * -0.08);
+  translate: 0 calc(var(--drop) * var(--book) * 0.16);
+  rotate: var(--tilt);
+}
+
+.place:focus-within {
+  z-index: 1;
+}
+
+/* The lower side of the book: its pages between two boards. */
+.book {
+  position: relative;
+  display: block;
+  padding-bottom: var(--thickness);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    to top,
+    var(--color-cloth-label-ink) 0 14%,
+    var(--color-cloth-label) 14% 100%
+  );
+  background-position: bottom;
+  background-size: 100% calc(var(--thickness) + var(--radius-sm));
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0.15rem 0.1rem oklch(0 0 0 / 0.25))
+    drop-shadow(0.3rem 0.6rem 0.6rem oklch(0 0 0 / 0.25));
+  transition: translate 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book:hover {
+    translate: 0 -0.5rem;
+  }
+}
+
+.book:active {
+  translate: 0 -0.25rem;
+}
+
+.gap {
+  position: relative;
+  flex: none;
+  width: var(--book);
+  margin-inline: calc(var(--book) * 0.12) calc(var(--book) * 0.16);
+  translate: 0 calc(var(--book) * 0.12);
+  rotate: -3deg;
+}
+
+.yours {
+  display: grid;
+  aspect-ratio: 2 / 3;
+  place-items: center;
+  border: 2px dashed var(--muted-foreground);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.yours:hover {
+  border-color: var(--foreground);
+  background: var(--sunken);
+}

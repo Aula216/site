@@ -35,6 +35,7 @@ export async function listTeam() {
       name: user.name,
       line: teamProfiles.line,
       sinceYear: teamProfiles.sinceYear,
+      figure: teamProfiles.figure,
       current: sql<boolean>`${inList(user.role, rolesWith("shift.take"))}`.mapWith(Boolean),
     })
     .from(user)
@@ -52,6 +53,7 @@ export async function getTeamEntry(userId: string) {
     .select({
       line: teamProfiles.line,
       sinceYear: teamProfiles.sinceYear,
+      figure: teamProfiles.figure,
       shown: isShown(db),
       /** Whether the page has, or had, something to say about them. */
       known: sql<boolean>`(${teamProfiles.userId} IS NOT NULL OR ${hasTurns(db)})`.mapWith(Boolean),

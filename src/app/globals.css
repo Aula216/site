@@ -37,17 +37,9 @@
   --color-destructive-soft: var(--destructive-soft);
   --color-photo-edge: var(--photo-edge);
 
-  /* Bookcloth. It does not change with the theme, since a book is the same object in either. */
-  --color-cloth-navy: oklch(0.37 0.11 262);
-  --color-cloth-oxblood: oklch(0.37 0.11 20);
-  --color-cloth-forest: oklch(0.39 0.075 155);
-  --color-cloth-ochre: oklch(0.5 0.1 75);
-  --color-cloth-plum: oklch(0.37 0.09 330);
-  --color-cloth-teal: oklch(0.42 0.07 205);
-  --color-cloth-slate: oklch(0.42 0.02 255);
-  --color-cloth-olive: oklch(0.43 0.07 115);
-  --color-cloth-brick: oklch(0.47 0.13 38);
-  --color-cloth-indigo: oklch(0.45 0.15 280);
+  /* The bookcloth of the library, the one colour of its own. It is the same in either theme, since a
+     book is the same object in both. */
+  --color-cloth: oklch(0.37 0.11 262);
   --color-cloth-ink: oklch(0.985 0.005 90);
   --color-cloth-shade: oklch(0 0 0 / 0.25);
   --color-cloth-label: oklch(0.97 0.012 90);
@@ -170,10 +162,6 @@
 
   --spacing-chart: 10rem;
 
-  /* A board of books that stand with their spines out. */
-  --spacing-shelf: 12rem;
-  --spacing-shelf-tall: 16rem;
-
   /* The turns of a week, as a picture. */
   --spacing-week: 18rem;
 
@@ -272,12 +260,6 @@
     --edge: oklch(var(--ink) / 0.09);
     --photo-edge: oklch(1 0 0 / 0.1);
   }
-}
-
-/* A board under each row of a list whose rows are one shelf high. */
-@utility shelf-boards {
-  background-image: linear-gradient(to top, var(--foreground) 2px, transparent 2px);
-  background-size: 100% var(--spacing-shelf);
 }
 
 @page {

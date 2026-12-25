@@ -9,6 +9,7 @@ import { FormError } from "@/components/ui/form-error";
 import { ItemRow } from "@/components/ui/item-row";
 import { useChange } from "@/components/ui/use-change";
 import { leaveTeamPage, saveTeamProfile } from "../actions";
+import { FigurePicker } from "./figure-picker";
 import { FIRST_YEAR, LINE_LENGTH, type TeamEntry } from "../schemas";
 
 function yearsBack() {
@@ -19,11 +20,12 @@ function yearsBack() {
 function TeamForm({ entry, onDone }: { entry: TeamEntry; onDone: () => void }) {
   const { busy, error, run } = useChange();
   const [line, setLine] = useState(entry.line ?? "");
+  const [figure, setFigure] = useState(entry.figure);
   const [year, setYear] = useState(String(entry.sinceYear ?? ""));
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const data = { line, sinceYear: year ? Number(year) : null };
+    const data = { line, sinceYear: year ? Number(year) : null, figure };
     if (await run(() => saveTeamProfile(data), "Ya apareces en El equipo")) onDone();
   }
 
@@ -33,6 +35,7 @@ function TeamForm({ entry, onDone }: { entry: TeamEntry; onDone: () => void }) {
 
   return (
     <form onSubmit={save} className="grid gap-4">
+      <FigurePicker value={figure} onChange={setFigure} />
       <Field label="Sobre ti" hint="Opcional. Por ejemplo, qué estudias o por qué eres voluntario.">
         <Input
           name="line"

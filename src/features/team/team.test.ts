@@ -9,7 +9,7 @@ import { getTeamChoice, leaveTeamPageService, saveTeamProfileService } from "./s
 
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const profile = { line: "Abro los martes", sinceYear: 2024 };
+const profile = { line: "Abro los martes", sinceYear: 2024, figure: "curls" as const };
 
 let testDb: TestDatabase;
 
@@ -51,7 +51,7 @@ describe("the page of the team", () => {
   it("shows whoever has a turn, without their surname, until they leave", async () => {
     const ana = await person("ana", "librarian");
     await giveTurn("ana");
-    const blank = { line: null, sinceYear: null };
+    const blank = { line: null, sinceYear: null, figure: null };
     expect(await listTeam()).toEqual([{ id: "ana", name: "Persona A.", ...blank, current: true }]);
 
     await saveTeamProfileService(ana, profile);

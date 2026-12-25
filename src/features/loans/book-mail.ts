@@ -1,4 +1,4 @@
-import { clothNameFor, coverInitial } from "@/components/catalogue/cloth";
+import { coverInitial } from "@/components/catalogue/cloth";
 import { siteConfig } from "@/config/site";
 import { formatWeekday } from "@/features/calendar/format";
 import { renderEmail } from "@/lib/emails/render";
@@ -12,7 +12,6 @@ export interface MailedBook {
   bookId: string;
   title: string;
   author: string | null;
-  categoryCode: string;
   imageUrl: string | null;
   reader: string;
   email: string;
@@ -51,7 +50,7 @@ export function bookMessage(book: MailedBook, words: Words): Message {
       `${action}: ${url}`,
       siteConfig.name,
     ].join("\n\n"),
-    html: renderEmail("loan", clothNameFor(book.categoryCode), {
+    html: renderEmail("loan", {
       title: subject,
       greeting,
       book: title,

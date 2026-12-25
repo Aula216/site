@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { boundCover, clothFor, coverFrame, coverInitial } from "./cloth";
+import { boundCover, coverFrame, coverInitial } from "./cloth";
 
 const sizes = {
   row: "32px",
@@ -12,7 +12,6 @@ const sizes = {
 interface BookCoverProps {
   title: string;
   author?: string | null;
-  categoryCode: string;
   /** The spine code, printed on the label of a generated cover. */
   code?: string;
   imageUrl?: string | null;
@@ -24,11 +23,10 @@ interface BookCoverProps {
   className?: string;
 }
 
-/** A photo when the book has one, otherwise a binding in the cloth of its subject. */
+/** A photo when the book has one, otherwise the binding of the library. */
 export function BookCover({
   title,
   author,
-  categoryCode,
   code,
   imageUrl,
   priority = false,
@@ -55,10 +53,10 @@ export function BookCover({
 
   // In a row of a staff list there is no room for the groove or a legible initial, only the cloth.
   if (size === "row") {
-    return <div aria-hidden className={cn(coverFrame, clothFor(categoryCode), className)} />;
+    return <div aria-hidden className={cn(coverFrame, "bg-cloth", className)} />;
   }
 
-  const cloth = cn(boundCover, clothFor(categoryCode), className);
+  const cloth = cn(boundCover, className);
 
   if (size === "thumb") {
     return (

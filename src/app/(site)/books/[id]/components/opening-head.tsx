@@ -25,7 +25,6 @@ export function OpeningHead({ children }: { children: React.ReactNode }) {
               <BookCover
                 title={book.title}
                 author={book.author}
-                categoryCode={book.categoryCode}
                 code={book.code}
                 imageUrl={book.imageUrl}
                 size="page"

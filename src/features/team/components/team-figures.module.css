@@ -1,0 +1,32 @@
+.ground {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The shadow where the shoes meet the ground. */
+.ground::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 22% -2.5%;
+  height: 7%;
+  background: radial-gradient(closest-side, oklch(0 0 0 / 0.35), transparent);
+}
+
+.yours {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+/* The figure that waves, as a flat shape. */
+.outline {
+  display: block;
+  aspect-ratio: 406 / 560;
+  background: var(--border);
+  mask: url("/figures/short.webp") center / contain no-repeat;
+  transition: background-color var(--default-transition-duration);
+}
+
+.yours:hover .outline {
+  background: var(--muted-foreground);
+}

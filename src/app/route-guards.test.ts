@@ -99,7 +99,6 @@ vi.mock("@/features/recovery/repository", async (importOriginal) => ({
         title: "Libro",
         author: null,
         imageUrl: null,
-        categoryCode: "FI",
       },
       copy: { code: "B.1", volume: null },
       reader: { name: "Lector", email: "r@example.com" },

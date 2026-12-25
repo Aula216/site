@@ -141,6 +141,13 @@
       "when": 1798186246132,
       "tag": "0019_petite_kinsey_walden",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798190447742,
+      "tag": "0020_quick_amphibian",
+      "breakpoints": true
     }
   ]
 }

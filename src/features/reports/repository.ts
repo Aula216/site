@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb } from "@/lib/db";
-import { deskBookColumns } from "@/features/loans/repository/columns";
-import { books, categories, copies, loans, requests, user } from "@/lib/db/schema";
+import { bookSummaryColumns } from "@/features/books/repository/titles";
+import { books, copies, loans, requests, user } from "@/lib/db/schema";
 import { DAY_MS, endOfDay, limaMoment } from "@/lib/lima";
 import type { Period } from "./period";
 
@@ -82,7 +82,7 @@ export async function listWantedTitles(period: Period) {
   const people = sql<number>`count(DISTINCT ${wanted.userId})`.mapWith(Number);
   return db
     .select({
-      book: deskBookColumns,
+      book: bookSummaryColumns,
       people,
       /** Those that can be lent at some time. One in repair or lost serves nobody. */
       copies:
@@ -92,7 +92,6 @@ export async function listWantedTitles(period: Period) {
     })
     .from(wanted)
     .innerJoin(books, eq(books.id, wanted.bookId))
-    .innerJoin(categories, eq(categories.id, books.categoryId))
     .groupBy(books.id)
     .orderBy(desc(people), asc(books.title));
 }

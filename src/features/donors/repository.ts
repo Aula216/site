@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { recordEdit, recordEvent } from "@/lib/db/events";
-import { books, categories, copies, donors, loans } from "@/lib/db/schema";
+import { books, copies, donors, loans } from "@/lib/db/schema";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DonorOption } from "./types";
 
@@ -64,13 +64,13 @@ async function readDonors(donorId?: string) {
       bookId: books.id,
       bookCode: books.code,
       title: books.title,
-      categoryCode: categories.code,
+      author: books.author,
+      imageUrl: books.imageUrl,
       copyCount: sql<number>`count(${copies.id})`.mapWith(Number),
     })
     .from(donors)
     .innerJoin(copies, eq(copies.donorId, donors.id))
     .innerJoin(books, eq(copies.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .where(and(isNull(books.archivedAt), donorId ? eq(donors.id, donorId) : undefined))
     .groupBy(donors.id, books.id)
     .orderBy(
@@ -91,7 +91,8 @@ async function readDonors(donorId?: string) {
         id: string;
         code: string;
         title: string;
-        categoryCode: string;
+        author: string | null;
+        imageUrl: string | null;
         copyCount: number;
       }[];
     }
@@ -110,7 +111,8 @@ async function readDonors(donorId?: string) {
       id: row.bookId,
       code: row.bookCode,
       title: row.title,
-      categoryCode: row.categoryCode,
+      author: row.author,
+      imageUrl: row.imageUrl,
       copyCount: row.copyCount,
     });
     donorsById.set(row.donorId, donor);

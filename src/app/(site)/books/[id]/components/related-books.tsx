@@ -11,11 +11,7 @@ export function RelatedBooks({ category, books }: { category: CategoryRef; books
       <SectionTitle id="relacionados" className="mb-6">
         Más de {category.name}
       </SectionTitle>
-      <BookShelf
-        books={books.map((book) => ({ ...book, categoryCode: category.code }))}
-        layout="related"
-        heading="h3"
-      />
+      <BookShelf books={books} layout="related" heading="h3" />
     </section>
   );
 }

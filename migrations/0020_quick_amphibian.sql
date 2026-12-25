@@ -1,0 +1,1 @@
+ALTER TABLE `team_profiles` ADD `figure` text;

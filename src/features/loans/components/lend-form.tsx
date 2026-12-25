@@ -51,13 +51,7 @@ export function LendForm({
   return (
     <form onSubmit={lend} className="grid gap-5">
       <div className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-4">
-        <BookCover
-          title={copy.book.title}
-          categoryCode={copy.book.categoryCode}
-          imageUrl={copy.book.imageUrl}
-          size="row"
-          decorative
-        />
+        <BookCover title={copy.book.title} imageUrl={copy.book.imageUrl} size="row" decorative />
         <div className="min-w-0">
           <p className="font-semibold text-pretty">{copy.book.title}</p>
           <p className="font-mono text-xs text-muted-foreground">{copy.code}</p>

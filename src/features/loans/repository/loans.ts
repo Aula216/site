@@ -1,12 +1,12 @@
 import { and, asc, eq, gte, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb, type Database } from "@/lib/db";
 import { recordEvent } from "@/lib/db/events";
-import { books, categories, copies, loans, requests, user } from "@/lib/db/schema";
+import { books, copies, loans, requests, user } from "@/lib/db/schema";
 import { holdsName, holdsText } from "@/lib/db/text";
 import { normalizeSearch } from "@/lib/search-text";
 import { copyIsHeld, copyIsLendableTo } from "@/features/books/sql";
 import type { LoanCounts, OpenLoan } from "../types";
-import { deskBookColumns } from "./columns";
+import { bookSummaryColumns } from "@/features/books/repository/titles";
 import { readerIsLate } from "./sql";
 
 const isOpen = isNull(loans.outcome);
@@ -30,13 +30,12 @@ export const openLoansQuery = (
     .select({
       id: loans.id,
       dueAt: loans.dueAt,
-      book: deskBookColumns,
+      book: bookSummaryColumns,
       copy: { code: copies.code, volume: copies.volume },
       reader: { name: user.name, email: user.email },
     })
     .from(loans)
     .innerJoin(books, eq(loans.bookId, books.id))
-    .innerJoin(categories, eq(books.categoryId, categories.id))
     .innerJoin(copies, eq(loans.copyId, copies.id))
     .innerJoin(user, eq(loans.userId, user.id))
     .where(and(isOpen, where))

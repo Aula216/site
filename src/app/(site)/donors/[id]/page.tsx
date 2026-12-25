@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Column } from "@/components/ui/column";
 import { IntentLink } from "@/components/ui/intent-link";
 import { ShareButton } from "@/components/ui/share-button";
-import { DonorShelf } from "@/features/donors/components/donor-shelf";
+import { BookShelf } from "@/features/books/components/book-shelf";
 import { ElementTile } from "@/features/donors/components/element-tile";
 import { elementFor, nextElement } from "@/features/donors/elements";
 import { getDonorGift } from "@/features/donors/repository";
@@ -30,6 +30,10 @@ export default async function DonorPage({ params }: DonorPageProps) {
   if (!donor) notFound();
 
   const { name, copyCount, loanCount, motivation, books } = donor;
+  // Those with a photo of their cover go first.
+  const shelf = books
+    .map(({ copyCount: given, ...book }) => ({ ...book, given }))
+    .toSorted((a, b) => Number(!a.imageUrl) - Number(!b.imageUrl));
   const element = elementFor(copyCount);
   const next = nextElement(copyCount);
   const gift = `${plural(copyCount, "libro", "libros")} a la Biblioteca 216`;
@@ -64,7 +68,7 @@ export default async function DonorPage({ params }: DonorPageProps) {
         <h2 id="estante" className="mb-4 text-xl font-semibold">
           Libros que donó
         </h2>
-        <DonorShelf books={books} />
+        <BookShelf books={shelf} layout="related" heading="h3" />
       </section>
 
       <section aria-labelledby="insignia" className="border-t pt-8">

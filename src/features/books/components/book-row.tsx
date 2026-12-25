@@ -12,7 +12,6 @@ export function BookRow({ book }: { book: BookListItem }) {
       <BookCover
         title={book.title}
         author={book.author}
-        categoryCode={book.category.code}
         imageUrl={book.imageUrl}
         size="thumb"
         decorative

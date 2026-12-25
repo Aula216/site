@@ -4,7 +4,7 @@ import { Chapter, Hero } from "@/components/ui/hero";
 import { OpenSign } from "@/features/calendar/components/open-sign";
 import { TurnsPicture } from "@/features/calendar/components/turns-picture";
 import { getRoomSign, getUsualTurns } from "@/features/calendar/service";
-import { CoverGap, TeamCovers } from "@/features/team/components/team-covers";
+import { TeamFigures, YourPlace } from "@/features/team/components/team-figures";
 import { listTeam } from "@/features/team/repository";
 import { plural } from "@/lib/plural";
 
@@ -31,9 +31,9 @@ export default async function TeamPage() {
       </Hero>
       {current.length > 0 && (
         <Column className="pb-10 sm:pb-14">
-          <TeamCovers members={current}>
-            <CoverGap href="#ayudar">¿Y tú?</CoverGap>
-          </TeamCovers>
+          <TeamFigures members={current}>
+            <YourPlace href="#ayudar">¿Y tú?</YourPlace>
+          </TeamFigures>
         </Column>
       )}
 
@@ -49,7 +49,7 @@ export default async function TeamPage() {
 
       {former.length > 0 && (
         <Chapter id="antes" title="También fueron parte">
-          <TeamCovers members={former} />
+          <TeamFigures members={former} />
         </Chapter>
       )}
 
