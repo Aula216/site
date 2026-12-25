@@ -1,4 +1,4 @@
-import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { recordBefore, recordEdit, recordEvent, rowAsJson } from "@/lib/db/events";
 import { books, copies, donors, locations } from "@/lib/db/schema";
@@ -44,6 +44,17 @@ export async function listCopies(bookId: string): Promise<CopyView[]> {
     .where(eq(copies.bookId, bookId))
     .orderBy(asc(copies.number));
   return rows.map(asCopyView);
+}
+
+/** The title that a copy belongs to, unless it left the catalogue. */
+export async function findBookOfCopy(code: string) {
+  const db = await getDb();
+  const [row] = await db
+    .select({ bookId: copies.bookId })
+    .from(copies)
+    .innerJoin(books, eq(copies.bookId, books.id))
+    .where(and(eq(copies.code, code), isNull(books.archivedAt)));
+  return row?.bookId ?? null;
 }
 
 /** The copies that still need a label or a place on a shelf. */
