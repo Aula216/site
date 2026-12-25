@@ -322,8 +322,9 @@ leads to how to join, like the empty place on the table of the donors. Then a
 week of classes is drawn with the timeline of the panel. Turns that touch are
 one block, with its hours and the number of turns and without names, since who
 is in the room at what hour is not for everyone. After it, a short story says
-why the room is open to everyone and who has been in charge of it, as a key that
-passes along a line of people
+why the room is open to everyone and who has been in charge of it, as a line
+with one person for each year. Only the last one has the key, because the others
+gave it back
 ([`room-story.tsx`](../src/features/team/components/room-story.tsx)). Their
 names are in the code, because most have no account. Last comes how to join.
 

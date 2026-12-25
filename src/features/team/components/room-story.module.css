@@ -26,8 +26,8 @@
   background: var(--foreground);
 }
 
-/* The first stop holds the key. */
-.keeper:first-child .stop {
+/* The last stop holds the key. */
+.keeper:last-child .stop {
   width: var(--stop);
   height: var(--stop);
   color: var(--background);
