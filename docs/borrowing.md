@@ -138,7 +138,8 @@ email of the reader, the copy and the day to write again.
   case says _Falta decidir_.
 
 **Perdidos** (`/admin/missing`) lists the missing copies with their place and
-the last person who had them. **Apareció** makes one `present` again.
+the last person who had them. Whoever finds a book looks for it by title or
+code, and **Apareció** makes it `present` again.
 
 ## Loan desk
 
