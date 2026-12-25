@@ -68,7 +68,7 @@ two features know, as the book page does with a title and the reader's request.
 | `src/features/books/location.ts`   | The default location of a new copy. `copy-draft.ts` turns the copy form into action input.                                 |
 | `src/features/users/`              | Profile updates and role changes.                                                                                          |
 | `src/features/donors/`             | Donors, their settings form, their shelves and their badges. See [design](design.md#donors-page).                          |
-| `src/features/team/`               | The volunteers who chose to appear in public. See [design](design.md#team-page).                                           |
+| `src/features/team/`               | The volunteers who open the room, in public. See [design](design.md#team-page).                                            |
 | `src/components/catalogue/`        | Shared public catalogue presentation, including generated and stored book covers.                                          |
 | `src/components/ui/`               | The design system's primitives. [Design](design.md#primitives) lists them.                                                 |
 | `src/components/layout/`           | Header and footer.                                                                                                         |

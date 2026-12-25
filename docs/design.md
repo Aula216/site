@@ -306,15 +306,21 @@ shelf and the list are absent.
 
 ## Team page
 
-`/team` honours the volunteers who open the room. It says how many turns and
-hours a usual week takes and draws each turn as a block, without names. Then it
-says who they are, what a person on a turn does, and how to join.
+`/team` honours the volunteers who open the room, so it starts with them. Each
+is a book bound in cloth, and the name is its title. The last place is empty and
+leads to how to join, like the gap on the shelf of the donors. Then a week of
+classes is drawn with one block for each turn, without names, since who is in
+the room at what hour is not for everyone. Last comes how to join.
 
-A name appears only when that person chooses it in Mi cuenta, with an optional
-line and the year they started. Who left the team keeps their place under
-_Estuvieron antes_ until they take it off, and a suspended person is not shown.
-The page has to read well with no name and with no usual week, so each part is
-absent when it is empty.
+Whoever has, or had, a turn appears with their first name and the initial of
+their surname. An account that never opens the room, such as the automatic one,
+stays out until its owner fills in the profile. In Mi cuenta each person can add
+a line and the year they started, or take themselves off. Who left the team
+stays under _Estuvieron antes_, and a suspended person is not shown. The page
+has to read well with no name and with no usual week, so each part is absent
+when it is empty.
+
+People call the room _El 216_, so every text does too, never _La 216_.
 
 ## Footer
 
