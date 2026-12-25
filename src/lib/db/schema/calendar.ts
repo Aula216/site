@@ -61,7 +61,23 @@ export const shiftChanges = sqliteTable(
   ],
 );
 
-/** Days on which the library does not open, both ends included. */
+/** An academic term, both ends included. The usual week applies only inside one. */
+export const terms = sqliteTable(
+  "terms",
+  {
+    id: uuidPrimaryKey(),
+    /** As the university calls it: `2026-II`. */
+    name: text("name").notNull(),
+    fromDay: integer("from_day").notNull(),
+    untilDay: integer("until_day").notNull(),
+  },
+  (table) => [
+    index("terms_until_idx").on(table.untilDay),
+    check("terms_days_check", sql`${table.fromDay} <= ${table.untilDay}`),
+  ],
+);
+
+/** Days of a term on which the library does not open, both ends included. */
 export const closures = sqliteTable(
   "closures",
   {

@@ -22,6 +22,7 @@ const slot = (values: Partial<WeeklySlot>): WeeklySlot => ({
 });
 
 const rows = (values: Partial<CalendarRows>): CalendarRows => ({
+  terms: [{ fromDay: MONDAY - 100, untilDay: MONDAY + 100 }],
   slots: [],
   changes: [],
   closures: [],
@@ -93,7 +94,17 @@ describe("planning the days", () => {
       MONDAY,
       MONDAY,
     );
-    expect(monday).toEqual({ day: MONDAY, closedFor: "Feriado", shifts: [] });
+    expect(monday).toEqual({ day: MONDAY, inTerm: true, closedFor: "Feriado", shifts: [] });
+  });
+
+  it("has turns only inside a term", () => {
+    const plan = planDays(
+      rows({ terms: [{ fromDay: MONDAY + 1, untilDay: MONDAY + 7 }], slots: [slot({})] }),
+      MONDAY,
+      MONDAY + 14,
+    );
+    expect(openDays(plan)).toEqual([MONDAY + 7]);
+    expect(plan[0]).toMatchObject({ inTerm: false, closedFor: "Fuera de ciclo" });
   });
 
   it("suggests the end of the person's own turns, from half an hour before they start", () => {
@@ -111,6 +122,10 @@ describe("planning the days", () => {
 });
 
 describe("the sign", () => {
+  const term = (fromDay: number, untilDay: number) => ({
+    from: at(fromDay, 0).getTime(),
+    until: at(untilDay + 1, 0).getTime() - 1,
+  });
   const plan = planDays(
     rows({ slots: [slot({}), slot({ id: "f", weekday: 5 })] }),
     MONDAY,
@@ -119,6 +134,7 @@ describe("the sign", () => {
   const sign = (openUntil: number | null) => ({
     openUntil,
     openings: nextOpenings(plan, at(MONDAY, 8), 12),
+    terms: [term(MONDAY - 100, MONDAY + 100)],
   });
   const says = (now: Date, openUntil: number | null = null) => readSign(sign(openUntil), now)?.text;
 
@@ -131,7 +147,28 @@ describe("the sign", () => {
     expect(says(at(MONDAY + 3, 20))).toBe("Cerrado. Abre mañana a las 10:00");
   });
 
-  it("promises nothing without a calendar", () => {
-    expect(readSign({ openUntil: null, openings: [] }, at(MONDAY, 9))).toBeNull();
+  it("promises nothing in a term without turns", () => {
+    const empty = { openUntil: null, openings: [], terms: [term(MONDAY, MONDAY)] };
+    expect(readSign(empty, at(MONDAY, 9))).toBeNull();
+  });
+
+  it("promises no hour outside a term, only the day the next one begins", () => {
+    const inMarch = term(MONDAY + 70, MONDAY + 180);
+    const opening = { from: at(MONDAY + 70, 10).getTime(), until: at(MONDAY + 70, 12).getTime() };
+    const between = {
+      openUntil: null,
+      openings: [opening],
+      terms: [term(MONDAY, MONDAY), inMarch],
+    };
+    expect(readSign(between, at(MONDAY, 13))).toBeNull();
+    expect(readSign(between, at(MONDAY + 1, 9))?.text).toBe(
+      "Cerrado. El próximo ciclo empieza el lunes 15 de marzo",
+    );
+    expect(readSign(between, at(MONDAY + 70, 9))?.text).toBe("Cerrado. Abre hoy a las 10:00");
+
+    const unknown = { openUntil: null, openings: [], terms: [term(MONDAY, MONDAY)] };
+    expect(readSign(unknown, at(MONDAY + 1, 9))?.text).toBe("Cerrado hasta el próximo ciclo");
+    const visit = { ...unknown, openUntil: at(MONDAY + 1, 11).getTime() };
+    expect(readSign(visit, at(MONDAY + 1, 9))?.text).toBe("Abierto hasta las 11:00");
   });
 });

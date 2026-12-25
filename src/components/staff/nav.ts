@@ -64,6 +64,7 @@ const AREAS: NavArea[] = [
     pages: [
       { href: "/admin/shifts", label: "Semana", permission: "shift.take" },
       { href: "/admin/shifts/usual", label: "Turnos fijos", permission: "shift.plan" },
+      { href: "/admin/terms", label: "Ciclos", permission: "shift.plan" },
       { href: "/admin/closures", label: "Cierres", permission: "shift.plan" },
       { href: "/admin/attendance", label: "Asistencia", permission: "shift.plan" },
     ],

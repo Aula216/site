@@ -4,6 +4,7 @@ import { publishingAction } from "@/features/auth/protected-action";
 import {
   AddClosureSchema,
   AddSlotSchema,
+  AddTermSchema,
   AssignShiftSchema,
   CorrectStaySchema,
   EndClosureSchema,
@@ -11,10 +12,13 @@ import {
   NothingSchema,
   OpenRoomSchema,
   OwnShiftSchema,
+  RemoveTermSchema,
+  UpdateTermSchema,
 } from "./schemas";
 import {
   addClosureService,
   addSlotService,
+  addTermService,
   assignShiftService,
   correctStayService,
   endClosureService,
@@ -22,7 +26,9 @@ import {
   leaveRoomService,
   offerShiftService,
   openRoomService,
+  removeTermService,
   takeShiftService,
+  updateTermService,
 } from "./service";
 
 // Every change here can move what the sign or the schedule says to visitors.
@@ -53,6 +59,20 @@ export const addSlot = publishingAction("shift.plan", AddSlotSchema, (slot, { us
 
 export const endSlot = publishingAction("shift.plan", EndSlotSchema, ({ slotId }, { user }) =>
   endSlotService(slotId, user.id),
+);
+
+export const addTerm = publishingAction("shift.plan", AddTermSchema, (term, { user }) =>
+  addTermService(term, user.id),
+);
+
+export const updateTerm = publishingAction(
+  "shift.plan",
+  UpdateTermSchema,
+  ({ termId, ...term }, { user }) => updateTermService(termId, term, user.id),
+);
+
+export const removeTerm = publishingAction("shift.plan", RemoveTermSchema, ({ termId }, { user }) =>
+  removeTermService(termId, user.id),
 );
 
 export const addClosure = publishingAction("shift.plan", AddClosureSchema, (closure, { user }) =>

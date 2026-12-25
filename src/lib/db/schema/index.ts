@@ -21,7 +21,14 @@ export {
   bookImages,
 } from "./library";
 export { requests, loans, loanRules, type RequestStatus, type LoanOutcome } from "./loans";
-export { weeklySlots, shiftChanges, closures, attendance, type AttendanceEnd } from "./calendar";
+export {
+  weeklySlots,
+  shiftChanges,
+  terms,
+  closures,
+  attendance,
+  type AttendanceEnd,
+} from "./calendar";
 export { followUps, reminders, ContactChannel, type ReminderKind } from "./recovery";
 export { bookWatches, chatAccounts, chatCodes, notices } from "./chat";
 export { teamProfiles } from "./team";
