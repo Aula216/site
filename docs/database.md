@@ -50,7 +50,7 @@ an edit.
   `SEED_PASSWORD` does not change the password of an account that already
   exists.
 - [`catalogue.ts`](../src/seed/catalogue.ts) inserts the librarians' register:
-  36 categories, 28 locations, 40 donors, 524 titles and 579 copies. Ids are
+  36 categories, 28 locations, 39 donors, 524 titles and 579 copies. Ids are
   version 5 UUIDs derived from codes and names ([`ids.ts`](../src/seed/ids.ts)),
   so every host gets the same rows. D1 allows 100 bound parameters per
   statement, so the inserts are chunked to stay under it.

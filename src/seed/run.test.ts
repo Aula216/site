@@ -42,7 +42,7 @@ describe("the seed on an empty database", () => {
       books: 524,
       copies: 579,
       locations: 28,
-      donors: 40,
+      donors: 39,
       categories: 36,
       accounts: 3,
     });
