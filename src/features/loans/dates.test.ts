@@ -32,11 +32,19 @@ describe("loan dates", () => {
     expect(holdUntil(setAside, 1, open)).toEqual(lima("2026-10-08T23:59:59.999"));
   });
 
+  it("never holds a copy past the last planned day, nor when no day is planned", () => {
+    const setAside = lima("2026-10-05T10:00:00");
+    const lastDay = lima("2026-10-06T23:59:59.999");
+    expect(holdUntil(setAside, 3, days("2026-10-05", "2026-10-06"))).toEqual(lastDay);
+    expect(holdUntil(setAside, 3, days("2026-10-05"))).toEqual(lima("2026-10-05T23:59:59.999"));
+    expect(holdUntil(setAside, 3, [])).toBeNull();
+  });
+
   it.each([
     ["a Monday", "2026-10-05T10:00:00", "2026-10-07T23:59:59.999"],
     ["a Thursday", "2026-10-08T10:00:00", "2026-10-12T23:59:59.999"],
     ["a Friday", "2026-10-09T21:00:00", "2026-10-13T23:59:59.999"],
   ])("without a calendar, holds a copy set aside on %s for two weekdays", (_day, from, until) => {
-    expect(holdUntil(lima(from), 2, [])).toEqual(lima(until));
+    expect(holdUntil(lima(from), 2, null)).toEqual(lima(until));
   });
 });
