@@ -506,22 +506,3 @@ they differ.
 mail clients read neither variables nor OKLCH. The emails name the font of the
 site and load none, so most readers see Helvetica or Arial in its place. The
 only thing an email loads is the photo of the book, from the site.
-
-## Committed covers
-
-`public/covers/<code>.webp` is the cover of the title with that code. The files
-are in the repository, so the catalogue can be rebuilt without another site. The
-[cover seed](database.md#seeds) links them to their titles.
-
-`bun run cover <code> <file or URL>` writes one, as a WebP 400 pixels wide. The
-site serves images as stored, so the stored size is what a reader downloads.
-
-Look at every image before you commit it. Use the edition the library owns: a
-title match alone picks wrong images. A clean image of that edition is better
-than a photo with reflections. Straighten and crop a photo to the cover first. A
-title page or a blank binding stays out, and the title shows the typographic
-cover.
-
-A photo a librarian uploads in the app goes to R2 and replaces the committed
-cover for that title. `bun run cover --pull` copies those photos into
-`public/covers/`.

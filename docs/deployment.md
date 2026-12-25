@@ -36,54 +36,12 @@ built Worker locally, with local D1 and R2.
    binding name `_216_storage`.
 3. Run `bun run deploy`. Migrations create the tables, but no categories or
    books: staff cannot register a title until the categories exist.
-4. [Load the catalogue](#load-the-catalogue).
+4. Load the categories and the catalogue from another installation:
+   `bunx wrangler d1 export` writes them as SQL.
 5. Set up the sender. See [Email](#email).
 6. [Create the first admin](#accounts-from-the-terminal).
 
 The images need no public bucket URL, because the Worker serves them.
-
-## Load the catalogue
-
-`bun run db:seed` writes to the local database only. To fill the production
-database, render the same seed as one SQL file and apply it with Wrangler, after
-the migrations:
-
-```bash
-bun run db:seed:production
-```
-
-`catalogue.sql` is ignored by git. It holds the categories, locations, donors,
-titles and copies of the register, the links to the committed covers, and no
-accounts. Every insert skips rows that exist, so the file is safe to apply again
-and keeps edits the librarians made since. What the seed holds is in
-[database](database.md#seeds).
-
-New covers show after the page cache expires, or at once after a deploy. Deploy
-the commit that adds a cover file before loading it, or its link has no image.
-
-## Rebuild the catalogue
-
-To start the catalogue again from the repository, first copy the photos that
-librarians uploaded, commit them and deploy:
-
-```bash
-bun run cover --pull
-```
-
-Then empty the catalogue and load it. This deletes every loan, past and open.
-Deleting a title also deletes its copies, images, requests and favorites.
-Accounts stay.
-
-```bash
-bunx wrangler d1 execute DB --remote --command "DELETE FROM loans; DELETE FROM books; DELETE FROM locations; DELETE FROM donors; DELETE FROM categories WHERE parent_id IS NOT NULL; DELETE FROM categories"
-bun run db:seed:production
-```
-
-Titles, copies and edits made in the app are not in the repository, so this
-loses them. D1
-[Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) can
-return the database to an earlier minute:
-`bunx wrangler d1 time-travel restore DB --timestamp <time>`.
 
 ## Email
 

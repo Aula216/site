@@ -131,11 +131,6 @@ and the app refuses to put a book in a category that has subcategories. The
 depth is two: the catalogue load writes two levels and no screen adds a
 category.
 
-The register numbers subcategories but does not name them. The converter
-proposes names from the titles under each number; they are the `proposal` rows
-of [`catalogue.review.csv`](../src/seed/catalogue.review.csv), and the
-librarians confirm or rename them.
-
 ## Locations
 
 `locations` has `cabinet`, `shelf`, `bay`, `category_id` and `holds` (`primary`

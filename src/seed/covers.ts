@@ -10,11 +10,6 @@ const EXTENSION = ".webp";
 /** Codes per statement, under the 100 bound parameters D1 allows. */
 const CODES_PER_STATEMENT = 90;
 
-/** The file of a title's cover, which the site serves at `/covers/<code>.webp`. */
-export function coverFile(code: string) {
-  return join(COVERS_DIRECTORY, code + EXTENSION);
-}
-
 export function committedCoverCodes() {
   return readdirSync(COVERS_DIRECTORY)
     .filter((name) => name.endsWith(EXTENSION))
@@ -26,7 +21,7 @@ export function committedCoverCodes() {
  * Links the committed covers to their titles. A title that already has a cover keeps it, so a
  * photo a librarian uploaded wins over the file.
  */
-export function coverStatements(db: Database, codes = committedCoverCodes()) {
+function coverStatements(db: Database, codes = committedCoverCodes()) {
   const { books, bookImages } = schema;
   const links = [];
   for (let start = 0; start < codes.length; start += CODES_PER_STATEMENT) {
