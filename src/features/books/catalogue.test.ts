@@ -492,7 +492,7 @@ describe("removing", () => {
     const [first, second] = created.copies;
     await insertLoan(first, "reader");
 
-    await expect(deleteCopyService(first.id, "lib")).rejects.toThrow("Márcalo como extraviado");
+    await expect(deleteCopyService(first.id, "lib")).rejects.toThrow("Márcalo como perdido");
     await deleteCopyService(second.id, "lib");
     expect(await eventsOf(first.id)).toEqual([]);
     expect(await eventsOf(second.id)).toEqual([

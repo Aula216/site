@@ -188,7 +188,7 @@ describe("reminders", () => {
     const { sent } = await run(morning());
 
     const offered = Object.fromEntries(
-      sent.map(({ to, text }) => [to, text.includes("renuévalo")]),
+      sent.map(({ to, text }) => [to, text.includes("puedes renovarlo")]),
     );
     expect(offered).toEqual({ "ana@x.test": true, "ben@x.test": false });
   });

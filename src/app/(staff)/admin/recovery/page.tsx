@@ -21,7 +21,7 @@ export default async function RecoveryPage() {
       description={
         cases.length > 0
           ? overdueCountLabel(cases.length)
-          : "Los libros con la fecha de devolución pasada, y quién habla con cada lector."
+          : "Los préstamos vencidos y quién se encarga de cada uno."
       }
     >
       {cases.length > 0 ? (

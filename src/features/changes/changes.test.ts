@@ -106,7 +106,7 @@ describe("the change log", () => {
     expect(valuesOf(changes[0])).toEqual([["Días de préstamo", "14 días", "0 días"]]);
     expect(valuesOf(changes[1])).toEqual([
       ["Ubicación", "Sin ubicación", "A, estante 2, tramo 3"],
-      ["Estado", "En estante", "Extraviado"],
+      ["Estado", "En estante", "Perdido"],
       ["Rotulado", "Sí", "No"],
     ]);
   });

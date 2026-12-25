@@ -33,7 +33,7 @@ function TeamForm({ entry, onDone }: { entry: TeamEntry; onDone: () => void }) {
 
   return (
     <form onSubmit={save} className="grid gap-4">
-      <Field label="Una línea sobre ti" hint="Opcional. Qué estudias, o por qué abres la sala.">
+      <Field label="Sobre ti" hint="Opcional. Por ejemplo, qué estudias o por qué eres voluntario.">
         <Input
           name="line"
           maxLength={LINE_LENGTH}
@@ -53,11 +53,11 @@ function TeamForm({ entry, onDone }: { entry: TeamEntry; onDone: () => void }) {
       <FormActions>
         {entry.shown && (
           <Button type="button" variant="quiet" disabled={busy} onClick={leave}>
-            Dejar de aparecer
+            Ocultarme
           </Button>
         )}
         <Button type="submit" variant="primary" disabled={busy}>
-          {entry.shown ? "Guardar" : "Aparecer"}
+          {entry.shown ? "Guardar" : "Mostrarme"}
         </Button>
       </FormActions>
     </form>
@@ -71,10 +71,10 @@ export function TeamRow({ name, entry }: { name: string; entry: TeamEntry }) {
   return (
     <ItemRow
       title="Página del equipo"
-      detail={entry.shown ? `Apareces como ${name}` : "No apareces."}
+      detail={entry.shown ? `Apareces como ${name}` : "No apareces en ella."}
       action={
         <Button onClick={() => setOpen(true)} aria-label="Cambiar si apareces en El equipo">
-          {entry.shown ? "Cambiar" : "Aparecer"}
+          {entry.shown ? "Cambiar" : "Mostrarme"}
         </Button>
       }
     >
@@ -82,7 +82,7 @@ export function TeamRow({ name, entry }: { name: string; entry: TeamEntry }) {
         open={open}
         onOpenChange={setOpen}
         title="Página del equipo"
-        description={`Cualquiera que visite el sitio verá «${name}» y lo que escribas aquí.`}
+        description={`Todos los visitantes verán «${name}» y lo que escribas aquí.`}
       >
         <TeamForm entry={entry} onDone={() => setOpen(false)} />
       </Dialog>

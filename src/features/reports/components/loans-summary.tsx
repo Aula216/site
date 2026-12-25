@@ -16,7 +16,7 @@ function DueLoans({ loans }: { loans: LoansReport["loans"] }) {
     { key: "late", title: "Tarde", value: loans.late, fill: "bg-muted-foreground" },
     {
       key: "out",
-      title: "Todavía no vuelven",
+      title: "Sin devolver",
       value: loans.out,
       fill: "bg-warning",
       href: "/admin/recovery",
@@ -44,15 +44,15 @@ function DueLoans({ loans }: { loans: LoansReport["loans"] }) {
 
 function Requests({ requests }: { requests: LoansReport["requests"] }) {
   const unmet = [
-    requests.refused > 0 && plural(requests.refused, "rechazada", "rechazadas"),
+    requests.refused > 0 && plural(requests.refused, "rechazado", "rechazados"),
     requests.expired > 0 && `${requests.expired} sin recoger`,
   ].filter(Boolean);
 
   return (
     <ReportSection
-      id="solicitudes"
-      title={plural(requests.asked, "solicitud", "solicitudes")}
-      detail={unmet.length > 0 ? `${unmet.join(" y ")}.` : "Ninguna rechazada ni sin recoger."}
+      id="pedidos"
+      title={plural(requests.asked, "pedido", "pedidos")}
+      detail={unmet.length > 0 ? `${unmet.join(" y ")}.` : "Ninguno rechazado ni sin recoger."}
     />
   );
 }

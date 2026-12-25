@@ -7,7 +7,7 @@ export default function Loading() {
   return (
     <OwnPage
       title="Mis libros"
-      description="Lo que pediste, lo que tienes y lo que guardaste."
+      description="Tus pedidos, préstamos y libros guardados."
       loading="Cargando tus libros…"
     >
       <div aria-hidden>

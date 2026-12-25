@@ -35,7 +35,7 @@ function DonorForm({ donor, onSaved }: DonorFormProps) {
 
   return (
     <form onSubmit={save} className="grid gap-4">
-      <Field label="Nombre" hint="Aparece en el crédito.">
+      <Field label="Nombre" hint="Así aparecerá en la página de cada libro que donó.">
         <Input required value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
       <Field label="Mensaje" hint="Opcional. Aparece junto a su nombre.">
@@ -59,7 +59,7 @@ export function DonorSettings({ donors }: { donors: DonorOption[] }) {
   return (
     <StaffPage
       title="Donantes"
-      description="Aparecen en la página pública de donantes cuando un ejemplar lleva su nombre."
+      description="Aparecen en la página de donantes cuando tienen al menos un ejemplar a su nombre."
       action={
         <Button variant="primary" onClick={() => setEditing("new")}>
           Agregar donante

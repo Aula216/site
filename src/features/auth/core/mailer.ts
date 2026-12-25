@@ -37,7 +37,7 @@ export function sendPasswordResetEmail(
       code,
       title: "Restablece tu contraseña",
       intro: "Tu código para restablecer la contraseña es",
-      ignore: "Si no lo pediste, ignora este correo. Tu contraseña sigue siendo la misma.",
+      ignore: "Si no lo pediste, ignora este correo. Tu contraseña no ha cambiado.",
     },
     options,
   );
@@ -68,7 +68,7 @@ function describeChange(change: AccountChange) {
       return {
         title: "Cambió tu correo",
         message:
-          "Tu cuenta en la biblioteca ahora usa otro correo. Con este ya no se puede entrar.",
+          "Tu cuenta en la biblioteca ahora usa otro correo. Con este ya no podrás iniciar sesión.",
         hint: "Si fuiste tú, no tienes que hacer nada. Si no, avísanos en el ambiente 216.",
         action: "Ver cuándo abrimos",
         url: `${siteConfig.url}/horario`,
@@ -76,7 +76,7 @@ function describeChange(change: AccountChange) {
     case "passkey":
       return {
         title: "Agregaste una llave de acceso",
-        message: `Ya se puede entrar a tu cuenta desde: ${change.device}. No hace falta la contraseña.`,
+        message: `Desde ahora puedes iniciar sesión sin contraseña con esta llave: ${change.device}.`,
         hint: "Si no fuiste tú, quita esa llave y cambia tu contraseña en Mi cuenta.",
         ...ACCOUNT_PAGE,
       };

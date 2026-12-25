@@ -109,7 +109,7 @@ async function requestNotices(present: Stay[]): Promise<Notice[]> {
       key: `request:${id}`,
       to: "staff",
       text: [
-        `Nueva solicitud: ${book.title}.`,
+        `Nuevo pedido: ${book.title}.`,
         ...(copy?.location ? [locationLabel(copy.location)] : []),
         `${siteConfig.url}/hoy`,
       ].join("\n"),

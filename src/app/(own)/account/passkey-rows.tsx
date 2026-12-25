@@ -34,10 +34,10 @@ function whyNotAdded(error: unknown): string {
   const code = error instanceof WebAuthnError ? error.code : null;
   switch (code) {
     case "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED":
-      return "Este equipo ya tiene una llave de tu cuenta.";
+      return "Este dispositivo ya tiene una llave de tu cuenta.";
     case "ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT":
     case "ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT":
-      return "Este equipo no tiene huella, rostro ni PIN. Prueba desde tu celular.";
+      return "Este dispositivo no tiene huella, rostro ni PIN. Prueba desde tu celular.";
     default:
       return "No se agregó ninguna llave. Inténtalo otra vez, o prueba desde tu celular.";
   }
@@ -111,7 +111,7 @@ function PasskeyRow({ passkey, onRemoved }: { passkey: PasskeyItem; onRemoved: (
           <AlertDialogContent>
             <AlertDialogTitle>¿Quitar la llave de {passkey.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Ya no se podrá entrar a tu cuenta con ella. Tu contraseña sigue igual.
+              Ya no podrás iniciar sesión con ella. Tu contraseña no cambia.
             </AlertDialogDescription>
             <FormActions>
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
@@ -134,7 +134,7 @@ export function PasskeyRows({ passkeys }: { passkeys: PasskeyItem[] }) {
     <>
       <ItemRow
         title="Huella, rostro o PIN"
-        detail="Entra como desbloqueas tu celular o tu laptop, sin escribir la contraseña."
+        detail="Inicia sesión igual que desbloqueas tu celular o tu laptop, sin escribir la contraseña."
         action={
           <Button
             ref={addButton}
@@ -149,7 +149,7 @@ export function PasskeyRows({ passkeys }: { passkeys: PasskeyItem[] }) {
           open={adding}
           onOpenChange={setAdding}
           title="Agregar una llave de acceso"
-          description="Se guarda en tu equipo y se abre con tu huella, tu rostro o tu PIN. No la agregues en una computadora compartida."
+          description="Se guarda en tu dispositivo y la usas con tu huella, tu rostro o tu PIN. No la agregues en una computadora compartida."
         >
           <AddPasskeyForm onDone={() => setAdding(false)} />
         </Dialog>

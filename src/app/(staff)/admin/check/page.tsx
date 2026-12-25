@@ -72,7 +72,7 @@ export default async function CheckPage() {
 
       {checks.length === 0 && (
         <Empty title="Todavía no hay revisiones">
-          Cada libro escaneado queda en su sitio. Los que no aparezcan pasan a Perdidos.
+          Escanea los libros de cada estante. Los que falten pasarán a Perdidos.
         </Empty>
       )}
     </StaffPage>

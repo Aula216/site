@@ -66,7 +66,7 @@ export function AccountMenu({ user, className, open }: AccountMenuProps) {
           <Menu.Separator className="-mx-1 my-1 border-t" />
           <Menu.Item className={item} onSelect={() => void signOutAction()}>
             <LogOut aria-hidden />
-            Salir de la cuenta
+            Cerrar sesión
           </Menu.Item>
         </Menu.Content>
       </Menu.Portal>

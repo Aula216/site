@@ -26,7 +26,7 @@ export default async function BooksPage({
   return (
     <StaffPage
       title="Libros"
-      description="Los títulos del catálogo y lo que le falta a cada uno."
+      description="Todos los títulos y los datos que les faltan."
       action={
         <Link href="/admin/books/create" className={buttonVariants({ variant: "primary" })}>
           Registrar libro

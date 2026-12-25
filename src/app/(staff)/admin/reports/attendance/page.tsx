@@ -28,7 +28,7 @@ export default async function AttendanceReportPage({
   return (
     <ReportFrame
       title="Horario cumplido"
-      description="Si la sala abrió cuando se prometió."
+      description="Cuántas horas abrió la sala de las que estaban programadas."
       path="/admin/reports/attendance"
       period={period}
       today={today}

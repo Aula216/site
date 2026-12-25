@@ -22,7 +22,7 @@ export default async function WantedReportPage({
   return (
     <ReportFrame
       title="Más pedidos"
-      description="De qué libros conviene conseguir más ejemplares."
+      description="Los libros que necesitan más ejemplares."
       path="/admin/reports/wanted"
       period={period}
       today={limaDay(now)}

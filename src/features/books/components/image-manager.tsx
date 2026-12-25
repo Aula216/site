@@ -119,7 +119,7 @@ export function ImageManager({ bookId, images }: ImageManagerProps) {
           onRejection={() =>
             setError("Archivo rechazado. Sube fotos JPG, PNG o WebP de hasta 25 MB.")
           }
-          label={uploading ? "Subiendo…" : "Añadir fotos"}
+          label={uploading ? "Subiendo…" : "Agregar fotos"}
         />
       </div>
     </section>

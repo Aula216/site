@@ -56,7 +56,7 @@ export function PasswordRow({ email }: { email: string }) {
   return (
     <ItemRow
       title="Contraseña"
-      detail="Con ella y tu correo entras desde cualquier equipo."
+      detail="La usas junto con tu correo para iniciar sesión."
       action={
         <Button aria-label="Cambiar la contraseña" onClick={() => setOpen(true)}>
           Cambiar
@@ -67,7 +67,7 @@ export function PasswordRow({ email }: { email: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Cambiar la contraseña"
-        description="Tu cuenta se cerrará en los demás equipos."
+        description="Se cerrará la sesión en tus demás dispositivos."
       >
         <NewPasswordForm email={email} onDone={() => setOpen(false)} />
       </Dialog>

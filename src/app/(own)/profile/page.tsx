@@ -24,7 +24,7 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <OwnPage title="Mis libros" description="Lo que pediste, lo que tienes y lo que guardaste.">
+    <OwnPage title="Mis libros" description="Tus pedidos, préstamos y libros guardados.">
       <section aria-labelledby="ahora">
         <SectionTitle id="ahora" className="mb-3">
           Ahora
@@ -37,14 +37,14 @@ export default async function ProfilePage() {
           </CardList>
         ) : (
           <Empty
-            title="No tienes libros pedidos"
+            title="No tienes pedidos ni préstamos"
             action={
               <Link href="/" className={buttonVariants({ variant: "secondary" })}>
                 Buscar un libro
               </Link>
             }
           >
-            Lo que pidas aparecerá aquí con la fecha de devolución.
+            Cuando pidas un libro, aquí verás si está listo y cuándo devolverlo.
           </Empty>
         )}
       </section>
@@ -59,8 +59,8 @@ export default async function ProfilePage() {
             ))}
           </CardList>
         ) : (
-          <Empty title="Nada guardado">
-            Guarda un libro desde su página para ver aquí si ya está disponible.
+          <Empty title="No tienes libros guardados">
+            Guarda un libro desde su página y aquí verás si está disponible.
           </Empty>
         )}
       </section>

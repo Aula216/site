@@ -59,7 +59,7 @@ export function NameRow({ name }: { name: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Cambiar el nombre"
-        description="Es el que ven los bibliotecarios cuando pides un libro."
+        description="Así te identificamos cuando pides un libro."
       >
         <NameForm name={name} onDone={() => setOpen(false)} />
       </Dialog>

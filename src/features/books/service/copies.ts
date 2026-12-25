@@ -29,7 +29,7 @@ export async function deleteCopyService(copyId: string, actorId: string) {
   const bookId = await deleteCopyRecord(copyId, actorId);
   if (!bookId) {
     throw new UserError(
-      "Este ejemplar ya se prestó o se apartó. Márcalo como extraviado en vez de borrarlo.",
+      "Este ejemplar ya se prestó o se apartó. Márcalo como perdido en vez de borrarlo.",
     );
   }
   revalidatePath(`/books/${bookId}`);

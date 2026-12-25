@@ -15,5 +15,5 @@ const DEVICES: [RegExp, string][] = [
  */
 export function deviceName(userAgent: string, attachment: string | undefined): string {
   if (attachment === "cross-platform") return "Otro celular o llave USB";
-  return DEVICES.find(([pattern]) => pattern.test(userAgent))?.[1] ?? "Otro equipo";
+  return DEVICES.find(([pattern]) => pattern.test(userAgent))?.[1] ?? "Otro dispositivo";
 }

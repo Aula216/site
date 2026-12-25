@@ -133,7 +133,7 @@ export function LocationSettings({
   return (
     <StaffPage
       title="Ubicaciones"
-      description="Los tramos de estante donde se guardan los libros."
+      description="Los muebles y estantes donde se guardan los libros."
       action={
         <Button variant="primary" onClick={() => setEditing("new")}>
           Agregar ubicación
@@ -142,7 +142,7 @@ export function LocationSettings({
     >
       {locations.length === 0 ? (
         <Empty title="Aún no hay ubicaciones">
-          Agrega la primera para que los ejemplares nuevos tengan lugar.
+          Agrega la primera para asignarla a los ejemplares.
         </Empty>
       ) : (
         <CardList>

@@ -52,8 +52,9 @@ Tests may cross.
 | `src/app/(own)/`                   | A person's own pages. The layout frames them with the panel for the staff and with the site for a reader.                  |
 | `src/app/(own)/profile/`           | "Mis libros": the person's current loans, favorites and past loans.                                                        |
 | `src/app/(own)/account/`           | "Mi cuenta": name, email, password, passkeys, linked WhatsApp and open sessions. See [accounts](auth.md#mi-cuenta).        |
-| `src/app/(site)/auth/`             | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
-| `src/app/(site)/` (the rest)       | `horario`, `about`, `donors` and `team` query D1 at render. `privacy` and `terms` are MDX.                                 |
+| `src/app/(simple)/auth/`           | Sign-in, sign-up, email verification and password reset pages, sharing `auth-shell.tsx`.                                   |
+| `src/app/(simple)/`                | Short pages under the slim footer: the auth pages, `about`, `horario`, and `privacy` and `terms`, which are MDX.           |
+| `src/app/(site)/` (the rest)       | `donors` and `team` query D1 at render.                                                                                    |
 | `src/app/(staff)/`                 | The panel: `/hoy` and one page per job under `/admin`. Each page checks its permission.                                    |
 | `src/components/staff/`            | The shell of the panel: `nav.ts` lists its pages, and `StaffPage` frames each one. See [design](design.md#admin).          |
 | `src/features/loans/`              | Requests and loans. `repository/` has a file for each, and `reader.ts` for what one reader has. `dates.ts` sets due dates. |

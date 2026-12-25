@@ -18,7 +18,7 @@ export async function getTeamChoice(user: AuthUser) {
 
 async function requirePlace(user: AuthUser) {
   if (!(await getTeamChoice(user))) {
-    throw new UserError("Esta página es de quienes abren la sala.");
+    throw new UserError("Solo quienes atienden la sala aparecen en esta página.");
   }
 }
 

@@ -64,7 +64,7 @@ export async function deleteBookService(bookId: string, actorId: string) {
   if (!outcome) {
     // The change was refused; the book is read only to say why.
     if (!(await getBookById(bookId))) throw new UserError("Libro no encontrado.");
-    throw new UserError("El libro tiene préstamos o solicitudes abiertas. Ciérralos primero.");
+    throw new UserError("El libro tiene préstamos o pedidos abiertos. Ciérralos primero.");
   }
   if (outcome === "deleted") {
     await Promise.all(

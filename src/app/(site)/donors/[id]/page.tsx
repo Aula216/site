@@ -62,18 +62,18 @@ export default async function DonorPage({ params }: DonorPageProps) {
 
       <section aria-labelledby="estante">
         <h2 id="estante" className="mb-4 text-xl font-semibold">
-          Lo que dejó en la sala
+          Libros que donó
         </h2>
         <DonorShelf books={books} />
       </section>
 
       <section aria-labelledby="insignia" className="border-t pt-8">
         <h2 id="insignia" className="text-xl font-semibold">
-          Por qué {element.name}
+          ¿Por qué {element.name}?
         </h2>
         <p className="mt-2 max-w-measure text-pretty text-muted-foreground">
-          El número de libros donados es el número atómico: {copyCount} de {element.name}.
-          {next && ` Con un libro más llega a ${next.name}.`}
+          El número atómico es la cantidad de libros que donó: {copyCount}.
+          {next && ` Con un libro más será ${next.name}.`}
         </p>
         <IntentLink
           href="/donors#donar"

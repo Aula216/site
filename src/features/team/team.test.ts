@@ -73,7 +73,7 @@ describe("the page of the team", () => {
 
   it("refuses a reader who never opened the room", async () => {
     const reader = await person("lector", "user");
-    const refusal = "Esta página es de quienes abren la sala.";
+    const refusal = "Solo quienes atienden la sala aparecen en esta página.";
 
     expect(await getTeamChoice(reader)).toBeNull();
     await expect(saveTeamProfileService(reader, profile)).rejects.toThrow(refusal);

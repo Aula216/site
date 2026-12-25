@@ -55,7 +55,7 @@ function RequestForm({ bookId }: { bookId: string }) {
         <Textarea
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- The reader's click opened this field.
           autoFocus
-          aria-label="Nota para el bibliotecario"
+          aria-label="Nota para el equipo"
           placeholder="Por ejemplo, el volumen que necesitas"
           maxLength={500}
           value={note}
@@ -69,11 +69,11 @@ function RequestForm({ bookId }: { bookId: string }) {
         onClick={send}
         className="w-full"
       >
-        {sending ? "Enviando…" : "Solicitar préstamo"}
+        {sending ? "Enviando…" : "Pedir prestado"}
       </Button>
       {!noting && (
         <Button variant="quiet" onClick={() => setNoting(true)} className="w-full">
-          Añadir una nota
+          Agregar una nota
         </Button>
       )}
     </div>

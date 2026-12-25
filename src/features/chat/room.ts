@@ -64,7 +64,7 @@ export async function rules(): Promise<Answer> {
         renewable && loanDays > 0
           ? "Puedes renovarlo una vez, si nadie más lo espera."
           : "Los préstamos no se renuevan.",
-        "Con un libro vencido no puedes pedir otro.",
+        "Si tienes un libro vencido, no puedes pedir otro.",
       ]),
       WHERE,
     ),

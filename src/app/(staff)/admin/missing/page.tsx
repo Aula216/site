@@ -14,7 +14,7 @@ export default async function MissingPage() {
   return (
     <StaffPage
       title="Perdidos"
-      description="Ejemplares que no aparecen. Marca el que vuelva a estar en su estante."
+      description="Los ejemplares que no encontramos. Si uno aparece, márcalo aquí."
     >
       {missing.length > 0 ? (
         <MissingList missing={missing} />

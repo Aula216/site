@@ -286,7 +286,7 @@ one question first: is it available.
   ([`standing.ts`](<../src/app/(site)/books/[id]/components/standing.ts>)). A
   reader who asked for the title, or has it, reads their own state instead, also
   when no copy is lendable.
-- The one action of the card is _Solicitar préstamo_, with a note behind _Añadir
+- The one action of the card is _Pedir prestado_, with a note behind _Agregar
   una nota_. A visitor is asked to sign in and
   [comes back to the book](auth.md), and an unverified account to verify its
   email. The card ends with the sign of the room. Outside a term it also says

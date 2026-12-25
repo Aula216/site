@@ -28,7 +28,7 @@ function breakText(terms: RoomSign["terms"], now: Date) {
   const day = nextTermDay(terms, now);
   return day
     ? `El próximo ciclo empieza ${day}.`
-    : "Cuando se conozcan las fechas del próximo ciclo, aparecerán aquí.";
+    : "Publicaremos aquí las fechas del próximo ciclo cuando las tengamos.";
 }
 
 /** The hours of the next two weeks, from the day the visitor reads them. */
@@ -46,7 +46,7 @@ export function Schedule({ days, sign: { openUntil, openings, terms }, rendered 
   if (isInTerm(terms, now) && openings.length === 0) {
     return (
       <Empty title="Todavía no hay un horario publicado">
-        Los turnos de las próximas semanas aparecerán aquí.
+        Pronto publicaremos aquí las horas en que abre la sala.
       </Empty>
     );
   }

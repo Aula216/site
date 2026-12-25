@@ -33,10 +33,10 @@ describe("what the page says about taking a book home", () => {
       "1 de 2 disponibles",
       "Mueble A, estante 2, tramo 1",
     ],
-    ["all lent", book(0, lent(PAST), lent(AHEAD)), "No disponible", /^Vuelve hacia el 20 oct/],
-    ["all late", book(0, lent(PAST)), "No disponible", /aún no tiene fecha de vuelta/],
+    ["all lent", book(0, lent(PAST), lent(AHEAD)), "No disponible", /^Debería volver el 20 oct/],
+    ["all late", book(0, lent(PAST)), "No disponible", /todavía no lo han devuelto/],
     ["one set aside", book(0, { ...shelved, held: true }), "No disponible", /para otra persona/],
-    ["one missing", book(0, { status: "missing" }), "No disponible", /no está en circulación/],
+    ["one missing", book(0, { status: "missing" }), "No disponible", /no se puede prestar/],
     ["no copy", book(0), "Sin ejemplares", "Aún no tenemos este libro."],
   ])("%s", (_case, title, says, detail) => {
     const standing = standingOf(title, null, NOW);
@@ -51,6 +51,6 @@ describe("what the page says about taking a book home", () => {
     expect(own(AHEAD)).toMatchObject({ title: "Lo tienes prestado", tone: "free" });
     expect(own(AHEAD).detail).toMatch(/^Devuélvelo hasta el 20 oct/);
     expect(own(PAST).detail).toMatch(/^Debías devolverlo el 10 oct/);
-    expect(standingOf(title, { status: "waiting" }, NOW).title).toBe("Solicitud enviada");
+    expect(standingOf(title, { status: "waiting" }, NOW).title).toBe("Pedido enviado");
   });
 });

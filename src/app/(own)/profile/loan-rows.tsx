@@ -18,7 +18,7 @@ function Status({ item, now }: { item: ReaderItem; now: Date }) {
       return (
         <Badge tone="warning">
           <Clock aria-hidden />
-          Esperando respuesta
+          En revisión
         </Badge>
       );
     case "set_aside":
@@ -69,7 +69,7 @@ function Status({ item, now }: { item: ReaderItem; now: Date }) {
     case "returned":
       return <Detail>Devuelto el {formatDay(item.endedAt)}</Detail>;
     case "lost":
-      return <Detail>Perdido, anotado el {formatDay(item.endedAt)}</Detail>;
+      return <Detail>Registrado como perdido el {formatDay(item.endedAt)}</Detail>;
     case "written_off":
       return <Detail>Cerrado el {formatDay(item.endedAt)}</Detail>;
   }

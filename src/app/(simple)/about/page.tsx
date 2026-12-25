@@ -26,21 +26,21 @@ const steps = [
   },
   {
     title: "Pide",
-    text: "Solicítalo con tu cuenta. El equipo aparta un ejemplar para ti y te avisa por correo.",
+    text: "Pídelo con tu cuenta. Apartamos un ejemplar para ti y te avisamos por correo.",
   },
   {
     title: "Recoge",
-    text: "Pasa por el ambiente 216 mientras la sala está abierta. También puedes venir y pedirlo ahí.",
+    text: "Pasa por el ambiente 216 cuando la sala esté abierta. También puedes pedirlo ahí mismo, sin reservar.",
   },
   {
     title: "Devuelve",
     text: (
       <>
-        Tráelo antes de la fecha que ves en{" "}
+        Tráelo a más tardar en la fecha que aparece en{" "}
         <Link href="/profile" className={link}>
           Mis libros
         </Link>
-        . Si necesitas más tiempo y nadie lo espera, renuévalo ahí mismo.
+        . Si necesitas más tiempo y nadie lo espera, puedes renovarlo ahí.
       </>
     ),
   },
@@ -52,7 +52,7 @@ export default async function AboutPage() {
   return (
     <ReaderPage
       title="Cómo funciona"
-      description={`Hay ${titleCount} títulos en ${copyCount} ejemplares, y ${availableNow} están disponibles hoy.`}
+      description={`Tenemos ${titleCount} títulos y ${copyCount} ejemplares. Hoy hay ${availableNow} disponibles.`}
       aside={<VisitAside />}
     >
       <ol className="divide-y border-y">

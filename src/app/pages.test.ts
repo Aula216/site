@@ -7,7 +7,7 @@ import { insertBook, insertLoan } from "@/testing/fixtures";
 import * as schema from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import ProfilePage from "@/app/(own)/profile/page";
-import AboutPage from "@/app/(site)/about/page";
+import AboutPage from "@/app/(simple)/about/page";
 import BookPage from "@/app/(site)/books/[id]/page";
 import DonorPage from "@/app/(site)/donors/[id]/page";
 import DonorsPage from "@/app/(site)/donors/page";
@@ -108,8 +108,8 @@ describe("about page", () => {
   it("states the titles, the copies and what is available now", async () => {
     const markup = await html(AboutPage());
 
-    expect(markup).toContain("9 títulos en 10 ejemplares");
-    expect(markup).toContain("8 están disponibles hoy");
+    expect(markup).toContain("9 títulos y 10 ejemplares");
+    expect(markup).toContain("Hoy hay 8 disponibles");
     expect(markup).toContain("Cada préstamo dura 14 días y se puede renovar una vez.");
   });
 });
@@ -123,7 +123,7 @@ describe("donors page", () => {
       "Hondo",
     ]);
     expect(markup).not.toContain("Vacio");
-    expect(markup).toContain("5 libros de esta sala fueron un regalo");
+    expect(markup).toContain("Nos han donado 5 libros");
   });
 });
 
@@ -160,7 +160,7 @@ describe("book page for a reader", () => {
 
     expect(markup).toContain("Lo tienes prestado");
     expect(markup).toContain(`Devuélvelo hasta el ${formatDay(dueDate)}`);
-    expect(markup).not.toContain("Solicitar préstamo");
+    expect(markup).not.toContain("Pedir prestado");
   });
 
   it("keeps showing a pending request after another reader took the last copy", async () => {
@@ -179,8 +179,8 @@ describe("book page for a reader", () => {
 
     const markup = await page(book.id);
 
-    expect(markup).toContain("Solicitud enviada");
-    expect(markup).not.toContain("Solicitar préstamo");
+    expect(markup).toContain("Pedido enviado");
+    expect(markup).not.toContain("Pedir prestado");
   });
 
   it("says a loan is overdue instead of promising a return on a date that has passed", async () => {
@@ -205,7 +205,7 @@ describe("book page for a reader", () => {
     await insertLoan(book.copies[1], "reader-2", { dueAt: later });
     await insertLoan(book.copies[2], "reader-2", { dueAt: sooner });
 
-    expect(await page(book.id)).toContain(`Vuelve hacia el ${formatDay(sooner)}`);
+    expect(await page(book.id)).toContain(`Debería volver el ${formatDay(sooner)}`);
   });
 
   it("gives no return date when every due date has passed", async () => {
@@ -214,7 +214,7 @@ describe("book page for a reader", () => {
 
     const markup = await page(book.id);
 
-    expect(markup).toContain("aún no tiene fecha de vuelta");
+    expect(markup).toContain("todavía no lo han devuelto");
     expect(markup).not.toContain("Vuelve hacia");
   });
 
@@ -227,14 +227,14 @@ describe("book page for a reader", () => {
     const markup = await page(book.id);
 
     expect(markup).toContain("No disponible");
-    expect(markup).toContain("no está en circulación");
-    expect(markup).not.toContain("Solicitar préstamo");
+    expect(markup).toContain("no se puede prestar");
+    expect(markup).not.toContain("Pedir prestado");
   });
 
   it("offers the request on a title with a copy on the shelf", async () => {
     const book = await insertBook({ title: "En estante", copies: 1 });
 
-    expect(await page(book.id)).toContain("Solicitar préstamo");
+    expect(await page(book.id)).toContain("Pedir prestado");
   });
 });
 
@@ -255,7 +255,7 @@ describe("my books page", () => {
   it("reads a pending request as waiting and a rejected one with its reason", async () => {
     const markup = await html(ProfilePage());
 
-    expect(row(markup, "Esperado")).toContain("Esperando respuesta");
+    expect(row(markup, "Esperado")).toContain("En revisión");
     expect(row(markup, "Negado")).toContain("No aprobado");
     expect(row(markup, "Negado")).toContain("Solo se presta en sala");
     expect(row(markup, "Negado")).not.toContain("Esperando");

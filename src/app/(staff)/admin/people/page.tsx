@@ -14,7 +14,7 @@ export default async function PeoplePage() {
   return (
     <StaffPage
       title="Personas"
-      description="El rol decide qué páginas del panel abre cada cuenta."
+      description="El rol define qué puede hacer cada persona en el panel."
       action={<AddLibrarian />}
     >
       <UserRoles users={users} selfId={user.id} />

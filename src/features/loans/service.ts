@@ -117,7 +117,7 @@ export async function createBorrowRequestService(
       throw new UserError("Tienes un libro vencido. Devuélvelo para pedir otro.");
     }
     if (book.lendableCount === 0) throw new UserError("El libro no está disponible.");
-    throw new UserError("Ya tienes una solicitud abierta para este libro.");
+    throw new UserError("Ya tienes un pedido abierto para este libro.");
   }
 
   revalidatePath("/");
@@ -145,8 +145,8 @@ export async function renewLoanService(loanId: string, userId: string, now = new
 
 async function closedRequest(requestId: string, otherwise: string) {
   const status = await getRequestStatus(requestId);
-  if (status === undefined) return new UserError("La solicitud no existe.");
-  if (status !== "waiting") return new UserError("La solicitud ya fue atendida.");
+  if (status === undefined) return new UserError("El pedido no existe.");
+  if (status !== "waiting") return new UserError("El pedido ya fue atendido.");
   return new UserError(otherwise);
 }
 
@@ -168,7 +168,7 @@ export async function setAsideService(
 
 export async function refuseRequestService(requestId: string, reason: string, librarianId: string) {
   if (!(await refuseRequestRecord(requestId, { by: librarianId, reason, at: new Date() }))) {
-    throw await closedRequest(requestId, "La solicitud ya fue atendida.");
+    throw await closedRequest(requestId, "El pedido ya fue atendido.");
   }
   revalidateLoanViews();
 }
