@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { CardList, CardRow, rowLink } from "@/components/ui/card";
-import { bayHref, placeName, progressLabel } from "../format";
+import { placeName } from "@/features/books/labels";
+import { bayHref, progressLabel } from "../format";
 import type { Bay } from "../types";
 
 /** The shelves of a check in the order one walks them. */

@@ -20,7 +20,7 @@ export function Rail() {
   const { user, areas, current, pending } = nav;
 
   return (
-    <div className="sticky top-0 flex h-dvh w-rail shrink-0 flex-col overflow-y-auto px-1.5 max-lg:hidden">
+    <div className="sticky top-0 flex h-dvh w-rail shrink-0 flex-col overflow-y-auto px-1.5 max-lg:hidden print:hidden">
       <Link
         href="/hoy"
         aria-label="Biblioteca 216, hoy"

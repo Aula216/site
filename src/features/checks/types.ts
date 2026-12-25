@@ -1,12 +1,5 @@
-import type { CopyStatus } from "@/features/books/types";
+import type { CopyStatus, Place } from "@/features/books/types";
 import type { CheckResult } from "@/lib/db/schema";
-
-export interface Place {
-  id: string;
-  cabinet: string;
-  shelf: number;
-  bay: number;
-}
 
 export interface StockCheck {
   id: string;

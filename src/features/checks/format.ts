@@ -1,12 +1,7 @@
-import { STATUS_LABELS, locationLabel } from "@/features/books/labels";
-import type { Bay, Place, ReadCopy } from "./types";
-
-/** The address of the copies without a place, where the others have the id of theirs. */
-export const NO_PLACE = "none";
+import { NO_PLACE, STATUS_LABELS, placeName } from "@/features/books/labels";
+import type { Bay, ReadCopy } from "./types";
 
 export const bayHref = ({ place }: Bay) => `/admin/check/${place?.id ?? NO_PLACE}`;
-
-export const placeName = (place: Place | null) => (place ? locationLabel(place) : "Sin ubicación");
 
 export const copiesLabel = (count: number) => (count === 1 ? "1 ejemplar" : `${count} ejemplares`);
 

@@ -20,7 +20,7 @@ const TAB_AREAS = [...BEFORE_DESK, ...AFTER_DESK].map(({ area }) => area);
 
 export function TopBar() {
   return (
-    <header className="flex items-center justify-between border-b px-4 py-1 sm:px-6 lg:hidden">
+    <header className="flex items-center justify-between border-b px-4 py-1 sm:px-6 lg:hidden print:hidden">
       <Logo href="/hoy" destination="hoy" />
       <Link
         href="/"
@@ -45,7 +45,7 @@ export function AreaPages() {
   return (
     <nav
       aria-label={current.area.label}
-      className="overflow-x-auto border-b px-2 sm:px-4 lg:hidden"
+      className="overflow-x-auto border-b px-2 sm:px-4 lg:hidden print:hidden"
     >
       <ul className="flex">
         {current.area.pages.map((page) => (
@@ -88,7 +88,7 @@ export function TabBar() {
       aria-label="Panel"
       data-tab-bar
       // The keyboard leaves little room, so the bar steps aside while someone types.
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface pb-safe-bottom lg:hidden pointer-coarse:group-has-[input:focus,textarea:focus]/staff:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface pb-safe-bottom lg:hidden print:hidden pointer-coarse:group-has-[input:focus,textarea:focus]/staff:hidden"
     >
       <ul className="mx-auto grid max-w-measure grid-cols-5">
         {BEFORE_DESK.map(areaTab)}

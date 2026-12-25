@@ -17,7 +17,7 @@ interface RegisteredBookProps {
   onNext: () => void;
 }
 
-/** The code to write on the spine, while the book is still in hand. */
+/** The code to write on the spine or print, while the book is still in hand. */
 export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
   return (
     <div role="status" aria-labelledby="registrado" className="grid gap-5">
@@ -34,6 +34,12 @@ export function RegisteredBook({ title, issued, onNext }: RegisteredBookProps) {
       <div className="grid gap-1 rounded-sm bg-sunken px-4 py-3">
         <p className="text-sm text-muted-foreground">Escribe en el lomo</p>
         <p className="font-mono text-2xl font-semibold">{issued.copyCode}</p>
+        <Link
+          href={`/admin/labels?book=${issued.id}`}
+          className="inline-flex min-h-control items-center justify-self-start text-sm underline underline-offset-4"
+        >
+          Imprimir etiqueta
+        </Link>
       </div>
       <FormActions>
         <Link href={`/admin/books/${issued.id}`} className={buttonVariants()}>

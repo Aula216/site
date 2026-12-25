@@ -26,6 +26,9 @@ export default async function EditBookPage({ params }: { params: Promise<{ id: s
           <Link href={`/books/${book.id}`} className="underline underline-offset-4">
             Ver en el catálogo
           </Link>
+          <Link href={`/admin/labels?book=${book.id}`} className="underline underline-offset-4">
+            Imprimir etiqueta
+          </Link>
         </span>
       }
       back={{ href: "/admin/books", label: "Libros" }}

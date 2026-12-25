@@ -45,8 +45,19 @@ export interface BookPage {
   pageSize: number;
 }
 
+/** Where a copy stands: a stretch of shelf. */
+export type Place = Pick<Location, "id" | "cabinet" | "shelf" | "bay">;
+
+/** A copy as its printed label shows it. */
+export interface LabelledCopy {
+  code: string;
+  title: string;
+  bookId: string;
+  place: Place | null;
+}
+
 export interface CopyView extends Copy {
-  location: Pick<Location, "id" | "cabinet" | "shelf" | "bay"> | null;
+  location: Place | null;
   donor: Pick<Donor, "id" | "name"> | null;
   /** The open loan of this copy, if any. */
   loanId: string | null;
