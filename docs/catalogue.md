@@ -114,8 +114,9 @@ several bays fit, or none, the field stays empty and staff choose
 
 `donors` keeps `name` (unique) and the optional `motivation` line. It holds no
 contact data: a donor row is a credit line. `copies.donor_id` links a copy to
-its donor. A donor's gifts are the copies that point at them, and the donors
-page lists them.
+its donor. A donor's gifts are the copies that point at them. The
+[donors page](design.md#donors-page) shows them, and the page of a book names
+who gave it.
 
 ## Condition and status
 
@@ -272,8 +273,8 @@ one question first: is it available.
 - Anyone with a verified account can save the title. Staff also see _Editar
   libro_, which opens its editor in the panel.
 - The description follows. The copies sit in a closed _Ejemplares_ section: for
-  a reader, the state, the place and the edition of each; for staff, open by
-  default, with the donor and a select to change the status.
+  a reader, the state, the place, the edition and the donor of each; for staff,
+  open by default, with a select to change the status.
 
 ### Intake and edit
 

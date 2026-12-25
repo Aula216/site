@@ -138,6 +138,7 @@ unset. The accounts are created already email-verified.
 | `copies`                                               | Physical copies of a title.                  |
 | `locations`                                            | Bays of cabinets, where copies stand.        |
 | `donors`                                               | Credit lines for the people who gave books.  |
+| `team_profiles`                                        | Volunteers who chose to appear in public.    |
 | `user_book_hearts`                                     | Favorites.                                   |
 | `requests`                                             | Who asked for which title, and the answer.   |
 | `loans`                                                | Which copy each person took and brought.     |
@@ -199,10 +200,10 @@ copies are not counted.
 The donors page uses one grouped read that inner-joins `donors`, `copies` and
 `books`, so a donor without copies is not listed. It orders donors by their
 total copies and groups the returned rows in memory to show each donor's titles.
-A second read counts the loans of copies that have a donor, which the page shows
-as how often donated books were borrowed. The profile page ("Mis libros") uses
-three authenticated reads: the reader's loans, their requests that did not
-become a loan, and the favorites with their availability.
+The page of one donor reads the same rows for that donor, and counts the loans
+of their copies. The profile page ("Mis libros") uses three authenticated reads:
+the reader's loans, their requests that did not become a loan, and the favorites
+with their availability.
 
 ## Loan desk queries
 
