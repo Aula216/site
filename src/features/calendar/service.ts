@@ -53,11 +53,21 @@ async function planAhead(now: Date) {
   const today = limaDay(now);
   const until = today + PLAN_AHEAD_DAYS;
   const rows = await getCalendarRows(today, until);
-  return { terms: rows.terms, days: planDays(rows, today, until) };
+  return {
+    terms: rows.terms,
+    days: planDays(rows, today, until),
+    hasUsualWeek: rows.slots.length > 0,
+  };
 }
 
-/** The days on which the room should open, today included. Empty while no week is planned. */
-export const getOpenDays = async (now: Date) => openDays((await planAhead(now)).days);
+/** The days on which the room should open, today included. Null while no usual week was entered. */
+export async function getPlannedDays(now: Date) {
+  const { days, hasUsualWeek } = await planAhead(now);
+  return hasUsualWeek ? openDays(days) : null;
+}
+
+/** The same days, empty without a usual week and between terms. */
+export const getOpenDays = async (now: Date) => (await getPlannedDays(now)) ?? [];
 
 /**
  * What the door says, and the hours of the days ahead without a name in them. The visitor's clock

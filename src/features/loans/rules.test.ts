@@ -81,7 +81,22 @@ describe("the loan rules", () => {
     await createBorrowRequestService(wanted.id, "ana", null);
     const [request] = await (await getDb()).select().from(schema.requests);
     const { heldUntil } = await setAsideService(request.id, wanted.copies[0].id, "jefa", now);
-    expect(heldUntil).toEqual(holdUntil(now, 1, []));
+    expect(heldUntil).toEqual(holdUntil(now, 1, null));
+  });
+
+  it("leave a request waiting between terms, when nobody could collect the copy", async () => {
+    const db = await getDb();
+    const usualWeek = { weekday: 1, startsAt: 600, endsAt: 720, fromDay: 0, userId: "jefa" };
+    await db.insert(schema.weeklySlots).values(usualWeek);
+    const wanted = await insertBook();
+    await createBorrowRequestService(wanted.id, "ana", null);
+    const [request] = await db.select().from(schema.requests);
+
+    await expect(setAsideService(request.id, wanted.copies[0].id, "jefa")).rejects.toThrow(
+      "No hay días de apertura",
+    );
+    expect((await db.select().from(schema.requests))[0].status).toBe("waiting");
+    await db.delete(schema.weeklySlots);
   });
 
   it("stop renewals while the admin has them off", async () => {

@@ -26,13 +26,17 @@ export const movedDueDates = <Loan extends { dueAt: Date }>(
   });
 
 /**
- * A copy waits for its reader through the next `holdDays` open days, today not counted. Without a
- * calendar that reaches them, weekdays count as open.
+ * A copy waits for its reader through the next `holdDays` open days, today not counted. When fewer
+ * are planned it waits through the last one, and null says that nobody could collect it. Without a
+ * calendar (`openDays` is null), weekdays count as open.
  */
-export function holdUntil(setAsideAt: Date, holdDays: number, openDays: readonly number[]) {
+export function holdUntil(setAsideAt: Date, holdDays: number, openDays: readonly number[] | null) {
   const today = limaDay(setAsideAt);
-  const planned = openDays.filter((open) => open > today);
-  if (planned.length >= holdDays) return endOfDay(planned[holdDays - 1]);
+  if (openDays) {
+    const ahead = openDays.filter((open) => open > today);
+    const last = ahead[holdDays - 1] ?? openDays.at(-1);
+    return last === undefined ? null : endOfDay(last);
+  }
 
   let day = today;
   for (let open = 0; open < holdDays;) {

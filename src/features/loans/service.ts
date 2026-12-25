@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { isSchoolEmail, SCHOOL_EMAIL_ONLY } from "@/features/auth/core/email";
 import { isEmailTaken } from "@/features/auth/core/email-verification";
 import { getBookById } from "@/features/books/repository/titles";
-import { getOpenDays } from "@/features/calendar/service";
+import { getOpenDays, getPlannedDays } from "@/features/calendar/service";
 import { UserError } from "@/lib/action";
 import { endOfLimaDay } from "@/lib/lima";
 import { holdUntil, loanDueAt } from "./dates";
@@ -158,8 +158,13 @@ export async function setAsideService(
   librarianId: string,
   now = new Date(),
 ) {
-  const [{ holdDays }, openDays] = await Promise.all([getLoanRules(), getOpenDays(now)]);
+  const [{ holdDays }, openDays] = await Promise.all([getLoanRules(), getPlannedDays(now)]);
   const heldUntil = holdUntil(now, holdDays, openDays);
+  if (!heldUntil) {
+    throw new UserError(
+      "No hay días de apertura programados para recogerlo. Apártalo cuando el 216 vuelva a abrir.",
+    );
+  }
   if (!(await setRequestAside(requestId, copyId, { by: librarianId, at: now, heldUntil }))) {
     throw await closedRequest(requestId, "Ese ejemplar ya no está disponible. Elige otro.");
   }
