@@ -287,8 +287,9 @@ it.
 A person who might give a book lands on `/donors` to see whether giving is worth
 it, and a donor lands there to find their name.
 
-1. The title counts the donated books. The share of the collection is under it,
-   next to the invitation to give one and its button.
+1. The title says that the library was made with donated books. It gives no
+   number, since most were given before anybody wrote down who gave them. Under
+   it are the invitation to give one and its button.
 2. The donated books lie on a table seen from the front and above
    ([`gift-table.tsx`](../src/features/donors/components/gift-table.tsx)). One
    camera looks at the whole table, so every book has its thickness, its spine
@@ -298,7 +299,10 @@ it, and a donor lands there to find their name.
    give.
 3. Three steps say how to give, with the sign that says when the room is open.
    There is no form: a donor row holds no contact data, so the book comes first.
-4. The donors come last, grouped by element.
+4. A short history says where the books came from, why many have no donor, and
+   what to do if a name is missing.
+5. The donors come last, grouped by element, under how many of the books have a
+   known donor.
 
 Each donor has an element of the periodic table as a badge
 ([`elements.ts`](../src/features/donors/elements.ts)). Its atomic number is the
@@ -310,8 +314,7 @@ often their books were borrowed, and the covers of the books, which lead to each
 title. The page of a donated book names its donor and links back. Search engines
 are asked to leave a donor page out, since it holds a person's name.
 
-With no donor the title says that the room grows with donated books, the table
-has only its empty place, and the list is absent.
+With no donor the table has only its empty place, and the list is absent.
 
 ## Team page
 
