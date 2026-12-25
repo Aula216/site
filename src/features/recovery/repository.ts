@@ -83,7 +83,8 @@ export async function listOverdueCases(now: Date): Promise<RecoveryCase[]> {
   });
 }
 
-export async function listMissingCopies(): Promise<MissingCopy[]> {
+/** The missing copies, or only the ones that the check `checkId` looked for and did not find. */
+export async function listMissingCopies(checkId?: string): Promise<MissingCopy[]> {
   const db = await getDb();
   return db
     .select({
@@ -101,7 +102,16 @@ export async function listMissingCopies(): Promise<MissingCopy[]> {
     .innerJoin(books, eq(copies.bookId, books.id))
     .innerJoin(categories, eq(books.categoryId, categories.id))
     .leftJoin(locations, eq(copies.locationId, locations.id))
-    .where(and(eq(copies.status, "missing"), isNull(books.archivedAt)))
+    .where(
+      and(
+        eq(copies.status, "missing"),
+        isNull(books.archivedAt),
+        checkId
+          ? sql`${copies.id} IN (
+              SELECT "copy_id" FROM "stock_check_marks" WHERE "check_id" = ${checkId} AND "result" = 'missing')`
+          : undefined,
+      ),
+    )
     .orderBy(asc(books.title), asc(copies.number));
 }
 

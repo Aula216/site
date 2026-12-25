@@ -27,6 +27,9 @@ export type EventKind =
   | "copy.edited"
   | "copy.deleted"
   | "copy.found"
+  | "copy.missing"
+  | "check.started"
+  | "check.finished"
   | "location.added"
   | "location.edited"
   | "donor.added"
@@ -58,7 +61,8 @@ export type EventKind =
 interface Event {
   actorId: string | null;
   kind: EventKind;
-  subjectId: string;
+  /** A column when one statement changes many rows, so each row leaves its own event. */
+  subjectId: string | SQL;
 }
 
 type Value = string | number | boolean | null;
@@ -85,9 +89,14 @@ export const recordEvent = (
 export const recordBefore = (
   db: Database,
   event: Event,
-  { table, where, detail }: { table: SQLiteTable; where: SQL | undefined; detail: SQL },
+  { table, where, detail }: { table: SQLiteTable; where: SQL | undefined; detail?: SQL },
 ) =>
-  insertEvent(db, event, detail, sql`FROM ${sql.identifier(getTableName(table))} WHERE ${where}`);
+  insertEvent(
+    db,
+    event,
+    detail ?? null,
+    sql`FROM ${sql.identifier(getTableName(table))} WHERE ${where}`,
+  );
 
 type ColumnKey<T extends SQLiteTable> = keyof T["_"]["columns"] & string;
 

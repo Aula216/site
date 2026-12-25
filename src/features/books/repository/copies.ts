@@ -95,7 +95,7 @@ export async function createCopyRecord(
   ]);
 }
 
-export async function updateCopyRecord(copyId: string, copy: CopyFields, actorId: string) {
+export async function updateCopyRecord(copyId: string, copy: Partial<CopyFields>, actorId: string) {
   const db = await getDb();
   const where = eq(copies.id, copyId);
   const [, rows] = await db.batch([

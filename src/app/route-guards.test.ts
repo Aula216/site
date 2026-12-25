@@ -110,6 +110,15 @@ vi.mock("@/features/recovery/repository", async (importOriginal) => ({
   ],
   listMissingCopies: async () => [],
 }));
+vi.mock("@/features/checks/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/checks/repository")>()),
+  getOpenCheckId: async () => "check",
+  listChecks: async () => [],
+  listBays: async () => [
+    { place: { id: PAGE_ID, cabinet: "A", shelf: 1, bay: 1 }, pending: 0, seen: 0, missing: 0 },
+  ],
+  listBayCopies: async () => [],
+}));
 vi.mock("@/features/chat/service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/chat/service")>()),
   getChatLink: async () => null,
@@ -207,6 +216,12 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/books/actions.ts#updateCopy": "staff",
   "features/books/actions.ts#updateLocation": "staff",
   "features/books/actions.ts#uploadBookImage": "staff",
+  "features/checks/actions.ts#finishCheck": "staff",
+  "features/checks/actions.ts#markMissing": "staff",
+  "features/checks/actions.ts#markSeen": "staff",
+  "features/checks/actions.ts#placeCopy": "staff",
+  "features/checks/actions.ts#startCheck": "staff",
+  "features/checks/actions.ts#unmarkSeen": "staff",
   "features/calendar/actions.ts#addSlot": "admin",
   "features/calendar/actions.ts#assignShift": "admin",
   "features/calendar/actions.ts#correctStay": "admin",
@@ -346,6 +361,8 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/books/[id]": "staff",
   "/admin/books/create": "staff",
   "/admin/changes": "admin",
+  "/admin/check": "staff",
+  "/admin/check/[id]": "staff",
   "/admin/closures": "admin",
   "/admin/donors": "staff",
   "/admin/loan-rules": "admin",

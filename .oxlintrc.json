@@ -76,7 +76,7 @@
         "no-await-in-loop": "off"
       }
     },
-    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, `recovery`, `reports`, `chat`, `changes`, then `app`.
+    // Imports run one way: `lib`, `ui`, `auth`, `donors`, `calendar`, `books`, `loans`, `recovery`, `checks`, `reports`, `chat`, `changes`, then `app`.
     // Tests may cross.
     {
       "files": ["src/lib/**", "src/components/ui/**", "src/components/catalogue/**"],
@@ -92,7 +92,10 @@
         "no-restricted-imports": [
           "error",
           {
-            "patterns": ["@/app/**", "**/{books,calendar,changes,chat,loans,recovery,reports}/**"]
+            "patterns": [
+              "@/app/**",
+              "**/{books,calendar,changes,chat,checks,loans,recovery,reports}/**"
+            ]
           }
         ]
       }
@@ -103,7 +106,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{books,changes,chat,loans,recovery,reports}/**"] }
+          { "patterns": ["@/app/**", "**/{books,changes,chat,checks,loans,recovery,reports}/**"] }
         ]
       }
     },
@@ -113,7 +116,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,loans,recovery,reports}/**"] }
+          { "patterns": ["@/app/**", "**/{changes,chat,checks,loans,recovery,reports}/**"] }
         ]
       }
     },
@@ -123,12 +126,22 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,recovery,reports}/**"] }
+          { "patterns": ["@/app/**", "**/{changes,chat,checks,recovery,reports}/**"] }
         ]
       }
     },
     {
       "files": ["src/features/recovery/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["@/app/**", "**/{changes,chat,checks,reports}/**"] }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/checks/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [
@@ -143,7 +156,7 @@
       "rules": {
         "no-restricted-imports": [
           "error",
-          { "patterns": ["@/app/**", "**/{changes,chat,recovery}/**"] }
+          { "patterns": ["@/app/**", "**/{changes,chat,checks,recovery}/**"] }
         ]
       }
     },
@@ -151,7 +164,7 @@
       "files": ["src/features/chat/**"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/changes/**"] }]
+        "no-restricted-imports": ["error", { "patterns": ["@/app/**", "**/{changes,checks}/**"] }]
       }
     },
     {
