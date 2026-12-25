@@ -1,63 +1,38 @@
 # Configuration
 
-The deployed app gets its settings from Cloudflare bindings, variables in
-[`wrangler.jsonc`](../wrangler.jsonc). It has no Worker secrets. Settings for
-the scripts go in `.env.local`, copied from [`.env.example`](../.env.example).
+The Worker gets its settings from [`wrangler.jsonc`](../wrangler.jsonc). It has
+no secrets.
 
-## Variables and secrets
-
-| Name            | Where                    | Read by           | Purpose                                                                    |
-| --------------- | ------------------------ | ----------------- | -------------------------------------------------------------------------- |
-| `SEED_PASSWORD` | environment of `db:seed` | `src/seed/run.ts` | Password of the demo accounts. Default `password123`. Optional.            |
-| `NODE_ENV`      | set by Next.js           | cookies, mailer   | `production` marks cookies `Secure` and sends email instead of logging it. |
-
-See [Email](auth.md#email).
-
-## Cloudflare bindings
-
-| Binding                 | Type       | Used for                                                         |
-| ----------------------- | ---------- | ---------------------------------------------------------------- |
-| `DB`                    | D1         | The database. Database `216`, migrations in `migrations/`.       |
-| `_216_storage`          | R2 bucket  | Book images. Bucket `216-storage`, served by the `/media` route. |
-| `ASSETS`                | Assets     | Static files from `.open-next/assets`.                           |
-| `EMAIL`                 | Email      | Verification and reset codes, only from one sender address.      |
-| `WORKER_SELF_REFERENCE` | Service    | The Worker calling itself, used by OpenNext.                     |
-| `MCP_CALLS`             | Rate limit | Calls to the [MCP server](mcp.md#limits), for each network.      |
-| `BOT_MESSAGES`          | Rate limit | Messages to [Sam](bot.md), for each person: 30 a minute.         |
-
-The D1 `database_id` and the R2 `bucket_name` in `wrangler.jsonc` belong to the
-production Cloudflare account. To run your own copy, replace them with resources
-from your account. See [deployment](deployment.md).
+| Binding                 | Type       | Used for                                                    |
+| ----------------------- | ---------- | ----------------------------------------------------------- |
+| `DB`                    | D1         | The database.                                               |
+| `_216_storage`          | R2 bucket  | Book images, served at `/media`.                            |
+| `ASSETS`                | Assets     | Static files.                                               |
+| `EMAIL`                 | Email      | Every email, only from one sender address.                  |
+| `WORKER_SELF_REFERENCE` | Service    | The Worker calling itself, used by OpenNext.                |
+| `MCP_CALLS`             | Rate limit | Calls to the [MCP server](mcp.md#limits), for each network. |
+| `BOT_MESSAGES`          | Rate limit | Messages to [Sam](bot.md), for each person: 30 a minute.    |
 
 `bun run dev` and `bun run preview` simulate all of these locally and keep their
 state in `.wrangler/state`. No email leaves the machine: `dev` logs the message
 and `preview` writes it to a file whose path it prints.
-[`src/lib/storage.ts`](../src/lib/storage.ts) and
-[`src/lib/db/index.ts`](../src/lib/db/index.ts) read the bindings through
-`getCloudflareContext()`.
+
+Settings for the scripts go in `.env.local`, copied from
+[`.env.example`](../.env.example).
 
 ## Images
 
-The covers in `public/covers/` are static files, served without running the
-Worker. [`public/_headers`](../public/_headers) lets browsers keep them for a
-day, and the hashed scripts and styles for a year.
-
-Uploads go to R2 under `temp/` or `book-images/`. The database stores the path
-`/media/<key>`, and [`src/app/media/`](../src/app/media/%5B...key%5D/route.ts)
-serves it from the bucket with the stored content type, a one-year immutable
-cache and headers that stop the browser from running an upload as a page.
-`images.unoptimized` is set in `next.config.ts`, because the Next.js image
-optimizer needs an image binding this app does not configure.
+The covers in `public/covers/` are static files, one `<code>.webp` per title. A
+change of a cover on the site goes to R2, and the database stores its path.
+`/media` serves it with a one-year immutable cache and headers that stop the
+browser from running an upload as a page.
 
 ## Runtime version
 
-`compatibility_date` in `wrangler.jsonc` selects the Workers runtime behavior.
-It must not be later than the `workerd` release bundled by `wrangler`, or
-`wrangler` refuses to start. When you upgrade `wrangler`, move the date forward
-to that release date and run `bun run check` and `bun run preview`. The
-`nodejs_compat` flag provides the Node.js APIs that Next.js needs.
+`compatibility_date` must not be later than the `workerd` release bundled by
+`wrangler`, or `wrangler` refuses to start. When you upgrade `wrangler`, move
+the date forward to that release date and run `bun run check` and
+`bun run preview`.
 
-After you change `wrangler.jsonc`, run `bun run typegen` to regenerate
-`worker-configuration.d.ts`. Git ignores that file, so a check run never changes
-tracked files. `bun run typecheck` and `bun run build` generate it, and
-`bun run typegen` gives your editor the same file.
+After you change `wrangler.jsonc`, run `bun run typegen`. It writes
+`worker-configuration.d.ts`, which git ignores.
