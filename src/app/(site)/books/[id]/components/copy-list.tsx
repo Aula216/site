@@ -1,27 +1,14 @@
-import { CardList, CardRow } from "@/components/ui/card";
-import { dueSuffix } from "@/features/loans/format";
-import { ORIGIN_LABELS, STATUS_LABELS, locationLabel } from "@/features/books/labels";
+import { SectionTitle } from "@/components/ui/page";
+import { ORIGIN_LABELS, locationLabel } from "@/features/books/labels";
 import type { CopyView } from "@/features/books/types";
-import { cn } from "@/lib/utils";
-import { CopyStatusSelect } from "./copy-status";
-
-function stateOf(copy: CopyView, now: Date) {
-  if (copy.loanId) {
-    const text = copy.dueDate ? `Prestado${dueSuffix(copy.dueDate, now)}` : "Prestado";
-    return { text, tone: "bg-warning" };
-  }
-  if (copy.held) return { text: "Apartado", tone: "bg-warning" };
-  return copy.status === "present"
-    ? { text: "Disponible", tone: "bg-success" }
-    : { text: STATUS_LABELS[copy.status], tone: "bg-muted-foreground" };
-}
+import { CopyState } from "./copy-state";
 
 const editionOf = (copy: CopyView) =>
   [
     ORIGIN_LABELS[copy.origin],
     copy.volume,
     copy.pieces > 1 ? `${copy.pieces} piezas` : null,
-    copy.edition,
+    copy.edition && `ed. ${copy.edition}`,
     copy.year,
     copy.publisher,
     copy.country,
@@ -29,49 +16,34 @@ const editionOf = (copy: CopyView) =>
     .filter(Boolean)
     .join(", ");
 
-/** One row per physical copy. Staff can change a copy's state here; the rest is read only. */
-export function CopyList({
-  copies,
-  staff,
-  now,
-}: {
+interface CopyListProps {
   copies: CopyView[];
   staff: boolean;
   now: Date;
-}) {
+}
+
+/** Tells the copies of a title apart. */
+export function CopyList({ copies, staff, now }: CopyListProps) {
   return (
-    <CardList>
-      {copies.map((copy) => {
-        const state = stateOf(copy, now);
-        return (
-          <CardRow
+    <section aria-labelledby="ejemplares">
+      <SectionTitle id="ejemplares">Ejemplares</SectionTitle>
+      <ul className="mt-3 grid divide-y border-y">
+        {copies.map((copy) => (
+          <li
             key={copy.id}
-            className="grid gap-1 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-x-5"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]"
           >
-            <span className="font-mono text-xs leading-6 text-muted-foreground">{copy.code}</span>
-            <div className="min-w-0">
-              <p className="flex items-center gap-2 font-semibold">
-                <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", state.tone)} />
-                {state.text}
+            <span className="font-mono text-sm">{copy.code}</span>
+            <div className="min-w-0 text-sm max-sm:order-last max-sm:col-span-2">
+              <p>{editionOf(copy)}</p>
+              <p className="text-muted-foreground">
+                {copy.location ? locationLabel(copy.location) : "Sin estante asignado"}
               </p>
-              <p className="text-sm text-muted-foreground">
-                {copy.location ? locationLabel(copy.location) : "Sin ubicación"}
-              </p>
-              {editionOf(copy) && (
-                <p className="text-sm text-muted-foreground">{editionOf(copy)}</p>
-              )}
-              {copy.donor && (
-                <p className="text-sm text-muted-foreground">Donado por {copy.donor.name}</p>
-              )}
             </div>
-            {staff && (
-              <div className="mt-2 sm:mt-0">
-                <CopyStatusSelect copy={copy} />
-              </div>
-            )}
-          </CardRow>
-        );
-      })}
-    </CardList>
+            <CopyState copy={copy} staff={staff} now={now} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
