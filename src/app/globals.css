@@ -162,9 +162,6 @@
 
   --spacing-chart: 10rem;
 
-  /* The turns of a week, as a picture. */
-  --spacing-week: 18rem;
-
   /* The label of a book, in the units of the paper: eight in a row of an A4 page.
      It is little wider than its code, so that it fits on more spines. */
   --spacing-label: 23mm;
@@ -287,6 +284,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 1rem;
+    /* A short page has no scrollbar. Its place is kept, so the next page does not move sideways. */
+    scrollbar-gutter: stable;
     /* The pressed styles below and in each component answer a touch instead. */
     -webkit-tap-highlight-color: transparent;
   }

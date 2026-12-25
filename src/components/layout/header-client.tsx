@@ -30,16 +30,14 @@ export function HeaderClient({ sign, rendered, signedIn, pending }: HeaderClient
 
   return (
     <header className="border-b">
-      <Column className="flex items-center gap-x-3 py-1 sm:py-2">
-        {/* On a phone the two links share the height of the bar, and each reaches its edge. */}
-        <div className="mr-auto flex min-w-0 max-sm:flex-col sm:items-center sm:gap-x-5">
-          <Logo href="/" destination="catálogo" className="max-sm:min-h-8" />
-          <HeaderSign
-            sign={sign}
-            rendered={rendered}
-            className="rounded-sm text-muted-foreground transition-colors hover:text-foreground max-sm:min-h-8 max-sm:text-xs sm:min-h-control sm:text-sm"
-          />
-        </div>
+      {/* On a phone the sign has a line of its own, so the name and the links share the first. */}
+      <Column className="flex flex-wrap items-center py-1 sm:gap-x-5 sm:py-2">
+        <Logo href="/" destination="catálogo" className="max-sm:mr-auto" />
+        <HeaderSign
+          sign={sign}
+          rendered={rendered}
+          className="mr-auto rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground max-sm:order-last max-sm:-mt-2 max-sm:min-h-8 max-sm:basis-full sm:min-h-control"
+        />
         <nav aria-label="Principal" className="-mr-2 flex items-center sm:-mr-3">
           {pending !== undefined && (
             <Link {...to("/hoy")} className={link}>
