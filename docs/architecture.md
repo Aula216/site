@@ -52,8 +52,9 @@ with the same name.
 - Client components never import a repository.
 - D1 is reached only through `getDb` in
   [`src/lib/db/index.ts`](../src/lib/db/index.ts), and R2 only through
-  [`src/lib/storage.ts`](../src/lib/storage.ts). The seed and the account script
-  run outside the Worker and reach D1 through Wrangler.
+  [`src/lib/storage.ts`](../src/lib/storage.ts). The jobs of `src/worker.ts`
+  have no request, so they take their bindings as arguments. The seed and the
+  account script run outside the Worker and reach D1 through Wrangler.
 - Stored image URLs are paths: `/media/<key>` for an upload in R2, which
   `src/app/media/` serves, and `/covers/<code>.webp` for a committed file.
 

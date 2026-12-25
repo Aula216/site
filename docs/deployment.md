@@ -23,7 +23,8 @@ To deploy by hand, log in once with `bunx wrangler login`, then run
 1. Create the database: `bunx wrangler d1 create 216`. Put the returned
    `database_id` in `wrangler.jsonc` under `d1_databases`.
 2. Create the bucket: `bunx wrangler r2 bucket create 216-storage`. Keep the
-   binding name `_216_storage`.
+   binding name `_216_storage`. Create the
+   [bucket of the backups](backups.md#creating-the-bucket) too.
 3. Set up the [sender](#email).
 4. Run `bun run deploy`. Migrations create the tables, but no categories or
    books: staff cannot register a title until the categories exist.
@@ -77,11 +78,4 @@ To look at the data:
 bunx wrangler d1 execute DB --remote --command "SELECT count(*) FROM books"
 ```
 
-D1 Time Travel restores the database to any minute of the last 7 days (30 on the
-paid plan) with
-`bunx wrangler d1 time-travel restore DB --timestamp=<unix time>`. Export a copy
-before a migration that recreates a table:
-
-```bash
-bunx wrangler d1 export DB --remote --output backup.sql
-```
+To bring data back, see [Backups](backups.md).

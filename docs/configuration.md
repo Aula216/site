@@ -7,6 +7,7 @@ no secrets.
 | ----------------------- | ---------- | ----------------------------------------------------------- |
 | `DB`                    | D1         | The database.                                               |
 | `_216_storage`          | R2 bucket  | Book images, served at `/media`.                            |
+| `BACKUPS`               | R2 bucket  | The [daily copies](backups.md). Private.                    |
 | `ASSETS`                | Assets     | Static files.                                               |
 | `EMAIL`                 | Email      | Every email, only from one sender address.                  |
 | `WORKER_SELF_REFERENCE` | Service    | The Worker calling itself, used by OpenNext.                |
