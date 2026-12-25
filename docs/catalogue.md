@@ -257,24 +257,23 @@ one question first: is it available.
   catalogue stores that query in `sessionStorage` as `216:catalogue`. On a phone
   the title sits beside a small cover, so the availability is on the first
   screen, and only the closest category is shown.
-- The availability, then where to find it (the place of a copy on the shelf) or,
-  when all copies are out, _Vuelve hacia el_ the earliest due date that is still
-  ahead, or _Prestado, sin fecha de vuelta_ when every due date has passed. With
-  no copy on loan it reads _Apartado para otro lector_, or _Ningún ejemplar está
-  en circulación_ when every copy is missing or in maintenance. A copy past its
-  date reads _vencido hace_ the days late, here and in the copies table. Then
-  the one action: _Solicitar préstamo_, with a note behind _Añadir una nota_. A
-  visitor is asked to sign in and [comes back to the book](auth.md), and an
-  unverified account to verify its email. After a request the action becomes the
-  state of the request. That state also shows when no copy is lendable, so a
-  reader who holds the last copy reads _Lo tienes prestado hasta_ the due date,
-  or _vencido hace_ the days late, and the line about when other copies return
-  is left out.
-- Anyone with a verified account can save the title. Staff also see _Editar
-  libro_, which opens its editor in the panel.
-- The description follows. The copies sit in a closed _Ejemplares_ section: for
-  a reader, the state, the place, the edition and the donor of each; for staff,
-  open by default, with a select to change the status.
+- One card says how to take the book home. It opens with the state and, under
+  it, the place of a copy on the shelf. When all copies are out it gives the
+  earliest due date that is still ahead, and no date when every one has passed
+  ([`standing.ts`](<../src/app/(site)/books/[id]/components/standing.ts>)). A
+  reader who asked for the title, or has it, reads their own state instead, also
+  when no copy is lendable.
+- The one action of the card is _Solicitar préstamo_, with a note behind _Añadir
+  una nota_. A visitor is asked to sign in and
+  [comes back to the book](auth.md), and an unverified account to verify its
+  email. The card ends with the sign of the room. Outside a term it also says
+  that the answer comes when the room opens again.
+- Anyone with a verified account can save the title, and staff can open its
+  editor. Both buttons are at the end of the line of the back link.
+- The description and the facts follow: edition, year, publisher, code and who
+  donated it. A title with several copies lists them under the facts, with the
+  edition, the place and the state of each. Staff change the state of a copy
+  there, unless a reader has it or is coming for it.
 
 ### Intake and edit
 

@@ -208,9 +208,9 @@ role to check.
 
 Readers and staff have a site each. The readers' site adds two things for staff:
 in the header the link **Panel**, with the number of things that wait, and on
-the page of a book _Editar libro_ and the status of each copy. The panel is
-`/hoy` and everything under `/admin`. Its navigation lists the pages that the
-role may open ([`nav.ts`](../src/components/staff/nav.ts)).
+the page of a book _Editar_ and the status of each copy. The panel is `/hoy` and
+everything under `/admin`. Its navigation lists the pages that the role may open
+([`nav.ts`](../src/components/staff/nav.ts)).
 
 Every signed-in user, staff included, has **Mis libros** (`/profile`) and **Mi
 cuenta** ([`/account`](#mi-cuenta)).

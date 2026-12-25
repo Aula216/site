@@ -10,7 +10,7 @@ their states are described in [catalogue](catalogue.md).
 
 1. A signed-in reader with a verified email opens a title with a lendable copy
    and presses **Solicitar préstamo**, optionally with a note. The request is
-   `waiting`. Staff see **Editar libro** on the title instead.
+   `waiting`.
 2. A librarian takes the copy off the shelf and presses **Apartar** on
    [Hoy](#hoy). The request becomes `set_aside`: the copy waits for that reader
    through the next open days and counts as taken for everyone else.
