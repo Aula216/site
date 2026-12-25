@@ -15,6 +15,9 @@ their states are described in [catalogue](catalogue.md).
    [Hoy](#hoy). The request becomes `set_aside`: the copy waits for that reader
    through the next open days and counts as taken for everyone else.
    **Rechazar** needs a reason of 1 to 300 characters, which the reader sees.
+   Either answer goes to the reader by email at once
+   ([`request-mail.ts`](../src/features/loans/request-mail.ts)). The answer
+   stands when the mail fails.
 3. The reader comes for the book and the librarian presses **Entregar**, or
    lends the copy by its code. The request becomes `collected` and the loan
    starts. When nobody comes, the request is `expired` and the copy is free

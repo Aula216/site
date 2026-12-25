@@ -348,6 +348,10 @@ it (_Quiénes somos_). Below, the number of the room is the largest thing on the
 page (`text-mark`), next to its address. The legal pages are the only small
 links.
 
+It is taller than some pages. A short page ends on `FooterStrip` instead: one
+line in the same cloth with the address and the few links it needs. The pages in
+`(simple)`, the pages in `(own)` and the 404 use it.
+
 ## Admin
 
 The staff pages have a shell of their own
@@ -413,7 +417,8 @@ label and the title) and `footer.mjml`.
 - `notice.mjml` says what changed in an account and what to do if it was not
   them.
 - `loan.mjml` is about one book, which has a row like the ones in _Mis libros_:
-  its cover, its title and when it is due. A book without a photo gets its
+  its cover, its title and when it is due. The reminders and the answer to a
+  request use it, through `bookMessage`. A book without a photo gets its
   generated binding, in the cloth of its subject.
 
 `renderEmail` fills them. It replaces `{{name}}` with the escaped value, and
