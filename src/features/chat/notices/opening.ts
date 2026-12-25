@@ -3,6 +3,7 @@ import { formatTime } from "@/features/calendar/format";
 import { readSign } from "@/features/calendar/sign";
 import type { RoomSign, Stay } from "@/features/calendar/types";
 import { firstName } from "@/lib/person-name";
+import type { Group } from "../reply";
 import type { Notice } from "./notice";
 
 /** After this, an opening or a closing is old news. */
@@ -43,14 +44,8 @@ function lastSession(stays: Stay[]): Session | undefined {
   return last;
 }
 
-const openingKey = (group: "staff" | "public", { from }: Session) =>
-  `open:${group}:${from.getTime()}`;
-
-/** The notice that somebody makes needless by opening the room in that same group. */
-export function openingKeyNow(group: "staff" | "public", stays: Stay[]) {
-  const session = lastSession(stays);
-  return session ? openingKey(group, session) : null;
-}
+/** Names the notice to a group that the room opened at a moment. */
+export const openingKey = (group: Group, openedAt: Date) => `open:${group}:${openedAt.getTime()}`;
 
 export function openingNotices(stays: Stay[], sign: RoomSign, now: Date): Notice[] {
   const session = lastSession(stays);
@@ -64,12 +59,12 @@ export function openingNotices(stays: Stay[], sign: RoomSign, now: Date): Notice
     const [{ person }] = session.stays;
     return [
       {
-        key: openingKey("staff", session),
+        key: openingKey("staff", session.from),
         to: "staff",
         text: `${firstName(person.name)} abrió la sala, hasta las ${until}.`,
       },
       {
-        key: openingKey("public", session),
+        key: openingKey("public", session.from),
         to: "public",
         text: `La sala está abierta hasta las ${until}.`,
       },

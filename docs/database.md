@@ -150,7 +150,7 @@ unset. The accounts are created already email-verified.
 | `follow_ups`                                           | Contacts with readers about overdue books.   |
 | `stock_checks`, `stock_check_marks`                    | Checks of the shelves, and each copy's mark. |
 | `reminders`                                            | Emails about due dates, sent or to send.     |
-| `chat_accounts`, `chat_codes`                          | Linked WhatsApp accounts, and codes to link. |
+| `bot`, `chat_accounts`, `chat_codes`                   | The settings of Sam, linked accounts, codes. |
 | `book_watches`                                         | Who the bot tells when a book is back.       |
 | `notices`                                              | What the [bot](bot.md) already said.         |
 | `rate_limit`                                           | Counters behind rate limits.                 |

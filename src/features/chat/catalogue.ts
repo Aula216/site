@@ -159,14 +159,16 @@ export async function search(text: string, writer: Writer): Promise<Answer> {
     throw new UserError("Escribe el título, el autor o el tema, por ejemplo `!libro halliday`.");
   }
   const subject = words.join(" ");
-  const all = flatten(await listCategoryTree()).filter(({ bookCount }) => bookCount > 0);
+  const [tree, { books, total, exact }] = await Promise.all([
+    listCategoryTree(),
+    booksNamed(text, LISTED),
+  ]);
+  const all = flatten(tree).filter(({ bookCount }) => bookCount > 0);
   const named = areasNamed(all, words);
   const wholeArea = named.find(
     ({ name }) => subjectWords(name).join(" ") === subject || normalizeSearch(name) === subject,
   );
   if (wholeArea) return areaList(wholeArea);
-
-  const { books, total, exact } = await booksNamed(text, LISTED);
   if (books.length === 1 && exact) return bookDetail(books[0].id, writer);
   const areaChoices = named.slice(0, AREAS_SUGGESTED).map(areaChoice);
   if (books.length === 0) {

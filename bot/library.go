@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"regexp"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/risinghq/botkit/messaging"
@@ -19,40 +19,27 @@ const (
 	unreachable = "No pude hablar con la página de la biblioteca. Prueba otra vez en un momento."
 )
 
-// The places that the site tells apart, which are also what a notice names
-// instead of an address.
-const (
-	placeDirect = "direct"
-	placeStaff  = "staff"
-	placePublic = "public"
-)
+// called finds the name of the bot at the start of a message, which in a group
+// is how people talk to somebody.
+var called = regexp.MustCompile(`(?i)^\s*(?:hola,?\s+)?sam\b[\s,:.!]*`)
 
 // library passes messages to the site and brings back what the site has to say.
 type library struct {
-	site *site
-	// staff and public are empty until the operator reads their addresses in the
-	// log.
-	staff, public messaging.Address
-	prefix        string
-	log           *slog.Logger
-	pending       *pending
-	// asking is held for reading while the site answers. An answer can make a
-	// notice needless, so none is fetched before the site has settled it.
-	asking sync.RWMutex
-	// said holds the notices sent and not yet confirmed, so a site that fails
-	// between the two does not make the bot repeat itself.
-	said map[string]bool
+	site    *site
+	prefix  string
+	log     *slog.Logger
+	pending *pending
+	// said holds the keys of the notices sent that the site does not know of
+	// yet. It outlives a call that fails, so the bot does not repeat itself.
+	said []string
 }
 
 func newLibrary(_ context.Context, host module.Host) (module.Module, error) {
 	lib := &library{
 		site:    newSite(host.Env.Required("LIBRARY_URL"), host.Env.Required("LIBRARY_TOKEN")),
-		staff:   messaging.Address(host.Env.String("LIBRARY_GROUP", "")),
-		public:  messaging.Address(host.Env.String("LIBRARY_PUBLIC_GROUP", "")),
 		prefix:  host.Prefix,
 		log:     host.Log,
 		pending: newPending(),
-		said:    map[string]bool{},
 	}
 
 	return module.Module{
@@ -63,31 +50,35 @@ func newLibrary(_ context.Context, host module.Host) (module.Module, error) {
 }
 
 // wants takes what is written to the bot: anything in private, and in a group a
-// command, a mention, a reply or the number of a list. The people of the
-// account that the bot runs on write to others from it, so only a command or a
-// number of theirs counts.
+// command, its name, a mention, a reply or the number of a list. The people of
+// the account that the bot runs on write to others from it, so only a command or
+// a number of theirs counts.
 func (l *library) wants(msg messaging.Message) bool {
-	if strings.TrimSpace(msg.WithoutTag()) == "" {
+	text := msg.WithoutTag()
+	if strings.TrimSpace(text) == "" {
 		return false
 	}
 
-	_, picks := l.pending.picked(askerOf(msg), msg.WithoutTag(), time.Now())
+	_, picks := l.pending.picked(askerOf(msg), text, time.Now())
 
-	return picks || strings.HasPrefix(msg.Text, l.prefix) || !msg.FromMe && msg.ForBot()
+	return picks || strings.HasPrefix(msg.Text, l.prefix) ||
+		!msg.FromMe && (msg.ForBot() || called.MatchString(text))
 }
 
 func (l *library) answer(ctx context.Context, msg messaging.Message, chat *messaging.Chat) error {
 	who := askerOf(msg)
 
-	text := msg.WithoutTag()
+	text := l.withoutName(msg.WithoutTag())
 	if option, ok := l.pending.picked(who, text, time.Now()); ok {
 		text = option
 	}
 
-	l.asking.RLock()
-	answer, err := l.site.answer(ctx, message{From: msg.User, Place: l.placeOf(ctx, msg), Text: text})
-	l.asking.RUnlock()
+	asked := message{From: msg.User, Text: text}
+	if msg.Group {
+		asked.Group = &msg.Chat
+	}
 
+	answer, err := l.site.answer(ctx, asked)
 	if err != nil {
 		l.log.ErrorContext(ctx, "message failed", "error", err)
 
@@ -97,6 +88,21 @@ func (l *library) answer(ctx context.Context, msg messaging.Message, chat *messa
 	l.pending.offer(who, answer.Options, time.Now())
 
 	return say(ctx, chat, answer)
+}
+
+// withoutName is what somebody asks after the name of the bot. The name alone
+// asks what it can do.
+func (l *library) withoutName(text string) string {
+	name := called.FindString(text)
+	if name == "" {
+		return text
+	}
+
+	if rest := strings.TrimPrefix(text, name); rest != "" {
+		return rest
+	}
+
+	return l.prefix + "ayuda"
 }
 
 func say(ctx context.Context, chat *messaging.Chat, answer reply) error {
@@ -114,79 +120,33 @@ func say(ctx context.Context, chat *messaging.Chat, answer reply) error {
 
 func askerOf(msg messaging.Message) asker { return asker{chat: msg.Chat, user: msg.User} }
 
-// placeOf tells the site who reads the answer. A group that is not the
-// librarians' is public, so nothing meant for them is said in it by mistake.
-func (l *library) placeOf(ctx context.Context, msg messaging.Message) string {
-	switch {
-	case !msg.Group:
-		return placeDirect
-	case msg.Chat == l.staff:
-		return placeStaff
-	case msg.Chat != l.public:
-		l.log.InfoContext(ctx, "a group without a setting", "this chat", msg.Chat)
-	}
-
-	return placePublic
-}
-
-// tell delivers what the site has to say and confirms each notice. One that
-// fails does not hold back the others, and the site gives it again.
+// tell says what is due and tells the site, which answers with what is still
+// due. It ends when a round says nothing, because all was said or because what
+// is left cannot be sent now.
 func (l *library) tell(ctx context.Context, transport messaging.Transport, _ time.Time) error {
-	l.asking.Lock()
-	due, err := l.site.notices(ctx)
-	l.asking.Unlock()
-
-	if err != nil {
-		return err
-	}
-
-	var failed []error
-
-	for _, each := range due {
-		err := l.deliver(ctx, transport, each)
-		if err != nil {
-			failed = append(failed, err)
-		}
-	}
-
-	return errors.Join(failed...)
-}
-
-func (l *library) addressOf(to string) messaging.Address {
-	switch to {
-	case placeStaff:
-		return l.staff
-	case placePublic:
-		return l.public
-	default:
-		return messaging.Address(to)
-	}
-}
-
-func (l *library) deliver(ctx context.Context, transport messaging.Transport, due notice) error {
-	to := l.addressOf(due.To)
-	if to == "" {
-		return nil
-	}
-
-	if !l.said[due.Key] {
-		_, err := transport.SendText(ctx, to, due.Text)
+	for {
+		due, err := l.site.notices(ctx, l.said)
 		if err != nil {
 			return err
 		}
 
-		l.said[due.Key] = true
+		l.said = nil
+
+		var failed []error
+
+		for _, each := range due {
+			_, err := transport.SendText(ctx, each.To, each.Text)
+			if err != nil {
+				failed = append(failed, err)
+
+				continue
+			}
+
+			l.said = append(l.said, each.Key)
+		}
+
+		if len(l.said) == 0 {
+			return errors.Join(failed...)
+		}
 	}
-
-	err := l.site.delivered(ctx, due.Key)
-	if err != nil {
-		// The site gives the notice again, and the next turn only confirms it.
-		l.log.WarnContext(ctx, "confirm a notice", "key", due.Key, "error", err)
-
-		return nil
-	}
-
-	delete(l.said, due.Key)
-
-	return nil
 }

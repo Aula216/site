@@ -28,10 +28,11 @@ func newSite(url, token string) *site {
 	return &site{url: strings.TrimRight(url, "/"), token: token, client: &http.Client{Timeout: siteTimeout}}
 }
 
+// message is what somebody wrote. Group is nil in a private chat.
 type message struct {
-	From  messaging.Address `json:"from"`
-	Place string            `json:"place"`
-	Text  string            `json:"text"`
+	From  messaging.Address  `json:"from"`
+	Group *messaging.Address `json:"group"`
+	Text  string             `json:"text"`
 }
 
 // reply is what to say. An empty Text is silence.
@@ -42,47 +43,37 @@ type reply struct {
 	Options []string `json:"options"`
 }
 
-// notice is something to say. To is placeStaff, placePublic or the address of a
-// person.
+// notice is something to say to a person or a group.
 type notice struct {
-	Key  string `json:"key"`
-	To   string `json:"to"`
-	Text string `json:"text"`
+	Key  string            `json:"key"`
+	To   messaging.Address `json:"to"`
+	Text string            `json:"text"`
 }
 
 func (s *site) answer(ctx context.Context, msg message) (reply, error) {
 	var answer reply
 
-	err := s.call(ctx, http.MethodPost, "message", msg, &answer)
+	err := s.call(ctx, "message", msg, &answer)
 
 	return answer, err
 }
 
-func (s *site) notices(ctx context.Context) ([]notice, error) {
+// notices tells the site what was said and brings what is due.
+func (s *site) notices(ctx context.Context, said []string) ([]notice, error) {
 	var due []notice
 
-	err := s.call(ctx, http.MethodGet, "notices", nil, &due)
+	err := s.call(ctx, "notices", map[string][]string{"said": append([]string{}, said...)}, &due)
 
 	return due, err
 }
 
-func (s *site) delivered(ctx context.Context, key string) error {
-	return s.call(ctx, http.MethodPost, "notices", map[string]string{"key": key}, nil)
-}
-
-func (s *site) call(ctx context.Context, method, path string, input, output any) error {
-	var body io.Reader
-
-	if input != nil {
-		encoded, err := json.Marshal(input)
-		if err != nil {
-			return fmt.Errorf("encode the request: %w", err)
-		}
-
-		body = bytes.NewReader(encoded)
+func (s *site) call(ctx context.Context, path string, input, output any) error {
+	body, err := json.Marshal(input)
+	if err != nil {
+		return fmt.Errorf("encode the request: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, method, s.url+"/api/bot/"+path, body)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.url+"/api/bot/"+path, bytes.NewReader(body))
 	if err != nil {
 		return fmt.Errorf("prepare the request: %w", err)
 	}
@@ -97,11 +88,7 @@ func (s *site) call(ctx context.Context, method, path string, input, output any)
 	defer res.Body.Close()
 
 	if res.StatusCode >= http.StatusMultipleChoices {
-		return fmt.Errorf("%s %s: the site answered %s", method, path, res.Status)
-	}
-
-	if output == nil {
-		return nil
+		return fmt.Errorf("%s: the site answered %s", path, res.Status)
 	}
 
 	err = json.NewDecoder(io.LimitReader(res.Body, maxAnswer)).Decode(output)

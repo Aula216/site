@@ -13,7 +13,7 @@ func main() { botkit.Main(newBot()) }
 
 func newBot() botkit.Bot {
 	return botkit.Bot{
-		Name:      "bot216",
+		Name:      "sam",
 		Platforms: []messaging.Platform{whatsapp.Platform()},
 		Modules:   []module.New{newLibrary},
 	}

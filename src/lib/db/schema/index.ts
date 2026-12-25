@@ -31,7 +31,7 @@ export {
 } from "./calendar";
 export { followUps, reminders, ContactChannel, type ReminderKind } from "./recovery";
 export { stockChecks, stockCheckMarks, type CheckResult } from "./checks";
-export { bookWatches, chatAccounts, chatCodes, notices } from "./chat";
+export { bookWatches, bot, chatAccounts, chatCodes, notices } from "./chat";
 export { teamProfiles } from "./team";
 export { onboarding } from "./onboarding";
 export { groupBookings } from "./groups";

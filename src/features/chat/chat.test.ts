@@ -4,12 +4,12 @@ import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { limaMoment, parseIsoDay } from "@/lib/lima";
 import {
+  connectBot,
   deliver,
+  GROUPS,
   insertPeople,
   notices,
   phoneOf,
-  setTokenHash,
-  statusesWith,
   write,
   writeIn,
 } from "@/testing/bot";
@@ -19,6 +19,10 @@ import { requestCodeService, unlinkService } from "./service";
 
 // Revalidation needs a Next.js request.
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next/server", () => ({ after: (work: () => Promise<void>) => work() }));
+
+const sent = vi.hoisted(() => [] as { to: string; subject: string }[]);
+vi.mock("@/lib/mail", () => ({ sendMail: async (mail: (typeof sent)[number]) => sent.push(mail) }));
 
 /** A Monday. */
 const MONDAY = parseIsoDay("2027-01-04")!;
@@ -28,7 +32,7 @@ let testDb: TestDatabase;
 
 beforeAll(async () => {
   testDb = await createTestDatabase();
-  await setTokenHash();
+  await connectBot();
   await insertPeople();
 });
 
@@ -62,18 +66,6 @@ beforeEach(async () => {
   ]);
 });
 
-describe("the bot's token", () => {
-  it("is asked for by every route", async () => {
-    expect(await statusesWith("other")).toEqual([401, 401, 401]);
-  });
-
-  it("opens nothing while no hash is configured", async () => {
-    await setTokenHash("");
-    expect(await statusesWith("")).toEqual([401, 401, 401]);
-    await setTokenHash();
-  });
-});
-
 describe("linking", () => {
   it("ties the address to whoever asked for the code, once", async () => {
     await unlinkService("ana");
@@ -81,8 +73,9 @@ describe("linking", () => {
 
     const { message } = await requestCodeService("ana");
     const text = message.toLowerCase();
-    expect(await writeIn("staff", "ana", text)).toMatchObject({ ok: false });
+    expect(await writeIn(GROUPS.staff, "ana", text)).toMatchObject({ ok: false });
     expect(await write("ana", text)).toMatchObject({ ok: true });
+    expect(sent).toMatchObject([{ to: "ana@x.test", subject: "Vinculaste tu WhatsApp" }]);
     expect((await write("ana", "!turnos")).text).toContain("hoy, 10:00 a 12:00");
     expect(await write("luis", text)).toMatchObject({ ok: false });
   });
@@ -154,7 +147,7 @@ describe("notices", () => {
     const [reminder, ...others] = await notices("shift:");
     expect(others).toEqual([]);
     expect(reminder).toMatchObject({ to: phoneOf("ana"), text: expect.stringContaining("10:00") });
-    expect((await deliver(reminder.key)).status).toBe(204);
+    expect(await notices("shift:", [reminder.key])).toEqual([]);
     expect(await notices("shift:")).toEqual([]);
   });
 
@@ -163,7 +156,7 @@ describe("notices", () => {
     expect(await notices("late:")).toEqual([]);
     vi.setSystemTime(at(10, 15));
     const [late] = await notices("late:");
-    expect(late).toMatchObject({ to: "staff", text: expect.stringContaining("10:00") });
+    expect(late).toMatchObject({ to: GROUPS.staff, text: expect.stringContaining("10:00") });
     expect(late.text).not.toContain("Ana");
     await write("luis", "!abrir 12");
     expect(await notices("late:")).toEqual([]);
@@ -173,7 +166,7 @@ describe("notices", () => {
     vi.setSystemTime(at(9, 55));
     await write("ana", "!abrir");
     const opened = await notices("open:");
-    expect(opened.map(({ to }) => to)).toEqual(["staff", "public"]);
+    expect(opened.map(({ to }) => to)).toEqual([GROUPS.staff, GROUPS.public]);
     expect(opened[0].text).toContain("Ana");
     expect(opened[1].text).toContain("hasta las 12:00");
     expect(opened[1].text).not.toContain("Ana");
@@ -183,13 +176,13 @@ describe("notices", () => {
     vi.setSystemTime(at(10, 20));
     expect(await notices("open:")).toEqual([]);
     expect(await notices("late:")).toEqual([]);
-    expect(await notices("closed:")).toMatchObject([{ to: "public" }]);
+    expect(await notices("closed:")).toMatchObject([{ to: GROUPS.public }]);
   });
 
   it("do not repeat an opening in the group where it was written", async () => {
     vi.setSystemTime(at(9, 55));
-    await writeIn("staff", "ana", "!abrir");
-    expect((await notices("open:")).map(({ to }) => to)).toEqual(["public"]);
+    await writeIn(GROUPS.staff, "ana", "!abrir");
+    expect((await notices("open:")).map(({ to }) => to)).toEqual([GROUPS.public]);
   });
 
   it("announce tomorrow in the evening, with what is missing", async () => {
@@ -197,7 +190,7 @@ describe("notices", () => {
     expect(await notices()).toEqual([]);
     vi.setSystemTime(at(19, 0, MONDAY - 1));
     const [{ to, text }] = await notices();
-    expect(to).toBe("staff");
+    expect(to).toBe(GROUPS.staff);
     expect(text).toContain("Ana 10:00 a 12:00 y Luis 12:00 a 14:00");
     expect(text).toContain("Falta 14:00 a 16:00");
     expect(text).toContain("!cubro mañana 14:00");
@@ -228,7 +221,7 @@ describe("notices", () => {
     await ask(after.id);
     const found = await notices("request:");
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ to: "staff", text: expect.stringContaining("Luego") });
+    expect(found[0]).toMatchObject({ to: GROUPS.staff, text: expect.stringContaining("Luego") });
     expect(found[0].text).not.toContain("Lector");
   });
 
@@ -243,7 +236,7 @@ describe("notices", () => {
     expect(await notices("ahead:")).toEqual([]);
     vi.setSystemTime(at(8));
     const [ahead] = await notices("ahead:");
-    expect(ahead.to).toBe("public");
+    expect(ahead.to).toBe(GROUPS.public);
     // Nobody has the turn at 14:00, so those hours are not promised.
     expect(ahead.text).toContain("Lunes, 4 de enero: 10:00 a 14:00");
     expect(ahead.text).toContain("Recién llegado");

@@ -6,6 +6,7 @@ export const AREAS = {
   turnos: "Turnos y sala",
   personas: "Personas",
   reglas: "Reglas de préstamo",
+  sam: "Sam",
 } as const;
 
 export type Area = keyof typeof AREAS;
@@ -62,6 +63,10 @@ export const KINDS: Record<EventKind, Kind> = {
   "loan.lost": { area: "prestamos", did: "dio por perdido el préstamo de" },
   "loan.written_off": { area: "prestamos", did: "cerró sin devolución el préstamo de" },
   "rules.edited": { area: "reglas", did: "cambió las reglas de préstamo", own: true },
+  "bot.key": { area: "sam", did: "creó una llave para Sam", own: true },
+  "bot.disconnected": { area: "sam", did: "desconectó a Sam", own: true },
+  "bot.phone": { area: "sam", did: "cambió el número de Sam", own: true },
+  "bot.groups": { area: "sam", did: "cambió los grupos de Sam", own: true },
   "week.added": { area: "turnos", did: "agregó un turno fijo", own: true },
   "week.ended": { area: "turnos", did: "quitó un turno fijo", own: true },
   "shift.changed": { area: "turnos", did: "cambió quién cubre un turno", own: true },

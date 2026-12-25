@@ -1,9 +1,8 @@
 import { UserError } from "@/lib/action";
-import { endOfLimaDay, limaDay } from "@/lib/lima";
+import { endOfLimaDay } from "@/lib/lima";
 import { purgePublicPages } from "@/lib/public-pages";
 import { locationLabel } from "@/features/books/labels";
 import { capitalize, formatMinute, formatWeekday } from "@/features/calendar/format";
-import { listStays } from "@/features/calendar/repository";
 import {
   getRoomDesk,
   getSchedule,
@@ -15,7 +14,7 @@ import { listLoansDueBetween } from "@/features/loans/repository/loans";
 import { listWaitingRequests } from "@/features/loans/repository/requests";
 import { getLoanRules } from "@/features/loans/repository/rules";
 import { listHours } from "./format";
-import { openingKeyNow } from "./notices/opening";
+import { openingKey } from "./notices/opening";
 import { bullets, paragraphs, say, type Answer, type Member, type Writer } from "./reply";
 import { markSent } from "./repository";
 import { parseHour } from "./shift-words";
@@ -94,13 +93,6 @@ async function openingSummary(now: Date) {
   return paragraphs(toPrepare, toReceive, toPrepare && "Para apartarlos: `!pendientes`");
 }
 
-/** The group where somebody opened the room has just read it, so the bot does not announce it. */
-async function settleOpeningNotice(group: "staff" | "public", now: Date) {
-  const today = limaDay(now);
-  const key = openingKeyNow(group, await listStays(today, today, now));
-  if (key) await markSent(key);
-}
-
 export async function open(text: string, { user, place, now }: Member): Promise<Answer> {
   const until = text.trim()
     ? parseHour(text.trim())
@@ -108,9 +100,10 @@ export async function open(text: string, { user, place, now }: Member): Promise<
   if (until === null || until >= 24 * 60) {
     throw new UserError("Escribe hasta qué hora te quedas, por ejemplo `!abrir 14:00`.");
   }
+  // Whoever opens in a group has told it. This goes first, so the notice is never due.
+  if (place !== "direct") await markSent([openingKey(place, now)]);
   await openRoomService(user.id, until, now);
   await purgePublicPages();
-  if (place !== "direct") await settleOpeningNotice(place, now);
   return say(
     paragraphs(
       `Sala abierta hasta las ${formatMinute(until)}.`,

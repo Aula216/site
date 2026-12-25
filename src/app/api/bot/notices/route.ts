@@ -1,18 +1,16 @@
+import { authenticateBot, noteSeen } from "@/features/chat/bot-service";
 import { listNotices } from "@/features/chat/notices";
 import { markSent } from "@/features/chat/repository";
-import { DeliveredSchema } from "@/features/chat/schemas";
-import { isBot } from "@/features/chat/service";
+import { SaidSchema } from "@/features/chat/schemas";
 
-export async function GET(request: Request) {
-  if (!(await isBot(request))) return new Response(null, { status: 401 });
-  return Response.json(await listNotices());
-}
-
-/** The bot confirms each notice it delivered, and one it does not confirm is given to it again. */
+/** Takes what the bot has said and answers with what is due. A notice not said is given again. */
 export async function POST(request: Request) {
-  if (!(await isBot(request))) return new Response(null, { status: 401 });
-  const parsed = DeliveredSchema.safeParse(await request.json().catch(() => null));
+  const bot = await authenticateBot(request);
+  if (!bot) return new Response(null, { status: 401 });
+  const parsed = SaidSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return new Response(null, { status: 400 });
-  await markSent(parsed.data.key);
-  return new Response(null, { status: 204 });
+
+  if (parsed.data.said.length > 0) await markSent(parsed.data.said);
+  const [due] = await Promise.all([listNotices(bot), noteSeen(bot)]);
+  return Response.json(due);
 }

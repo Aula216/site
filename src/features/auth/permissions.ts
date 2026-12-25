@@ -20,6 +20,7 @@ const GRANTS = {
   "report.read": ["admin"],
   "log.read": ["admin"],
   "people.manage": ["admin"],
+  "bot.manage": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof GRANTS;

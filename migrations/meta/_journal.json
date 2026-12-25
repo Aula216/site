@@ -162,6 +162,13 @@
       "when": 1798225941291,
       "tag": "0022_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1798235549465,
+      "tag": "0023_bot",
+      "breakpoints": true
     }
   ]
 }

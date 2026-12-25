@@ -40,7 +40,8 @@ export type AccountChange =
   | { kind: "password" }
   /** The notice goes to the old address. */
   | { kind: "email" }
-  | { kind: "passkey"; device: string };
+  | { kind: "passkey"; device: string }
+  | { kind: "chat" };
 
 const ACCOUNT_PAGE = { action: "Ver mi cuenta", url: `${siteConfig.url}/account` };
 const RESET_PAGE = {
@@ -71,6 +72,13 @@ function describeChange(change: AccountChange) {
         title: "Agregaste una llave de acceso",
         message: `Desde ahora puedes iniciar sesión sin contraseña con esta llave: ${change.device}.`,
         hint: "Si no fuiste tú, quita esa llave y cambia tu contraseña en Mi cuenta.",
+        ...ACCOUNT_PAGE,
+      };
+    case "chat":
+      return {
+        title: "Vinculaste tu WhatsApp",
+        message: "Desde ahora puedes pedir y renovar libros por chat, y ahí te llegan tus avisos.",
+        hint: "Si no fuiste tú, desvincula ese WhatsApp y cambia tu contraseña en Mi cuenta.",
         ...ACCOUNT_PAGE,
       };
   }
