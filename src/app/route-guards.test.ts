@@ -402,6 +402,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/horario": "public",
   "/hoy": "staff",
   "/": "public",
+  "/mcp": "public",
   "/media/[...key]": "public",
   "/privacy": "public",
   "/profile": "signed-in",

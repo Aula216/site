@@ -17,7 +17,8 @@
 8. [WhatsApp bot](bot.md): linking an account, the commands, the notices, and
    how to run it.
 9. [Reports](reports.md): what each figure counts, and the files.
-10. [Design](design.md): the interface tokens, primitives, patterns and covers.
+10. [MCP server](mcp.md): what an AI assistant can read, and its limits.
+11. [Design](design.md): the interface tokens, primitives, patterns and covers.
 
 The code map is in [architecture](architecture.md). Setup and checks for
 contributors are in [contributing](../.github/contributing.md).

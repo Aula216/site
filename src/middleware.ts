@@ -20,6 +20,10 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   if (request.nextUrl.pathname.startsWith("/api/bot/")) return NextResponse.next();
 
   const origin = request.headers.get("Origin");
+  // An assistant is not a browser and sends no `Origin`. The address reads no cookie either. A page
+  // of another site does send one, and is refused below.
+  if (origin === null && request.nextUrl.pathname === "/mcp") return NextResponse.next();
+
   const host = request.headers.get("Host");
   if (!origin || !host) {
     return new NextResponse(null, { status: 403 });

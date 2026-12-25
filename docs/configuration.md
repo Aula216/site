@@ -18,13 +18,14 @@ See [Email](auth.md#email).
 
 ## Cloudflare bindings
 
-| Binding                 | Type      | Used for                                                         |
-| ----------------------- | --------- | ---------------------------------------------------------------- |
-| `DB`                    | D1        | The database. Database `216`, migrations in `migrations/`.       |
-| `_216_storage`          | R2 bucket | Book images. Bucket `216-storage`, served by the `/media` route. |
-| `ASSETS`                | Assets    | Static files from `.open-next/assets`.                           |
-| `EMAIL`                 | Email     | Verification and reset codes, only from one sender address.      |
-| `WORKER_SELF_REFERENCE` | Service   | The Worker calling itself, used by OpenNext.                     |
+| Binding                 | Type       | Used for                                                         |
+| ----------------------- | ---------- | ---------------------------------------------------------------- |
+| `DB`                    | D1         | The database. Database `216`, migrations in `migrations/`.       |
+| `_216_storage`          | R2 bucket  | Book images. Bucket `216-storage`, served by the `/media` route. |
+| `ASSETS`                | Assets     | Static files from `.open-next/assets`.                           |
+| `EMAIL`                 | Email      | Verification and reset codes, only from one sender address.      |
+| `WORKER_SELF_REFERENCE` | Service    | The Worker calling itself, used by OpenNext.                     |
+| `MCP_CALLS`             | Rate limit | Calls to the [MCP server](mcp.md#limits), for each network.      |
 
 The D1 `database_id` and the R2 `bucket_name` in `wrangler.jsonc` belong to the
 production Cloudflare account. To run your own copy, replace them with resources

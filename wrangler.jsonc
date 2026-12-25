@@ -40,6 +40,14 @@
     "BOT_TOKEN_HASH": "326db242a5617178f0841e8e04bdb5f09aa798574097a816b45c857fe7449bf1",
     "BOT_PHONE": "",
   },
+  // Calls to the tools of `/mcp`, for each network. See docs/mcp.md.
+  "ratelimits": [
+    {
+      "name": "MCP_CALLS",
+      "namespace_id": "2161",
+      "simple": { "limit": 60, "period": 60 },
+    },
+  ],
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["biblioteca216@rising.sh"] }],
   "r2_buckets": [
     {

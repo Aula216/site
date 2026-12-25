@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { VisitAside } from "@/app/visit-aside";
 import { ReaderPage } from "@/components/layout/reader-page";
+import { siteConfig } from "@/config/site";
 import { getLibraryCounts } from "@/features/books/repository/counts";
 
 export const metadata: Metadata = {
@@ -76,6 +77,19 @@ export default async function AboutPage() {
           </Link>{" "}
           hasta 1 hora, en las horas en que está abierta. Es para grupos de 2 a 8 personas.
         </p>
+      </section>
+      <section aria-labelledby="asistente">
+        <h2 id="asistente" className="text-xl font-semibold">
+          Pregunta desde tu asistente
+        </h2>
+        <p className="mt-1 max-w-measure text-pretty text-muted-foreground">
+          Si usas un asistente de IA que acepta servidores MCP, agrega esta dirección. Podrá buscar
+          libros, ver cuáles están disponibles y decirte el horario. No ve cuentas ni préstamos de
+          nadie, y no puede pedir un libro por ti.
+        </p>
+        <code className="mt-3 block w-fit max-w-full rounded-md border bg-surface px-3 py-2 font-mono text-sm break-all select-all">
+          {siteConfig.url}/mcp
+        </code>
       </section>
     </ReaderPage>
   );
