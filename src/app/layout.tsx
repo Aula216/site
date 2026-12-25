@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
-  authors: [{ name: "@caefisica", url: "https://caefisica.com" }],
+  authors: [{ name: "@caefisica", url: "https://web.caefisica.workers.dev" }],
   creator: "David Duran",
   openGraph: siteOpenGraph,
   icons: {
