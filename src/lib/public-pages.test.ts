@@ -7,12 +7,17 @@ const page = (body: string, init?: ResponseInit) =>
 const CDN = "Cloudflare-CDN-Cache-Control";
 
 describe("which requests share one answer", () => {
-  it.each(["/", "/?q=fisica&page=2", "/books/abc", "/donors", "/media/books/a.webp"])(
-    "shares %s between visitors",
-    (path) => {
-      expect(isPublicRequest(request(path))).toBe(true);
-    },
-  );
+  it.each([
+    "/",
+    "/?q=fisica&page=2",
+    "/books/abc",
+    "/donors",
+    "/donors/abc",
+    "/team",
+    "/media/books/a.webp",
+  ])("shares %s between visitors", (path) => {
+    expect(isPublicRequest(request(path))).toBe(true);
+  });
 
   it.each(["/profile", "/admin", "/books/abc/edit", "/auth/signin"])("never shares %s", (path) => {
     expect(isPublicRequest(request(path))).toBe(false);

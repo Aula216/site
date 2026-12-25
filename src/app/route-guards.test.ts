@@ -129,6 +129,10 @@ vi.mock("@/features/reports/service", () => ({
   }),
   getWantedReport: async () => [],
 }));
+vi.mock("@/features/team/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/team/repository")>()),
+  getTeamProfile: async () => null,
+}));
 vi.mock("@/features/users/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/users/repository")>()),
   listUsers: async () => [],
@@ -230,6 +234,8 @@ const actionPolicies: Record<string, ActionPolicy> = {
   "features/recovery/actions.ts#followLoan": "staff",
   "features/recovery/actions.ts#markFound": "staff",
   "features/recovery/actions.ts#noteContact": "staff",
+  "features/team/actions.ts#leaveTeamPage": "authenticated",
+  "features/team/actions.ts#saveTeamProfile": "authenticated",
   "features/users/actions.ts#addLibrarian": "admin",
   "features/users/actions.ts#editPerson": "admin",
   "features/users/actions.ts#findPeople": "staff",
@@ -359,12 +365,14 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/auth/verify-email": "public",
   "/books/[id]": "public",
   "/donors": "public",
+  "/donors/[id]": "public",
   "/horario": "public",
   "/hoy": "staff",
   "/": "public",
   "/media/[...key]": "public",
   "/privacy": "public",
   "/profile": "signed-in",
+  "/team": "public",
   "/terms": "public",
 };
 
