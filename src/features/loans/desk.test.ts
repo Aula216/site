@@ -234,7 +234,7 @@ describe("the staff pages", () => {
       heldUntil: daysFromNow(1),
     });
 
-    const page = await markup(TodayPage());
+    const page = await markup(TodayPage({}));
 
     expect(page).toContain('aria-label="Ejemplar para Lector ana"');
     expect(page).toContain('aria-label="Apartar Física General para Lector ana"');
@@ -274,7 +274,8 @@ describe("working the lists", () => {
     )[0];
   const showLoans = async (query = "") =>
     render(createElement(LoanDesk, { list: await getLoanListService(1, undefined, query) }));
-  const showToday = async () => render(await TodayPage());
+  const showToday = async (code?: string) =>
+    render(await TodayPage({ searchParams: Promise.resolve({ code }) }));
   /** Types and presses Enter at once, as a scanner does. */
   const typeInBox = (text: string) => {
     const box = screen.getByRole("combobox", { name: "Código, título o lector" });
@@ -385,6 +386,16 @@ describe("working the lists", () => {
     });
     typeInBox(book.copies[0].code);
     await waitFor(async () => expect((await requestOf(request.id)).status).toBe("collected"));
+  });
+
+  it("opens with the copy whose label was scanned, and waits for a press to receive it", async () => {
+    const loan = await lend("Con etiqueta", 2);
+    await showToday(loan.copyCode);
+
+    const copy = await screen.findByRole("option", { name: /Con etiqueta/ });
+    expect(await outcomeOf(loan.id)).toBeNull();
+    fireEvent.click(copy);
+    await waitFor(async () => expect(await outcomeOf(loan.id)).toBe("returned"));
   });
 
   it("does nothing on Enter while several copies match", async () => {

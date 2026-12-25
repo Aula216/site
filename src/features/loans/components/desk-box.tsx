@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { FormError } from "@/components/ui/form-error";
+import { ScanButton } from "@/components/ui/scan-button";
 import { toast } from "@/components/ui/toast";
+import { codeFromLabel } from "@/features/books/label-code";
 import type { ActionResult } from "@/lib/action";
 import { isErr } from "@/lib/result";
 import { lendCopy, returnLoan, searchDesk } from "../actions";
@@ -27,17 +29,18 @@ const firstUsable = (copies: DeskCopy[]) => Math.max(0, copies.findIndex(isUsabl
 /**
  * The whole work of the door in one field. The desk knows where each copy is, so a librarian names
  * the book or the reader and the match itself says what is next: receive it, hand it over or lend it.
+ * `initial` is a search already made, for whoever arrives from the QR of a book.
  */
-export function DeskBox() {
+export function DeskBox({ initial = null }: { initial?: Found | null }) {
   const router = useRouter();
   const received = useReceived();
   const listId = useId();
   const field = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const latest = useRef("");
-  const [query, setQuery] = useState("");
-  const [found, setFound] = useState<Found | null>(null);
-  const [active, setActive] = useState(0);
+  const latest = useRef(initial?.query ?? "");
+  const [query, setQuery] = useState(initial?.query ?? "");
+  const [found, setFound] = useState(initial);
+  const [active, setActive] = useState(() => firstUsable(initial?.copies ?? []));
   const [lending, setLending] = useState<DeskCopy | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +61,9 @@ export function DeskBox() {
     return result.value;
   }
 
-  function type(text: string) {
+  function type(typed: string) {
+    // A scanner plugged into the computer types the whole link of the QR.
+    const text = typed.includes("/") ? (codeFromLabel(typed) ?? typed) : typed;
     setQuery(text);
     setError(null);
     clearTimeout(timer.current);
@@ -68,6 +73,15 @@ export function DeskBox() {
       return;
     }
     timer.current = setTimeout(() => void search(latest.current), SEARCH_DELAY_MS);
+  }
+
+  /** Shows the copy and what can be done with it. The librarian still presses, since both lend. */
+  function scan(text: string) {
+    const code = codeFromLabel(text);
+    if (!code) return "Ese código no es de la biblioteca.";
+    type(code);
+    void search(code);
+    return null;
   }
 
   function startOver() {
@@ -160,7 +174,12 @@ export function DeskBox() {
           value={query}
           onChange={(event) => type(event.target.value)}
           onKeyDown={onKeyDown}
-          className="h-14 w-full rounded-lg border border-input bg-surface pr-4 pl-12 text-lg transition-[border-color] placeholder:text-muted-foreground hover:border-muted-foreground"
+          className="h-14 w-full rounded-lg border border-input bg-surface pr-14 pl-12 text-lg transition-[border-color] placeholder:text-muted-foreground hover:border-muted-foreground"
+        />
+        <ScanButton
+          label="un libro"
+          onScan={scan}
+          className="absolute top-1/2 right-2 size-10 -translate-y-1/2 pointer-coarse:size-control [&_svg]:size-5"
         />
       </div>
 

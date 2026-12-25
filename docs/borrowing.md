@@ -91,6 +91,11 @@ A missing copy, or one in repair, is listed with its state and offers nothing.
 The arrow keys choose a copy and Enter does what it offers, so a scanner that
 types the code and Enter needs no other key.
 
+The button in the field opens the camera and reads the
+[QR on the book](catalogue.md#labels). It fills the search, and the librarian
+still presses what the copy offers. The camera of the phone itself reads the
+same QR, and a librarian who opens that link gets Hoy with the copy found.
+
 ## Renewing
 
 A reader presses **Renovar** on `/profile`, once per loan, unless the

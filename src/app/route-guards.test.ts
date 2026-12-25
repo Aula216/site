@@ -362,6 +362,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/shifts": "staff",
   "/admin/shifts/usual": "admin",
   "/admin/terms": "admin",
+  "/C/[code]": "public",
   "/api/bot/message": "bot",
   "/api/bot/notices": "bot",
   "/auth/reset-password": "public",

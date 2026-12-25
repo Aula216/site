@@ -180,6 +180,10 @@ Results dim a moment after a search starts, so a fast answer never flickers.
   and needs no script. Every folded section uses it.
 - `Dialog`, a short task over the page it changes, with a title and a close
   button. On a phone it rises from the bottom edge, near the thumb.
+- `ScanButton`, which opens the camera in a `Dialog` to read one code, and
+  `QrScanner`, the camera on its own for reading many. `signalScan` answers each
+  code with a tone and a vibration, one for fine and two for a book that needs a
+  look, so nobody has to watch the screen.
 - `Badge`, a soft-tinted label in `neutral`, `accent`, `success`, `warning` or
   `destructive`, with an icon before the word.
 - `CardList` and `CardRow`, a list of open rows, and `ItemRow`, the row most
