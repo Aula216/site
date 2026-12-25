@@ -81,7 +81,7 @@
   --text-label: 2.2mm;
   --text-label--line-height: 1.3;
   /* The number of the room on the back cover, the foot of every page. */
-  --text-mark: clamp(11rem, 60vw, 19rem);
+  --text-mark: clamp(12rem, 64vw, 22.5rem);
   --text-mark--line-height: 0.76;
   --text-mark--letter-spacing: -0.07em;
 

@@ -20,16 +20,16 @@ const link =
 export function Footer() {
   return (
     <footer className="relative mt-16 overflow-clip bg-cloth text-cloth-ink before:absolute before:inset-x-0 before:top-2 before:h-1 before:bg-cloth-shade before:content-['']">
-      <Column className="relative grid gap-x-16 gap-y-6 pt-10 pb-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:pt-12">
-        {/* Stamped into the cloth without ink. The address says the number too. */}
+      <Column className="relative grid grid-cols-2 gap-x-10 gap-y-6 pt-10 pb-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:pt-12">
+        {/* Stamped into the cloth without ink, rising over the lower edge. The address says it too. */}
         <p
           aria-hidden
-          className="pointer-events-none absolute right-4 bottom-0 text-mark font-semibold text-cloth-shade select-none sm:right-1/3"
+          className="pointer-events-none absolute -inset-x-4 bottom-0 translate-y-3/10 text-center text-mark font-semibold text-cloth-shade select-none"
         >
           216
         </p>
 
-        <div className="relative">
+        <div className="relative col-span-full sm:col-span-1">
           <p className="text-xl font-semibold sm:text-2xl">
             Voluntarios la mantienen.
             <br />
@@ -43,8 +43,8 @@ export function Footer() {
           </Link>
         </div>
 
-        <nav aria-label="Pie de página" className="relative">
-          <ul className="grid grid-cols-2 gap-x-10 text-base font-semibold">
+        <nav aria-label="Pie de página" className="relative col-span-2 grid grid-cols-subgrid">
+          <ul className="col-span-2 grid grid-cols-subgrid content-start text-base font-semibold">
             {places.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className={link}>
@@ -55,18 +55,19 @@ export function Footer() {
           </ul>
         </nav>
 
-        <div className="relative flex flex-wrap items-center justify-between gap-x-10 text-sm text-cloth-ink/75 sm:col-span-full">
-          <address className="not-italic">
-            Ambiente 216, Facultad de Ciencias Físicas, UNMSM
-          </address>
-          <nav aria-label="Legal" className="flex gap-x-6">
-            {legal.map(({ href, label }) => (
-              <Link key={href} href={href} className={`${link} hover:text-cloth-ink`}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+        <address className="relative col-span-full self-center text-sm text-cloth-ink/75 not-italic sm:col-span-1">
+          Ambiente 216, Facultad de Ciencias Físicas, UNMSM
+        </address>
+        <nav
+          aria-label="Legal"
+          className="relative col-span-2 grid grid-cols-subgrid text-sm text-cloth-ink/75"
+        >
+          {legal.map(({ href, label }) => (
+            <Link key={href} href={href} className={`${link} hover:text-cloth-ink`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
       </Column>
     </footer>
   );
