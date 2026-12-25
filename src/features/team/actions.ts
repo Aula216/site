@@ -10,5 +10,5 @@ export const saveTeamProfile = publishingAction(null, TeamProfileSchema, (profil
 );
 
 export const leaveTeamPage = publishingAction(null, z.object({}), (_, { user }) =>
-  leaveTeamPageService(user.id),
+  leaveTeamPageService(user),
 );

@@ -20,6 +20,13 @@ async function person(id: string, role: AuthUser["role"]): Promise<AuthUser> {
   return { ...row, suspended: false };
 }
 
+async function giveTurn(userId: string) {
+  const db = await getDb();
+  await db
+    .insert(schema.weeklySlots)
+    .values({ weekday: 1, startsAt: 600, endsAt: 720, userId, fromDay: 0 });
+}
+
 async function change(id: string, values: Partial<typeof schema.user.$inferInsert>) {
   const db = await getDb();
   await db.update(schema.user).set(values).where(eq(schema.user.id, id));
@@ -36,46 +43,56 @@ afterAll(async () => {
 beforeEach(async () => {
   const db = await getDb();
   await db.delete(schema.events);
+  await db.delete(schema.weeklySlots);
   await db.delete(schema.user);
 });
 
 describe("the page of the team", () => {
-  it("shows only who chose to be on it, until they leave", async () => {
+  it("shows whoever has a turn, without their surname, until they leave", async () => {
     const ana = await person("ana", "librarian");
-    await person("beto", "librarian");
-    expect(await listTeam()).toEqual([]);
+    await giveTurn("ana");
+    const blank = { line: null, sinceYear: null };
+    expect(await listTeam()).toEqual([{ id: "ana", name: "Persona A.", ...blank, current: true }]);
 
     await saveTeamProfileService(ana, profile);
-    expect(await listTeam()).toEqual([
-      { id: "ana", name: "Persona ana", ...profile, current: true },
-    ]);
+    expect(await listTeam()).toMatchObject([{ id: "ana", ...profile }]);
 
-    await leaveTeamPageService(ana.id);
+    await leaveTeamPageService(ana);
     expect(await listTeam()).toEqual([]);
+    expect(await getTeamChoice(ana)).toEqual({ ...profile, shown: false });
+  });
+
+  it("shows staff without turns only once they fill in their profile", async () => {
+    const agent = await person("agente", "librarian");
+    expect(await listTeam()).toEqual([]);
+    expect(await getTeamChoice(agent)).toMatchObject({ shown: false });
+
+    await saveTeamProfileService(agent, profile);
+    expect(await listTeam()).toMatchObject([{ id: "agente" }]);
   });
 
   it("refuses a reader who never opened the room", async () => {
     const reader = await person("lector", "user");
+    const refusal = "Esta página es de quienes abren la sala.";
 
-    expect(await getTeamChoice(reader)).toEqual({ profile: null, eligible: false });
-    await expect(saveTeamProfileService(reader, profile)).rejects.toThrow(
-      "Esta página es de quienes abren la sala.",
-    );
+    expect(await getTeamChoice(reader)).toBeNull();
+    await expect(saveTeamProfileService(reader, profile)).rejects.toThrow(refusal);
+    await expect(leaveTeamPageService(reader)).rejects.toThrow(refusal);
     expect(await listTeam()).toEqual([]);
   });
 
   it("keeps whoever stopped being staff, as someone from before", async () => {
     const ana = await person("ana", "librarian");
-    await saveTeamProfileService(ana, profile);
+    await giveTurn("ana");
     await change("ana", { role: "user" });
 
     expect(await listTeam()).toMatchObject([{ id: "ana", current: false }]);
-    expect((await getTeamChoice({ ...ana, role: "user" })).eligible).toBe(true);
+    expect(await getTeamChoice({ ...ana, role: "user" })).toMatchObject({ shown: true });
   });
 
   it("hides a suspended person", async () => {
-    const ana = await person("ana", "librarian");
-    await saveTeamProfileService(ana, profile);
+    await person("ana", "librarian");
+    await giveTurn("ana");
     await change("ana", { suspendedAt: new Date() });
 
     expect(await listTeam()).toEqual([]);

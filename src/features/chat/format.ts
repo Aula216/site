@@ -7,8 +7,6 @@ import { DAY_WORDS } from "./shift-words";
 const list = new Intl.ListFormat("es", { type: "conjunction" });
 export const joinWords = (words: string[]) => list.format(words);
 
-export const firstName = (name: string) => name.trim().split(/\s+/)[0];
-
 /** `el jueves, 10:00 a 12:00` */
 export const describeShift = (shift: Shift, now: Date) =>
   `${relativeDay(shift.day, now)}, ${formatHours(shift)}`;

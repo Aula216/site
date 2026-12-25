@@ -2,7 +2,7 @@ import { MINUTE_MS } from "@/lib/lima";
 import { formatTime } from "@/features/calendar/format";
 import { readSign } from "@/features/calendar/sign";
 import type { RoomSign, Stay } from "@/features/calendar/types";
-import { firstName } from "../format";
+import { firstName } from "@/lib/person-name";
 import type { Notice } from "./notice";
 
 /** After this, an opening or a closing is old news. */

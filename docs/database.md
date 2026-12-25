@@ -138,7 +138,7 @@ unset. The accounts are created already email-verified.
 | `copies`                                               | Physical copies of a title.                  |
 | `locations`                                            | Bays of cabinets, where copies stand.        |
 | `donors`                                               | Credit lines for the people who gave books.  |
-| `team_profiles`                                        | Volunteers who chose to appear in public.    |
+| `team_profiles`                                        | What a volunteer says on the team page.      |
 | `user_book_hearts`                                     | Favorites.                                   |
 | `requests`                                             | Who asked for which title, and the answer.   |
 | `loans`                                                | Which copy each person took and brought.     |
