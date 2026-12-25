@@ -6,6 +6,7 @@ it("returns to the page that asked for the sign-in", () => {
     "/books/60227a32-f3ee-551b-8ba2-5331b6ca86df",
   );
   expect(returnPath("/reservar")).toBe("/reservar");
+  expect(returnPath("/bienvenida")).toBe("/bienvenida");
 });
 
 it.each([

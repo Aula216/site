@@ -212,8 +212,10 @@ Emails are stored trimmed and in lower case, so `Ana@` and `ana@` are one
 account.
 
 After a sign-in a person lands on the home page. The book page links to
-`/auth/signin?next=/books/<id>`, and that person lands on the book. `returnPath`
-accepts only the path of a book, so a link cannot send anyone to another site.
+`/auth/signin?next=/books/<id>`, and that person lands on the book. The booking
+of the room and the welcome of a librarian do the same, and a new password
+follows `next` too. `returnPath` accepts only those paths, so a link cannot send
+anyone to another site.
 
 The sign-in, sign-up, verification and reset actions in
 `src/features/auth/actions/` do not use the wrappers. They run before there is a

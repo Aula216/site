@@ -15,7 +15,7 @@ const START = {
 const CREATE_PASSWORD = {
   hint: "Primero crea tu contraseña con este correo. Después te lleva de la mano.",
   action: "Crear mi contraseña",
-  url: `${siteConfig.url}/auth/reset-password`,
+  url: `${siteConfig.url}/auth/reset-password?next=/bienvenida`,
 };
 
 /** Tells a new librarian that they are one and where to start. The role stands if the mail fails. */

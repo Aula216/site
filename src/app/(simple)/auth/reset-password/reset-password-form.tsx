@@ -10,6 +10,7 @@ import { PasswordField } from "@/components/ui/password-field";
 import { resetPasswordAction } from "@/features/auth/actions/reset-password";
 import { requestPasswordResetAction } from "@/features/auth/actions/reset-password-request";
 import { AuthShell, SubmitButton, authLink } from "../auth-shell";
+import { NextField } from "../next-field";
 
 function NewPasswordForm({ email, onRestart }: { email: string; onRestart: () => void }) {
   const [state, formAction] = useActionState(resetPasswordAction, null);
@@ -22,6 +23,7 @@ function NewPasswordForm({ email, onRestart }: { email: string; onRestart: () =>
       intro={`Si ${email} tiene una cuenta, le enviamos un código de 6 dígitos. Vale 10 minutos.`}
     >
       <form action={formAction} className="grid gap-4">
+        <NextField />
         <FormError message={state?.error} />
         <CodeField value={code} onChange={(event) => setCode(event.target.value)} />
         <PasswordField

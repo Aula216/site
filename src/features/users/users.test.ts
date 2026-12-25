@@ -192,7 +192,7 @@ describe("the welcome of a librarian", () => {
     const known = { userId: pia.id, name: "Pía", email: "pia@unmsm.edu.pe" };
 
     expect(await mailTo(await editPersonService("admin", known))).toEqual([
-      expect.stringMatching(/^pia@unmsm\.edu\.pe .*\/auth\/reset-password$/),
+      expect.stringMatching(/^pia@unmsm\.edu\.pe .*\/auth\/reset-password\?next=\/bienvenida$/),
     ]);
     expect(await editPersonService("admin", { ...known, name: "Pía Luna" })).toBeNull();
   });

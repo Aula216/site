@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/layout/logo";
-import { requirePermissionPage } from "@/features/auth/protected-action";
+import { getSession, requirePermissionPage } from "@/features/auth/protected-action";
 import { SkipWelcome, Welcome } from "@/features/guide/welcome/welcome";
 import { getLoanRules } from "@/features/loans/repository/rules";
 import { randomFigure } from "@/features/team/figure";
@@ -11,6 +12,9 @@ import { firstName } from "@/lib/person-name";
 export const metadata: Metadata = { title: "Bienvenida" };
 
 export default async function WelcomePage() {
+  const { session } = await getSession();
+  // The email to a new librarian leads here, often on a device where they have not signed in.
+  if (!session) redirect("/auth/signin?next=/bienvenida");
   const { user } = await requirePermissionPage("loan.handle");
   const [{ loanDays, holdDays }, team, choice] = await Promise.all([
     getLoanRules(),
