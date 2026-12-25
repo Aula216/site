@@ -39,7 +39,10 @@ function as<T>(id: string, call: () => Promise<T>) {
 const today = limaDay(new Date());
 /** 09:00 in Lima, some days from today. */
 const morning = (days = 0) => limaMoment(today + days, 9 * 60);
-const dueIn = (days: number) => ({ dueAt: endOfDay(today + days) });
+const dueIn = (days: number) => ({
+  lentAt: morning(days - 14),
+  dueAt: endOfDay(today + days),
+});
 const failure = (message: string) => ({
   ok: false,
   error: { code: "failed", message: expect.stringContaining(message) },

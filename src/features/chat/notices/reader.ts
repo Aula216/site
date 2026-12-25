@@ -5,16 +5,14 @@ import { formatDay } from "@/features/loans/format";
 import {
   listReturnedLoans,
   listDecidedRequests,
-  listLoansDueBy,
   listNewLoans,
   listReadyWatches,
+  listReminders,
 } from "../reader-events";
 import type { Notice } from "./notice";
 
 /** Nobody is written to about a book at night. */
 const DAYTIME = { from: 9 * 60, until: 20 * 60 };
-const DAYS_BEFORE = 2;
-const WEEK = 7;
 
 async function requestNotices(since: Date, now: Date): Promise<Notice[]> {
   const decided = await listDecidedRequests(since, now);
@@ -49,36 +47,17 @@ async function loanNotices(since: Date): Promise<Notice[]> {
   ];
 }
 
-/** The same three moments as the emails: two days before, the day after, and a week late. */
-function dueText(title: string, dueAt: Date, now: Date) {
-  const late = limaDay(now) - limaDay(dueAt);
-  if (late >= WEEK) {
-    return {
-      kind: "overdue_week",
-      text: `Todavía tienes **${title}**, que venció el ${formatDay(dueAt)}. Devuélvelo en el ambiente 216. Si lo perdiste, avísanos ahí.`,
-    };
-  }
-  if (late > 0) {
-    return {
-      kind: "overdue",
-      text: `**${title}** venció el ${formatDay(dueAt)}. Devuélvelo en el ambiente 216. Hasta que lo devuelvas no podrás pedir otro.`,
-    };
-  }
-  return {
-    kind: "due_soon",
-    text: `Devuelve **${title}** hasta ${relativeDay(limaDay(dueAt), now)}. Con \`!mis libros\` ves si puedes renovarlo.`,
-  };
-}
-
 async function dueNotices(now: Date): Promise<Notice[]> {
-  const today = limaDay(now);
-  const due = await listLoansDueBy(today + DAYS_BEFORE, today);
-  return due
-    .filter(({ lentAt }) => limaDay(lentAt) < today)
-    .map(({ id, address, title, dueAt }) => {
-      const { kind, text } = dueText(title, dueAt, now);
-      return { key: `due:${id}:${dueAt.getTime()}:${kind}`, to: address, text };
-    });
+  const due = await listReminders(now);
+  return due.map(({ loanId, kind, dueAt, address, title }) => ({
+    key: `due:${loanId}:${dueAt.getTime()}:${kind}`,
+    to: address,
+    text: {
+      due_soon: `Devuelve **${title}** hasta ${relativeDay(limaDay(dueAt), now)}. Con \`!mis libros\` ves si puedes renovarlo.`,
+      overdue: `**${title}** venció el ${formatDay(dueAt)}. Devuélvelo en el ambiente 216. Hasta que lo devuelvas no podrás pedir otro.`,
+      overdue_week: `Todavía tienes **${title}**, que venció el ${formatDay(dueAt)}. Devuélvelo en el ambiente 216. Si lo perdiste, avísanos ahí.`,
+    }[kind],
+  }));
 }
 
 async function watchNotices(): Promise<Notice[]> {

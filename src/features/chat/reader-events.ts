@@ -1,9 +1,8 @@
-import { and, eq, gt, gte, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { bookWatches, books, chatAccounts, loans, requests } from "@/lib/db/schema";
-import { endOfDay } from "@/lib/lima";
+import { bookWatches, books, chatAccounts, loans, reminders, requests } from "@/lib/db/schema";
 import { hasLendableCopy } from "@/features/books/sql";
-import { hasTermBetween } from "@/features/calendar/sql";
+import { holdsToday, loanOfReminder } from "@/features/recovery/reminders";
 
 // Events are read from `linkedAt` on: what happened before a person linked their chat is not news.
 const { address, linkedAt, userId } = chatAccounts;
@@ -41,7 +40,6 @@ async function listLinkedLoans(condition: SQL | undefined) {
       id: loans.id,
       address,
       title: books.title,
-      lentAt: loans.lentAt,
       dueAt: loans.dueAt,
     })
     .from(loans)
@@ -60,11 +58,23 @@ export const listReturnedLoans = (since: Date) =>
     and(eq(loans.outcome, "returned"), gte(loans.endedAt, since), gte(loans.endedAt, linkedAt)),
   );
 
-/** Open loans due by the end of `day`, late ones included. None while no term is on by then. */
-export const listLoansDueBy = (day: number, today: number) =>
-  listLinkedLoans(
-    and(isNull(loans.outcome), lte(loans.dueAt, endOfDay(day)), hasTermBetween(today, day)),
-  );
+/** The reminders of loans that hold today, the same ones that go by email. */
+export async function listReminders(now: Date) {
+  const db = await getDb();
+  return db
+    .select({
+      loanId: reminders.loanId,
+      kind: reminders.kind,
+      dueAt: reminders.dueAt,
+      address,
+      title: books.title,
+    })
+    .from(reminders)
+    .innerJoin(loans, loanOfReminder)
+    .innerJoin(chatAccounts, eq(userId, loans.userId))
+    .innerJoin(books, eq(books.id, loans.bookId))
+    .where(holdsToday(now));
+}
 
 /** What people asked to be told about and can be lent now. */
 export async function listReadyWatches() {
