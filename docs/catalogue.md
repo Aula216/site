@@ -82,6 +82,22 @@ counters, each advanced by one `UPDATE ... RETURNING` statement:
 A failed insert leaves a gap. A moved title keeps its code, so the code stays
 the label on the spine and the category stays the shelf logic.
 
+## Labels
+
+The QR on a book is a link to its copy, `/C/<code>`. It opens the title for a
+reader, and Hoy with the copy found for a librarian. An unknown code searches
+the catalogue.
+
+`labelLink()` in [`label-code.ts`](../src/features/books/label-code.ts) writes
+the link in upper case, which a QR stores in fewer and larger squares, so the
+path is upper case too. The camera of the site reads only the code at the end. A
+label printed for an old address of the site therefore still scans here, but the
+camera application of a phone needs that address to redirect.
+
+`src/lib/read-qr.ts` reads the picture in the browser with `zxing-wasm`, since
+Safari has no reader of its own. The site serves that file, about 1 MB, and the
+browser fetches it when a camera opens.
+
 ## Categories
 
 `categories` has `parent_id` (null for top level), `code` (`FG`, or `FG.1` for a

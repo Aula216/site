@@ -88,6 +88,7 @@ two features know, as the book page does with a title and the reader's request.
 | `public/covers/`                   | The committed covers, one `<code>.webp` per title. See [design](design.md#committed-covers).                               |
 | `scripts/cover.ts`                 | `bun run cover`: writes a cover to `public/covers/`, or copies the photos uploaded in production.                          |
 | `src/app/media/`                   | Route that serves R2 objects at `/media/<key>`.                                                                            |
+| `src/app/C/[code]/`                | Where the QR on a book leads. See [catalogue](catalogue.md#labels).                                                        |
 | `src/features/auth/core/mailer.ts` | Verification and reset codes, and the notice of a changed account.                                                         |
 | `src/lib/result.ts`                | `Ok`/`Err` result type for fallible service calls.                                                                         |
 | `src/middleware.ts`                | Session cookie refresh and the same-origin check on non-GET requests.                                                      |
