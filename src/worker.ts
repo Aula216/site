@@ -2,8 +2,10 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/d1";
 import app from "../.open-next/worker.js";
 import { sendReminders } from "@/features/recovery/reminders";
+import { warnOfLateCopies } from "@/lib/backup/alert";
+import { makeCopies } from "@/lib/backup/copies";
 import * as schema from "@/lib/db/schema";
-import { sendAsLibrary } from "@/lib/mail";
+import { type Message, sendAsLibrary } from "@/lib/mail";
 import { cacheablePage, isPublicRequest, publicPages, withoutCookies } from "@/lib/public-pages";
 
 /**
@@ -24,6 +26,27 @@ export class PublicPages extends WorkerEntrypoint<CloudflareEnv, { version: stri
   }
 }
 
+/** What each cron of `wrangler.jsonc` runs. A cron has no request, so `getDb()` does not work here. */
+const jobs: Record<string, (env: CloudflareEnv, now: Date) => Promise<void>> = {
+  async "0 14-23 * * *"(env, now) {
+    const { sent, failed } = await sendReminders(database(env), mailer(env), now);
+    if (sent + failed > 0) console.log(`Reminders: ${sent} sent, ${failed} failed`);
+  },
+
+  async "0 8 * * *"(env, now) {
+    const stores = { db: env.DB, photos: env._216_storage, copies: env.BACKUPS };
+    const { size, photos } = await makeCopies(stores, now);
+    console.log(`Backup: ${size} characters of SQL, ${photos} new photos`);
+  },
+
+  async "0 13 * * *"(env, now) {
+    await warnOfLateCopies(database(env), env.BACKUPS, mailer(env), now);
+  },
+};
+
+const database = (env: CloudflareEnv) => drizzle(env.DB, { schema });
+const mailer = (env: CloudflareEnv) => (message: Message) => sendAsLibrary(env.EMAIL, message);
+
 export default {
   fetch(request, env, ctx) {
     return isPublicRequest(request)
@@ -31,12 +54,8 @@ export default {
       : app.fetch(request, env, ctx);
   },
   async scheduled(controller, env) {
-    // `getDb()` reads the context of a request, and a cron has none.
-    const { sent, failed } = await sendReminders(
-      drizzle(env.DB, { schema }),
-      (message) => sendAsLibrary(env.EMAIL, message),
-      new Date(controller.scheduledTime),
-    );
-    if (sent + failed > 0) console.log(`Reminders: ${sent} sent, ${failed} failed`);
+    const job = jobs[controller.cron];
+    if (!job) throw new Error(`No job for the cron ${controller.cron}`);
+    await job(env, new Date(controller.scheduledTime));
   },
 } satisfies ExportedHandler<CloudflareEnv>;

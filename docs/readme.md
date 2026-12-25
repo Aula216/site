@@ -14,7 +14,8 @@
 9. [Design](design.md): the page frame, tokens, words, guide and emails.
 10. [Database](database.md): migrations, demo data and how to write a query.
 11. [Configuration](configuration.md): bindings, images and runtime version.
-12. [Deployment](deployment.md): deploy, email, accounts and backups.
+12. [Deployment](deployment.md): deploy, email and accounts.
+13. [Backups](backups.md): the daily copies, and how to restore one.
 
 Setup and checks for contributors are in
 [contributing](../.github/contributing.md).
