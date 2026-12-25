@@ -35,7 +35,7 @@
   ],
   // Reminders to readers, each hour from 09:00 to 18:00 in Lima: a run sends only what is missing.
   // The copy of the data at 03:00, and the check at 08:00 that there is a recent one.
-  "triggers": { "crons": ["0 14-23 * * *", "40 23 * * *", "0 13 * * *"] },
+  "triggers": { "crons": ["0 14-23 * * *", "0 8 * * *", "0 13 * * *"] },
   // Calls to the tools of `/mcp` for each network, and messages to the bot for each address.
   "ratelimits": [
     {
