@@ -162,8 +162,8 @@ for _row in (73, 74, 75):
 
 # These donor-column values do not name a person.
 NOT_DONORS = {"mir", "c f c f", "cfcf", "base 2008", "topicos de analisis", "analisis de fourier"}
-# These are shortened donor names that the register writes in full elsewhere.
-DONOR_ALIASES = {"robert": "robert guzman"}
+# These are shortened or misspelled donor names that the register writes well elsewhere.
+DONOR_ALIASES = {"robert": "robert guzman", "renato velazquez": "renato velasquez"}
 
 COUNTRIES = {
     "usa": "Estados Unidos", "united states": "Estados Unidos", "eeuu": "Estados Unidos",
