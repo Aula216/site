@@ -53,6 +53,11 @@
   --color-cloth-label: oklch(0.97 0.012 90);
   --color-cloth-label-ink: oklch(0.25 0.01 90);
 
+  /* What is printed. It is black on white in both themes, so a camera can read it. */
+  --color-paper: oklch(1 0 0);
+  --color-paper-ink: oklch(0 0 0);
+  --color-paper-edge: oklch(0 0 0 / 0.3);
+
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
@@ -80,6 +85,9 @@
   --text-4xl: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
   --text-4xl--line-height: 1.02;
   --text-4xl--letter-spacing: -0.045em;
+  /* The title on a printed label, which only tells two books apart in the hand. */
+  --text-label: 2.2mm;
+  --text-label--line-height: 1.3;
   /* The number of the room on the back cover, the foot of every page. */
   --text-mark: clamp(11rem, 60vw, 19rem);
   --text-mark--line-height: 0.76;
@@ -169,6 +177,12 @@
   /* The turns of a week, as a picture. */
   --spacing-week: 18rem;
 
+  /* The label of a book, in the units of the paper: eight in a row of an A4 page.
+     It is little wider than its code, so that it fits on more spines. */
+  --spacing-label: 23mm;
+  --spacing-label-height: 32mm;
+  --spacing-label-qr: 20mm;
+
   --aspect-*: initial;
   --aspect-cover: 2 / 3;
 
@@ -188,7 +202,7 @@
  * and hairlines are ink with an alpha, so they read the same on the page and on a card.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --ink: 0.2 0 0;
   --hue: 255;
 
@@ -225,8 +239,10 @@
   --photo-edge: oklch(0 0 0 / 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Paper is white whatever the theme of the person who prints. */
+@media screen and (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --ink: 0.95 0 0;
 
     --ground: oklch(0.165 0 0);
@@ -262,6 +278,10 @@
 @utility shelf-boards {
   background-image: linear-gradient(to top, var(--foreground) 2px, transparent 2px);
   background-size: 100% var(--spacing-shelf);
+}
+
+@page {
+  margin: 10mm;
 }
 
 /* A finger needs 44px, and iOS Safari zooms into a field whose text is under 16px. */

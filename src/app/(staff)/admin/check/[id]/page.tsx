@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requirePermissionPage } from "@/features/auth/protected-action";
+import { NO_PLACE } from "@/features/books/labels";
 import { BayCheck } from "@/features/checks/components/bay-check";
-import { NO_PLACE } from "@/features/checks/format";
 import { getOpenCheckId, listBayCopies, listBays } from "@/features/checks/repository";
 
 export const metadata: Metadata = { title: "Revisión" };

@@ -19,7 +19,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
           <Rail />
           <TopBar />
           <AreaPages />
-          <div className="min-w-0 flex-1 max-lg:pb-tab-bar lg:my-2 lg:mr-2 lg:flex lg:rounded-lg lg:bg-background lg:shadow-raised">
+          <div className="min-w-0 flex-1 max-lg:not-print:pb-tab-bar lg:my-2 lg:mr-2 lg:flex lg:rounded-lg lg:bg-background lg:shadow-raised">
             {children}
           </div>
           <TabBar />

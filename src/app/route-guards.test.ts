@@ -28,6 +28,7 @@ vi.mock("@/features/books/repository/copies", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/books/repository/copies")>()),
   getCopyReview: async () => ({ unlabelled: 0, unplaced: 0 }),
 }));
+vi.mock("@/features/books/repository/labels", () => ({ listLabels: async () => [] }));
 vi.mock("@/features/calendar/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/calendar/repository")>()),
   getCalendarRows: async () => ({ terms: [], slots: [], changes: [], closures: [] }),
@@ -367,6 +368,7 @@ const pagePolicies: Record<string, PagePolicy> = {
   "/admin/donors": "staff",
   "/admin/loan-rules": "admin",
   "/admin/loans": "staff",
+  "/admin/labels": "staff",
   "/admin/locations": "staff",
   "/admin/missing": "staff",
   "/admin/people": "admin",

@@ -94,6 +94,13 @@ path is upper case too. The camera of the site reads only the code at the end. A
 label printed for an old address of the site therefore still scans here, but the
 camera application of a phone needs that address to redirect.
 
+**Etiquetas** (`/admin/labels`) prints them on A4 paper at their real size, 23
+by 32 mm with a QR of 20 mm, shelf by shelf. `?bay=` leaves one shelf and
+`?book=` one title, which the editor of a book links to. A missing copy has no
+label. The browser draws the codes, since the hundreds of a full print take
+longer than a request to the server may last. The printed sizes are tokens in
+`globals.css`.
+
 `src/lib/read-qr.ts` reads the picture in the browser with `zxing-wasm`, since
 Safari has no reader of its own. The site serves that file, about 1 MB, and the
 browser fetches it when a camera opens.

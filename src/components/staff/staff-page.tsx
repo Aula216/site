@@ -35,24 +35,29 @@ export function StaffPage({
 }: StaffPageProps) {
   return (
     <>
-      <AreaPanel>{panel}</AreaPanel>
+      <div className="contents print:hidden">
+        <AreaPanel>{panel}</AreaPanel>
+      </div>
 
       <main id="contenido" className="min-w-0 flex-1">
-        <Column width="panel" className="pt-4 pb-12 lg:pt-10 lg:pb-16">
-          {back && <BackLink href={back.href}>{back.label}</BackLink>}
+        <Column width="panel" className="pt-4 pb-12 lg:pt-10 lg:pb-16 print:p-0">
+          {/* A sheet to print, such as the labels, leaves the paper to itself. */}
+          <div className="print:group-has-data-sheet/staff:hidden">
+            {back && <BackLink href={back.href}>{back.label}</BackLink>}
 
-          <header>
-            <div className="flex min-h-control items-center justify-between gap-4">
-              <StaffHeading>{title}</StaffHeading>
-              {action && <div className="shrink-0">{action}</div>}
-            </div>
-            <p className="mt-1 text-pretty text-muted-foreground">{description}</p>
-          </header>
+            <header>
+              <div className="flex min-h-control items-center justify-between gap-4">
+                <StaffHeading>{title}</StaffHeading>
+                {action && <div className="shrink-0 print:hidden">{action}</div>}
+              </div>
+              <p className="mt-1 text-pretty text-muted-foreground">{description}</p>
+            </header>
 
-          {toolbar && <div className="mt-6">{toolbar}</div>}
+            {toolbar && <div className="mt-6 print:hidden">{toolbar}</div>}
+          </div>
 
           <div
-            className="mt-6 grid grid-cols-1 gap-8"
+            className="mt-6 grid grid-cols-1 gap-8 print:group-has-data-sheet/staff:mt-0"
             {...(loading && { role: "status", "aria-busy": true })}
           >
             {loading && <span className="sr-only">{loading}</span>}

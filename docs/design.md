@@ -353,6 +353,11 @@ navigation and in its title.
   that lends or receives, and _Menú_ (`/admin`), an index of all the pages. The
   pages of the open area are tabs at the top.
 
+On paper the theme is the light one and the navigation goes away. An element
+with `data-sheet`, such as the [labels](catalogue.md#labels), takes the title
+and the margins too. It uses the `paper` colours, which are the same in both
+themes.
+
 Hoy is built for a phone in one hand and a book in the other. The room comes
 first: whether it is open, and the button that changes that. Then come the
 search of the desk and the work of the day. A list with nothing in it is left
