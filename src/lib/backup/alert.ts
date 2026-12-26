@@ -2,24 +2,36 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { renderEmail } from "@/lib/emails/render";
+import { isoDay, limaDay } from "@/lib/lima";
 import type { Message } from "@/lib/mail";
-import { checkCopies } from "./copies";
+import { lastCopyDay, type Place } from "./copies";
 
-const GUIDE = "https://github.com/Aula216/site/blob/master/docs/backups.md";
+const GUIDE = "https://github.com/Aula216/site/blob/master/docs/backups.md#when-the-copies-stop";
 
 const inWords = new Intl.DateTimeFormat("es-PE", {
   day: "numeric",
   month: "long",
-  timeZone: "America/Lima",
+  timeZone: "UTC",
 });
 
-function lateCopyMessage(to: string, last: Date | null): Message {
+/** What is wrong with the copies in a place, or null when it has the one of today or yesterday. */
+async function problemOf(place: Place, now: Date) {
+  try {
+    const last = await lastCopyDay(place);
+    if (!last) return `En ${place.name} todavía no hay ninguna copia.`;
+    if (last >= isoDay(limaDay(now) - 1)) return null;
+    return `En ${place.name} la última copia es del ${inWords.format(new Date(last))}.`;
+  } catch (error) {
+    console.error("Backup check:", error);
+    return `No se pudo revisar ${place.name}.`;
+  }
+}
+
+function lateCopyMessage(to: string, problems: string[]): Message {
   const notice = {
-    title: "La biblioteca no tiene una copia reciente",
-    message: last
-      ? `La última copia de seguridad de los datos es del ${inWords.format(last)}. Se hace una cada madrugada.`
-      : "Todavía no hay ninguna copia de seguridad de los datos. Se hace una cada madrugada.",
-    hint: "El sitio funciona igual. Avisa a quien lo mantiene para que revise por qué se detuvo.",
+    title: "Falta una copia de seguridad de la biblioteca",
+    message: `Cada madrugada se guarda una copia de los datos. ${problems.join(" ")}`,
+    hint: "El sitio funciona igual. Avisa a quien lo mantiene para que revise qué pasó.",
     action: "Ver cómo se revisa",
     url: GUIDE,
   };
@@ -32,21 +44,22 @@ function lateCopyMessage(to: string, last: Date | null): Message {
 }
 
 /**
- * Writes to the admins when the daily copies stopped. It looks at the copies and not at the run that
- * makes them, so it also notices a run that was cut off or never started.
+ * Writes to the admins when a place has no recent copy. It looks at the copies and not at the run
+ * that makes them, so it also notices a run that was cut off or never started.
  */
 export async function warnOfLateCopies(
   db: Database,
-  copies: R2Bucket,
+  places: Place[],
   send: (message: Message) => Promise<void>,
   now: Date,
 ) {
-  const { last, late } = await checkCopies(copies, now);
-  if (!late) return;
+  const found = await Promise.all(places.map((place) => problemOf(place, now)));
+  const problems = found.filter((problem) => problem !== null);
+  if (problems.length === 0) return;
 
   const admins = await db
     .select({ email: user.email })
     .from(user)
     .where(and(eq(user.role, "admin"), isNull(user.suspendedAt)));
-  await Promise.all(admins.map(({ email }) => send(lateCopyMessage(email, last))));
+  await Promise.all(admins.map(({ email }) => send(lateCopyMessage(email, problems))));
 }

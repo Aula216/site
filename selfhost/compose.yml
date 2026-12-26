@@ -1,0 +1,30 @@
+# A server that keeps the copies of the library in a folder. See docs/backup-targets.md.
+name: backups-216
+
+services:
+  storage:
+    image: ghcr.io/versity/versitygw:v1.12.0
+    restart: unless-stopped
+    user: "${OWNER:?run setup.sh}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: --port :7070 --admin-port 127.0.0.1:7080 --iam-dir /iam posix --fsync /data
+    environment:
+      ROOT_ACCESS_KEY_ID: admin
+      ROOT_SECRET_ACCESS_KEY: "${ADMIN_SECRET:?run setup.sh}"
+    ports: ["127.0.0.1:${PORT:-7070}:7070"]
+    volumes: ["./data:/data", "./iam:/iam"]
+    mem_limit: 256m
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.5
+    restart: unless-stopped
+    profiles: [tunnel]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}"
+    mem_limit: 128m

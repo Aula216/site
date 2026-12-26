@@ -8,6 +8,10 @@
 .open-next
 out
 
+# state of the self-hosted backup server
+/selfhost/data
+/selfhost/iam
+
 # env files
 .env
 .env.*
