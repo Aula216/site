@@ -1,7 +1,9 @@
 # Configuration
 
-The Worker gets its settings from [`wrangler.jsonc`](../wrangler.jsonc). It has
-no secrets.
+The Worker gets its settings from [`wrangler.jsonc`](../wrangler.jsonc). Its
+only secrets are the [backup targets](backup-targets.md), one
+`BACKUP_TARGET_<NAME>` each. The variable `BACKUP_RECIPIENTS` holds the
+[public key of the copies](backups.md#the-key-of-the-copies).
 
 | Binding                 | Type       | Used for                                                    |
 | ----------------------- | ---------- | ----------------------------------------------------------- |

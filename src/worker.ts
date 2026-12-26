@@ -3,7 +3,8 @@ import { drizzle } from "drizzle-orm/d1";
 import app from "../.open-next/worker.js";
 import { sendReminders } from "@/features/recovery/reminders";
 import { warnOfLateCopies } from "@/lib/backup/alert";
-import { makeCopies } from "@/lib/backup/copies";
+import { cloudflare, makeCopies, sendCopies } from "@/lib/backup/copies";
+import { configuredTargets } from "@/lib/backup/target";
 import * as schema from "@/lib/db/schema";
 import { type Message, sendAsLibrary } from "@/lib/mail";
 import { cacheablePage, isPublicRequest, publicPages, withoutCookies } from "@/lib/public-pages";
@@ -33,14 +34,25 @@ const jobs: Record<string, (env: CloudflareEnv, now: Date) => Promise<void>> = {
     if (sent + failed > 0) console.log(`Reminders: ${sent} sent, ${failed} failed`);
   },
 
-  async "0 8 * * *"(env, now) {
+  async "*/10 * * * *"(env, now) {
     const stores = { db: env.DB, photos: env._216_storage, copies: env.BACKUPS };
-    const { size, photos } = await makeCopies(stores, now);
-    console.log(`Backup: ${size} characters of SQL, ${photos} new photos`);
+    const { size, photos } = await makeCopies(stores, env.BACKUP_RECIPIENTS, now);
+    console.log(`Backup: ${size} bytes, ${photos} new photos`);
+
+    // A target that fails does not keep the others from getting theirs.
+    const sent = await Promise.allSettled(
+      configuredTargets(env).map(async (target) => {
+        const total = await sendCopies(env.BACKUPS, target);
+        console.log(`Backup: ${total} files sent to ${target.name}`);
+      }),
+    );
+    const errors = sent.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
+    if (errors.length > 0) throw new AggregateError(errors, errors.join("; "));
   },
 
   async "0 13 * * *"(env, now) {
-    await warnOfLateCopies(database(env), env.BACKUPS, mailer(env), now);
+    const places = [cloudflare(env.BACKUPS), ...configuredTargets(env)];
+    await warnOfLateCopies(database(env), places, mailer(env), now);
   },
 };
 

@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:seed": "bun src/seed/run.ts",
     "account": "bun scripts/account.ts",
+    "backup-target": "bun scripts/backup-target.ts",
     "session": "bun scripts/session.ts",
     "db:reset": "rm -rf .wrangler/state && bun run db:migrate && bun run db:seed",
     "emails": "bun src/lib/emails/write.ts"
@@ -40,6 +41,8 @@
     "@radix-ui/react-tooltip": "^1.5.1",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
+    "age-encryption": "^0.4.0",
+    "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",

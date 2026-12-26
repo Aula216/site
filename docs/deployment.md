@@ -24,7 +24,8 @@ To deploy by hand, log in once with `bunx wrangler login`, then run
    `database_id` in `wrangler.jsonc` under `d1_databases`.
 2. Create the bucket: `bunx wrangler r2 bucket create 216-storage`. Keep the
    binding name `_216_storage`. Create the
-   [bucket of the backups](backups.md#creating-the-bucket) too.
+   [bucket of the backups](backups.md#creating-the-bucket) too, and
+   [your own key](backups.md#the-key-of-the-copies) for them.
 3. Set up the [sender](#email).
 4. Run `bun run deploy`. Migrations create the tables, but no categories or
    books: staff cannot register a title until the categories exist.
