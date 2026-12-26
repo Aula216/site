@@ -34,7 +34,7 @@ const jobs: Record<string, (env: CloudflareEnv, now: Date) => Promise<void>> = {
     if (sent + failed > 0) console.log(`Reminders: ${sent} sent, ${failed} failed`);
   },
 
-  async "*/10 * * * *"(env, now) {
+  async "0 8 * * *"(env, now) {
     const stores = { db: env.DB, photos: env._216_storage, copies: env.BACKUPS };
     const { size, photos } = await makeCopies(stores, env.BACKUP_RECIPIENTS, now);
     console.log(`Backup: ${size} bytes, ${photos} new photos`);
