@@ -2,7 +2,7 @@ module github.com/Aula216/site/bot
 
 go 1.26.0
 
-require github.com/risinghq/botkit v0.0.4
+require github.com/risinghq/botkit v0.0.5-0.20261228071633-c9db3b93375e
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
@@ -24,7 +24,7 @@ require (
 	go.mau.fi/whatsmeow v0.0.0-20261209130540-c9d56b97bb4c // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
-	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.49.0 // indirect

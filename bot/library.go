@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -18,6 +19,8 @@ const (
 
 	unreachable = "No pude hablar con la página de la biblioteca. Prueba otra vez en un momento."
 )
+
+var errNotAddress = errors.New("not an address that starts with https://")
 
 // called finds the name of the bot at the start of a message, which in a group
 // is how people talk to somebody.
@@ -35,6 +38,20 @@ type library struct {
 }
 
 func newLibrary(_ context.Context, host module.Host) (module.Module, error) {
+	host.Env.Offer("Library",
+		module.Setting{
+			Key:   "LIBRARY_URL",
+			Title: "Address of the library's site",
+			About: "The first of the two lines that the site gives in Gestión → Sam → Crear llave, after the =.",
+			Check: checkAddress,
+		},
+		module.Setting{
+			Key:    "LIBRARY_TOKEN",
+			Title:  "Key of the library's site",
+			About:  "The second of the two lines, after the =. A new key ends the one before.",
+			Secret: true,
+		})
+
 	lib := &library{
 		site:    newSite(host.Env.Required("LIBRARY_URL"), host.Env.Required("LIBRARY_TOKEN")),
 		prefix:  host.Prefix,
@@ -47,6 +64,15 @@ func newLibrary(_ context.Context, host module.Host) (module.Module, error) {
 		OnMessage: lib.answer,
 		Jobs:      []module.Job{{Name: "notices", Every: askEvery, Run: lib.tell}},
 	}, nil
+}
+
+func checkAddress(value string) error {
+	address, err := url.Parse(value)
+	if err != nil || address.Host == "" || address.Scheme != "http" && address.Scheme != "https" {
+		return errNotAddress
+	}
+
+	return nil
 }
 
 // wants takes what is written to the bot: anything in private, and in a group a

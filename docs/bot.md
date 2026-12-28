@@ -72,31 +72,39 @@ server. The site keeps its hash. An admin changes or ends it at once in
 ## Setting it up
 
 Sam needs a WhatsApp number of its own, never a person's, and a server that is
-always on.
+always on, with Docker.
 
-1. In **Gestión → Sam**, press **Crear llave** and copy the two lines.
-2. In `bot/`, run `go build -o bot216 .` and copy the program to
-   `~/.local/share/bot216/` on the server. Beside it, write the two lines in a
-   file `env` that only its owner can read, and add
-   `BOTKIT_STORE_PATH=bot216.db`.
-3. In that folder, pair the number, and enter the code on its phone, in _Linked
-   devices_:
+1. On the server, make a folder `sam` with the two files of
+   [Deploying a bot](https://github.com/risinghq/botkit/blob/master/docs/deploy.md),
+   and a file `.env` beside them:
 
    ```bash
-   set -a; . ./env; ./bot216 pair --phone +51999999999
+   IMAGE=ghcr.io/aula216/sam:latest
+   BOTKIT_CHATS=
    ```
 
-4. Copy [`bot216.service`](../bot/bot216.service) to `~/.config/systemd/user/`
-   and run `systemctl --user enable --now bot216`. Run `loginctl enable-linger`
-   once, so it starts without a login. The page of Sam now says **Conectado**.
-5. On the same page, add the number. "Mi cuenta" offers to link a WhatsApp from
-   then on. Link yours.
+   The empty `BOTKIT_CHATS` lets Sam answer in every chat of its number.
+
+2. Run `docker compose up -d`, then `docker compose logs bot`. Open the link of
+   the log on the server. It leads to Sam's own website, which asks for what is
+   missing.
+3. In **Gestión → Sam** of the library, press **Crear llave**. Write its two
+   values in **Settings**, on Sam's website.
+4. Link the WhatsApp number there, with the QR code or with a code to type on
+   the phone. **Gestión → Sam** now says **Conectado**.
+5. In **Gestión → Sam**, add the number. "Mi cuenta" offers to link a WhatsApp
+   from then on. Link yours.
 6. Add Sam to the team's group and write `!grupo equipo` there. Write
    `!grupo público` in the public one.
 
-`bot216.db` is the WhatsApp session and gives access to the number: do not copy
-it. When WhatsApp ends the session, the program stops with status 78 and has to
-be paired again.
+When WhatsApp ends the session, Sam's website offers to link the number again.
+For another link to the website, run `docker compose exec bot bot sign-in`. The
+page of botkit also has the updates and the backup. A backup gives access to the
+number, so keep it private.
 
-To try Sam without WhatsApp, set the same variables, with the address of a local
-site, and run `./bot216 --repl`. It sends messages but no notices.
+To try Sam without WhatsApp, run this in `bot/`, with the address and the key of
+a local site. It sends messages but no notices.
+
+```bash
+LIBRARY_URL=http://localhost:3000 LIBRARY_TOKEN=sam_key go run . --repl
+```

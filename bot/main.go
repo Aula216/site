@@ -16,5 +16,6 @@ func newBot() botkit.Bot {
 		Name:      "sam",
 		Platforms: []messaging.Platform{whatsapp.Platform()},
 		Modules:   []module.New{newLibrary},
+		Site:      true,
 	}
 }
