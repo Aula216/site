@@ -2,7 +2,7 @@ module github.com/Aula216/site/bot
 
 go 1.26.0
 
-require github.com/risinghq/botkit v0.0.5-0.20261231214120-e5170e03ac07
+require github.com/risinghq/botkit v0.0.5-0.20261231222422-e497d26efab0
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
