@@ -66,8 +66,8 @@ github.com/petermattis/goid v0.0.0-20261109124353-7cfa343ad0ab h1:Hn5vlRa0Br9/K8
 github.com/petermattis/goid v0.0.0-20261109124353-7cfa343ad0ab/go.mod h1:pxMtw7cyUw6B2bRH0ZBANSPg+AoSud1I1iyJHI69jH4=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
-github.com/risinghq/botkit v0.0.5-0.20261231210214-50021f3b2a11 h1:LthKyT11VtXr0cQHzY+oaU2DO4xI1+dHVwrHpiOjcPo=
-github.com/risinghq/botkit v0.0.5-0.20261231210214-50021f3b2a11/go.mod h1:hzBXW6ikBoRXjwX5XwoELdWCsCYHB20Gr4L0UX1qUCo=
+github.com/risinghq/botkit v0.0.5-0.20261231214120-e5170e03ac07 h1:3GROS3IzdKxNZX6BR650p+NToCQmOuRnM1gI67HzNQo=
+github.com/risinghq/botkit v0.0.5-0.20261231214120-e5170e03ac07/go.mod h1:hzBXW6ikBoRXjwX5XwoELdWCsCYHB20Gr4L0UX1qUCo=
 github.com/rs/zerolog v1.35.1 h1:m7xQeoiLIiV0BCEY4Hs+j2NG4Gp2o2KPKmhnnLiazKI=
 github.com/rs/zerolog v1.35.1/go.mod h1:EjML9kdfa/RMA7h/6z6pYmq1ykOuA8/mjWaEvGI+jcw=
 github.com/sasha-s/go-csync v0.0.0-20240107134140-fcbab37b09ad h1:qIQkSlF5vAUHxEmTbaqt1hkJ/t6skqEGYiMag343ucI=
